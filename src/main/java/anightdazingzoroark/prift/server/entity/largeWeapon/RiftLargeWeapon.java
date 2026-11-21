@@ -5,11 +5,14 @@ import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityNonLiving;
 import anightdazingzoroark.riftlib.inventory.RiftLibInventoryHandler;
 import com.cleanroommc.modularui.api.IGuiHolder;
 import com.cleanroommc.modularui.api.drawable.IKey;
+import com.cleanroommc.modularui.drawable.GuiTextures;
 import com.cleanroommc.modularui.factory.EntityGuiData;
 import com.cleanroommc.modularui.factory.EntityGuiFactory;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
+import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.CycleButtonWidget;
 import com.cleanroommc.modularui.widgets.SlotGroupWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.slot.ItemSlot;
@@ -33,6 +36,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class RiftLargeWeapon extends Entity implements IAnimatable<AnimationDataEntityNonLiving>, IGuiHolder<EntityGuiData> {
+    private static final DataParameter<Boolean> ROTATION_LOCKED = EntityDataManager.createKey(RiftLargeWeapon.class, DataSerializers.BOOLEAN);
+
     @NotNull
     private final AnimationDataEntityNonLiving animationData = new AnimationDataEntityNonLiving(this);
     @NotNull
@@ -69,7 +74,9 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
     }
 
     @Override
-    protected void entityInit() {}
+    protected void entityInit() {
+        this.dataManager.register(ROTATION_LOCKED, false);
+    }
 
     @Override
     public void onUpdate() {
@@ -92,6 +99,10 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
         return true;
     }
 
+    public abstract void launchProjectile(@NotNull EntityPlayer player);
+
+    public abstract double[] riderOffset();
+
     @Override
     @Nullable
     public Entity getControllingPassenger() {
@@ -112,11 +123,15 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
     @Override
     public void updatePassenger(@NotNull Entity passenger) {
         if (!this.isPassenger(passenger)) return;
-        if (!this.world.isRemote || passenger instanceof EntityPlayer player && player.isUser()) {
+        if (!this.isRotationLocked() && (!this.world.isRemote || passenger instanceof EntityPlayer player && player.isUser())) {
             this.setRotation(passenger.rotationYaw, passenger.rotationPitch);
         }
-        double yaw = Math.toRadians(this.rotationYaw);
-        passenger.setPosition(this.posX + 1.5D * Math.sin(yaw), this.posY, this.posZ - 1.5D * Math.cos(yaw));
+        double[] rideOffset = this.riderOffset();
+        passenger.setPosition(
+                this.posX + rideOffset[0],
+                this.posY + rideOffset[1],
+                this.posZ + rideOffset[2]
+        );
     }
 
     @Override
@@ -171,27 +186,46 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
             }
         }
         this.firingCooldown = Math.max(0, compound.getInteger("FiringCooldown"));
+        this.setRotationLocked(compound.getBoolean("RotationLocked"));
     }
 
     @Override
     protected void writeEntityToNBT(@NotNull NBTTagCompound compound) {
         compound.setTag("Items", this.weaponInventory.serializeNBT());
         compound.setInteger("FiringCooldown", this.firingCooldown);
+        compound.setBoolean("RotationLocked", this.isRotationLocked());
     }
 
-    public abstract void launchProjectile(@NotNull EntityPlayer player);
+    public boolean isRotationLocked() {
+        return this.dataManager.get(ROTATION_LOCKED);
+    }
+
+    public void setRotationLocked(boolean locked) {
+        this.dataManager.set(ROTATION_LOCKED, locked);
+    }
 
     @Override
     @NotNull
     public ModularPanel buildUI(@NotNull EntityGuiData data, @NotNull PanelSyncManager syncManager, @NotNull UISettings settings) {
         syncManager.registerSlotGroup("weapon_inventory", this.weaponInventory.getSlots());
         syncManager.bindPlayerInventory(data.getPlayer());
+        syncManager.syncValue("rotation_locked", new BooleanSyncValue(this::isRotationLocked, this::setRotationLocked));
         return new ModularPanel("large_weapon_inventory").width(176).coverChildrenHeight().padding(7)
+                .child(new CycleButtonWidget().syncHandler("rotation_locked").size(20).left(-29).top(0)
+                        .stateBackground(false, GuiTextures.MC_BUTTON)
+                        .stateBackground(true, GuiTextures.MC_BUTTON_PRESSED)
+                        .stateHoverBackground(false, GuiTextures.MC_BUTTON_HOVERED)
+                        .stateHoverBackground(true, GuiTextures.MC_BUTTON_HOVERED_PRESSED)
+                        .stateOverlay(false, GuiTextures.UNLOCKED.asIcon().size(14))
+                        .stateOverlay(true, GuiTextures.LOCKED.asIcon().size(14))
+                        .addTooltip(0, IKey.lang("gui.prift.weapon.rotation_unlocked"))
+                        .addTooltip(1, IKey.lang("gui.prift.weapon.rotation_locked")))
                 .child(Flow.column().coverChildren().childPadding(4)
                         .child(IKey.str(this.getName()).asWidget().anchorLeft(0))
                         .child(SlotGroupWidget.builder().matrix("IIIII")
                                 .key('I', index -> new ItemSlot().slot(
-                                        new ModularSlot(this.weaponInventory, index).slotGroup("weapon_inventory")))
+                                        new ModularSlot(this.weaponInventory, index).slotGroup("weapon_inventory")
+                                ))
                                 .build())
                         .child(IKey.lang("gui.prift.player_inventory").asWidget().anchorLeft(0).marginTop(8))
                         .child(SlotGroupWidget.playerInventory(false)));

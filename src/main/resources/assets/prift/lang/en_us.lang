@@ -411,3 +411,5 @@ entity.cannon.name=Cannon
 item.cannon.name=Cannon
 item.cannonball.name=Cannonball
 reminder.cannon_no_ammo=No cannonballs loaded.
+gui.prift.weapon.rotation_unlocked=Rotation unlocked
+gui.prift.weapon.rotation_locked=Rotation locked

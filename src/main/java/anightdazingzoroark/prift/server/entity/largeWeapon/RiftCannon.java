@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 public class RiftCannon extends RiftLargeWeapon {
     public static final float MIN_X_ROTATION = -15f;
     public static final float MAX_X_ROTATION = 0f;
+    private static final float SCALE = 0.75f;
 
     public RiftCannon(@NotNull World world) {
         super(world, RiftItems.CANNON, RiftItems.CANNONBALL);
@@ -26,12 +27,6 @@ public class RiftCannon extends RiftLargeWeapon {
     @Override
     protected void setRotation(float yaw, float pitch) {
         super.setRotation(yaw, Math.clamp(pitch, MIN_X_ROTATION, MAX_X_ROTATION));
-    }
-
-    @Override
-    public void initializeAnimationData(@NotNull AnimationDataEntityNonLiving animationData) {
-        animationData.setScale(0.75f);
-        animationData.addAnimation("animation.cannon.look");
     }
 
     @Override
@@ -46,7 +41,7 @@ public class RiftCannon extends RiftLargeWeapon {
             return;
         }
 
-        this.setRotation(player.rotationYaw, player.rotationPitch);
+        if (!this.isRotationLocked()) this.setRotation(player.rotationYaw, player.rotationPitch);
         Vec3d direction = this.getLookVec();
         RiftProjectile cannonball = new RiftProjectile(
                 player, new ProjectileBuilder()
@@ -75,5 +70,16 @@ public class RiftCannon extends RiftLargeWeapon {
                     SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 1f, 1f
             );
         }
+    }
+
+    public double[] riderOffset() {
+        double yaw = Math.toRadians(this.rotationYaw);
+        return new double[]{1.5D * Math.sin(yaw) * SCALE, 0, -1.5D * Math.cos(yaw) * SCALE};
+    }
+
+    @Override
+    public void initializeAnimationData(@NotNull AnimationDataEntityNonLiving animationData) {
+        animationData.setScale(SCALE);
+        animationData.addAnimation("animation.cannon.look");
     }
 }
