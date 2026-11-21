@@ -15,11 +15,15 @@ import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 import com.cleanroommc.modularui.widgets.slot.ModularSlot;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.datasync.DataParameter;
+import net.minecraft.network.datasync.DataSerializers;
+import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -92,6 +96,17 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
     @Nullable
     public Entity getControllingPassenger() {
         return this.getPassengers().isEmpty() ? null : this.getPassengers().getFirst();
+    }
+
+    @Override
+    protected void addPassenger(@NotNull Entity passenger) {
+        super.addPassenger(passenger);
+        passenger.rotationYaw = passenger.prevRotationYaw = this.rotationYaw;
+        passenger.rotationPitch = passenger.prevRotationPitch = this.rotationPitch;
+        if (passenger instanceof EntityLivingBase living) {
+            living.rotationYawHead = living.prevRotationYawHead = this.rotationYaw;
+            living.renderYawOffset = living.prevRenderYawOffset = this.rotationYaw;
+        }
     }
 
     @Override

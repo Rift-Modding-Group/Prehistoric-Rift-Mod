@@ -30,6 +30,7 @@ public class RiftCannon extends RiftLargeWeapon {
 
     @Override
     public void initializeAnimationData(@NotNull AnimationDataEntityNonLiving animationData) {
+        animationData.setScale(0.75f);
         animationData.addAnimation("animation.cannon.look");
     }
 

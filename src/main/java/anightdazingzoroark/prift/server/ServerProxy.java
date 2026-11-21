@@ -9,6 +9,7 @@ import anightdazingzoroark.prift.server.entity.creatureMoves.RiftMoves;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.creatureBox.CreatureBoxGuiFactory;
 import anightdazingzoroark.prift.server.creatureBox.CreatureBoxTileEntity;
+import anightdazingzoroark.prift.server.entity.largeWeapon.RiftCannon;
 import net.minecraft.util.ResourceLocation;
 import anightdazingzoroark.prift.server.config.RiftJsonConfigParser;
 import anightdazingzoroark.prift.server.dataSerializers.InternalRegistryPrimer;
@@ -39,6 +40,7 @@ import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraft.entity.player.EntityPlayer;
+import valkyrienwarfare.api.RiftedValkyriumAPI;
 
 @Mod.EventBusSubscriber
 public class ServerProxy {
@@ -89,6 +91,10 @@ public class ServerProxy {
         MinecraftForge.EVENT_BUS.post(new RiftCreatureRegistrationEvent((name, builder) -> RiftCreatureRegistry.registerCreatureType(builder)));
         RiftCreatureRegistry.finishCreatureRegistration();
         RiftEntities.registerEntities();
+
+        //register rifted valk stuff
+        RiftedValkyriumAPI.setEntityAlignWithShip(RiftCannon.class);
+        RiftedValkyriumAPI.setEntityUnloadWithShip(RiftCannon.class);
 
         //register GUIs
         GuiManager.registerFactory(RiftCreatureGuiFactory.INSTANCE);

@@ -21,6 +21,7 @@ public class RiftEntities {
             ForgeRegistries.ENTITIES.register(new CreatureTypeEntry(creatureName).setRegistryName(registryName));
         }
 
+        //---internals---
         ResourceLocation creatureRegistryName = new ResourceLocation(RiftInitialize.MODID, "internal/creature");
         ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftCreature>create()
                 .entity(RiftCreature.class)
@@ -51,6 +52,7 @@ public class RiftEntities {
                 .build()
         );
 
+        //---others---
         ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftMagmaStorm>create()
                 .entity(RiftMagmaStorm.class)
                 .factory(RiftMagmaStorm::new)
