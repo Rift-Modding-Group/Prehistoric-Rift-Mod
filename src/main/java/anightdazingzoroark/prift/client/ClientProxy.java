@@ -9,6 +9,8 @@ import anightdazingzoroark.prift.client.rendering.entity.RiftProjectileRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftMagmaStormRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftVineCageRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftPetalStormRenderer;
+import anightdazingzoroark.prift.client.rendering.entity.RiftCannonRenderer;
+import anightdazingzoroark.prift.server.entity.largeWeapon.RiftCannon;
 import anightdazingzoroark.prift.server.ServerProxy;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
@@ -40,6 +42,7 @@ public class ClientProxy extends ServerProxy {
         RenderingRegistry.registerEntityRenderingHandler(RiftMagmaStorm.class, RiftMagmaStormRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftVineCage.class, RiftVineCageRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftPetalStorm.class, RiftPetalStormRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(RiftCannon.class, RiftCannonRenderer::new);
 
         //register block renderers
         GeoBlockRenderer.registerBlockRenderer(RiftBlocks.SMOKENUT_BUSH, new SmokenutBushBlockRenderer());

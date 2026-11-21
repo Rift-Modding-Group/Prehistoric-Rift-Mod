@@ -5,6 +5,7 @@ import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureHitboxed;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
 import anightdazingzoroark.prift.server.entity.projectile.RiftProjectile;
+import anightdazingzoroark.prift.server.entity.largeWeapon.RiftCannon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.EntityEntry;
@@ -72,6 +73,14 @@ public class RiftEntities {
                 .id(new ResourceLocation(RiftInitialize.MODID, "petal_storm"), 5)
                 .name("petal_storm")
                 .tracker(64, 1, false)
+                .build());
+
+        ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftCannon>create()
+                .entity(RiftCannon.class)
+                .factory(RiftCannon::new)
+                .id(new ResourceLocation(RiftInitialize.MODID, "cannon"), 6)
+                .name("cannon")
+                .tracker(64, 1, true)
                 .build());
     }
 

@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.server.message;
 
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiddenLeapRequest;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.server.entity.largeWeapon.RiftLargeWeapon;
 import anightdazingzoroark.riftlib.message.RiftLibMessage;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
@@ -39,6 +40,10 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
     @Override
     public void executeOnServer(MinecraftServer server, RiftRidingActionMessage message, EntityPlayer player, MessageContext messageContext) {
         if (message.action < 0 || message.action >= Action.values().length) return;
+        if (player.getRidingEntity() instanceof RiftLargeWeapon weapon) {
+            if (Action.values()[message.action] == Action.FIRE_LARGE_WEAPON) weapon.launchProjectile(player);
+            return;
+        }
         if (!(player.getRidingEntity() instanceof RiftCreature creature) || creature.getControllingPassenger() != player) {
             return;
         }
@@ -49,6 +54,7 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
             case JUMP -> creature.getCreatureMoveHelper().getLeapHelper().jumpFromRider(player, new RiddenLeapRequest.Charged(message.value, message.active));
             case SET_SPRINTING -> creature.getSprintHelper().setSprintingFromRider(player, message.active);
             case SET_BLOCK_BREAK -> creature.setUseBlockBreak(message.active);
+            case FIRE_LARGE_WEAPON -> {}
         }
     }
 
@@ -60,6 +66,7 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
         RELEASE_MOVE,
         JUMP,
         SET_SPRINTING,
-        SET_BLOCK_BREAK
+        SET_BLOCK_BREAK,
+        FIRE_LARGE_WEAPON
     }
 }

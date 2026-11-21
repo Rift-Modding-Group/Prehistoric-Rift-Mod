@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
 import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
 import anightdazingzoroark.prift.server.item.RiftCreatureSpawnEggItem;
 import anightdazingzoroark.prift.server.item.RiftItems;
+import anightdazingzoroark.prift.client.rendering.item.RiftCannonItemRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
@@ -12,6 +13,7 @@ import net.minecraft.item.ItemBlock;
 public class ItemRenderer {
     public static void registerItemRenderer() {
         for (Item item : RiftItems.ITEMS) register(item);
+        RiftItems.CANNON.setTileEntityItemStackRenderer(new RiftCannonItemRenderer());
 
         //special case for creature spawn eggs
         Minecraft.getMinecraft().getItemColors().registerItemColorHandler(

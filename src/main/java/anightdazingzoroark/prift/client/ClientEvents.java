@@ -16,6 +16,7 @@ import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimTar
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureGuiData;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureGuiFactory;
+import anightdazingzoroark.prift.server.entity.largeWeapon.RiftLargeWeapon;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureSprintHelper;
 import anightdazingzoroark.prift.server.message.*;
 import com.cleanroommc.client.input.mouse.MouseTurnEvent;
@@ -130,6 +131,13 @@ public class ClientEvents {
     public void onKeyInput(InputEvent.KeyInputEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft.player == null) return;
+
+        if (minecraft.currentScreen == null && minecraft.player.getRidingEntity() instanceof RiftLargeWeapon
+                && Keyboard.getEventKeyState() && Keyboard.getEventKey() == minecraft.gameSettings.keyBindAttack.getKeyCode()) {
+            RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
+                    RiftRidingActionMessage.Action.FIRE_LARGE_WEAPON, 0, true));
+            return;
+        }
 
         //---for party HUD---
         if (RiftControls.SWITCH_PARTY_MEMBER_UP.isPressed()) {
@@ -319,7 +327,16 @@ public class ClientEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRidingMouseInput(MouseEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft.player == null || minecraft.currentScreen != null || !this.moveHotbarActive) return;
+        if (minecraft.player == null || minecraft.currentScreen != null) return;
+        if (minecraft.player.getRidingEntity() instanceof RiftLargeWeapon) {
+            if (event.getButton() >= 0 && event.getButton() == minecraft.gameSettings.keyBindAttack.getKeyCode() + 100) {
+                if (event.isButtonstate()) RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
+                        RiftRidingActionMessage.Action.FIRE_LARGE_WEAPON, 0, true));
+                event.setCanceled(true);
+            }
+            return;
+        }
+        if (!this.moveHotbarActive) return;
 
         RiftCreature riddenCreature = this.updateRidingState(minecraft);
         if (riddenCreature == null) return;

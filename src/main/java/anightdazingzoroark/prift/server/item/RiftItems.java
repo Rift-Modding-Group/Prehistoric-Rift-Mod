@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.item;
 import anightdazingzoroark.prift.client.RiftCreativeTabs;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
+import anightdazingzoroark.prift.server.entity.largeWeapon.RiftCannon;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.block.CreatureBoxBlock;
 import net.minecraft.util.ResourceLocation;
@@ -50,6 +51,8 @@ public class RiftItems {
     public static Item BLAZE_BOMB; //throw to make a small explosion, requires gunpowder + blaze powder
     public static Item RIFT_SHARD;
     public static Item CREATURE_PLATFORM;
+    public static Item CANNON;
+    public static Item CANNONBALL;
 
     public static Item getTributeItem(@NotNull String creatureName) {
         return TRIBUTE_ITEMS.get(creatureName);
@@ -95,6 +98,8 @@ public class RiftItems {
                 new ResourceLocation("prift", "platform_attachment"),
                 (stack, world, entity) -> stack.hasTagCompound() && stack.getTagCompound().getBoolean("PlatformAttachment") ? 1f : 0f
         );
+        CANNON = registerItem(new RiftLargeWeaponItem(RiftCannon::new), "cannon", true);
+        CANNONBALL = registerItem(new Item().setMaxStackSize(16), "cannonball", true);
 
         for (Map.Entry<String, RiftCreatureBuilder> creatureEntry : RiftCreatureRegistry.getCreatureBuilders().entrySet()) {
             String creatureName = creatureEntry.getKey();

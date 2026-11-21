@@ -1,0 +1,17 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.cannon.look": {
+			"animation_length": 1,
+			"loop": true,
+			"bones": {
+				"bone": {
+					"rotation": [0, "variable.cannon_yaw", 0]
+				},
+				"barrel": {
+					"rotation": ["variable.cannon_pitch", 0, 0]
+				}
+			}
+		}
+	}
+}

@@ -406,3 +406,8 @@ gui.prift.box.previous=Caja anterior
 gui.prift.box.next=Caja siguiente
 gui.prift.box.save=Guardar
 gui.prift.box.cancel=Cancelar
+
+entity.cannon.name=Cañón
+item.cannon.name=Cañón
+item.cannonball.name=Bala de cañón
+reminder.cannon_no_ammo=No hay balas de cañón cargadas.
