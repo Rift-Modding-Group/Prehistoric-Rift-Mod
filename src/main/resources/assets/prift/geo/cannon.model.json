@@ -25,6 +25,15 @@
 					"cubes": [
 						{"origin": [-7, 4.5, -34], "size": [14, 14, 38], "pivot": [6, 6.5, 3], "rotation": [-7.5, 0, 0], "uv": [0, 0]}
 					]
+				},
+				{
+					"name": "signalReceiver",
+					"parent": "bone",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [7, 12, 0], "size": [2, 5, 3], "uv": [28, 30]},
+						{"origin": [8, 17, 1.5], "size": [0, 5, 1], "uv": [36, 27]}
+					]
 				}
 			]
 		}

@@ -6,10 +6,12 @@ import anightdazingzoroark.prift.server.config.RiftListsConfig;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.jetbrains.annotations.NotNull;
@@ -20,12 +22,20 @@ import java.util.UUID;
 
 public class RiftUtil {
     @Nullable
-    public static Entity getEntityWithUUID(@NotNull World world, @NotNull UUID uuid) {
+    public static Entity getEntityWithUUID(@Nullable World world, @Nullable UUID uuid) {
+        if (world == null || uuid == null) return null;
         for (Entity entity : world.loadedEntityList) {
             if (entity == null) continue;
             if (entity.getUniqueID().equals(uuid)) return entity;
         }
         return null;
+    }
+
+    public static void dropItemInWorld(@NotNull World world, @NotNull ItemStack itemStack, @NotNull BlockPos pos) {
+        EntityItem droppedItem = new EntityItem(world);
+        droppedItem.setItem(itemStack);
+        droppedItem.setPosition(pos.getX(), pos.getY() + 0.5f, pos.getZ());
+        world.spawnEntity(droppedItem);
     }
 
     public static boolean entityMatchesID(@NotNull Entity entity, @NotNull String id) {

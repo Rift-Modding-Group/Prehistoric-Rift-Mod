@@ -31,6 +31,8 @@ item.stink_bomb.tooltip=Throw at mobs to make them go away.
 item.poison_bomb.name=Poison Bomb
 item.poison_bomb.tooltip=Throw at mobs to poison them.
 item.rift_shard.name=Rift Shard
+item.signal_receiver.name=Signal Receiver
+item.command_console.name=Command Console
 
 item.placeholder_stuffing.name=Plush Stuffing
 item.tyrannosaurus_arm.name=Tyrannosaurus Arm
@@ -413,3 +415,7 @@ item.cannonball.name=Cannonball
 reminder.cannon_no_ammo=No cannonballs loaded.
 gui.prift.weapon.rotation_unlocked=Rotation unlocked
 gui.prift.weapon.rotation_locked=Rotation locked
+gui.prift.command_console.title=Linked weapons
+gui.prift.command_console.empty=No linked weapons
+gui.prift.command_console.unavailable=Not available
+gui.prift.command_console.remove=Unlink weapon

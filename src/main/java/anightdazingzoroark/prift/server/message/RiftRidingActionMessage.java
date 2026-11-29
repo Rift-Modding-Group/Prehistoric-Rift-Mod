@@ -41,7 +41,7 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
     public void executeOnServer(MinecraftServer server, RiftRidingActionMessage message, EntityPlayer player, MessageContext messageContext) {
         if (message.action < 0 || message.action >= Action.values().length) return;
         if (player.getRidingEntity() instanceof RiftLargeWeapon weapon) {
-            if (Action.values()[message.action] == Action.FIRE_LARGE_WEAPON) weapon.launchProjectile(player);
+            if (Action.values()[message.action] == Action.FIRE_LARGE_WEAPON) weapon.launchProjectile(player, false);
             return;
         }
         if (!(player.getRidingEntity() instanceof RiftCreature creature) || creature.getControllingPassenger() != player) {

@@ -1,5 +1,8 @@
 package anightdazingzoroark.prift.server.entity.largeWeapon;
 
+import anightdazingzoroark.prift.server.item.CommandConsoleItem;
+import anightdazingzoroark.prift.server.item.RiftItems;
+import anightdazingzoroark.prift.util.RiftUtil;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityNonLiving;
 import anightdazingzoroark.riftlib.inventory.RiftLibInventoryHandler;
@@ -21,6 +24,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -29,9 +33,12 @@ import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,13 +103,25 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
     public boolean processInitialInteract(@NotNull EntityPlayer player, @NotNull EnumHand hand) {
         if (this.isDead || hand != EnumHand.MAIN_HAND) return false;
         if (!this.world.isRemote) {
+            ItemStack mainHandItem = player.getHeldItem(EnumHand.MAIN_HAND);
+
             if (player.isSneaking()) EntityGuiFactory.INSTANCE.open(player, this);
+            else if (mainHandItem.getItem() == RiftItems.SIGNAL_RECEIVER) {
+                this.world.playSound(
+                        null, this.getPosition(), SoundEvents.BLOCK_LEVER_CLICK,
+                        SoundCategory.NEUTRAL, 0.3f, 0.6f
+                );
+                this.setHasSignalReceiver(true);
+            }
+            else if (mainHandItem.getItem() == RiftItems.COMMAND_CONSOLE && this.hasSignalReceiver()) {
+                CommandConsoleItem.pegToLargeWeapon(mainHandItem, this);
+            }
             else if (!this.isBeingRidden()) player.startRiding(this);
         }
         return true;
     }
 
-    public abstract void launchProjectile(@NotNull EntityPlayer player);
+    public abstract void launchProjectile(@NotNull EntityPlayer player, boolean fromCommandConsole);
 
     public abstract double[] riderOffset();
 
@@ -153,6 +172,12 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
+    public boolean isGlowing() {
+        return super.isGlowing() || this.world.isRemote && CommandConsoleItem.isHighlighted(this);
+    }
+
+    @Override
     @Nullable
     public AxisAlignedBB getCollisionBoundingBox() {
         return this.isDead ? null : this.getEntityBoundingBox();
@@ -165,6 +190,9 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
             if (this.world.getGameRules().getBoolean("doEntityDrops")) {
                 if (!source.isCreativePlayer()) this.dropItem(this.weaponItem, 1);
                 this.weaponInventory.dropAllItems(this.world, this.getPosition());
+                if (this.hasSignalReceiver()) {
+                    RiftUtil.dropItemInWorld(this.world, new ItemStack(RiftItems.SIGNAL_RECEIVER), this.getPosition());
+                }
             }
             this.setDead();
         }

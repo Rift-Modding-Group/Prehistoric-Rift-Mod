@@ -56,9 +56,10 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onBreakSpeed(@NotNull net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed event) {
-        //paralysis slows breaking; snowed prevents it
+        //make paralysis slow down breaking
         event.setNewSpeed(event.getNewSpeed() * (float) RiftParalysisEffect.getSpeedMultiplier(event.getEntityPlayer()));
 
+        //make snowed prevent breaking
         OtherEntityProperties otherEntityProperties = OtherEntityProperties.get(event.getEntityPlayer());
         if (otherEntityProperties != null && otherEntityProperties.isSnowed()) event.setNewSpeed(0f);
     }
@@ -105,7 +106,6 @@ public class ServerEvents {
             event.setCanceled(true);
             return;
         }
-
 
         //make sure that a creature box cannot be broken
         //no matter what when it has creatures inside

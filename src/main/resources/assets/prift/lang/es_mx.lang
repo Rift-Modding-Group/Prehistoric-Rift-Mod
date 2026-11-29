@@ -31,6 +31,8 @@ item.stink_bomb.tooltip=Se lanza a mobs para que se largan.
 item.poison_bomb.name=Bomba venenosa
 item.poison_bomb.tooltip=Se lanza a mobs para que se envenenan.
 item.rift_shard.name=Fragmento del Rift
+item.signal_receiver.name=Receptor de señales
+item.command_console.name=Consola de comandos
 
 item.placeholder_stuffing.name=Relleno de peluche
 item.tyrannosaurus_arm.name=Brazo de Tyrannosaurus
@@ -413,3 +415,7 @@ item.cannonball.name=Bala de cañón
 reminder.cannon_no_ammo=No hay balas de cañón cargadas.
 gui.prift.weapon.rotation_unlocked=Rotación desbloqueada
 gui.prift.weapon.rotation_locked=Rotación bloqueada
+gui.prift.command_console.title=Armas vinculadas
+gui.prift.command_console.empty=No hay armas vinculadas
+gui.prift.command_console.unavailable=No disponible
+gui.prift.command_console.remove=Desvincular arma

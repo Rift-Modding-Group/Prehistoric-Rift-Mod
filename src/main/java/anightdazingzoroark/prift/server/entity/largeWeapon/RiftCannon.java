@@ -30,8 +30,10 @@ public class RiftCannon extends RiftLargeWeapon {
     }
 
     @Override
-    public void launchProjectile(@NotNull EntityPlayer player) {
-        if (this.world.isRemote || this.isDead || this.getControllingPassenger() != player || this.firingCooldown > 0) return;
+    public void launchProjectile(@NotNull EntityPlayer player, boolean fromCommandConsole) {
+        if (this.world.isRemote || this.isDead || (this.getControllingPassenger() != player && !fromCommandConsole) || this.firingCooldown > 0) {
+            return;
+        }
         RiftLibInventoryHandler.ItemSearchResult ammo = this.weaponInventory.findItem(
                 RiftLibInventoryHandler.ItemSearchDirection.LAST_TO_FIRST, RiftItems.CANNONBALL
         );
@@ -41,7 +43,7 @@ public class RiftCannon extends RiftLargeWeapon {
             return;
         }
 
-        if (!this.isRotationLocked()) this.setRotation(player.rotationYaw, player.rotationPitch);
+        if (!this.isRotationLocked() && !fromCommandConsole) this.setRotation(player.rotationYaw, player.rotationPitch);
         Vec3d direction = this.getLookVec();
         RiftProjectile cannonball = new RiftProjectile(
                 player, new ProjectileBuilder()
@@ -50,7 +52,7 @@ public class RiftCannon extends RiftLargeWeapon {
                     .setImpactSoundEvent(SoundEvents.ENTITY_GENERIC_EXPLODE)
                     .setOnImpactFromPlayerEffect((shooter, projectile, hitEntity, hitPos) -> {
                         projectile.getEntityWorld().newExplosion(
-                                shooter, hitPos.x, hitPos.y, hitPos.z, 6f, false,
+                                this, hitPos.x, hitPos.y, hitPos.z, 6f, false,
                                 ForgeEventFactory.getMobGriefingEvent(projectile.getEntityWorld(), this)
                         );
                     }),

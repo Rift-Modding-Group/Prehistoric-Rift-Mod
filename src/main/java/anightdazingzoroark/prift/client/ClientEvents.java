@@ -330,8 +330,11 @@ public class ClientEvents {
         if (minecraft.player == null || minecraft.currentScreen != null) return;
         if (minecraft.player.getRidingEntity() instanceof RiftLargeWeapon) {
             if (event.getButton() >= 0 && event.getButton() == minecraft.gameSettings.keyBindAttack.getKeyCode() + 100) {
-                if (event.isButtonstate()) RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
-                        RiftRidingActionMessage.Action.FIRE_LARGE_WEAPON, 0, true));
+                if (event.isButtonstate()) {
+                    RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
+                            RiftRidingActionMessage.Action.FIRE_LARGE_WEAPON, 0, true
+                    ));
+                }
                 event.setCanceled(true);
             }
             return;

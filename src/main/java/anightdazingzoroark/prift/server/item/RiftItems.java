@@ -53,6 +53,8 @@ public class RiftItems {
     public static Item CREATURE_PLATFORM;
     public static Item CANNON;
     public static Item CANNONBALL;
+    public static Item SIGNAL_RECEIVER;
+    public static Item COMMAND_CONSOLE;
 
     public static Item getTributeItem(@NotNull String creatureName) {
         return TRIBUTE_ITEMS.get(creatureName);
@@ -100,6 +102,8 @@ public class RiftItems {
         );
         CANNON = registerItem(new RiftLargeWeaponItem(RiftCannon::new), "cannon", true);
         CANNONBALL = registerItem(new Item().setMaxStackSize(16), "cannonball", true);
+        SIGNAL_RECEIVER = registerItem(new Item().setMaxStackSize(1), "signal_receiver", true);
+        COMMAND_CONSOLE = registerItem(new CommandConsoleItem(), "command_console", true);
 
         for (Map.Entry<String, RiftCreatureBuilder> creatureEntry : RiftCreatureRegistry.getCreatureBuilders().entrySet()) {
             String creatureName = creatureEntry.getKey();
