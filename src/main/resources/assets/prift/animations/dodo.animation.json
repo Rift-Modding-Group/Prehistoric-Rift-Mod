@@ -123,7 +123,7 @@
 				}
 			},
 			"timeline": {
-				"0.375": "function.send_message('moveHitEffect');"
+				"0.375": "function.send_message('moveHitEffect'); function.send_message('blockBreakEffect');"
 			}
 		},
 		"animation.dodo.sleep": {

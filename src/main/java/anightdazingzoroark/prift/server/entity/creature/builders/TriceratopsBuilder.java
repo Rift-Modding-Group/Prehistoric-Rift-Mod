@@ -46,6 +46,7 @@ public class TriceratopsBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("axe", 2)
                 .addBlockBreakLevel("pickaxe", 0)
                 .addBlockBreakLevel("shovel", 0)
+                .setBlockBreakAnimations("headbutt")
                 //---moves---
                 .setMoveCategorySelector((creature, target) -> {
                     if (target == null || !target.isEntityAlive()) return new MoveCategory[0];

@@ -26,8 +26,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class FireFangBuilder extends StandardMeleeBuilder {
     public FireFangBuilder() {
-        this.setUseBlockBreak()
-                .setBasePower(50)
+        this.setBasePower(50)
                 .setElement(Element.FIRE)
                 .setOnMoveBeginEffect((creature, target) -> {
                     CreatureLookUtil.captureHeadAttackLook(creature);

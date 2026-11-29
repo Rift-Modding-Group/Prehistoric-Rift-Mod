@@ -10,8 +10,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class HeadbuttBuilder extends CreatureMoveBuilder {
     public HeadbuttBuilder() {
-        this.setUseBlockBreak()
-                .setMakesContact()
+        this.setMakesContact()
                 .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
                 .setRequireFindTargetToUse()
                 .setStaminaCost(0.02f)

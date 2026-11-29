@@ -26,8 +26,6 @@ import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayHelper;
 import anightdazingzoroark.riftlib.ray.rayShape.motion.RiftLibRayConeMotionShape;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
@@ -36,7 +34,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
 public class HydroPumpBuilder extends CreatureMoveBuilder {
     public HydroPumpBuilder() {
@@ -96,12 +93,6 @@ public class HydroPumpBuilder extends CreatureMoveBuilder {
                                             .setMovementShape(() -> new RiftLibRayConeMotionShape(0.1D, 0.35D, 0.25D, 3, 12, false, false))
                                             .setMotionSpeed(1D)
                                             .setMaxMotionDistance(16D)
-                                            //destroy dirt-like structures
-                                            .setBlockBreakCheck((rayCreator, pos) -> {
-                                                World world = rayCreator.world;
-                                                IBlockState blockState = world.getBlockState(pos);
-                                                return blockState.getMaterial() == Material.GROUND || blockState.getMaterial() == Material.SAND || blockState.getMaterial() == Material.ROCK;
-                                            })
                                             .setHitHandler((rayCreator, rayOrigin, rayHitResult) -> {
                                                 for (Entity hitEntity : rayHitResult.hitEntities()) {
                                                     if (creature.isRelatedToEntity(hitEntity)) continue;

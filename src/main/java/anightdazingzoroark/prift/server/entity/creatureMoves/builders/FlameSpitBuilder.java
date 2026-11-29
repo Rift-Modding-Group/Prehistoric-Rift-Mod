@@ -24,8 +24,7 @@ import net.minecraft.util.ResourceLocation;
 
 public class FlameSpitBuilder extends CreatureMoveBuilder {
     public FlameSpitBuilder() {
-        this.setUseBlockBreak()
-                .setStaminaCost(0.15f)
+        this.setStaminaCost(0.15f)
                 .setBasePower(40)
                 .setRequireFindTargetToUse()
                 .setElement(Element.FIRE)

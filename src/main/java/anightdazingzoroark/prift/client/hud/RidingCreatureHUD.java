@@ -388,10 +388,18 @@ public class RidingCreatureHUD {
             //---move selection by scrolling---
             this.drawControl(
                     minecraft, RiftControls.MIDDLE_MOUSE,
-                    I18n.format("hud.prift.riding.select_move"), false, leftRow++
+                    I18n.format("hud.prift.riding.select_move"), false, leftRow
             );
-
+        }
+        else {
+            int leftRow = 0;
             //---block break---
+            if (creature.getUseBlockBreak()) {
+                this.drawControl(
+                        minecraft, minecraft.gameSettings.keyBindAttack.getKeyCode(),
+                        I18n.format("hud.prift.riding.break_blocks"), false, leftRow++
+                );
+            }
             String blockBreakString;
             if (creature.getUseBlockBreak()) blockBreakString = I18n.format("hud.prift.riding.block_break_disable");
             else blockBreakString = I18n.format("hud.prift.riding.block_break_enable");

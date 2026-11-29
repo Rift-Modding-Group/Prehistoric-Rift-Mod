@@ -10,8 +10,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class ScratchBuilder extends StandardMeleeBuilder {
     public ScratchBuilder() {
-        this.setUseBlockBreak()
-                .setBasePower(50)
+        this.setBasePower(50)
                 .setOnMoveBeginEffect(ScratchLookUtil::captureScratchLook)
                 .setUseLookBasedFacing()
                 .setOnMoveHitEffect(creature -> {

@@ -25,8 +25,7 @@ public class MetalClawBuilder extends StandardMeleeBuilder {
     );
 
     public MetalClawBuilder() {
-        this.setUseBlockBreak()
-                .setElement(Element.STEEL)
+        this.setElement(Element.STEEL)
                 .setBasePower(50)
                 .setCooldown(100)
                 .setOnMoveBeginEffect((creature, target) -> {

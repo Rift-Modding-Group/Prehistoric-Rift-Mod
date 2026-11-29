@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayHelper;
 import anightdazingzoroark.riftlib.ray.rayShape.impact.RiftLibRaySphereImpactShape;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 
@@ -24,11 +23,6 @@ public class PowerRoarBuilder extends CreatureMoveBuilder {
                                 .setImpactShape(() -> new RiftLibRaySphereImpactShape().topOnly())
                                 .setMaxMotionDistance(12D)
                                 .setMotionSpeed(1.5D)
-                                .setBlockBreakCheck((rayCreator, blockPos) -> {
-                                    IBlockState blockState = rayCreator.world.getBlockState(blockPos);
-                                    float hardness = blockState.getBlockHardness(rayCreator.world, blockPos);
-                                    return hardness <= 1f && hardness >= 0f;
-                                })
                                 .setImpactCreationInterval(5)
                                 .setHitHandler((rayCreator, rayOrigin, rayHitResult) -> {
                                     if (!(rayCreator instanceof ICreature source)) return;

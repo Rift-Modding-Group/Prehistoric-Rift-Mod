@@ -36,8 +36,7 @@ public class HyperCutterBuilder extends CreatureMoveBuilder {
     );
 
     public HyperCutterBuilder() {
-        this.setUseBlockBreak()
-                .setStaminaCost(0.08f)
+        this.setStaminaCost(0.08f)
                 .setBasePower(60)
                 .setRequireFindTargetToUse()
                 .setElement(Element.NEUTRAL)

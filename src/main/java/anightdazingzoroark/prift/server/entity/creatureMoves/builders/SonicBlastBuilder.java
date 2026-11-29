@@ -27,12 +27,10 @@ import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayHelper;
 import anightdazingzoroark.riftlib.ray.rayShape.motion.RiftLibRayConeMotionShape;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.world.World;
 
 public class SonicBlastBuilder extends CreatureMoveBuilder {
     public SonicBlastBuilder() {
@@ -90,12 +88,6 @@ public class SonicBlastBuilder extends CreatureMoveBuilder {
                                             .setMovementShape(() -> new RiftLibRayConeMotionShape(0.1D, 0.35D, 0.25D, 3, 12, false, false))
                                             .setMotionSpeed(1D)
                                             .setMaxMotionDistance(16D)
-                                            .setBlockBreakCheck((rayCreator, pos) -> {
-                                                World world = rayCreator.world;
-                                                IBlockState blockState = world.getBlockState(pos);
-                                                float blockHardness = blockState.getBlockHardness(world, pos);
-                                                return blockHardness <= 1 && blockHardness > 0;
-                                            })
                                             .setHitHandler((rayCreator, rayOrigin, rayHitResult) -> {
                                                 for (Entity hitEntity : rayHitResult.hitEntities()) {
                                                     if (hitEntity instanceof EntityLivingBase) creature.attackEntityAsMob(hitEntity);

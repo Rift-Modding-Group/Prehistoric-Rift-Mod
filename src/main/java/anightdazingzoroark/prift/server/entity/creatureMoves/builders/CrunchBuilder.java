@@ -10,8 +10,7 @@ import net.minecraft.potion.PotionEffect;
 
 public class CrunchBuilder extends StandardMeleeBuilder {
     public CrunchBuilder() {
-        this.setUseBlockBreak()
-                .setBasePower(70)
+        this.setBasePower(70)
                 .setStaminaCost(0.2f)
                 .setOnMoveBeginEffect((creature, target) -> {
                     CreatureLookUtil.captureHeadAttackLook(creature);

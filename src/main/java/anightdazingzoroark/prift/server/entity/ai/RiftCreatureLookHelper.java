@@ -27,7 +27,7 @@ public class RiftCreatureLookHelper extends EntityLookHelper {
             CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
             boolean canLookWhileUsing = charge != null && charge.getCanLookWhileUsing();
             if (target != null && target.isEntityAlive() && !this.creature.isBeingRidden()
-                    && !this.creature.getIsSleeping() && !this.creature.isStaggered()
+                    && !this.creature.getIsSleeping() && !this.creature.isStaggered() && !this.creature.isBreakingBlocks()
                     && (this.creature.getCurrentMove().isEmpty() || this.creature.canRotateWhileCharging() || canLookWhileUsing)
             ) {
                 this.setLookPositionWithEntity(target, 30f, this.creature.getVerticalFaceSpeed());

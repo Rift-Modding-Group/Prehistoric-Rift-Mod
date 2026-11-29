@@ -8,6 +8,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.MinecraftServer;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMessage> {
@@ -54,6 +55,15 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
             case JUMP -> creature.getCreatureMoveHelper().getLeapHelper().jumpFromRider(player, new RiddenLeapRequest.Charged(message.value, message.active));
             case SET_SPRINTING -> creature.getSprintHelper().setSprintingFromRider(player, message.active);
             case SET_BLOCK_BREAK -> creature.setUseBlockBreak(message.active);
+            case START_BLOCK_BREAK -> {
+                if (creature.getUseBlockBreak() && creature.isEntityAlive() && creature.riderCanControl()
+                        && !creature.isBoxSitting() && !creature.isLeaping() && !creature.isMoveUseBlocked()
+                        && !creature.getBlockBreakAnimations().isEmpty()
+                        && (!creature.bodyTouchingLiquid() || creature.getNavigationBuilder() != null && creature.getNavigationBuilder().getCanSwim())
+                        && ForgeEventFactory.getMobGriefingEvent(creature.world, creature)) {
+                    creature.setBreakingBlocks(true);
+                }
+            }
             case FIRE_LARGE_WEAPON -> {}
         }
     }
@@ -67,6 +77,7 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
         JUMP,
         SET_SPRINTING,
         SET_BLOCK_BREAK,
-        FIRE_LARGE_WEAPON
+        FIRE_LARGE_WEAPON,
+        START_BLOCK_BREAK
     }
 }

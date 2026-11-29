@@ -103,7 +103,7 @@
 				}
 			},
 			"timeline": {
-				"2.25": "function.send_message('moveHitEffect');"
+				"2.25": "function.send_message('moveHitEffect'); function.send_message('blockBreakEffect');"
 			}
 		},
 		"animation.apatosaurus.root_spike": {

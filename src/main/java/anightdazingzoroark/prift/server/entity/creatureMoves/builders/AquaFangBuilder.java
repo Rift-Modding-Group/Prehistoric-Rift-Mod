@@ -8,8 +8,7 @@ import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 
 public class AquaFangBuilder extends StandardMeleeBuilder {
     public AquaFangBuilder() {
-        this.setUseBlockBreak()
-                .setBasePower(50)
+        this.setBasePower(50)
                 .setElement(Element.ELECTRIC)
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
                 .setUseLookBasedFacing()

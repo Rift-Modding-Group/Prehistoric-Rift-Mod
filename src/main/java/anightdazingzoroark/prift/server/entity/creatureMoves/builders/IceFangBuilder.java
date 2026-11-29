@@ -8,8 +8,7 @@ import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 
 public class IceFangBuilder extends StandardMeleeBuilder {
     public IceFangBuilder() {
-        this.setUseBlockBreak()
-                .setBasePower(50)
+        this.setBasePower(50)
                 .setElement(Element.ELECTRIC)
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
                 .setUseLookBasedFacing()

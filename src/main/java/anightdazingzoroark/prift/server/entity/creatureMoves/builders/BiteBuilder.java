@@ -7,8 +7,7 @@ import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 
 public class BiteBuilder extends StandardMeleeBuilder {
     public BiteBuilder() {
-        this.setUseBlockBreak()
-                .setBasePower(50)
+        this.setBasePower(50)
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
                 .setUseLookBasedFacing()
                 .setOnMoveHitEffect(creature -> creature.createOffenseHitboxesByTag("jaw", 4))

@@ -47,6 +47,7 @@ import anightdazingzoroark.prift.server.entity.creature.RiftCreatureChargeHelper
 import anightdazingzoroark.prift.server.dataSerializers.RiftDataSerializers;
 import anightdazingzoroark.prift.server.entity.ai.RiftFindTarget;
 import anightdazingzoroark.prift.server.entity.ai.RiftUnmountedUseMove;
+import anightdazingzoroark.prift.server.entity.ai.RiftBreakBlocks;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreatureMoveHelperBase;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreatureMoveHelper;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreatureLeapHelper;
@@ -181,6 +182,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<CreatureStatsStorage> CREATURE_STATS = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.CREATURE_STATS_STORAGE);
     private static final DataParameter<String> CREATURE_PHASE = EntityDataManager.createKey(RiftCreature.class, DataSerializers.STRING);
     private static final DataParameter<Boolean> LEAPING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> BREAKING_BLOCKS = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> USE_BLOCK_BREAK = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> SLEEPING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> TEMPORARY_ALLY = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
@@ -253,8 +255,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     //target pathing state
     private boolean unableToPathToTarget;
-    private int blockBreakEffectAttemptCount;
-    private int moveFinishCount;
+    private boolean blockBreakApplied;
     private long lastStartedMoveUseId = -1L;
     private final Map<BlockPos, BlockBreakPlanEntry> activeBlockBreakPlan = new HashMap<>();
 
@@ -379,6 +380,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(CREATURE_PHASE, "");
         this.dataManager.register(LEAPING, false);
         this.dataManager.register(USE_BLOCK_BREAK, false);
+        this.dataManager.register(BREAKING_BLOCKS, false);
         this.dataManager.register(SLEEPING, false);
         this.dataManager.register(TEMPORARY_ALLY, false);
         this.dataManager.register(TAMING_PROGRESS, 0f);
@@ -518,6 +520,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             });
         }
+        if (this.getNavigationBuilder() != null) this.tasks.addTask(0, new RiftBreakBlocks(this));
         this.tasks.addTask(1, new RiftUnmountedUseMove(this));
         if (this.getNavigationBuilder() != null && !this.getNavigationBuilder().getCanSwim()) {
             this.tasks.addTask(2, new RiftGoToLandFromWater(this));
@@ -654,6 +657,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
             this.sprintHelper.updateSprint(RiftCreatureSprintHelper.UpdatePhase.TICK);
 
+            if (this.isBreakingBlocks() && (!this.isEntityAlive() || this.getIsSleeping() || this.isStaggered()
+                    || this.isBoxSitting() || this.isMoveUseBlocked() || this.isLeaping()
+                    || !this.getCurrentMove().isEmpty() || this.getBlockBreakAnimations().isEmpty())) {
+                this.setBreakingBlocks(false);
+            }
+
             //sleep and tiredness from tranq bombs
             if (!this.getIsSleeping() && this.tiredness >= 100) {
                 this.sleepCause = RiftCreatureEnums.SleepCause.TRANQ_BOMB;
@@ -765,7 +774,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             }
             boolean currentMoveDrainsStamina = currentMoveBuilder != null
-                    && (!this.getUseBlockBreak() || this.isBeingRidden())
                     && currentMoveBuilder.getStaminaDrainPerSecond() > 0f
                     && creatureMoveStorage.currentMoveMatches(this.getCurrentMove(), ChargeupPhase.RELEASING);
             if (currentMoveDrainsStamina) {
@@ -1895,11 +1903,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     public void setPhase(String value) {
         if (value == null) return;
+        if (!value.equals(this.getPhase())) this.setBreakingBlocks(false);
         this.getCreatureMoves().setCreaturePhase(value);
         this.dataManager.set(CREATURE_PHASE, value);
     }
 
     //-----block break management-----
+    @Override
     public boolean getUseBlockBreak() {
         return this.dataManager.get(USE_BLOCK_BREAK);
     }
@@ -1907,8 +1917,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public void setUseBlockBreak(boolean value) {
         this.dataManager.set(USE_BLOCK_BREAK, value);
 
-        //clear block break plans when set false
-        if (!value) this.activeBlockBreakPlan.clear();
+        if (!value) this.setBreakingBlocks(false);
     }
 
     /**
@@ -1922,6 +1931,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         //negative harvest level assumes anything can break it
         //so make sure that it got low hardness when breakin
         float hardness = blockState.getBlockHardness(this.world, blockPos);
+        if (hardness < 0f) return false;
         int harvestLevel = block.getHarvestLevel(blockState);
         if (harvestLevel < 0 && hardness >= 0f && hardness <= 1f) return true;
 
@@ -1943,134 +1953,70 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @NotNull
+    public List<String> getBlockBreakAnimations() {
+        AbstractCreatureBuilder<?> configuration = this.creatureType;
+        if (!this.getPhase().isEmpty()) configuration = this.creatureType.getPhaseBuilderMaps().get(this.getPhase());
+        return configuration == null ? List.of() : configuration.getBlockBreakAnimations();
+    }
+
+    public boolean isBreakingBlocks() {
+        return this.dataManager.get(BREAKING_BLOCKS);
+    }
+
+    public void setBreakingBlocks(boolean value) {
+        if (value == this.isBreakingBlocks()) return;
+        this.dataManager.set(BREAKING_BLOCKS, value);
+        if (this.world.isRemote) return;
+
+        this.activeBlockBreakPlan.clear();
+        if (value) {
+            this.animData.setVariable("head_attack_pitch", CreatureLookUtil.HEAD_PITCH_MAX);
+            this.animData.setVariable("head_attack_yaw", 0D);
+            this.animData.setVariable("head_attack_swing", 1D);
+            this.animData.setVariable("head_attack_upward", 0D);
+            List<String> animations = this.getBlockBreakAnimations();
+            this.animData.setVariable("chosenBlockBreak", animations.size() > 1 ? this.rand.nextInt(animations.size()) : 0);
+            this.blockBreakApplied = false;
+            if (!this.isBeingRidden()) {
+                this.activeBlockBreakPlan.putAll(this.getCreaturePathNavigate().copyPlannedBlockBreaks());
+            }
+            this.sprintHelper.endSprint();
+            this.getNavigator().clearPath();
+            this.getCreatureMoveHelper().stopMovement();
+        }
+    }
+
+    @NotNull
     private Set<BlockPos> getBreakableBlocksInFront() {
         Set<BlockPos> blocks = new HashSet<>();
-        boolean riderMoveBreaking = this.getCreatureMoves().canCurrentMoveBreakBlocksFromRider(this);
+        List<AnimatedBoundingBox> frontZones = this.animData.getAnimatedBoundingBoxesByTag().get("frontZone");
+        if (frontZones == null) return blocks;
 
-        //---aiming!!!---
-        if (riderMoveBreaking && this.isRiddenAiming() && this.getCurrentMove().equals(this.riddenAimingMoveName)) {
-            RiddenAimTarget aimTarget = this.riddenAimTarget;
-            if (aimTarget == null || aimTarget.blockPosition() == null || aimTarget.blockFace() == null) return blocks;
+        for (AnimatedBoundingBox frontZone : frontZones) {
+            AxisAlignedBB frontBounds = this.animData.getWorldSpaceAABB(frontZone.getName());
+            if (frontBounds == null) continue;
 
-            int holeWidth = (int) Math.ceil(this.width);
-            int holeHeight = (int) Math.ceil(this.height);
-            EnumFacing.Axis hitAxis = aimTarget.blockFace().getAxis();
+            BlockPos minimum = new BlockPos(frontBounds.minX, frontBounds.minY, frontBounds.minZ);
+            BlockPos maximum = new BlockPos(Math.ceil(frontBounds.maxX) - 1D,
+                    Math.ceil(frontBounds.maxY) - 1D, Math.ceil(frontBounds.maxZ) - 1D);
+            for (BlockPos blockPos : BlockPos.getAllInBoxMutable(minimum, maximum)) {
+                BlockPos immutablePos = blockPos.toImmutable();
+                IBlockState blockState = this.world.getBlockState(immutablePos);
+                AxisAlignedBB collisionBounds = blockState.getCollisionBoundingBox(this.world, immutablePos);
+                if (collisionBounds == null) continue;
 
-            //if crosshair hits bottom or top of block, break 1 block deep and use creature width for holesize
-            if (hitAxis == EnumFacing.Axis.Y) {
-                int minimumX = this.getCenteredHoleMinimum(aimTarget.position().x, holeWidth);
-                int minimumZ = this.getCenteredHoleMinimum(aimTarget.position().z, holeWidth);
-                for (int xOffset = 0; xOffset < holeWidth; xOffset++) {
-                    for (int zOffset = 0; zOffset < holeWidth; zOffset++) {
-                        this.addRiddenAimBreakableBlock(
-                                blocks,
-                                new BlockPos(
-                                        minimumX + xOffset,
-                                        aimTarget.blockPosition().getY(),
-                                        minimumZ + zOffset
-                                )
-                        );
-                    }
+                AxisAlignedBB worldCollisionBounds = collisionBounds.offset(immutablePos);
+                BlockBreakPlanEntry planEntry = this.getBlockBreakPlan(immutablePos);
+                if (!this.isBeingRidden() && (planEntry == null
+                        || this.getCreaturePathNavigate().isStandardJumpable(planEntry, worldCollisionBounds))) continue;
+                if (worldCollisionBounds.intersects(frontBounds)
+                        && !this.getCreaturePathNavigate().isBlockBreakTemporarilyDenied(immutablePos)
+                        && this.canBreakBlock(immutablePos)) {
+                    blocks.add(immutablePos);
                 }
-                return blocks;
-            }
-            //otherwise, make hole based on height and width of user, block
-            //hit by crosshair is the bottom and the center
-            else {
-                int minimumHorizontal;
-                if (hitAxis == EnumFacing.Axis.X) {
-                    minimumHorizontal = this.getCenteredHoleMinimum(aimTarget.position().z, holeWidth);
-                }
-                else {
-                    minimumHorizontal = this.getCenteredHoleMinimum(aimTarget.position().x, holeWidth);
-                }
-                int minimumY = MathHelper.floor(aimTarget.position().y);
-                for (int horizontalOffset = 0; horizontalOffset < holeWidth; horizontalOffset++) {
-                    for (int verticalOffset = 0; verticalOffset < holeHeight; verticalOffset++) {
-                        BlockPos blockPosition;
-                        if (hitAxis == EnumFacing.Axis.X) {
-                            blockPosition = new BlockPos(
-                                    aimTarget.blockPosition().getX(),
-                                    minimumY + verticalOffset,
-                                    minimumHorizontal + horizontalOffset
-                            );
-                        }
-                        else {
-                            blockPosition = new BlockPos(
-                                    minimumHorizontal + horizontalOffset,
-                                    minimumY + verticalOffset,
-                                    aimTarget.blockPosition().getZ()
-                            );
-                        }
-                        this.addRiddenAimBreakableBlock(blocks, blockPosition);
-                    }
-                }
-                return blocks;
             }
         }
-        //---not aiming, use front zone hitboxes---
-        else {
-            List<AnimatedBoundingBox> frontZones = this.animData.getAnimatedBoundingBoxesByTag().get("frontZone");
-            if (frontZones == null) return blocks;
-
-            for (AnimatedBoundingBox frontZone : frontZones) {
-                AxisAlignedBB frontBounds = this.animData.getWorldSpaceAABB(frontZone.getName());
-                if (frontBounds == null) continue;
-
-                BlockPos minimum = new BlockPos(Math.floor(frontBounds.minX), Math.floor(frontBounds.minY), Math.floor(frontBounds.minZ));
-                BlockPos maximum = new BlockPos(
-                        Math.ceil(frontBounds.maxX) - 1D,
-                        Math.ceil(frontBounds.maxY) - 1D,
-                        Math.ceil(frontBounds.maxZ) - 1D
-                );
-                for (BlockPos blockPos : BlockPos.getAllInBoxMutable(minimum, maximum)) {
-                    BlockPos immutablePos = blockPos.toImmutable();
-                    IBlockState blockState = this.world.getBlockState(immutablePos);
-                    AxisAlignedBB collisionBounds = blockState.getCollisionBoundingBox(this.world, immutablePos);
-                    if (collisionBounds == null) continue;
-
-                    AxisAlignedBB worldCollisionBounds = collisionBounds.offset(immutablePos);
-                    BlockBreakPlanEntry planEntry = this.getBlockBreakPlan(immutablePos);
-                    boolean riderSprintBreaking = this.isBeingRidden() && this.isSprinting();
-                    if (planEntry == null && !riderSprintBreaking && !riderMoveBreaking) continue;
-
-                    boolean ordinaryJumpable = planEntry != null
-                            && this.getCreaturePathNavigate().isStandardJumpable(planEntry, worldCollisionBounds);
-                    if ((riderSprintBreaking || riderMoveBreaking || !ordinaryJumpable)
-                            && worldCollisionBounds.intersects(frontBounds)
-                            && this.canBreakBlock(immutablePos)) {
-                        blocks.add(immutablePos);
-                    }
-                }
-            }
-            return blocks;
-        }
-    }
-
-    private int getCenteredHoleMinimum(double center, int size) {
-        return (int) Math.round(center - size * 0.5D);
-    }
-
-    private void addRiddenAimBreakableBlock(@NotNull Set<BlockPos> blocks, @NotNull BlockPos blockPosition) {
-        if (this.canBreakBlock(blockPosition)) blocks.add(blockPosition);
-    }
-
-    //---block break methods for ai use---
-    public int getBlockBreakEffectAttemptCount() {
-        return this.blockBreakEffectAttemptCount;
-    }
-
-    public void recordBlockBreakEffectAttempt() {
-        this.blockBreakEffectAttemptCount++;
-    }
-
-    public int getMoveFinishCount() {
-        return this.moveFinishCount;
-    }
-
-    public void snapshotBlockBreakPlan() {
-        this.activeBlockBreakPlan.clear();
-        this.activeBlockBreakPlan.putAll(this.getCreaturePathNavigate().copyPlannedBlockBreaks());
+        return blocks;
     }
 
     @Nullable
@@ -2082,13 +2028,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return !this.getBreakableBlocksInFront().isEmpty();
     }
 
-    public boolean hasBlockBreakZone() {
-        List<AnimatedBoundingBox> frontZones = this.animData.getAnimatedBoundingBoxesByTag().get("frontZone");
-        return frontZones != null && !frontZones.isEmpty();
-    }
-
     /**
-     * breaks blocks in collision boxes with "frontZone" tag, meant for use while pathing
+     * Clears blocks in the animated front zones while respecting the planned route.
      */
     public void breakBlocksInFrontInPathing() {
         if (this.world.isRemote) return;
@@ -2127,7 +2068,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public void setCurrentMove(@NotNull String name) {
-        if ((this.isLeaping() || this.isMoveUseBlocked()) && !name.isEmpty()) return;
+        if ((this.isLeaping() || this.isMoveUseBlocked() || this.isBreakingBlocks()) && !name.isEmpty()) return;
         CreatureMoveStorage creatureMoveStorage = this.getCreatureMoves();
         if (!this.world.isRemote && !name.isEmpty()) {
             CreatureMoveBuilder moveBuilder = creatureMoveStorage.getUsableMoveBuilder(name);
@@ -2529,6 +2470,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     private void setStaggered(boolean value) {
         this.dataManager.set(STAGGERED, value);
+        if (value) this.setBreakingBlocks(false);
     }
 
     //-----navigation management-----
@@ -2628,7 +2570,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void move(MoverType type, double x, double y, double z) {
-        if (this.isBoxSitting()) {
+        if (this.isBoxSitting() || this.isBreakingBlocks()) {
             x = 0D;
             z = 0D;
             this.motionX = 0D;
@@ -2652,7 +2594,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void travel(float strafe, float vertical, float forward) {
         this.getCreatureMoveHelper().getClimbHelper().updateClimbing(0f, 0f);
-        if (this.isBoxSitting()) {
+        if (this.isBoxSitting() || this.isBreakingBlocks()) {
             this.getNavigator().clearPath();
             this.getCreatureMoveHelper().stopMovement();
             this.motionX = 0D;
@@ -2736,7 +2678,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     public boolean riderCanControl() {
         return this.getControllingPassenger() != null && this.isSaddled() && !this.getIsSleeping() && !this.isStaggered()
-                && this.getCreatureMoves().getCurrentMove().isEmpty();
+                && !this.isBreakingBlocks() && this.getCreatureMoves().getCurrentMove().isEmpty();
     }
 
     @Nullable
@@ -3392,7 +3334,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (move != null && move.getUseLookBasedFacing() && !this.canRotateWhileCharging()) return false;
         if (charge != null && charge.getCanRotateWhileCharging() && !this.canRotateWhileCharging()) return false;
         return !this.getCreatureMoveHelper().getLeapHelper().isRiddenLeap()
-                && !this.isSprinting() && !this.isStaggered();
+                && !this.isSprinting() && !this.isStaggered() && !this.isBreakingBlocks();
     }
 
     @Override
@@ -3512,7 +3454,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "movement", "default",
                 new AnimationControllerState<AnimationDataEntityLiving>("default")
                         .addStateTransition("moving", animData -> {
-                            return !this.getIsSleeping() && this.getCurrentMove().isEmpty() && !this.isLeaping() && animData.isMoving();
+                            return !this.getIsSleeping() && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks() && !this.isLeaping() && animData.isMoving();
                         })
                         .addStateTransition("falling", data -> {
                             return !this.getIsSleeping() && this.creatureType.getFallSlowly() && !this.onGround;
@@ -3520,7 +3462,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 new AnimationControllerState<AnimationDataEntityLiving>("moving", 0.1)
                         .addAnimation("animation."+this.creatureType.getName()+".walk")
                         .addStateTransition("default", animData -> {
-                            return this.getIsSleeping() || !this.getCurrentMove().isEmpty() || this.isLeaping() || !animData.isMoving();
+                            return this.getIsSleeping() || !this.getCurrentMove().isEmpty() || this.isBreakingBlocks() || this.isLeaping() || !animData.isMoving();
                         })
                         .addStateTransition("falling", data -> {
                             return !this.getIsSleeping() && this.creatureType.getFallSlowly() && !this.onGround;
@@ -3532,11 +3474,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "sprintPosing", "default",
                 new AnimationControllerState<AnimationDataEntityLiving>("default", 0.2)
                         .addStateTransition("sprint", animData -> !this.getIsSleeping() && this.getCurrentMove().isEmpty()
-                                && !this.isLeaping() && this.isSprinting()),
+                                && !this.isBreakingBlocks() && !this.isLeaping() && this.isSprinting()),
                 new AnimationControllerState<AnimationDataEntityLiving>("sprint", 0.2)
                         .addAnimation("animation."+this.creatureType.getName()+".sprint_pose")
                         .addStateTransition("default", animData -> this.getIsSleeping() || !this.getCurrentMove().isEmpty()
-                                || this.isLeaping() || !this.isSprinting())
+                                || this.isBreakingBlocks() || this.isLeaping() || !this.isSprinting())
         ));
         animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "sleeping", "default",
                 new AnimationControllerState<AnimationDataEntityLiving>("default", 0.2)
@@ -3597,18 +3539,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             //for attacking entity
             Entity aimedEntity = this.riddenAimTarget.getEntity(this.world);
             if (aimedEntity != null) this.attackEntityWithMove(aimedEntity);
-            //for block breaking
-            else if (this.getUseBlockBreak() && this.riddenAimTarget.blockPosition() != null) {
-                CreatureMoveStorage creatureMoveStorage = this.getCreatureMoves();
-                if (creatureMoveStorage.canRunCurrentMoveHitEffect()) {
-                    creatureMoveStorage.runCurrentMoveHitEffect(this);
-                }
-            }
         }, Side.SERVER));
-        animationData.addAnimationMessageEffect("moveBlockBreakEffect", new AnimatableRunValue(() -> {
-            CreatureMoveStorage creatureMoveStorage = this.getCreatureMoves();
-            if (this.getUseBlockBreak() && creatureMoveStorage.canRunCurrentMoveHitEffect()) {
-                creatureMoveStorage.runCurrentMoveHitEffect(this);
+        animationData.addAnimationMessageEffect("blockBreakEffect", new AnimatableRunValue(() -> {
+            if (this.isBreakingBlocks() && !this.blockBreakApplied) {
+                this.breakBlocksInFrontInPathing();
+                this.blockBreakApplied = true;
             }
         }, Side.SERVER));
         animationData.addAnimationMessageEffect("moveChargeupPrewindupFinished", new AnimatableRunValue(() -> {
@@ -3647,9 +3582,34 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         moveBuilderMap = configuration.getMoveDefinitions().values().stream()
                 .map(move -> new ImmutablePair<>(move.name(), move.moveBuilder())).toList();
 
+        List<String> blockBreakAnimations = configuration.getBlockBreakAnimations();
+        if (!blockBreakAnimations.isEmpty()) {
+            String blockBreakController = "blockBreak" + phase;
+            AnimationControllerState<AnimationDataEntityLiving> blockBreakState = new AnimationControllerState<AnimationDataEntityLiving>("breaking", 0.15D)
+                    .addStateTransition("default", animData -> !this.isBreakingBlocks() || !this.getPhase().equals(phase)
+                            || animData.allAnimationsFinished(blockBreakController))
+                    .addExitEffect(animData -> {
+                        if (this.world.isRemote || !this.isBreakingBlocks() || !this.getPhase().equals(phase)) return;
+                        if (!this.blockBreakApplied && animData.allAnimationsFinished(blockBreakController)) {
+                            this.breakBlocksInFrontInPathing();
+                        }
+                        this.setBreakingBlocks(false);
+                    });
+            for (int index = 0; index < blockBreakAnimations.size(); index++) {
+                int animationIndex = index;
+                blockBreakState.addAnimation("animation." + this.creatureType.getName() + "." + blockBreakAnimations.get(index),
+                        animData -> blockBreakAnimations.size() == 1 || animData.getVariable("chosenBlockBreak") == animationIndex);
+            }
+            animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, blockBreakController, "default",
+                    new AnimationControllerState<AnimationDataEntityLiving>("default")
+                            .addStateTransition("breaking", animData -> this.isBreakingBlocks() && this.getPhase().equals(phase)),
+                    blockBreakState
+            ));
+        }
+
         //add the initial state
         AnimationControllerState<AnimationDataEntityLiving> initialState = new AnimationControllerState<AnimationDataEntityLiving>("default")
-                .addAnimation("animation." + this.creatureType.getName() + ".look", animData -> this.getPhase().equals(phase));
+                .addAnimation("animation." + this.creatureType.getName() + ".look", animData -> this.getPhase().equals(phase) && !this.isBreakingBlocks());
         creatureMovesStates.add(initialState);
 
         //define anim controller name
@@ -3766,7 +3726,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (this.world.isRemote || !moveName.equals(this.getCurrentMove())) return;
 
         CreatureMoveStorage creatureMoveStorage = this.getCreatureMoves();
-        this.moveFinishCount++;
         if (!creatureMoveStorage.hasCurrentMoveEndEffectFired()) {
             CreatureMoveBuilder creatureMoveBuilder = creatureMoveStorage.getUsableMoveBuilder(moveName);
             if (creatureMoveBuilder != null && creatureMoveBuilder.getOnMoveEndEffect() != null) {

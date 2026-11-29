@@ -85,6 +85,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private CreatureMoveSelectorBuilder moveSelector = new CreatureMoveSelectorBuilder();
     @Nullable
     private Map<String, Integer> blockBreakLevelMap;
+    @NotNull
+    private List<String> blockBreakAnimations = List.of();
     private List<String> defaultTargetWhitelist;
     private List<String> defaultTargetBlacklist;
     private List<Object> defaultFoodItemWhitelist;
@@ -766,6 +768,26 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     @NotNull
     public BiFunction<ICreature, EntityLivingBase, MoveCategory[]> getMoveCategorySelector() {
         return this.moveCategorySelector;
+    }
+
+    /**
+     * Set the animation suffixes used to clear blocks independently of moves. One is chosen per use.
+     * The blockBreakEffect animation message marks the impact; otherwise blocks break at the end.
+     */
+    @NotNull
+    public T setBlockBreakAnimations(@NotNull String... animations) {
+        this.checkIfLocked();
+        if (animations.length == 0 || java.util.Arrays.stream(animations).anyMatch(String::isBlank)) {
+            throw new IllegalArgumentException("Block breaking requires at least one nonblank animation!");
+        }
+
+        this.blockBreakAnimations = List.of(animations);
+        return this.getThis();
+    }
+
+    @NotNull
+    public List<String> getBlockBreakAnimations() {
+        return this.blockBreakAnimations;
     }
 
     public T addBlockBreakLevel(@NotNull String tool, int level) {

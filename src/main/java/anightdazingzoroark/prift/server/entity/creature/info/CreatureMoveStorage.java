@@ -50,8 +50,6 @@ public class CreatureMoveStorage {
     //dynamically updated priority list for usable moves
     private final PriorityList<CreatureMoveSelectorBuilder.MoveRule> prioritizedUsableMoves = new PriorityList<>();
     @Nullable
-    private CreatureMoveSelectorBuilder.MoveRule blockBreakMoveRule;
-    @Nullable
     private CreatureMoveSelectorBuilder.MoveRule repeatedAiMoveRule;
     private int remainingAiMoveUses;
     //the phase of the creature that has this
@@ -108,7 +106,6 @@ public class CreatureMoveStorage {
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(this.creaturePhase);
         if (configuration == null) return;
         List<MoveCategory> categories = Arrays.asList(configuration.getMoveCategorySelector().apply(creature, target));
-        CreatureMoveSelectorBuilder.MoveRule pathClearingRule = this.getBlockBreakMoveRule(creature, target);
         Set<String> selectedMoves = new HashSet<>();
         boolean hasTarget = target != null && target.isEntityAlive();
         for (CreatureMoveSelectorBuilder.MoveRule moveRule : this.getUsableMoveRules()) {
@@ -118,9 +115,8 @@ public class CreatureMoveStorage {
                     : null;
             boolean statusMove = moveRule.moveResult() == CreatureMoveResult.USE_MOVE
                     && moveRuleBuilder.getMoveCategory() == MoveCategory.STATUS;
-            boolean clearsPath = moveRule.equals(pathClearingRule);
             boolean eligible = moveRuleBuilder.getPriorityPredicate().apply(creature, target)
-                    && (statusMove || clearsPath || categories.contains(moveRuleBuilder.getMoveCategory()));
+                    && (statusMove || categories.contains(moveRuleBuilder.getMoveCategory()));
             boolean canPathIntoDetectionRange = moveBuilder != null
                     && moveBuilder.getRequireFindTargetToUse()
                     && (moveBuilder.getMakesContact() || moveRuleBuilder.getDetectionRules().stream()
@@ -131,14 +127,10 @@ public class CreatureMoveStorage {
             if (eligible && moveBuilder != null && !moveBuilder.getCanUse().apply(creature)) eligible = false;
             if ((moveBuilder == null || moveBuilder.getRequireFindTargetToUse()) && !hasTarget) eligible = false;
             //Approach actions retain their move until its detection range can be reached.
-            //Path clearing targets the planned obstruction rather than the attack target.
-            if (eligible && !clearsPath && !canPathIntoDetectionRange && !moveRuleBuilder.getDetectionRules().isEmpty()
+            if (eligible && !canPathIntoDetectionRange && !moveRuleBuilder.getDetectionRules().isEmpty()
                     && (!hasTarget || !CreatureMoveHelper.targetMatchesAnyDetectionRule(moveRuleBuilder, creature, target))) {
                 eligible = false;
             }
-
-            //STATUS moves may interrupt an approach; other attacks wait for the corridor to open.
-            if (pathClearingRule != null && !clearsPath && !statusMove) eligible = false;
 
             //Let ordinary pathing take a survivable route down instead of repeatedly leaping.
             if (eligible && moveRule.moveResult() == CreatureMoveResult.LEAP
@@ -148,8 +140,7 @@ public class CreatureMoveStorage {
 
             if (this.moveCurrentCooldown(moveRuleBuilder.getMoveName()) > 0) eligible = false;
             float requiredStaminaFraction = MoveResult.valueOf(moveRule.moveResult().name()).staminaConsumption(moveBuilder);
-            //Clearing planned obstructions remains navigation work and does not consume stamina.
-            if (!clearsPath && requiredStaminaFraction > 0f && creature.getStamina() <= 0f) eligible = false;
+            if (requiredStaminaFraction > 0f && creature.getStamina() <= 0f) eligible = false;
 
             this.prioritizedUsableMoves.remove(moveRule);
             if (!eligible) continue;
@@ -161,48 +152,9 @@ public class CreatureMoveStorage {
             }
             int selectionTier;
             if (statusMove) selectionTier = 0;
-            else if (clearsPath) selectionTier = 1;
-            else selectionTier = 2;
+            else selectionTier = 1;
             this.prioritizedUsableMoves.add(selectionTier, moveRule);
         }
-    }
-
-    @Nullable
-    private CreatureMoveSelectorBuilder.MoveRule getBlockBreakMoveRule(
-            @NotNull RiftCreature creature,
-            @Nullable EntityLivingBase target
-    ) {
-        if (target == null || !target.isEntityAlive() || !creature.hasBlockBreakZone()) {
-            this.blockBreakMoveRule = null;
-            return null;
-        }
-
-        List<CreatureMoveSelectorBuilder.MoveRule> candidates = new ArrayList<>();
-        Set<String> moves = new HashSet<>();
-        for (CreatureMoveSelectorBuilder.MoveRule moveRule : this.getUsableMoveRules()) {
-            if (moveRule.moveResult() != CreatureMoveResult.USE_MOVE) continue;
-            MoveRuleBuilder ruleBuilder = moveRule.moveRuleBuilder();
-            if (ruleBuilder.getDontPathToTarget()
-                    || this.moveCurrentCooldown(ruleBuilder.getMoveName()) > 0
-                    || !ruleBuilder.getPriorityPredicate().apply(creature, target)) continue;
-
-            CreatureMoveBuilder moveBuilder = this.getUsableMoveBuilder(this.creaturePhase, ruleBuilder.getMoveName());
-            if (moveBuilder == null || !moveBuilder.getUseBlockBreak()
-                    || !moveBuilder.getCanUse().apply(creature)
-                    || !moveBuilder.getRequireFindTargetToUse()
-                    || moveBuilder.getMoveType() == CreatureMoveBuilder.MoveType.STATUS
-                    || !moveBuilder.getMakesContact()) continue;
-            if (moves.add(ruleBuilder.getMoveName())) candidates.add(moveRule);
-        }
-
-        if (candidates.isEmpty() || !creature.getCreaturePathNavigate().shouldUseBlockBreakPath(target)) {
-            this.blockBreakMoveRule = null;
-            return null;
-        }
-        if (!candidates.contains(this.blockBreakMoveRule)) {
-            this.blockBreakMoveRule = candidates.get(creature.getRNG().nextInt(candidates.size()));
-        }
-        return this.blockBreakMoveRule;
     }
 
     @Nullable
@@ -217,7 +169,7 @@ public class CreatureMoveStorage {
 
     /**
      * Record a paid AI move start, after pathing and stamina checks have succeeded.
-     * Approaches and block-clearing uses do not advance an offensive repeat sequence.
+     * Approaches do not advance an offensive repeat sequence.
      */
     public void recordAiMoveUse(@NotNull MoveRuleBuilder rule) {
         if (this.repeatedAiMoveRule != null && this.remainingAiMoveUses > 0
@@ -627,15 +579,6 @@ public class CreatureMoveStorage {
         return this.currentMoveChargeupPhase == ChargeupPhase.WINDUP;
     }
 
-    public boolean canCurrentMoveBreakBlocksFromRider(@NotNull RiftCreature creature) {
-        CreatureMoveBuilder currentMoveBuilder = this.getMoveBuilderCurrentMove();
-        return creature.isBeingRidden()
-                && creature.getUseBlockBreak()
-                && currentMoveBuilder != null
-                && currentMoveBuilder.getMoveType() != CreatureMoveBuilder.MoveType.STATUS
-                && currentMoveBuilder.getMakesContact();
-    }
-
     public void runCurrentMoveHitEffect(@NotNull RiftCreature creature) {
         CreatureMoveBuilder currentMoveBuilder = this.getMoveBuilderCurrentMove();
         if (currentMoveBuilder == null) return;
@@ -646,16 +589,7 @@ public class CreatureMoveStorage {
         if (this.currentMoveHitEffectFired) return;
 
         this.currentMoveHitEffectFired = true;
-        if (this.canCurrentMoveBreakBlocksFromRider(creature)) {
-            if (currentMoveBuilder.getOnMoveHitEffect() != null) currentMoveBuilder.getOnMoveHitEffect().accept(creature);
-            creature.recordBlockBreakEffectAttempt();
-            creature.breakBlocksInFrontInPathing();
-        }
-        else if (creature.getUseBlockBreak()) {
-            creature.recordBlockBreakEffectAttempt();
-            creature.breakBlocksInFrontInPathing();
-        }
-        else if (currentMoveBuilder.getOnMoveHitEffect() != null) currentMoveBuilder.getOnMoveHitEffect().accept(creature);
+        if (currentMoveBuilder.getOnMoveHitEffect() != null) currentMoveBuilder.getOnMoveHitEffect().accept(creature);
     }
 
     public void resetCurrentMove(@NotNull RiftCreature creature) {

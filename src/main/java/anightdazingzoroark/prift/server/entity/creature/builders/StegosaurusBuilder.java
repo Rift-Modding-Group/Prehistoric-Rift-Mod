@@ -45,6 +45,7 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                         }
                 )
                 .addBlockBreakLevel("axe", 2)
+                .setBlockBreakAnimations("tail_slam")
                 //---moves---
                 .setMoveCategorySelector((creature, target) -> {
                     if (target == null || !target.isEntityAlive()) return new MoveCategory[0];

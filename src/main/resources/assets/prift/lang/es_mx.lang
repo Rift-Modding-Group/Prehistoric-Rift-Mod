@@ -108,7 +108,7 @@ key.prift.switch_party_mem_up=Criatura anterior del equipo
 key.prift.switch_party_mem_down=Criatura siguiente del equipo
 key.prift.quick_summon_dismiss=Invocar/Retirar la criatura seleccionada
 key.prift.toggle_riding_move_hotbar=Cambiar entre las barras de objetos y movimientos
-key.prift.toggle_riding_block_break=Alternar destrucción de bloques con ataques cuerpo a cuerpo
+key.prift.toggle_riding_block_break=Alternar destrucción de bloques al montar
 key.prift.open_party_menu=Abrir menú de equipo
 
 hud.prift.riding.show_move_hotbar=Mostrar hotbar de movimientos
@@ -124,6 +124,7 @@ hud.prift.riding.aim_leap=Mantener para apuntar el salto
 hud.prift.riding.leap_to_target=Brincar al punto señalado
 hud.prift.riding.release_aim=Suelta para dejar de apuntar
 hud.prift.riding.block_break_enable=Activar destrucción de bloques
+hud.prift.riding.break_blocks=Destruir bloques
 hud.prift.riding.block_break_disable=Desactivar destrucción de bloques
 
 party.warning.party_full=¡Tu equipo está lleno! Esta criatura permanecerá fuera del equipo.

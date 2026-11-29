@@ -45,6 +45,7 @@ public class ApatosaurusBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("pickaxe", 2)
                 .addBlockBreakLevel("shovel", 2)
                 .addBlockBreakLevel("axe", 2)
+                .setBlockBreakAnimations("stomp")
                 //---moves---
                 .setMoveCategorySelector((creature, target) -> {
                     if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];

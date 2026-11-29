@@ -108,7 +108,7 @@ key.prift.switch_party_mem_up=Previous party member
 key.prift.switch_party_mem_down=Next party member
 key.prift.quick_summon_dismiss=Summon/Dismiss selected party member
 key.prift.toggle_riding_move_hotbar=Switch between item and creature move hotbars
-key.prift.toggle_riding_block_break=Toggle ridden melee block breaking
+key.prift.toggle_riding_block_break=Toggle ridden block breaking
 key.prift.open_party_menu=Open Party Menu
 
 hud.prift.riding.show_move_hotbar=Show move hotbar
@@ -124,6 +124,7 @@ hud.prift.riding.aim_leap=Hold to aim leap
 hud.prift.riding.leap_to_target=Leap to aimed spot
 hud.prift.riding.release_aim=Release to stop aiming
 hud.prift.riding.block_break_enable=Enable block break
+hud.prift.riding.break_blocks=Break blocks
 hud.prift.riding.block_break_disable=Disable block break
 
 party.warning.party_full=Your party is full! This creature will remain outside your party.

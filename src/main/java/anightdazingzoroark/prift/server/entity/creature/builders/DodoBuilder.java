@@ -32,6 +32,7 @@ public class DodoBuilder extends RiftCreatureBuilder {
                 .setCanBeKnockedBack()
                 .setIsHerder(8)
                 .setPanicOnHit()
+                .setBlockBreakAnimations("peck")
                 //---moves---
                 .setMoveCategorySelector((creature, target) -> {
                     if (target == null || !target.isEntityAlive()) return new MoveCategory[0];

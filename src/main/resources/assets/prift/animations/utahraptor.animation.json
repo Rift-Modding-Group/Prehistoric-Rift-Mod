@@ -354,7 +354,7 @@
 				}
 			},
 			"timeline": {
-				"0.25": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('moveBlockBreakEffect');"
+				"0.25": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('blockBreakEffect');"
 			}
 		},
 		"animation.utahraptor.scratch_2": {
@@ -387,7 +387,7 @@
 				}
 			},
 			"timeline": {
-				"0.25": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('moveBlockBreakEffect');"
+				"0.25": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('blockBreakEffect');"
 			}
 		},
 		"animation.utahraptor.look": {

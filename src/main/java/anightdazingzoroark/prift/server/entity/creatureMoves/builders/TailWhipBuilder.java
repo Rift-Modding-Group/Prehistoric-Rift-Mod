@@ -11,8 +11,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class TailWhipBuilder extends CreatureMoveBuilder {
     public TailWhipBuilder() {
-        this.setUseBlockBreak()
-                .setMakesContact()
+        this.setMakesContact()
                 .setMoveType(MoveType.PHYSICAL)
                 .setBasePower(20)
                 .setRequireFindTargetToUse()

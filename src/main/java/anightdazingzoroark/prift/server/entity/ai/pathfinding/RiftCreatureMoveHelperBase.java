@@ -95,7 +95,7 @@ public abstract class RiftCreatureMoveHelperBase extends EntityMoveHelper {
             this.stopMovement();
             return;
         }
-        if (this.creatureAction != CreatureAction.LEAP && !this.creature.getCurrentMove().isEmpty()) {
+        if (this.creatureAction != CreatureAction.LEAP && (!this.creature.getCurrentMove().isEmpty() || this.creature.isBreakingBlocks())) {
             this.creatureAction = CreatureAction.WAIT;
         }
 

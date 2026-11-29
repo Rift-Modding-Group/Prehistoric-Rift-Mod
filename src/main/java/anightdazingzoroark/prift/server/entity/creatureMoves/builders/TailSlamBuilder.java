@@ -9,8 +9,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class TailSlamBuilder extends CreatureMoveBuilder {
     public TailSlamBuilder() {
-        this.setUseBlockBreak()
-                .setMakesContact()
+        this.setMakesContact()
                 .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
                 .setRequireFindTargetToUse()
                 .setOnMoveHitEffect(creature -> {

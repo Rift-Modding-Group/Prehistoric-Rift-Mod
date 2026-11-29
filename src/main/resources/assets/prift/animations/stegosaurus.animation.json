@@ -117,7 +117,7 @@
 				}
 			},
 			"timeline": {
-				"0.625": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('moveBlockBreakEffect');"
+				"0.625": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect');"
 			}
 		},
 		"animation.stegosaurus.plate_fling": {
@@ -744,7 +744,7 @@
 				}
 			},
 			"timeline": {
-				"1.0": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect');"
+				"1.0": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('blockBreakEffect');"
 			}
 		},
 		"animation.stegosaurus.look": {

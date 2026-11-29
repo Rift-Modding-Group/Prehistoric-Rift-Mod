@@ -10,8 +10,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class KickBuilder extends CreatureMoveBuilder {
     public KickBuilder() {
-        this.setUseBlockBreak()
-                .setMakesContact()
+        this.setMakesContact()
                 .setMoveType(CreatureMoveBuilder.MoveType.STATUS)
                 .setRequireFindTargetToUse()
                 .setOnMoveHitEffect(creature -> {

@@ -170,6 +170,9 @@ public class ClientEvents {
             this.moveHotbarActive = !this.moveHotbarActive;
             //block default mouse actions
             if (this.moveHotbarActive) {
+                RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
+                        RiftRidingActionMessage.Action.SET_BLOCK_BREAK, 0, false
+                ));
                 KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindAttack.getKeyCode(), false);
                 KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindUseItem.getKeyCode(), false);
                 KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindPickBlock.getKeyCode(), false);
@@ -177,12 +180,12 @@ public class ClientEvents {
             minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1f));
         }
 
-        //toggle block breaking with ridden melee moves
+        //toggle independent block breaking outside move selection
         boolean toggleBlockBreakPressed = RiftControls.TOGGLE_RIDING_BLOCK_BREAK.isPressed();
-        if (this.moveHotbarActive && toggleBlockBreakPressed) {
+        if (!this.moveHotbarActive && minecraft.currentScreen == null && toggleBlockBreakPressed) {
             RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
                     RiftRidingActionMessage.Action.SET_BLOCK_BREAK,
-                    this.selectedRidingMove,
+                    0,
                     !riddenCreature.getUseBlockBreak()
             ));
             minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1f));
@@ -339,10 +342,20 @@ public class ClientEvents {
             }
             return;
         }
-        if (!this.moveHotbarActive) return;
-
         RiftCreature riddenCreature = this.updateRidingState(minecraft);
         if (riddenCreature == null) return;
+
+        if (!this.moveHotbarActive) {
+            if (riddenCreature.getUseBlockBreak() && event.getButton() == 0) {
+                if (event.isButtonstate()) {
+                    RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
+                            RiftRidingActionMessage.Action.START_BLOCK_BREAK, 0, true
+                    ));
+                }
+                event.setCanceled(true);
+            }
+            return;
+        }
 
         // A released ranged charge keeps its camera and selected move until recovery finishes.
         if (!this.releasedRidingAimMove.isEmpty()) {

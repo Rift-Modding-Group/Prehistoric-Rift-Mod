@@ -12,8 +12,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class ShieldBashBuilder extends CreatureMoveBuilder {
     public ShieldBashBuilder() {
-        this.setUseBlockBreak()
-                .setMakesContact()
+        this.setMakesContact()
                 .setMoveType(MoveType.PHYSICAL)
                 .setElement(Element.GUARD)
                 .setRequireFindTargetToUse()

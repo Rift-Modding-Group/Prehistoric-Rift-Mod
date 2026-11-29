@@ -30,8 +30,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class ThunderFangBuilder extends StandardMeleeBuilder {
     public ThunderFangBuilder() {
-        this.setUseBlockBreak()
-                .setBasePower(50)
+        this.setBasePower(50)
                 .setElement(Element.ELECTRIC)
                 .setOnMoveBeginEffect((creature, target) -> {
                     CreatureLookUtil.captureHeadAttackLook(creature);

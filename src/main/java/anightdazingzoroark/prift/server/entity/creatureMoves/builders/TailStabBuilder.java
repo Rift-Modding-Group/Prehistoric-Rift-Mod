@@ -10,8 +10,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class TailStabBuilder extends StandardMeleeBuilder {
     public TailStabBuilder() {
-        this.setUseBlockBreak()
-                .setBasePower(50)
+        this.setBasePower(50)
                 .setOnMoveBeginEffect(TailAttackLookUtil::captureTailStabLook)
                 .setOnMoveHitEffect(creature -> {
                     Vec3d creaturePos = creature.getPositionVector();

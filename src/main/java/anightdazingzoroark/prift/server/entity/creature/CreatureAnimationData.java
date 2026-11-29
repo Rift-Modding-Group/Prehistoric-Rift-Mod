@@ -27,7 +27,7 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
         if (this.getWorld() == null || this.getWorld().isRemote) return;
         double speed = RiftParalysisEffect.getSpeedMultiplier(this.getHolder());
         for (AnimationController<?, ?> controller : this.getAnimationControllers().values()) {
-            if (controller.getName().startsWith("moveUse")) controller.setAnimationSpeed(speed);
+            if (controller.getName().startsWith("moveUse") || controller.getName().startsWith("blockBreak")) controller.setAnimationSpeed(speed);
         }
     }
 
@@ -55,11 +55,12 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
     }
 
     /**
-     * Uses the move's bounded aim pitch for both AI and ridden ray animations.
+     * Uses a downward pitch for block breaking and bounded aim pitch for ray animations.
      * */
     @Override
     public float getHeadPitch(float partialTicks) {
         if (this.getHolder() instanceof RiftCreature creature) {
+            if (creature.isBreakingBlocks()) return CreatureLookUtil.HEAD_PITCH_MAX;
             CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(creature, creature.getCurrentMove());
             CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
             if (charge != null && charge.getCanLookWhileUsing()) {

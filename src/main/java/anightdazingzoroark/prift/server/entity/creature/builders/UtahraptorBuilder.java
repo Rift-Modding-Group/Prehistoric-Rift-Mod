@@ -47,6 +47,7 @@ public class UtahraptorBuilder extends RiftCreatureBuilder {
                         }
                 )
                 .addBlockBreakLevel("shovel", 0)
+                .setBlockBreakAnimations("scratch_1", "scratch_2")
                 //---moves---
                 .setMoveCategorySelector((creature, target) -> {
                     if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
