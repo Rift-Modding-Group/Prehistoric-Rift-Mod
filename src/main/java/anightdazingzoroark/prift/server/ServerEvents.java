@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server;
 
 import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
 import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.effect.RiftParalysisEffect;
@@ -8,13 +9,18 @@ import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
 import anightdazingzoroark.prift.server.entity.RiftVineCage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
+import anightdazingzoroark.prift.util.RiftUtil;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.MobEffects;
+import net.minecraft.item.Item;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -22,15 +28,21 @@ import net.minecraft.util.text.event.ClickEvent;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.*;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.GetCollisionBoxesEvent;
 import anightdazingzoroark.prift.server.block.CreatureBoxBlock;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums.CreatureDeployment;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
+import valkyrienwarfare.api.IPhysicsEntity;
+import valkyrienwarfare.api.IShipData;
+import valkyrienwarfare.api.RiftedValkyriumAPI;
 
 public class ServerEvents {
     @SubscribeEvent
@@ -199,5 +211,37 @@ public class ServerEvents {
         ) {
             event.setResult(Event.Result.DENY);
         }
+    }
+
+    //block certain blocks from being placable on platform entities
+    @SubscribeEvent
+    public void onPlaceBlock(BlockEvent.EntityPlaceEvent event) {
+        if (!Loader.isModLoaded("valkyrienskies")) return;
+
+        IShipData shipData = RiftedValkyriumAPI.getShipManagingBlock(event.getWorld(), event.getPos()).orElse(null);
+        if (shipData == null) return;
+
+        Entity entity = RiftUtil.getEntityWithUUID(event.getWorld(), shipData.getEntityPeggedToUUID());
+        if (!(entity instanceof RiftCreature creature) || !creature.isPlatformEquipped()) return;
+
+        Block blockToPlace = event.getPlacedBlock().getBlock();
+        if (blockToPlace == RiftBlocks.CREATURE_BOX) event.setCanceled(true);
+    }
+
+    //block linker from being usable on platform entities
+    @SubscribeEvent
+    public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!Loader.isModLoaded("valkyrienskies")) return;
+
+        IShipData shipData = RiftedValkyriumAPI.getShipManagingBlock(event.getWorld(), event.getPos()).orElse(null);
+        if (shipData == null) return;
+
+        Entity entity = RiftUtil.getEntityWithUUID(event.getWorld(), shipData.getEntityPeggedToUUID());
+        if (!(entity instanceof RiftCreature creature) || !creature.isPlatformEquipped()) return;
+
+        Item linkerStickItem = ForgeRegistries.ITEMS.getValue(new ResourceLocation("valkyrienskies", "entity_ship_linker_stick"));
+        if (event.getEntityPlayer().getHeldItem(EnumHand.MAIN_HAND).getItem() != linkerStickItem) return;
+
+        event.setCanceled(true);
     }
 }

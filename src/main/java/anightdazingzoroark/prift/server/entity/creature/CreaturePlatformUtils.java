@@ -118,9 +118,8 @@ public class CreaturePlatformUtils {
                             .setShipBlockBlacklist((candidateWorld, pos, block) -> !floorBounds.contains(
                                     new Vec3d(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D))
                                     || block.getBlock() != RiftBlocks.PLATFORM_FLOOR)
-                            .setShipBlockAssembledBlacklist((candidateWorld, pos, block) -> block.getBlock() == RiftBlocks.CREATURE_BOX)
                             .setEntityPeggedTo(creature, offset, ShipEntityDeathBehavior.UNLOAD, platform.locator())
-                            .setDontSetSpawn()
+                            .setDontSetSpawn(true)
             );
             state.setUniqueId("Ship", ship.getUuid());
             creature.setPlatformShipId(ship.getUuid());

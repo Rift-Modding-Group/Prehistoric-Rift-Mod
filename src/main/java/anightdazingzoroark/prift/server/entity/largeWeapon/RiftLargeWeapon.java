@@ -36,14 +36,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class RiftLargeWeapon extends Entity implements IAnimatable<AnimationDataEntityNonLiving>, IGuiHolder<EntityGuiData> {
-    private static final DataParameter<Boolean> ROTATION_LOCKED = EntityDataManager.createKey(RiftLargeWeapon.class, DataSerializers.BOOLEAN);
-
     @NotNull
     private final AnimationDataEntityNonLiving animationData = new AnimationDataEntityNonLiving(this);
     @NotNull
     protected final RiftLibInventoryHandler weaponInventory;
     @NotNull
     protected final Item weaponItem;
+
+    private static final DataParameter<Boolean> ROTATION_LOCKED = EntityDataManager.createKey(RiftLargeWeapon.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> HAS_SIGNAL_RECEIVER = EntityDataManager.createKey(RiftLargeWeapon.class, DataSerializers.BOOLEAN);
+
     protected int firingCooldown;
 
     public RiftLargeWeapon(@NotNull World world, @NotNull Item weaponItem, @NotNull Item ammunition) {
@@ -76,6 +78,7 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
     @Override
     protected void entityInit() {
         this.dataManager.register(ROTATION_LOCKED, false);
+        this.dataManager.register(HAS_SIGNAL_RECEIVER, false);
     }
 
     @Override
@@ -187,6 +190,7 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
         }
         this.firingCooldown = Math.max(0, compound.getInteger("FiringCooldown"));
         this.setRotationLocked(compound.getBoolean("RotationLocked"));
+        this.setHasSignalReceiver(compound.getBoolean("HasSignalReceiver"));
     }
 
     @Override
@@ -194,6 +198,7 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
         compound.setTag("Items", this.weaponInventory.serializeNBT());
         compound.setInteger("FiringCooldown", this.firingCooldown);
         compound.setBoolean("RotationLocked", this.isRotationLocked());
+        compound.setBoolean("HasSignalReceiver", this.hasSignalReceiver());
     }
 
     public boolean isRotationLocked() {
@@ -202,6 +207,14 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
 
     public void setRotationLocked(boolean locked) {
         this.dataManager.set(ROTATION_LOCKED, locked);
+    }
+
+    public boolean hasSignalReceiver() {
+        return this.dataManager.get(HAS_SIGNAL_RECEIVER);
+    }
+
+    public void setHasSignalReceiver(boolean value) {
+        this.dataManager.set(HAS_SIGNAL_RECEIVER, value);
     }
 
     @Override
