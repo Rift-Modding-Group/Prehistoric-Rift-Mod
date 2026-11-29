@@ -386,6 +386,10 @@ move.creature.solar_beam=Rayo solar
 move.creature.solar_beam.description=Necesita la luz del sol. Absorba la cual para luego soltar un rayo poderoso.
 move.creature.petal_storm=Tormenta de pétalos
 move.creature.petal_storm.description=Invoca un tornado letal de pétalos y hojas.
+move.creature.superpower=Superpoder
+move.creature.superpower.description=Ataca con una energía poderosa que debilita gravemente al usuario tras soltarla.
+move.creature.hammerhead=Martillo cabeza
+move.creature.hammerhead.description=Choca contra el suelo con la cabeza como un martillo. Tiene daño retroceso.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

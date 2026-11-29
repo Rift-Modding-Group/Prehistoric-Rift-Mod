@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
@@ -9,6 +10,7 @@ import anightdazingzoroark.prift.api.util.MathUtil;
 public class ChargeBuilder extends CreatureMoveBuilder {
     public ChargeBuilder() {
         this.setMakesContact()
+                .setElement(Element.GUARD)
                 .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
                 .setRequireFindTargetToUse()
                 .setStaminaCost(0.05f)

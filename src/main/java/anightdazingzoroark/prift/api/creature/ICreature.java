@@ -9,6 +9,7 @@ import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractProperty
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -181,6 +182,9 @@ public interface ICreature {
     boolean hasCollisionHitboxes();
 
     void addPotionEffect(PotionEffect potionEffect);
+
+    @Nullable
+    PotionEffect getActivePotionEffect(Potion potionIn);
 
     boolean isRelatedToEntity(@Nullable Entity entity);
 

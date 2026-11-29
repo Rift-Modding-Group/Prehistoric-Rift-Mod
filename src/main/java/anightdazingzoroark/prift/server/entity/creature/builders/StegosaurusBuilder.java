@@ -59,7 +59,7 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                         1, List.of("belch"),
                         4, List.of("scale_shed"),
                         7, List.of("bide", "weakness_exploiter"),
-                        10, List.of("seed_bomb", "hyper_cutter")
+                        10, List.of("seed_bomb", "hyper_cutter", "superpower")
                 ))
                 .setMoveAnimations("tail_stab", "tail_stab")
                 .setMoveAnimations("tail_slam", "tail_slam")
@@ -71,6 +71,7 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("hyper_cutter", "tail_stab")
                 .setMoveAnimations("bide", "thagomize")
                 .setMoveAnimations("weakness_exploiter", "tail_stab")
+                .setMoveAnimations("superpower", "tail_stab")
                 //---targeting---
                 .addDefaultFoodItemWhitelistEntry("fruit")
                 .addDefaultFoodItemWhitelistEntry("vegetable")

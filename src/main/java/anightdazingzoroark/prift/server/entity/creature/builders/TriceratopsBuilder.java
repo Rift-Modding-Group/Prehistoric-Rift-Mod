@@ -57,7 +57,7 @@ public class TriceratopsBuilder extends RiftCreatureBuilder {
                 .setLevelupMoves(Map.of(
                         1, List.of("stomp"),
                         4, List.of("flame_charge", "volt_tackle", "slush_rush"),
-                        6, List.of("tremor", "bide"),
+                        6, List.of("tremor", "bide", "hammerhead"),
                         8, List.of("heavy_slam", "drill_rush", "sludge_wave")
                 ))
                 .setMoveAnimations("headbutt", "headbutt")
@@ -73,6 +73,7 @@ public class TriceratopsBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("heavy_slam", "heavy_slam")
                 .setMoveAnimations("drill_rush", "drill_rush")
                 .setMoveAnimations("sludge_wave", "sludge_wave")
+                .setMoveAnimations("hammerhead", "stomp")
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
                         .setCanSprintToAttack(2D, 16D)
                         .setCanLeapToAttack(6D, 12D)

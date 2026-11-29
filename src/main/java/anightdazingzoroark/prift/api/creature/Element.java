@@ -82,7 +82,7 @@ public enum Element {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.FIRE, Element.STEEL, Element.SONIC);
+                    return Set.of(Element.FIRE, Element.STEEL, Element.SONIC, Element.GUARD);
                 }
             },
             new DeferredElementSet() {
@@ -107,7 +107,7 @@ public enum Element {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.NEUTRAL, Element.FIRE, Element.WATER, Element.ELECTRIC, Element.GRASS);
+                    return Set.of(Element.NEUTRAL, Element.GUARD, Element.FIRE, Element.WATER, Element.ELECTRIC, Element.GRASS);
                 }
             },
             Set.of()
@@ -136,7 +136,7 @@ public enum Element {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.NEUTRAL, Element.POISON, Element.SONIC, Element.FIRE, Element.WIND);
+                    return Set.of(Element.NEUTRAL, Element.POISON, Element.SONIC, Element.FIRE, Element.WIND, Element.GUARD);
                 }
             },
             new DeferredElementSet() {
@@ -193,7 +193,7 @@ public enum Element {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.GRASS, Element.LIGHT);
+                    return Set.of(Element.GRASS, Element.LIGHT, Element.GUARD);
                 }
             },
             new DeferredElementSet() {
@@ -211,7 +211,7 @@ public enum Element {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.LIGHT);
+                    return Set.of(Element.LIGHT, Element.GUARD);
                 }
             },
             Set.of(),
@@ -231,7 +231,7 @@ public enum Element {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.MESOZOIC);
+                    return Set.of(Element.MESOZOIC, Element.GUARD);
                 }
             },
             new DeferredElementSet() {
@@ -247,7 +247,7 @@ public enum Element {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.FIRE);
+                    return Set.of(Element.FIRE, Element.GUARD);
                 }
             },
             new DeferredElementSet() {
@@ -272,14 +272,14 @@ public enum Element {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.SONIC, Element.POISON, Element.DARK);
+                    return Set.of(Element.SONIC, Element.POISON, Element.LIGHT);
                 }
             },
             new DeferredElementSet() {
                 @Override
                 @NotNull
                 protected Set<Element> elements() {
-                    return Set.of(Element.NEUTRAL, Element.STEEL, Element.WIND);
+                    return Set.of(Element.NEUTRAL, Element.STEEL, Element.WIND, Element.GUARD);
                 }
             },
             Set.of()

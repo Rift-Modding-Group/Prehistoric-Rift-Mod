@@ -68,6 +68,8 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("bubble_bomb", new BubbleBombBuilder(), new BubbleBombBuilder.Rule());
         CreatureMoveRegistry.registerMove("solar_beam", new SolarBeamBuilder(), new SolarBeamBuilder.Rule());
         CreatureMoveRegistry.registerMove("petal_storm", new PetalStormBuilder(), new PetalStormBuilder.Rule());
+        CreatureMoveRegistry.registerMove("superpower", new SuperpowerBuilder(), new SuperpowerBuilder.Rule());
+        CreatureMoveRegistry.registerMove("hammerhead", new HammerheadBuilder());
 
         registered = true;
     }

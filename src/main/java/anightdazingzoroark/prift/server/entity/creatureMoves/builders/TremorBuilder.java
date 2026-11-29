@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.rayShape.impact.RiftLibRayEllipsoidImpactShape;
 import net.minecraft.block.Block;
@@ -11,7 +12,9 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldServer;
 
 public class TremorBuilder extends CreatureMoveBuilder {
@@ -52,6 +55,12 @@ public class TremorBuilder extends CreatureMoveBuilder {
                                         }
                                     }),
                             "stompOrigin"
+                    );
+                    Vec3d creaturePos = creature.getPositionVector();
+                    creature.getEntityWorld().playSound(
+                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                            RiftSounds.getSound("generic_move.stomp"),
+                            SoundCategory.NEUTRAL, 1f, 1f
                     );
                 })
                 .setCooldown(300);

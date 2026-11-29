@@ -386,6 +386,10 @@ move.creature.solar_beam=Solar Beam
 move.creature.solar_beam.description=Requires sunlight to use. Absorbs sunlight to then release a powerful ray.
 move.creature.petal_storm=Petal Storm
 move.creature.petal_storm.description=Whips up a deadly tornado of petals and leaves.
+move.creature.superpower=Superpower
+move.creature.superpower.description=Attacks with a powerful energy that heavily debilitates the user upon releasing it.
+move.creature.hammerhead=Hammerhead
+move.creature.hammerhead.description=Hits the ground with its head like a hammer. Applies recoil.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s

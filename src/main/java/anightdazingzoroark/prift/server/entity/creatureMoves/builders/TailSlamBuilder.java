@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.BoundingBoxDetectionRule;
@@ -10,6 +11,7 @@ import net.minecraft.util.math.Vec3d;
 public class TailSlamBuilder extends CreatureMoveBuilder {
     public TailSlamBuilder() {
         this.setMakesContact()
+                .setElement(Element.GUARD)
                 .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
                 .setRequireFindTargetToUse()
                 .setOnMoveHitEffect(creature -> {

@@ -112,12 +112,6 @@
 			},
 			"timeline": {
 				"0.625": "function.send_message('moveHitEffect');"
-			},
-			"sound_effects": {
-				"0.625": {
-					"effect": "prift.generic_move.stomp",
-					"locator": "stompOrigin"
-				}
 			}
 		},
 		"animation.tyrannosaurus.sprint_pose": {

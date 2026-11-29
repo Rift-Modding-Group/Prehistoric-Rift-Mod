@@ -1,6 +1,28 @@
 {
   "format_version": "1.8.0",
   "animations": {
+    "animation.move_graphic.hammerhead": {
+      "animation_length": 0.95,
+      "bones": {
+        "mallet": {
+          "rotation": {
+            "0.0": [-35, 0, 0],
+            "0.15": [-60, 0, 0],
+            "0.5": [-80, 0, 0],
+            "0.625": [0, 0, 0],
+            "0.7": [-8, 0, 0],
+            "0.8": [0, 0, 0],
+            "0.95": [0, 0, 0]
+          },
+          "scale": {
+            "0.0": [0, 0, 0],
+            "0.1": [1, 1, 1],
+            "0.8": [1, 1, 1],
+            "0.95": [0, 0, 0]
+          }
+        }
+      }
+    },
     "animation.move_graphic.backstab": {
       "animation_length": 0.5,
       "bones": {

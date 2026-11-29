@@ -818,6 +818,13 @@
     ],
     "subtitle": "sounds.subtitle.generic_burp_move"
   },
+  "prift.generic_move.energy_chargeup": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/generic_move/generic_energy_chargeup"
+    ],
+    "subtitle": "sounds.subtitle.generic_energy_chargeup"
+  },
   "prift.generic_move.scale_shed": {
     "category": "neutral",
     "sounds": [
@@ -1043,6 +1050,13 @@
       "prift:entities/generic_move/petal_storm_use"
     ],
     "subtitle": "sounds.subtitle.petal_storm_use"
+  },
+  "prift.hammerhead.use": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/generic_move/hammerhead_move"
+    ],
+    "subtitle": "sounds.subtitle.hammerhead_use"
   },
   "prift.generic_water.use": {
     "category": "neutral",

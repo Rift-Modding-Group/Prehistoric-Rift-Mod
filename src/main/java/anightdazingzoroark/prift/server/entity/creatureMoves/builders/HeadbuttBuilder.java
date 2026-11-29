@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
@@ -11,6 +12,7 @@ import net.minecraft.util.math.Vec3d;
 public class HeadbuttBuilder extends CreatureMoveBuilder {
     public HeadbuttBuilder() {
         this.setMakesContact()
+                .setElement(Element.GUARD)
                 .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
                 .setRequireFindTargetToUse()
                 .setStaminaCost(0.02f)
