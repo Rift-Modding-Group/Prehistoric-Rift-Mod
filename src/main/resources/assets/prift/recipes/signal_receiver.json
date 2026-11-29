@@ -1,0 +1,27 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "IDI",
+    "#R#",
+    "IDI"
+  ],
+  "key": {
+    "#": {
+      "type": "forge:ore_dict",
+      "ore": "paneGlass"
+    },
+    "D": {
+      "item": "minecraft:dye",
+      "data": 4
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "prift:signal_receiver"
+  }
+}

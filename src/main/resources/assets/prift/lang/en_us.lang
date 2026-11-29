@@ -38,7 +38,9 @@ item.placeholder_stuffing.name=Plush Stuffing
 item.tyrannosaurus_arm.name=Tyrannosaurus Arm
 item.stegosaurus_plate.name=Stegosaurus Plate
 item.dodo_beak.name=Dodo Beak
+item.triceratops_horn.name=Triceratops Horn
 item.utahraptor_claw.name=Utahraptor Claw
+item.apatosaurus_vertebrae.name=Apatosaurus Vertebrae
 item.tribute_item.tooltip=The %s of a/an %s. A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items
