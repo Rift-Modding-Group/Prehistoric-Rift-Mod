@@ -89,6 +89,7 @@ public class FlamethrowerBuilder extends CreatureMoveBuilder {
                                             .setMovementShape(() -> new RiftLibRayConeMotionShape(0.1D, 0.35D, 0.25D, 3, 12, false, false))
                                             .setMotionSpeed(1D)
                                             .setMaxMotionDistance(16D)
+                                            //destroy flammable blocks
                                             .setBlockBreakCheck((rayCreator, pos) -> {
                                                 World world = rayCreator.world;
                                                 IBlockState blockState = world.getBlockState(pos);
