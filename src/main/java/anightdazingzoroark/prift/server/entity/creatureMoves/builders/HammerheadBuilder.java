@@ -3,6 +3,8 @@ package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
+import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
+import anightdazingzoroark.prift.api.creature.builder.detectionRule.BoundingBoxDetectionRule;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.Vec3d;
@@ -33,5 +35,18 @@ public class HammerheadBuilder extends CreatureMoveBuilder {
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
                 });
+    }
+
+    public static class Rule extends MoveRuleBuilder {
+        public Rule() {
+            super("hammerhead", MoveCategory.MELEE);
+            this.setPriorityPredicate((creature, target) -> {
+                        return target != null && target.isEntityAlive() && !creature.bodyTouchingLiquid()
+                                && creature.isOnGround()
+                                && creature.aabbIntersectsBoundingBox(target.getEntityBoundingBox(), "frontZone");
+                    })
+                    .addDetectionRule(new BoundingBoxDetectionRule("frontZone"))
+                    .setDontPathToTarget();
+        }
     }
 }

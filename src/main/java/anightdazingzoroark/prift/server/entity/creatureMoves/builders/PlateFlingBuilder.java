@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
@@ -10,13 +11,13 @@ import net.minecraft.entity.EntityLivingBase;
 public class PlateFlingBuilder extends CreatureMoveBuilder {
     public PlateFlingBuilder() {
         this.setStaminaCost(0.08f)
+                .setElement(Element.GUARD)
                 .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
                 .setBasePower(30)
                 .setRequireFindTargetToUse()
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.RANGED)
                 .setRiddenPitchBounds(-75f, 35f)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.POINT)
-                .setCooldown(100)
                 .setOnMoveBeginEffect((creature, target) -> creature.getAnimationData().setVariable("plate_fling_shot", 0D))
                 .setOnMoveHitEffect(creature -> {
                     AnimationDataEntityLiving data = creature.getAnimationData();

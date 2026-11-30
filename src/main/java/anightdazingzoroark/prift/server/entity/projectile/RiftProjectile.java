@@ -11,14 +11,19 @@ import anightdazingzoroark.riftlib.core.manager.AnimationDataProjectile;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractPropertyValue;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.projectile.RiftLibProjectile;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.MultiPartEntityPart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EntitySelectors;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
@@ -110,6 +115,31 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
         this.dataManager.register(VERTICAL_ROTATE, false);
         this.dataManager.register(DESTROY_ON_HIT, false);
         this.dataManager.register(STRAIGHT_FLIGHT, false);
+    }
+
+    //should help out in being able to aim at target dummies
+    @Override
+    @Nullable
+    protected Entity findEntityOnPath(@NotNull Vec3d start, @NotNull Vec3d end) {
+        Entity closest = null;
+        double closestDistance = start.squareDistanceTo(end);
+        for (Entity candidate : this.world.getEntitiesInAABBexcluding(
+                this, this.getEntityBoundingBox().expand(this.motionX, this.motionY, this.motionZ).grow(1D), entity -> {
+                    if (entity == null || entity.isDead || !EntitySelectors.NOT_SPECTATING.apply(entity) || !entity.canBeCollidedWith()) return false;
+                    Entity parent = entity instanceof MultiPartEntityPart part ? (Entity) part.parent : entity;
+                    return this.shootingEntity == null || !this.shootingEntity.isRidingSameEntity(parent);
+                }
+        )) {
+            AxisAlignedBB bounds = candidate.getEntityBoundingBox().grow(0.3f);
+            RayTraceResult hit = bounds.calculateIntercept(start, end);
+            if (hit == null) continue;
+            double distance = start.squareDistanceTo(hit.hitVec);
+            if (closest == null || distance < closestDistance) {
+                closest = candidate;
+                closestDistance = distance;
+            }
+        }
+        return closest;
     }
 
     @Override

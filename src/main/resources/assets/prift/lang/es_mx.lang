@@ -390,6 +390,10 @@ move.creature.superpower=Superpoder
 move.creature.superpower.description=Ataca con una energía poderosa que debilita gravemente al usuario tras soltarla.
 move.creature.hammerhead=Martillo cabeza
 move.creature.hammerhead.description=Choca contra el suelo con la cabeza como un martillo. Tiene daño retroceso.
+move.creature.blow=Sopla
+move.creature.blow.description=Sopla aire al objetivo.
+move.creature.sonic_shriek=Chillido sónico
+move.creature.sonic_shriek.description=Emite un chillido poderoso que aturde a los mobs en su alrededor.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

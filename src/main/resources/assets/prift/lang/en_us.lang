@@ -16,6 +16,8 @@ entity.utahraptor.name=Utahraptor
 entity.utahraptor.spawn_description=A pack hunter with feathers as hard as steel. Fragile but can attack rapidly.
 entity.apatosaurus.name=Apatosaurus
 entity.apatosaurus.spawn_description=A heavy herding grazer that gains its water attacks from the fruits it eats. Slow, but deadly.
+entity.parasaurolophus.name=Parasaurolophus
+entity.parasaurolophus.spawn_description=A simple-minded herding grazer, with a horn that emits powerful noises and blowing air.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -390,6 +392,10 @@ move.creature.superpower=Superpower
 move.creature.superpower.description=Attacks with a powerful energy that heavily debilitates the user upon releasing it.
 move.creature.hammerhead=Hammerhead
 move.creature.hammerhead.description=Hits the ground with its head like a hammer. Applies recoil.
+move.creature.blow=Blow
+move.creature.blow.description=Blows a gust of air at the target.
+move.creature.sonic_shriek=Sonic Shriek
+move.creature.sonic_shriek.description=Emits a powerful shriek that stuns surrounding mobs.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s
