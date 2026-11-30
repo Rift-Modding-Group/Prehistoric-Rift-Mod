@@ -155,7 +155,7 @@ public class RiftCreatureSprintHelper {
     }
 
     public boolean canSprint() {
-        return this.creature.getSprintCooldown() == 0;
+        return this.creature.getNavigationBuilder().getCanSprint() && this.creature.getSprintCooldown() == 0;
     }
 
     public void setCooldown(int cooldown) {

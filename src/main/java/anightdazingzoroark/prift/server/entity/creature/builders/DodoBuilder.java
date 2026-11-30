@@ -22,7 +22,7 @@ public class DodoBuilder extends RiftCreatureBuilder {
                 .setSpawnEggColors(0x777575, 0x5E5C5C)
                 .setMainHitboxSize(0.75f, 0.75f)
                 .setDaysUntilAdult(3)
-                .setNavigation(new CreatureNavigationBuilder().setCanWalk())
+                .setNavigation(new CreatureNavigationBuilder().setCanWalk().setCanSprint())
                 .setDomestication(new CreatureDomesticationBuilder()
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.FEED)
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.NORMAL)

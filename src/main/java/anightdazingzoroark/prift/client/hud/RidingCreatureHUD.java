@@ -280,29 +280,31 @@ public class RidingCreatureHUD {
         );
 
         //---ctrl for sprinting---
-        int maximumSprintCooldown = creature.getSprintHelper().getRiddenSprintCooldown(this.sprintCooldownDisplayTicks);
-        double sprintProgress;
-        if (this.sprintTicks > 0) {
-            sprintProgress = (double) this.sprintTicks / RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS;
-        }
-        else if (this.sprintCooldownTicks > 0 && maximumSprintCooldown > 0) {
-            double sprintDisplayProgress = MathUtil.slopeResult(
-                    this.sprintCooldownDisplayTicks, true,
-                    0, RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS,
-                    0D, 1D
+        if (creature.getNavigationBuilder().getCanSprint()) {
+            int maximumSprintCooldown = creature.getSprintHelper().getRiddenSprintCooldown(this.sprintCooldownDisplayTicks);
+            double sprintProgress;
+            if (this.sprintTicks > 0) {
+                sprintProgress = (double) this.sprintTicks / RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS;
+            }
+            else if (this.sprintCooldownTicks > 0 && maximumSprintCooldown > 0) {
+                double sprintDisplayProgress = MathUtil.slopeResult(
+                        this.sprintCooldownDisplayTicks, true,
+                        0, RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS,
+                        0D, 1D
+                );
+                sprintProgress = MathUtil.slopeResult(
+                        this.sprintCooldownTicks, true,
+                        0, maximumSprintCooldown,
+                        0D, sprintDisplayProgress
+                );
+            }
+            else sprintProgress = 0D;
+            int sprintColor = this.sprintTicks == 0 && this.sprintCooldownTicks > 0 ? 0xAAAAAA : 0xFFFFFF;
+            this.drawControl(
+                    minecraft, minecraft.gameSettings.keyBindSprint.getKeyCode(),
+                    I18n.format("hud.prift.riding.sprint"), sprintColor, sprintProgress, true, rightRow++
             );
-            sprintProgress = MathUtil.slopeResult(
-                    this.sprintCooldownTicks, true,
-                    0, maximumSprintCooldown,
-                    0D, sprintDisplayProgress
-            );
         }
-        else sprintProgress = 0D;
-        int sprintColor = this.sprintTicks == 0 && this.sprintCooldownTicks > 0 ? 0xAAAAAA : 0xFFFFFF;
-        this.drawControl(
-                minecraft, minecraft.gameSettings.keyBindSprint.getKeyCode(),
-                I18n.format("hud.prift.riding.sprint"), sprintColor, sprintProgress, true, rightRow++
-        );
 
         //---spacebar for jumping---
         if (creature.getNavigationBuilder().getCanLeap()) {

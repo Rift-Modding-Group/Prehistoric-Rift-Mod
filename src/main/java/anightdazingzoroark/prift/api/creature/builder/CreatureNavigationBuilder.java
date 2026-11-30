@@ -11,6 +11,8 @@ public class CreatureNavigationBuilder {
 
     private boolean canWalk;
 
+    private boolean canSprint;
+
     private boolean canClimb;
 
     private boolean canSwim;
@@ -41,6 +43,19 @@ public class CreatureNavigationBuilder {
 
     public boolean getCanWalk() {
         return this.canWalk;
+    }
+
+    /**
+     * Allow sprinting when ridden or as an AI attack.
+     * */
+    public CreatureNavigationBuilder setCanSprint() {
+        this.checkIfLocked();
+        this.canSprint = true;
+        return this;
+    }
+
+    public boolean getCanSprint() {
+        return this.canSprint;
     }
 
     /**

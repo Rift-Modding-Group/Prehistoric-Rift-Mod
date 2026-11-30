@@ -43,6 +43,7 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                         "tail", creature -> 0.5D
                 ))
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk()
+                        .setCanSprint()
                         .setCanLeap(4D, 0, 12D)
                 )
                 .addBlockBreakLevel("pickaxe", 2)

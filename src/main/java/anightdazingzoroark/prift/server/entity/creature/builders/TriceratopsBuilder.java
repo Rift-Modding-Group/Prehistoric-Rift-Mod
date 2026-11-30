@@ -24,6 +24,7 @@ public class TriceratopsBuilder extends RiftCreatureBuilder {
                 .setDaysUntilAdult(5)
                 .setHitboxInformation(Map.of("head", creature -> 0D))
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk()
+                        .setCanSprint()
                         .setCanLeap(4D, 0, 12D)
                 )
                 .setSprintBasePower(60)

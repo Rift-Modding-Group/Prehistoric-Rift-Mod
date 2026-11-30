@@ -28,6 +28,7 @@ public class UtahraptorBuilder extends RiftCreatureBuilder {
                 ))
                 .setCanBeKnockedBack()
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk()
+                        .setCanSprint()
                         .setCanLeap(4D, 0, 16D)
                         .setCanClimb()
                 )

@@ -22,7 +22,7 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                 .setMaxFallHeight(4)
                 .setFallCreatesImpact()
                 .setDaysUntilAdult(3)
-                .setNavigation(new CreatureNavigationBuilder().setCanWalk())
+                .setNavigation(new CreatureNavigationBuilder().setCanWalk().setCanSprint())
                 .setDomestication(new CreatureDomesticationBuilder()
                         .setTameFactor(0.75f)
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)

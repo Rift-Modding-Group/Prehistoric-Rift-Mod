@@ -53,6 +53,7 @@ public class CreatureMoveSelectorBuilder {
         MoveRuleBuilder sprintMoveRuleBuilder = new MoveRuleBuilder("", MoveCategory.MELEE)
                 .setPriorityPredicate((creature, target) -> {
                     if (target == null || !target.isEntityAlive()) return false;
+                    if (!creature.getNavigationBuilder().getCanSprint()) return false;
                     if (!creature.canSprintToAttack() && !creature.atFrustrationThreshold()) return false;
                     boolean outsideCreatureAABB = !creature.getEntityBoundingBox().grow(1e-5D).intersects(target.getEntityBoundingBox());
                     boolean outsideInnerBound = !creature.getEntityBoundingBox().grow(minDist).grow(1e-5D).intersects(target.getEntityBoundingBox());
