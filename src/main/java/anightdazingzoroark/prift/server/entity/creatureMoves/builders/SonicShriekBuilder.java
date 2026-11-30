@@ -55,7 +55,15 @@ public class SonicShriekBuilder extends CreatureMoveBuilder {
     public static class Rule extends MoveRuleBuilder {
         public Rule() {
             super("sonic_shriek", MoveCategory.RANGED);
-            this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive() && creature.atFrustrationThreshold())
+            this.setPriorityPredicate((creature, target) -> {
+                        if (target == null || !target.isEntityAlive()) return false;
+
+                        if (creature.isTamed() && creature.atFrustrationThreshold()) return true;
+                        else if (creature.isInHerd() && creature.isHerdLeader()) return true;
+                        else if (!creature.isInHerd() && creature.atFrustrationThreshold()) return true;
+
+                        return false;
+                    })
                     .setUseWhenFrustrated()
                     .setDontPathToTarget();
         }

@@ -13,20 +13,96 @@
 			"bones": [
 				{
 					"name": "base",
-					"pivot": [0, 0, 0]
+					"pivot": [0, 0, 0],
+					"locators": {
+						"centerPoint": [0, 0, 0]
+					}
 				},
 				{
 					"name": "parasaurolophus",
 					"parent": "base",
-					"pivot": [0, 0, 0]
+					"pivot": [0, 0, 0],
+					"bounding_boxes": {
+						"frontZone0": {
+							"origin": [-8, 0, -24],
+							"size": [16, 30],
+							"collision": false,
+							"tags": ["frontZone"]
+						},
+						"frontZone1": {
+							"origin": [-8, 0, -35],
+							"size": [16, 30],
+							"collision": false,
+							"tags": ["frontZone"]
+						},
+						"frontZone2": {
+							"origin": [-8, 0, -46],
+							"size": [16, 30],
+							"collision": false,
+							"tags": ["frontZone"]
+						},
+						"hurricaneZone0": {
+							"origin": [-16, 0, -40],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						},
+						"hurricaneZone1": {
+							"origin": [-16, 0, -72],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						},
+						"hurricaneZone2": {
+							"origin": [16, 0, -40],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						},
+						"hurricaneZone3": {
+							"origin": [16, 0, -72],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						},
+						"hurricaneZone4": {
+							"origin": [-48, 0, -72],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						},
+						"hurricaneZone5": {
+							"origin": [-48, 0, -40],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						},
+						"hurricaneZone6": {
+							"origin": [-16, 0, -104],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						},
+						"hurricaneZone7": {
+							"origin": [-48, 0, -104],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						},
+						"hurricaneZone8": {
+							"origin": [16, 0, -104],
+							"size": [32, 30],
+							"collision": false,
+							"tags": ["hurricane"]
+						}
+					}
 				},
 				{
 					"name": "body",
 					"parent": "parasaurolophus",
 					"pivot": [0, 12.5, 0.5],
 					"cubes": [
-						{"origin": [-4, 8, -5], "size": [8, 12, 10], "uv": [0, 25]},
-						{"origin": [-4, 9, -19], "size": [8, 11, 14], "uv": [0, 0]}
+						{"origin": [-4, 8, -5], "size": [8, 12, 10], "uv": [0, 25]}
 					],
 					"locators": {
 						"controllerPos": [0, 20.5, -6.5]
@@ -51,6 +127,14 @@
 							"tags": ["body"]
 						}
 					}
+				},
+				{
+					"name": "bodyCube",
+					"parent": "body",
+					"pivot": [0, 14.5, -12],
+					"cubes": [
+						{"origin": [-4, 9, -19], "size": [8, 11, 14], "uv": [0, 0]}
+					]
 				},
 				{
 					"name": "neck",
@@ -79,6 +163,9 @@
 						{"origin": [-1, 24.39258, -29.8172], "size": [2, 2, 6], "inflate": -0.125, "pivot": [0, 25.39258, -29.31717], "rotation": [25, 0, 0], "uv": [62, 27]},
 						{"origin": [-1, 25.38543, -24.71786], "size": [2, 2, 6], "inflate": -0.25, "pivot": [0, 26.38543, -30.11783], "rotation": [12.5, 0, 0], "uv": [46, 33]}
 					],
+					"locators": {
+						"straightCreatureRaySource": [0, 17.4, -32]
+					},
 					"bounding_boxes": {
 						"head": {
 							"origin": [-3.6, 15.75, -30],
@@ -97,6 +184,12 @@
 							"size": [5.6, 6.4],
 							"collision": true,
 							"tags": ["head"]
+						},
+						"headAttackZone": {
+							"origin": [-10, 11.4, -42.4],
+							"size": [20, 20],
+							"collision": false,
+							"tags": ["headAttack"]
 						}
 					}
 				},

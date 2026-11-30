@@ -10,9 +10,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
 
 @SideOnly(Side.CLIENT)
-public class RiftMagmaStormRenderer extends GeoEntityNonLivingRenderer<RiftMagmaStorm> {
+public class RiftMagmaStormRenderer<T extends RiftMagmaStorm> extends GeoEntityNonLivingRenderer<T> {
     public RiftMagmaStormRenderer(@NotNull RenderManager renderManager) {
-        super(renderManager, new AnimatedGeoModel<RiftMagmaStorm>() {
+        super(renderManager, new AnimatedGeoModel<T>() {
             @Override
             @NotNull
             public String getModId() {
@@ -21,13 +21,13 @@ public class RiftMagmaStormRenderer extends GeoEntityNonLivingRenderer<RiftMagma
 
             @Override
             @NotNull
-            public String getModelIdentifier(RiftMagmaStorm entity) {
+            public String getModelIdentifier(@NotNull T entity) {
                 return "geometry.magma_storm";
             }
 
             @Override
             @NotNull
-            public String getTextureLocation(RiftMagmaStorm entity) {
+            public String getTextureLocation(@NotNull T entity) {
                 return "icons/empty_icon.png";
             }
         });

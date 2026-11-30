@@ -394,6 +394,12 @@ move.creature.blow=Sopla
 move.creature.blow.description=Sopla aire al objetivo.
 move.creature.sonic_shriek=Chillido sónico
 move.creature.sonic_shriek.description=Emite un chillido poderoso que aturde a los mobs en su alrededor.
+move.creature.aeroblast=Aerochorro
+move.creature.aeroblast.description=Inhala al aire para luego solplarlo como un viento poderoso al objetivo. Se vuelve mas poderoso en la lluvia.
+move.creature.tornado=Tornado
+move.creature.tornado.description=Invoca un tornado que hace daño a los mobs y rompe bloques en su camino.
+move.creature.hurricane=Huracán
+move.creature.hurricane.description=Suelta una ráfaga de viento que violentamente empuja a los mobs y rompe bloques.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

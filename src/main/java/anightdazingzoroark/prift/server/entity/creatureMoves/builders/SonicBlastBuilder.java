@@ -88,6 +88,10 @@ public class SonicBlastBuilder extends CreatureMoveBuilder {
                                             .setMovementShape(() -> new RiftLibRayConeMotionShape(0.1D, 0.35D, 0.25D, 3, 12, false, false))
                                             .setMotionSpeed(1D)
                                             .setMaxMotionDistance(16D)
+                                            .setBlockBreakCheck((rayCreator, pos) -> {
+                                                float hardness = rayCreator.world.getBlockState(pos).getBlockHardness(rayCreator.world, pos);
+                                                return hardness > 0f && hardness <= 1f;
+                                            })
                                             .setHitHandler((rayCreator, rayOrigin, rayHitResult) -> {
                                                 for (Entity hitEntity : rayHitResult.hitEntities()) {
                                                     if (hitEntity instanceof EntityLivingBase) creature.attackEntityAsMob(hitEntity);

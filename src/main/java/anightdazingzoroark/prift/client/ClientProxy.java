@@ -16,6 +16,7 @@ import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.projectile.RiftProjectile;
 import anightdazingzoroark.prift.server.entity.RiftMagmaStorm;
+import anightdazingzoroark.prift.server.entity.RiftTornado;
 import anightdazingzoroark.prift.server.entity.RiftVineCage;
 import anightdazingzoroark.prift.server.entity.RiftPetalStorm;
 import anightdazingzoroark.riftlib.renderers.geo.GeoBlockRenderer;
@@ -40,6 +41,7 @@ public class ClientProxy extends ServerProxy {
         RenderingRegistry.registerEntityRenderingHandler(RiftCreature.class, RiftCreatureRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftProjectile.class, RiftProjectileRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftMagmaStorm.class, RiftMagmaStormRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(RiftTornado.class, RiftMagmaStormRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftVineCage.class, RiftVineCageRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftPetalStorm.class, RiftPetalStormRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftCannon.class, RiftCannonRenderer::new);

@@ -84,6 +84,14 @@ public class RiftEntities {
                 .name("cannon")
                 .tracker(64, 1, true)
                 .build());
+
+        ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftTornado>create()
+                .entity(RiftTornado.class)
+                .factory(RiftTornado::new)
+                .id(new ResourceLocation(RiftInitialize.MODID, "tornado"), 7)
+                .name("tornado")
+                .tracker(64, 1, true)
+                .build());
     }
 
     private static class CreatureTypeEntry extends EntityEntry {

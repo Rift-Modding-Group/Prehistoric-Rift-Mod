@@ -6,6 +6,7 @@ import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
+import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
@@ -34,27 +35,11 @@ public class BlowBuilder extends CreatureMoveBuilder {
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.POINT)
                 .setOnMoveBeginEffect((creature, target) -> {
                     AnimationDataEntityLiving data = creature.getAnimationData();
-                    data.setVariable("blow_pitch", 0D);
-                    data.setVariable("blow_shot", 0D);
-                })
-                .setWhileMoveUseEffect((creature, target) -> {
-                    AnimationDataEntityLiving data = creature.getAnimationData();
-                    if (data.getVariable("blow_shot") != 0D) return;
-
-                    Vec3d aim = creature.getRiddenAimPosition();
-                    if (creature.getControllingPassenger() == null && target != null && target.isEntityAlive()) {
-                        aim = target.getPositionVector().add(0D, target.height / 2D, 0D);
-                    }
-                    double pitch = 0D;
-                    if (aim != null) {
-                        Vec3d direction = aim.subtract(creature.getPositionVector().add(0D, data.getHolder().height / 2D, 0D));
-                        pitch = Math.toDegrees(Math.atan2(-direction.y, Math.hypot(direction.x, direction.z)));
-                    }
-                    data.setVariable("blow_pitch", Math.clamp(pitch, -75D, 35D));
+                    CreatureLookUtil.LookPose look = CreatureLookUtil.getAttackLookPose(creature);
+                    data.setVariable("head_attack_pitch", look.pitch());
+                    data.setVariable("head_attack_yaw", look.yaw());
                 })
                 .setOnMoveHitEffect(creature -> {
-                    creature.getAnimationData().setVariable("blow_shot", 1D);
-
                     Vec3d creaturePos = creature.getPositionVector();
                     creature.getEntityWorld().playSound(
                             null, creaturePos.x, creaturePos.y, creaturePos.z,

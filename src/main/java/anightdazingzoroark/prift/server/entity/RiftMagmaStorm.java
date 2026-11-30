@@ -5,6 +5,7 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityNonLiving;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -21,15 +22,16 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleAppearance
 import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialState.ParticleInitialSpeedComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
+import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.MultiPartEntityPart;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
@@ -91,6 +93,10 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
     }
 
     public static void spawnPair(@NotNull ICreature creature) {
+        spawn(creature, false);
+    }
+
+    protected static void spawn(@NotNull ICreature creature, boolean singleTornado) {
         if (!(creature.getAnimationData().getHolder() instanceof RiftCreature creator) || creator.world.isRemote) return;
         CreatureMoveBuilder move = creator.getCreatureMoves().getMoveBuilderCurrentMove();
         if (move == null) return;
@@ -116,6 +122,10 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
                 + (creatorBounds.maxZ - creatorBounds.minZ) * 0.5D * Math.abs(direction.z)
                 + RADIUS * (Math.abs(direction.x) + Math.abs(direction.z)) + 1.5D;
         origin = origin.add(direction.scale(forwardClearance));
+        if (singleTornado) {
+            creator.world.spawnEntity(new RiftTornado(creator, move, origin, direction));
+            return;
+        }
         Vec3d sideways = new Vec3d(direction.z, 0D, -direction.x).scale(RADIUS + 0.25D);
         creator.world.spawnEntity(new RiftMagmaStorm(creator, move, origin.subtract(sideways), direction));
         creator.world.spawnEntity(new RiftMagmaStorm(creator, move, origin.add(sideways), direction));
@@ -149,6 +159,11 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
             this.setDead();
             return;
         }
+        if (this.ticksExisted == 1) {
+            RiftLibSoundHelper.playLoopingSound(this,
+                    RiftSounds.getSound(this.hasFireEffects() ? "flamethrower.breathe_loop" : "generic_wind.use_loop"),
+                    SoundCategory.NEUTRAL);
+        }
 
         Vec3d velocity = new Vec3d(this.motionX, 0D, this.motionZ);
         double speed = Math.sqrt(velocity.lengthSquared());
@@ -158,6 +173,7 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
         }
         Vec3d movement = velocity.scale(Math.min(speed, MAXIMUM_DISTANCE - this.travelledDistance) / speed);
         if (!this.hasNoGravity()) this.motionY -= 0.08D;
+        boolean canBreakBlocks = ForgeEventFactory.getMobGriefingEvent(this.world, this.creator);
         AxisAlignedBB bounds = this.getEntityBoundingBox();
         AxisAlignedBB sweep = bounds.expand(movement.x, this.motionY, movement.z).expand(0D, this.stepHeight, 0D);
         List<AxisAlignedBB> collisions = new ArrayList<>();
@@ -168,7 +184,7 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
             List<AxisAlignedBB> blockCollisions = new ArrayList<>();
             state.addCollisionBoxToList(this.world, position, sweep, blockCollisions, this, false);
             collisions.addAll(blockCollisions);
-            if (!isFlammable(this.world, position, state)) barriers.addAll(blockCollisions);
+            if (!canBreakBlocks || !canBreakBlock(this.world, position, state, this.hasFireEffects())) barriers.addAll(blockCollisions);
         }
         if (barriers.stream().anyMatch(bounds::intersects)) {
             this.setDead();
@@ -223,23 +239,26 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
         }
         Vec3d actualMovement = movement.scale(progress);
         AxisAlignedBB destination = horizontalStart.offset(actualMovement.x, stepDown, actualMovement.z);
-        List<AxisAlignedBB> verticalSweeps = List.of(bounds.expand(0D, vertical + stepUp, 0D),
-                destination.expand(0D, -stepDown, 0D));
-        AxisAlignedBB travelledArea = horizontalStart.expand(actualMovement.x, 0D, actualMovement.z)
-                .union(verticalSweeps.getFirst()).union(verticalSweeps.getLast());
-        for (Entity target : this.world.getEntitiesWithinAABB(Entity.class, travelledArea)) {
-            Entity victim = target instanceof MultiPartEntityPart part && part.parent instanceof Entity parent ? parent : target;
-            if (!(victim instanceof EntityLivingBase) || !victim.isEntityAlive()
-                    || victim.getLowestRidingEntity() == this.creator.getLowestRidingEntity()
-                    || this.creator.isRelatedToEntity(victim) || this.hitEntities.contains(victim.getUniqueID())
-                    || (contactProgress(horizontalStart, target.getEntityBoundingBox(), actualMovement) > 1D
-                    && verticalSweeps.stream().noneMatch(box -> box.intersects(target.getEntityBoundingBox())))
+        AxisAlignedBB damageBounds = getDamageBounds(this.getPositionVector());
+        AxisAlignedBB damageStart = damageBounds.offset(0D, vertical + stepUp, 0D);
+        AxisAlignedBB damageEnd = damageStart.offset(actualMovement.x, stepDown, actualMovement.z);
+        List<AxisAlignedBB> damageVerticalSweeps = List.of(damageBounds.expand(0D, vertical + stepUp, 0D),
+                damageEnd.expand(0D, -stepDown, 0D));
+        AxisAlignedBB damageArea = damageStart.expand(actualMovement.x, 0D, actualMovement.z)
+                .union(damageVerticalSweeps.getFirst()).union(damageVerticalSweeps.getLast());
+        for (EntityLivingBase target : this.world.getEntitiesWithinAABB(EntityLivingBase.class, damageArea)) {
+            if (!target.isEntityAlive()
+                    || target.getLowestRidingEntity() == this.creator.getLowestRidingEntity()
+                    || this.creator.isRelatedToEntity(target) || this.hitEntities.contains(target.getUniqueID())
+                    || (contactProgress(damageStart, target.getEntityBoundingBox(), actualMovement) > 1D
+                    && damageVerticalSweeps.stream().noneMatch(box -> box.intersects(target.getEntityBoundingBox())))
             ) {
                 continue;
             }
-            this.hitEntities.add(victim.getUniqueID());
-            if (target.attackEntityFrom(RiftDamage.getElementDamageSource("mob", this, this.creator, this.move.getElement()), (float) this.damage)) {
-                victim.setFire(5);
+            this.hitEntities.add(target.getUniqueID());
+            if (target.attackEntityFrom(RiftDamage.getElementDamageSource("mob", this, this.creator, this.move.getElement()), (float) this.damage)
+                    && this.hasFireEffects()) {
+                target.setFire(5);
             }
         }
 
@@ -251,30 +270,44 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
         if (this.collidedVertically) this.motionY = 0D;
         else this.motionY *= 0.98D;
         this.travelledDistance += Math.sqrt(actualMovement.lengthSquared());
-        if (ForgeEventFactory.getMobGriefingEvent(this.world, this.creator)) {
+        if (canBreakBlocks) {
             // Include supporting blocks directly below the storm, without reaching blocks behind a wall.
-            AxisAlignedBB breakingStart = horizontalStart.grow(0D, 0.01D, 0D);
+            AxisAlignedBB breakingStart = damageStart.grow(0D, 0.01D, 0D);
             for (BlockPos position : BlockPos.getAllInBoxMutable(
-                    new BlockPos(travelledArea.minX, travelledArea.minY - 0.01D, travelledArea.minZ),
-                    new BlockPos(Math.ceil(travelledArea.maxX) - 1D, Math.ceil(travelledArea.maxY) - 1D, Math.ceil(travelledArea.maxZ) - 1D))
+                    new BlockPos(damageArea.minX, damageArea.minY - 0.01D, damageArea.minZ),
+                    new BlockPos(Math.ceil(damageArea.maxX) - 1D, Math.ceil(damageArea.maxY) - 1D, Math.ceil(damageArea.maxZ) - 1D))
             ) {
-                if (!isFlammable(this.world, position, this.world.getBlockState(position))) continue;
+                if (!canBreakBlock(this.world, position, this.world.getBlockState(position), this.hasFireEffects())) continue;
                 AxisAlignedBB blockBounds = new AxisAlignedBB(position);
                 if (contactProgress(breakingStart, blockBounds, actualMovement) <= 1D
-                        || verticalSweeps.stream().anyMatch(box -> box.grow(0D, 0.01D, 0D).intersects(blockBounds))
+                        || damageVerticalSweeps.stream().anyMatch(box -> box.grow(0D, 0.01D, 0D).intersects(blockBounds))
                 ) {
                     this.world.destroyBlock(position, true);
                 }
             }
-            for (BlockPos position : BlockPos.getAllInBoxMutable(
-                    new BlockPos(travelledArea.minX, travelledArea.minY - 2D, travelledArea.minZ),
-                    new BlockPos(Math.ceil(travelledArea.maxX) - 1D, travelledArea.minY + 1D, Math.ceil(travelledArea.maxZ) - 1D))) {
-                if (this.world.isAirBlock(position) && Blocks.FIRE.canPlaceBlockAt(this.world, position)) {
-                    this.world.setBlockState(position, Blocks.FIRE.getDefaultState(), 3);
+            if (this.hasFireEffects()) {
+                for (BlockPos position : BlockPos.getAllInBoxMutable(
+                        new BlockPos(damageArea.minX, damageArea.minY - 2D, damageArea.minZ),
+                        new BlockPos(Math.ceil(damageArea.maxX) - 1D, damageArea.minY + 1D, Math.ceil(damageArea.maxZ) - 1D))) {
+                    if (this.world.isAirBlock(position) && Blocks.FIRE.canPlaceBlockAt(this.world, position)) {
+                        this.world.setBlockState(position, Blocks.FIRE.getDefaultState(), 3);
+                    }
                 }
             }
         }
         if (blocked || this.travelledDistance >= MAXIMUM_DISTANCE - 1E-8D) this.setDead();
+    }
+
+    protected boolean hasFireEffects() {
+        return true;
+    }
+
+    @NotNull
+    public static AxisAlignedBB getDamageBounds(@NotNull Vec3d position) {
+        return new AxisAlignedBB(
+                position.x - RADIUS, position.y, position.z - RADIUS,
+                position.x + RADIUS, position.y + HEIGHT, position.z + RADIUS
+        );
     }
 
     /**
@@ -292,11 +325,17 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
         return Math.clamp(center.distanceTo(contact.hitVec) / Math.sqrt(movement.lengthSquared()), 0D, 1D);
     }
 
-    public static boolean isFlammable(@NotNull World world, @NotNull BlockPos position, @NotNull IBlockState state) {
-        for (EnumFacing face : EnumFacing.values()) {
-            if (state.getBlock().isFlammable(world, position, face)) return true;
+    public static boolean canBreakBlock(
+            @NotNull World world, @NotNull BlockPos position, @NotNull IBlockState state, boolean fiery
+    ) {
+        if (fiery) {
+            for (EnumFacing face : EnumFacing.values()) {
+                if (state.getBlock().isFlammable(world, position, face)) return true;
+            }
+            return false;
         }
-        return false;
+        float hardness = state.getBlockHardness(world, position);
+        return hardness > 0f && hardness <= 1f;
     }
 
 
@@ -328,6 +367,9 @@ public class RiftMagmaStorm extends Entity implements IAnimatable<AnimationDataE
     @Override
     public void setDead() {
         if (this.isDead) return;
+        RiftLibSoundHelper.stopLoopingSound(this,
+                RiftSounds.getSound(this.hasFireEffects() ? "flamethrower.breathe_loop" : "generic_wind.use_loop"),
+                SoundCategory.NEUTRAL);
         this.animationData.setVariable("variable.storm_dissipating", 1D);
         super.setDead();
     }

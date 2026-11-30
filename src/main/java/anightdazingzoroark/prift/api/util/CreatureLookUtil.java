@@ -110,8 +110,20 @@ public class CreatureLookUtil {
         Animation animation = model.getAnimations(names.getFirst(), data.getAnimatable());
         if (animation == null) return null;
 
-        // Sample a fixed release frame; look queries still follow the rider's input.
+        Entity rider = creature.getControllingPassenger();
+        if (rider == null) return null;
+        double previousPitch = data.getVariable("head_attack_pitch");
+        double previousYaw = data.getVariable("head_attack_yaw");
+        float[] bounds = move.getRiddenPitchBounds();
+        double pitch = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationPitch, rider.rotationPitch);
+        double yawChange = MathHelper.wrapDegrees(rider.rotationYaw - rider.prevRotationYaw);
+        double yaw = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationYaw, rider.prevRotationYaw + yawChange);
+        data.setVariable("head_attack_pitch", Math.clamp(pitch, bounds[0], bounds[1]));
+        data.setVariable("head_attack_yaw", MathHelper.wrapDegrees(yaw - data.getModelYaw(partialTicks)));
+        // Predict the release locator from current input without changing the move's captured aim.
         Map<String, BoneSnapshot> pose = AnimationPoseSampler.sample(animation, data, 0D);
+        data.setVariable("head_attack_pitch", previousPitch);
+        data.setVariable("head_attack_yaw", previousYaw);
         Map<IBone, BoneSnapshot> previousPose = new HashMap<>();
         pose.forEach((name, snapshot) -> {
             IBone bone = data.getBoneSnapshotCollection().get(name).getLeft();
@@ -145,7 +157,7 @@ public class CreatureLookUtil {
 
     /**
      * Capture a straight ray's aim from its live locator to the AI target, or from the rider's look.
-     * Animations distribute ray_release_pitch and ray_aim_yaw across their own bones.
+     * Animations distribute the shared head_attack_pitch and head_attack_yaw across their own bones.
      */
     private static void captureRayLook(
             @NotNull ICreature creature, @Nullable Entity target, @NotNull String locatorName, boolean initialize
@@ -171,22 +183,17 @@ public class CreatureLookUtil {
         }
         float[] bounds = getRiddenAimPitchBounds(creature, creature.getCurrentMove());
         pitch = Math.clamp(pitch, bounds[0], bounds[1]);
-        double worldYaw = yaw + data.getModelYaw();
         if (rider == null && !initialize) {
             // The animated mouth moves as it aims. Ease its correction so that movement cannot
             // alternate between competing aim poses on successive server ticks.
-            pitch = MathUtil.slopeResult(0.25D, true, 0D, 1D, data.getVariable("ray_release_pitch"), pitch);
-            double previousWorldYaw = data.getVariable("ray_world_aim_yaw");
-            double yawCorrection = MathHelper.wrapDegrees(worldYaw - previousWorldYaw);
-            worldYaw = MathUtil.slopeResult(0.25D, true, 0D, 1D, previousWorldYaw, previousWorldYaw + yawCorrection);
+            pitch = MathUtil.slopeResult(0.25D, true, 0D, 1D, data.getVariable("head_attack_pitch"), pitch);
+            double previousWorldYaw = data.getVariable("head_attack_yaw") + data.getModelYaw(0f);
+            double yawCorrection = MathHelper.wrapDegrees(yaw + data.getModelYaw() - previousWorldYaw);
+            double worldYaw = MathUtil.slopeResult(0.25D, true, 0D, 1D, previousWorldYaw, previousWorldYaw + yawCorrection);
             yaw = MathHelper.wrapDegrees(worldYaw - data.getModelYaw());
         }
-        data.setVariable("ray_world_aim_yaw", MathHelper.wrapDegrees(worldYaw));
-        data.setVariable("ray_aim_yaw", yaw);
-        data.setVariable("ray_release_pitch", pitch);
-        // Keep the windup upward without reversing its pitch when aim crosses the horizon.
-        double windupPitch = Math.clamp(pitch - 30D, -90D, -10D);
-        data.setVariable("ray_windup_pitch", windupPitch);
+        data.setVariable("head_attack_yaw", yaw);
+        data.setVariable("head_attack_pitch", pitch);
     }
 
     /**

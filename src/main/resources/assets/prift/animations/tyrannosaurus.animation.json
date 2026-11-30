@@ -165,7 +165,7 @@
 				"base": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.32": [0, "ray_aim_yaw", 0]
+						"0.32": [0, "head_attack_yaw", 0]
 					}
 				},
 				"head": {
@@ -177,13 +177,13 @@
 				"body": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.32": ["ray_windup_pitch", 0, 0]
+						"0.32": ["math.clamp(head_attack_pitch - 30, -90, -10)", 0, 0]
 					}
 				},
 				"neck": {
 					"rotation": {
 						"0.0": ["math.clamp(query.head_x_rotation, -15, 15)", "math.clamp(query.head_y_rotation, -15, 15)", 0],
-						"0.32": ["math.clamp(query.head_x_rotation, -15, 15) - (ray_windup_pitch)", 0, 0]
+						"0.32": ["math.clamp(head_attack_pitch, -15, 15) - (math.clamp(head_attack_pitch - 30, -90, -10))", 0, 0]
 					}
 				},
 				"lowerJaw": {
@@ -202,13 +202,13 @@
 			"animation_length": 0.32,
 			"bones": {
 				"base": {
-					"rotation": [0, "ray_aim_yaw", 0]
+					"rotation": [0, "head_attack_yaw", 0]
 				},
 				"body": {
 					"rotation": {
-						"0.0": ["ray_windup_pitch", 0, 0],
+						"0.0": ["math.clamp(head_attack_pitch - 30, -90, -10)", 0, 0],
 						"0.32": [
-							"query.head_x_rotation - math.clamp(query.head_x_rotation, -15, 15)",
+							"head_attack_pitch - math.clamp(head_attack_pitch, -15, 15)",
 							0,
 							0
 						]
@@ -216,8 +216,8 @@
 				},
 				"neck": {
 					"rotation": {
-						"0.0": ["math.clamp(query.head_x_rotation, -15, 15) - (ray_windup_pitch)", 0, 0],
-						"0.32": ["math.clamp(query.head_x_rotation, -15, 15)", 0, 0]
+						"0.0": ["math.clamp(head_attack_pitch, -15, 15) - (math.clamp(head_attack_pitch - 30, -90, -10))", 0, 0],
+						"0.32": ["math.clamp(head_attack_pitch, -15, 15)", 0, 0]
 					}
 				},
 				"lowerJaw": {
@@ -248,17 +248,17 @@
 			"animation_length": 0.64,
 			"bones": {
 				"base": {
-					"rotation": [0, "ray_aim_yaw", 0]
+					"rotation": [0, "head_attack_yaw", 0]
 				},
 				"body": {
 					"rotation": [
-						"query.head_x_rotation - math.clamp(query.head_x_rotation, -15, 15)",
+						"head_attack_pitch - math.clamp(head_attack_pitch, -15, 15)",
 						0,
 						0
 					]
 				},
 				"neck": {
-					"rotation": ["math.clamp(query.head_x_rotation, -15, 15)", 0, 0]
+					"rotation": ["math.clamp(head_attack_pitch, -15, 15)", 0, 0]
 				},
 				"head": {
 					"rotation": {
@@ -285,14 +285,14 @@
 			"bones": {
 				"base": {
 					"rotation": {
-						"0.0": [0, "ray_aim_yaw", 0],
+						"0.0": [0, "head_attack_yaw", 0],
 						"0.24": [0, 0, 0]
 					}
 				},
 				"body": {
 					"rotation": {
 						"0.0": [
-							"query.head_x_rotation - math.clamp(query.head_x_rotation, -15, 15)",
+							"head_attack_pitch - math.clamp(head_attack_pitch, -15, 15)",
 							0,
 							0
 						],
@@ -301,7 +301,7 @@
 				},
 				"neck": {
 					"rotation": {
-						"0.0": ["math.clamp(query.head_x_rotation, -15, 15)", 0, 0],
+						"0.0": ["math.clamp(head_attack_pitch, -15, 15)", 0, 0],
 						"0.24": ["math.clamp(query.head_x_rotation, -15, 15)", "math.clamp(query.head_y_rotation, -15, 15)", 0]
 					}
 				},

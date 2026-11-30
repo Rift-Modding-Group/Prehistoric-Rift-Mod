@@ -40,7 +40,8 @@ public class ParasaurolophusBuilder extends RiftCreatureBuilder {
                                     || creature.entityInTargetGroup(threat, "carnivoreCreature"));
                         }
                 )
-                .addBlockBreakLevel("shovel", 1)
+                .setBlockBreakAnimations("headbutt")
+                .addBlockBreakLevel("shovel", 0)
                 //---moves---
                 .setMoveCategorySelector((creature, target) -> {
                     if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
@@ -50,17 +51,22 @@ public class ParasaurolophusBuilder extends RiftCreatureBuilder {
                 })
                 .setMaximumMoveSlots(3)
                 .setSpawnMoves("headbutt", "blow", "sonic_shriek")
-                /*
                 .setLevelupMoves(Map.of(
                         1, List.of("belch"),
                         4, List.of("scale_shed", "bullet_seed"),
-                        7, List.of("aeroblast", "tornado"),
+                        8, List.of("aeroblast", "tornado"),
                         10, List.of("hurricane", "sonic_blast")
                 ))
-                 */
                 .setMoveAnimations("headbutt", "headbutt")
                 .setMoveAnimations("blow", "blow")
                 .setMoveAnimations("sonic_shriek", "sonic_shriek")
+                .setMoveAnimations("belch", "blow")
+                .setMoveAnimations("scale_shed", "scale_shed")
+                .setMoveAnimations("bullet_seed", "aeroblast")
+                .setMoveAnimations("aeroblast", "aeroblast")
+                .setMoveAnimations("tornado", "tornado")
+                .setMoveAnimations("sonic_blast", "aeroblast")
+                .setMoveAnimations("hurricane", "blow")
                 //---targeting---
                 .addDefaultFoodItemWhitelistEntry("fruit")
                 .addDefaultFoodItemWhitelistEntry("vegetable")

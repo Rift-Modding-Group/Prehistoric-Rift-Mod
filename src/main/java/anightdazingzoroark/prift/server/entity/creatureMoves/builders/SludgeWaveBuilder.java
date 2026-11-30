@@ -27,6 +27,7 @@ import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayHelper;
 import anightdazingzoroark.riftlib.ray.rayShape.motion.RiftLibRayConeMotionShape;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
@@ -94,6 +95,10 @@ public class SludgeWaveBuilder extends CreatureMoveBuilder {
                                             .setMovementShape(() -> new RiftLibRayConeMotionShape(0.1D, 0.35D, 0.25D, 3, 12, false, false))
                                             .setMotionSpeed(1D)
                                             .setMaxMotionDistance(16D)
+                                            .setBlockBreakCheck((rayCreator, pos) -> {
+                                                Material material = rayCreator.world.getBlockState(pos).getMaterial();
+                                                return material == Material.LEAVES || material == Material.PLANTS || material == Material.VINE;
+                                            })
                                             .setHitHandler((rayCreator, rayOrigin, rayHitResult) -> {
                                                 for (Entity hitEntity : rayHitResult.hitEntities()) {
                                                     if (creature.isRelatedToEntity(hitEntity)) continue;

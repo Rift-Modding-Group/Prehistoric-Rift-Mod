@@ -72,6 +72,9 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("hammerhead", new HammerheadBuilder(), new HammerheadBuilder.Rule());
         CreatureMoveRegistry.registerMove("blow", new BlowBuilder(), new BlowBuilder.Rule());
         CreatureMoveRegistry.registerMove("sonic_shriek", new SonicShriekBuilder(), new SonicShriekBuilder.Rule());
+        CreatureMoveRegistry.registerMove("aeroblast", new AeroblastBuilder(), new AeroblastBuilder.Rule());
+        CreatureMoveRegistry.registerMove("tornado", new TornadoBuilder(), new TornadoBuilder.Rule());
+        CreatureMoveRegistry.registerMove("hurricane", new HurricaneBuilder(), new HurricaneBuilder.Rule());
 
         registered = true;
     }

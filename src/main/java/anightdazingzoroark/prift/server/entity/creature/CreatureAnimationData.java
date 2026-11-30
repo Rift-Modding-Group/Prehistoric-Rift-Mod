@@ -14,8 +14,8 @@ import org.jetbrains.annotations.NotNull;
 
 //anim data specifically for rift creatures
 public class CreatureAnimationData extends AnimationDataEntityLiving {
-    private long lastSyncedRayMoveUseId = -1L;
-    private float lastSyncedRayPitch;
+    private long lastSyncedAttackMoveUseId = -1L;
+    private float lastSyncedAttackPitch;
 
     public CreatureAnimationData(@NotNull RiftCreature creature) {
         super(creature);
@@ -40,15 +40,15 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
             CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
             if (charge != null && charge.getCanLookWhileUsing() && move.getRiddenAimLocator() != null) {
                 float[] bounds = move.getRiddenPitchBounds();
-                float pitch = (float) Math.clamp(this.getVariable("ray_release_pitch"), bounds[0], bounds[1]);
+                float pitch = (float) Math.clamp(this.getVariable("head_attack_pitch"), bounds[0], bounds[1]);
                 long moveUseId = creature.getCreatureMoves().getCurrentMoveUseId();
-                float previousPitch = this.lastSyncedRayMoveUseId == moveUseId ? this.lastSyncedRayPitch : pitch;
+                float previousPitch = this.lastSyncedAttackMoveUseId == moveUseId ? this.lastSyncedAttackPitch : pitch;
                 // RiftLibrary smooths this channel on the render clock, including updates arriving between ticks.
                 NBTTagCompound headRotation = data.getCompoundTag("HeadRotation");
                 headRotation.setFloat("Pitch", pitch);
                 headRotation.setFloat("PreviousPitch", previousPitch);
-                this.lastSyncedRayMoveUseId = moveUseId;
-                this.lastSyncedRayPitch = pitch;
+                this.lastSyncedAttackMoveUseId = moveUseId;
+                this.lastSyncedAttackPitch = pitch;
             }
         }
         return data;
@@ -76,7 +76,7 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
                     if (this.getWorld() != null && this.getWorld().isRemote && this.isServerSynced()) {
                         return Math.clamp(super.getHeadPitch(partialTicks), bounds[0], bounds[1]);
                     }
-                    return (float) Math.clamp(this.getVariable("ray_release_pitch"), bounds[0], bounds[1]);
+                    return (float) Math.clamp(this.getVariable("head_attack_pitch"), bounds[0], bounds[1]);
                 }
             }
         }

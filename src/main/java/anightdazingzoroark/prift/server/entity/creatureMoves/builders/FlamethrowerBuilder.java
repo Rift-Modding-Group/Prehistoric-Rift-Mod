@@ -29,6 +29,7 @@ import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
@@ -87,6 +88,8 @@ public class FlamethrowerBuilder extends CreatureMoveBuilder {
                                             .setMovementShape(() -> new RiftLibRayConeMotionShape(0.1D, 0.35D, 0.25D, 3, 12, false, false))
                                             .setMotionSpeed(1D)
                                             .setMaxMotionDistance(16D)
+                                            .setBlockBreakCheck((rayCreator, pos) -> rayCreator.world.getBlockState(pos).getBlock()
+                                                    .isFlammable(rayCreator.world, pos, EnumFacing.UP))
                                             .setHitHandler((rayCreator, rayOrigin, rayHitResult) -> {
                                                 for (Entity hitEntity : rayHitResult.hitEntities()) {
                                                     if (creature.isRelatedToEntity(hitEntity)) continue;

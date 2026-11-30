@@ -396,6 +396,12 @@ move.creature.blow=Blow
 move.creature.blow.description=Blows a gust of air at the target.
 move.creature.sonic_shriek=Sonic Shriek
 move.creature.sonic_shriek.description=Emits a powerful shriek that stuns surrounding mobs.
+move.creature.aeroblast=Aeroblast
+move.creature.aeroblast.description=Inhales air to then blow as a powerful wind at targets. Becomes stronger in rain.
+move.creature.tornado=Tornado
+move.creature.tornado.description=Creates a tornado that damages mobs and breaks blocks in its path.
+move.creature.hurricane=Hurricane
+move.creature.hurricane.description=Releases a strong gust of wind that violently blows away mobs and breaks blocks.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s
