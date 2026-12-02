@@ -24,10 +24,12 @@ entity.dimetrodon.phase.ice_active=Modo hielo
 entity.dimetrodon.spawn_description=Un depredador pequeño cuyo elemento depende de su ambiente.
 entity.coelacanth.name=Coelacanth
 entity.coelacanth.spawn_description=Un pez sencillo de carne oleaginosa y venenosa.
+entity.megapiranha.name=Megapiraña
+entity.megapiranha.spawn_description=Un pez carnívoro bien agresivo que nada en cardúmenes.
 
 item.spawn_egg.name=Generar - %s
-item.raw_exotic_meat.name=Carne cruda exótica
-item.cooked_exotic_meat.name=Carne cocinada exótica
+item.raw_exotic_meat.name=Carne exótica cruda
+item.cooked_exotic_meat.name=Carne exótica cocinada
 item.creative_meal.name=Alimentación creativa
 item.creative_meal.tooltip=Automáticamente tamea cualquiera criatura salvaje y se puede usar en criar cualquiera criatura tameada.
 item.smokenut.name=Nuez de humo
@@ -41,6 +43,9 @@ item.poison_bomb.tooltip=Se lanza a mobs para que se envenenan.
 item.rift_shard.name=Fragmento del Rift
 item.signal_receiver.name=Receptor de señales
 item.command_console.name=Consola de comandos
+item.raw_coelacanth.name=Coelacanth crudo
+item.raw_megapiranha.name=Megapiraña cruda
+item.cooked_megapiranha.name=Megapiraña cocinada
 
 item.placeholder_stuffing.name=Relleno de peluche
 item.tyrannosaurus_arm.name=Brazo de Tyrannosaurus
@@ -52,7 +57,8 @@ item.apatosaurus_vertebrae.name=Vértebras de Apatosaurus
 item.parasaurolophus_horn.name=Cuerno de Parasaurolophus
 item.dimetrodon_sail.name=Vela de Dimetrodon
 item.coelacanth_scales.name=Escamas de Coelacanth
-item.tribute_item.tooltip=%s. Un recurso escaso y exclusivo utilizado en recetas especializadas.
+item.megapiranha_scales.name=Escamas de Megapiraña
+item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift
 itemGroup.prift_spawn_eggs=Generadores de Prehistoric Rift

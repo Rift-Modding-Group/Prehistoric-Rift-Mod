@@ -26,10 +26,12 @@ public class RiftWander extends EntityAIWander {
         Vec3d origin = this.creature.getPositionVector();
         Vec3d direction = Vec3d.fromPitchYaw(0f, this.creature.rotationYaw);
         Vec3d destination = null;
+        Vec3d pathfindingDestination = null;
         double bestScore = -1D;
         for (int attempt = 0; attempt < 10; attempt++) {
             Vec3d candidate = RandomPositionGenerator.findRandomTarget(this.creature, 10, 3);
             if (candidate == null || !this.creature.isWithinDeploymentRange(candidate.x, candidate.y, candidate.z)) continue;
+            pathfindingDestination = candidate;
             double x = candidate.x - origin.x;
             double z = candidate.z - origin.z;
             double score = x * x + z * z + Math.max(0D, x * direction.x + z * direction.z) * 4D;
@@ -39,7 +41,7 @@ public class RiftWander extends EntityAIWander {
                 bestScore = score;
             }
         }
-        return destination;
+        return destination != null ? destination : pathfindingDestination;
     }
 
     @Override

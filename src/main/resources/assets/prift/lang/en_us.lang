@@ -24,6 +24,8 @@ entity.dimetrodon.phase.ice_active=Ice Active
 entity.dimetrodon.spawn_description=A small predator whose element depends on the environment it's in.
 entity.coelacanth.name=Coelacanth
 entity.coelacanth.spawn_description=A simple fish with oily and poisonous meat.
+entity.megapiranha.name=Megapiranha
+entity.megapiranha.spawn_description=An aggressive carnivorous fish that swims in swarms.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -41,6 +43,9 @@ item.poison_bomb.tooltip=Throw at mobs to poison them.
 item.rift_shard.name=Rift Shard
 item.signal_receiver.name=Signal Receiver
 item.command_console.name=Command Console
+item.raw_coelacanth.name=Raw Coelacanth
+item.raw_megapiranha.name=Raw Megapiranha
+item.cooked_megapiranha.name=Cooked Megapiranha
 
 item.placeholder_stuffing.name=Plush Stuffing
 item.tyrannosaurus_arm.name=Tyrannosaurus Arm
@@ -52,7 +57,8 @@ item.apatosaurus_vertebrae.name=Apatosaurus Vertebrae
 item.parasaurolophus_horn.name=Parasaurolophus Horn
 item.dimetrodon_sail.name=Dimetrodon Sail
 item.coelacanth_scales.name=Coelacanth Scales
-item.tribute_item.tooltip=%s. A rare exclusive drop used in specialized recipes.
+item.megapiranha_scales.name=Megapiranha Scales
+item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items
 itemGroup.prift_spawn_eggs=Prehistoric Rift Spawn Eggs

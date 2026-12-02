@@ -51,7 +51,7 @@
 				}
 			}
 		},
-		"animation.megapiranha.use_jaw_type_move": {
+		"animation.megapiranha.bite": {
 			"animation_length": 0.25,
 			"bones": {
 				"body": {
@@ -70,7 +70,13 @@
 						"0.25": [0, 0, 0]
 					}
 				}
+			},
+			"timeline": {
+				"0.125": "function.send_message('moveHitEffect');"
 			}
+		},
+		"animation.megapiranha.look": {
+			"loop": true
 		}
 	}
 }

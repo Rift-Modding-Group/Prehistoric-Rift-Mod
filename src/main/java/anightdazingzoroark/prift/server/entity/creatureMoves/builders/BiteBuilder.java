@@ -8,7 +8,7 @@ import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitb
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 
 public class BiteBuilder extends CreatureMoveBuilder {
-    private static HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
+    private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
             "jaw", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
     );
 

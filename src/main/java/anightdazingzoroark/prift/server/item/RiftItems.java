@@ -59,6 +59,8 @@ public class RiftItems {
     public static Item SIGNAL_RECEIVER;
     public static Item COMMAND_CONSOLE;
     public static Item RAW_COELACANTH;
+    public static Item RAW_MEGAPIRANHA;
+    public static Item COOKED_MEGAPIRANHA;
 
     public static Item getTributeItem(@NotNull String creatureName) {
         return TRIBUTE_ITEMS.get(creatureName);
@@ -115,6 +117,8 @@ public class RiftItems {
                 player.addPotionEffect(new PotionEffect(MobEffects.WITHER, 100));
             }
         }, "raw_coelacanth", true);
+        RAW_MEGAPIRANHA = registerItem(new ItemFood(2, 0.1f, true), "raw_megapiranha", true);
+        COOKED_MEGAPIRANHA = registerItem(new ItemFood(6, 0.6f, true), "cooked_megapiranha", true);
 
         for (Map.Entry<String, RiftCreatureBuilder> creatureEntry : RiftCreatureRegistry.getCreatureBuilders().entrySet()) {
             String creatureName = creatureEntry.getKey();
@@ -143,6 +147,7 @@ public class RiftItems {
         if (recipesRegistered) throw new IllegalStateException("Recipes have already been registered");
 
         GameRegistry.addSmelting(RiftItems.RAW_EXOTIC_MEAT, new ItemStack(RiftItems.COOKED_EXOTIC_MEAT), 0.35f);
+        GameRegistry.addSmelting(RiftItems.RAW_MEGAPIRANHA, new ItemStack(RiftItems.COOKED_MEGAPIRANHA), 0.35f);
         recipesRegistered = true;
     }
 
