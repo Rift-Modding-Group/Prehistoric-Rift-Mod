@@ -10,6 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.Map;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
@@ -17,7 +19,7 @@ import java.util.function.Function;
 
 public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBuilder> {
     private String creatureName;
-    private final Map<String, CreaturePhaseBuilder> creaturePhaseBuilderMap = new HashMap<>();
+    private final Map<String, CreaturePhaseBuilder> creaturePhaseBuilderMap = new LinkedHashMap<>();
     @Nullable
     private Map<String, AbstractPropertyValue<?>> propertyValueMap;
     @Nullable
@@ -87,15 +89,20 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
      * Creatures can change between phases depending on different things
      * The builder that is used to define the creature is treated as a phase called ""
      * */
-    public RiftCreatureBuilder addPhase(String phaseName, CreaturePhaseBuilder phaseBuilder) {
+    public RiftCreatureBuilder addPhase(@NotNull String phaseName, @NotNull CreaturePhaseBuilder phaseBuilder) {
         this.checkIfLocked();
 
+        if (phaseName.isBlank()) throw new IllegalArgumentException("A named phase cannot be blank");
+        if (this.creaturePhaseBuilderMap.containsValue(phaseBuilder)) {
+            throw new IllegalArgumentException("A phase builder can only be registered once");
+        }
         this.creaturePhaseBuilderMap.put(phaseName, phaseBuilder.setPhaseName(phaseName));
+        phaseBuilder.defaultPhase = this;
         return this;
     }
 
     public Map<String, CreaturePhaseBuilder> getPhaseBuilderMaps() {
-        return this.creaturePhaseBuilderMap;
+        return Collections.unmodifiableMap(this.creaturePhaseBuilderMap);
     }
 
     //-----for additional values to this creature. they do sync from server to client, but they do not persist.-----
@@ -124,7 +131,7 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
     /**
      * Update effects are extra stuff that happens with the creature every tick
      * */
-    public RiftCreatureBuilder registerOnUpdateEffect(@NotNull Consumer<ICreature> onUpdate) {
+    public RiftCreatureBuilder setUpdateEffect(@NotNull Consumer<ICreature> onUpdate) {
         this.checkIfLocked();
 
         this.updateEffect = onUpdate;

@@ -1,7 +1,10 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
 import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
+import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeometry;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
+import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
@@ -24,12 +27,25 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.Vec3d;
 
-public class FireFangBuilder extends StandardMeleeBuilder {
+import java.util.List;
+
+public class FireFangBuilder extends CreatureMoveBuilder {
+    private static HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
+            "jaw", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+    );
+    private static LocatorAttackGeometry JAW_LOCATORS = new LocatorAttackGeometry(
+            List.of("straightCreatureRaySource"), JAW_ATTACK.preparePose()
+    );
+
     public FireFangBuilder() {
         this.setBasePower(50)
+                .setMakesContact()
+                .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
+                .setRequireFindTargetToUse()
+                .setStaminaCost(0.02f)
                 .setElement(Element.FIRE)
                 .setOnMoveBeginEffect((creature, target) -> {
-                    CreatureLookUtil.captureHeadAttackLook(creature);
+                    JAW_ATTACK.preparePose().accept(creature, target);
 
                     Vec3d creaturePos = creature.getPositionVector();
                     creature.getEntityWorld().playSound(
@@ -38,6 +54,7 @@ public class FireFangBuilder extends StandardMeleeBuilder {
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
 
+                    if (!creature.hasAttackGeometry(JAW_LOCATORS)) return;
                     RiftLibParticleHelper.createParticle(
                             new ParticleBuilder().setIdentifier("prift:fire_fang")
                                     .setTexture(new ResourceLocation("textures/particle/particles.png"))
@@ -54,22 +71,18 @@ public class FireFangBuilder extends StandardMeleeBuilder {
                                             .setSize(0.2D, 0.2D).setCameraMode(ParticleCameraMode.ROTATE_XYZ)
                                             .setTextureWidth(128).setTextureHeight(128)
                                             .setUv(0D, 24D).setUvSize(8D, 8D)),
-                            "straightCreatureRaySource",
+                            LocatorAttackGeometry.getActiveLocator(JAW_LOCATORS, creature),
                             (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
                     );
                 })
                 .setOnMoveEndEffect(creature -> RiftLibParticleHelper.killParticle(
                         (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
-                        "prift:fire_fang", "straightCreatureRaySource"
+                        "prift:fire_fang", LocatorAttackGeometry.getActiveLocator(JAW_LOCATORS, creature)
                 ))
                 .setUseLookBasedFacing()
-                .setOnMoveHitEffect(creature -> {
-                    int burnChance = creature.getEntityWorld().rand.nextInt(4);
-                    creature.createOffenseHitboxesByTag(
-                            "jaw", 4, entity -> {
-                                if (burnChance == 0) entity.setFire(5);
-                            }
-                    );
+                .setOnMoveHitEffect(creature -> CreatureMoveUtil.attackWithGeometry(creature, JAW_ATTACK, 4))
+                .setOnHitTargetEffect((creature, target, damage) -> {
+                    if (creature.getEntityWorld().rand.nextInt(4) == 0) target.setFire(5);
                 })
                 .setCooldown(100)
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
@@ -79,8 +92,8 @@ public class FireFangBuilder extends StandardMeleeBuilder {
     public static class Rule extends MoveRuleBuilder {
         public Rule() {
             super("fire_fang", MoveCategory.MELEE);
-            this.setPriorityPredicate((creature, target) -> target != null)
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("jaw", CreatureLookUtil::captureHeadAttackLook));
+            this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
+                    .addDetectionRule(new AnimatedHitboxDetectionRule(JAW_ATTACK));
         }
     }
 }

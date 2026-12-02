@@ -105,7 +105,7 @@ public class CreatureLookUtil {
         AnimatedGeoModel<?> model = ServerModelRegistry.getServerModel(data.getAnimatable());
         if (model == null) return null;
         ChargeupPhase phase = move.getMoveChargeupBuilder() == null ? null : ChargeupPhase.RELEASING;
-        List<String> names = CreatureMoveUtil.getAnimationNames(creature, creature.getPhase(), moveName, phase);
+        List<String> names = CreatureMoveUtil.getAnimationNames(creature, creature.getCurrentMove().isEmpty() ? creature.getPhase() : creature.getCurrentMovePhase(), moveName, phase);
         if (names.isEmpty()) return null;
         Animation animation = model.getAnimations(names.getFirst(), data.getAnimatable());
         if (animation == null) return null;
@@ -215,8 +215,10 @@ public class CreatureLookUtil {
     @Nullable
     public static CreatureMoveBuilder getRiddenAimMove(@Nullable ICreature creature, @Nullable String moveName) {
         if (creature == null || moveName == null) return null;
+        String phase = creature.getPhase();
+        if (moveName.equals(creature.getCurrentMove())) phase = creature.getCurrentMovePhase();
         AbstractCreatureBuilder<?> configuration = creature.getCreatureType();
-        if (!creature.getPhase().isEmpty()) configuration = creature.getCreatureType().getPhaseBuilderMaps().get(creature.getPhase());
+        if (!phase.isEmpty()) configuration = creature.getCreatureType().getPhaseBuilderMaps().get(phase);
         if (configuration == null) return null;
         MoveDefinition definition = configuration.getMoveDefinitions().get(moveName);
         return definition == null ? null : definition.moveBuilder();

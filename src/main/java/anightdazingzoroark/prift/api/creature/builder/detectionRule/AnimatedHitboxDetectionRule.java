@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.api.creature.builder.detectionRule;
 
+import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
 import anightdazingzoroark.prift.api.creature.CreatureMoveRegistry.MoveDefinition;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
@@ -38,6 +39,13 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
     private final String hitboxTag;
     @NotNull
     private final BiConsumer<ICreature, EntityLivingBase> preparePose;
+    private boolean useVanillaMeleeFallback;
+
+    /** Tagged attackers predict their animation; single-hitbox attackers use vanilla melee reach. */
+    public AnimatedHitboxDetectionRule(@NotNull HitboxTagAttackGeometry geometry) {
+        this(geometry.hitboxTag(), geometry.preparePose());
+        this.useVanillaMeleeFallback = true;
+    }
 
     /**
      * Predicts the existing tagged geometry at the owning move's animation hit cue.
@@ -60,6 +68,10 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
     @Override
     public boolean targetWithinRange(@NotNull ICreature creature, @NotNull EntityLivingBase target) {
         if (!target.isEntityAlive()) return false;
+        if (this.useVanillaMeleeFallback && !creature.hasCollisionHitboxes()) {
+            double reach = creature.getSize()[0] * 2D;
+            return creature.getPositionVector().squareDistanceTo(target.getPositionVector()) <= reach * reach + target.width;
+        }
 
         AttackPreview preview = this.createPreview(creature, target);
         if (preview == null) return false;
@@ -72,6 +84,7 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
 
     @Nullable
     public AttackPreview createPreview(@NotNull ICreature user, @Nullable EntityLivingBase target) {
+        if (this.useVanillaMeleeFallback && !user.hasCollisionHitboxes()) return null;
         AbstractCreatureBuilder<?> configuration = user.getCreatureType();
         if (!user.getPhase().isEmpty()) {
             configuration = user.getCreatureType().getPhaseBuilderMaps().get(user.getPhase());

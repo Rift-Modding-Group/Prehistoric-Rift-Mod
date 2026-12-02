@@ -29,6 +29,8 @@ import java.util.function.BiFunction;
 public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<T>> {
     //extremely important
     protected boolean locked;
+    @Nullable
+    protected AbstractCreatureBuilder<?> defaultPhase;
 
     //all the following variables are required and must not be null, validated in isValid()
     private Map<RiftCreatureEnums.Stats, Double> stats;
@@ -51,42 +53,44 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private Map<String, MoveDefinition> resolvedMoves = Map.of();
     private Map<DetectionRule, MoveDefinition> resolvedDetectionOwners = Map.of();
     private List<CreatureMoveSelectorBuilder.MoveRule> resolvedMoveRules = List.of();
-    private int maximumMoveSlots = -1;
+    @Nullable
+    private Integer maximumMoveSlots;
     @Nullable
     private List<String> spawnMoves;
-    @NotNull
-    private Map<Integer, List<String>> levelupMoves = Map.of();
+    @Nullable
+    private Map<Integer, List<String>> levelupMoves;
     private final Map<String, List<String>> moveAnimations = new LinkedHashMap<>();
     private final Map<String, Map<ChargeupPhase, List<String>>> chargeupMoveAnimations = new LinkedHashMap<>();
 
     //the following can be left alone
-    private float[] mainHitboxSize = new float[]{1f, 1f};
-    private int maxFallHeight = 3;
+    private float[] mainHitboxSize;
+    private Integer maxFallHeight;
     private BiFunction<ICreature, EntityLivingBase, Boolean> retaliateWhenAttacked;
-    private boolean rememberPlayerAttacker;
-    private boolean isNocturnal;
-    private boolean canBeKnockedBack;
-    private boolean flopOnLand;
-    private String[] breathableBlocks = new String[]{"minecraft:air"};
-    private boolean isHerder;
-    private int maxHerdSize;
-    private int daysUntilAdult = 1;
-    private boolean fallCreatesImpact;
-    private boolean fallSlowly;
-    private boolean leapDealsContactDamage;
-    private int leapBasePower = 10;
-    private int leapCooldown = 300;
-    private int sprintBasePower = 10;
-    private int sprintCooldown = 300;
+    private Boolean rememberPlayerAttacker;
+    private Boolean isNocturnal;
+    private Boolean canBeKnockedBack;
+    private Boolean flopOnLand;
+    private String[] breathableBlocks;
+    private Boolean isHerder;
+    private Integer maxHerdSize;
+    private Integer daysUntilAdult;
+    private Boolean fallCreatesImpact;
+    private Boolean fallSlowly;
+    private Boolean leapDealsContactDamage;
+    private Integer leapBasePower;
+    private Integer leapCooldown;
+    private Integer sprintBasePower;
+    private Integer sprintCooldown;
     @Nullable
     private CreatureDomesticationBuilder domestication;
     @Nullable
     private CreatureNavigationBuilder navigation;
     private CreatureMoveSelectorBuilder moveSelector = new CreatureMoveSelectorBuilder();
+    private boolean moveSelectorConfigured;
     @Nullable
     private Map<String, Integer> blockBreakLevelMap;
-    @NotNull
-    private List<String> blockBreakAnimations = List.of();
+    @Nullable
+    private List<String> blockBreakAnimations;
     private List<String> defaultTargetWhitelist;
     private List<String> defaultTargetBlacklist;
     private List<Object> defaultFoodItemWhitelist;
@@ -102,10 +106,9 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * */
     public void lock() {
         if (this.locked) return;
-        if (this.moveCategorySelector == null) {
+        if (this.getMoveCategorySelector() == null) {
             throw new IllegalArgumentException("A creature move category selector is required");
         }
-        this.setMoveSelector(this.moveSelector);
         if (this.getSpawnMoves().size() > this.getMaximumMoveSlots()) {
             throw new IllegalArgumentException("Spawn moves exceed the maximum move slots");
         }
@@ -119,7 +122,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
                 throw new IllegalArgumentException("Spawn move has no definition or animation mapping: " + name);
             }
         }
-        for (Map.Entry<Integer, List<String>> entry : this.levelupMoves.entrySet()) {
+        for (Map.Entry<Integer, List<String>> entry : this.getLevelupMoves().entrySet()) {
             for (String name : entry.getValue()) {
                 if (!this.getMoveDefinitions().containsKey(name) || this.getMoveAnimations(name).isEmpty()) {
                     throw new IllegalArgumentException("Levelup move at level " + entry.getKey()
@@ -133,7 +136,9 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
             }
         }
         if (this instanceof RiftCreatureBuilder creature) {
-            for (CreaturePhaseBuilder phase : creature.getPhaseBuilderMaps().values()) phase.lock();
+            for (CreaturePhaseBuilder phase : creature.getPhaseBuilderMaps().values()) {
+                phase.lock();
+            }
         }
         if (this.domestication != null) this.domestication.lock();
         for (MoveDefinition move : this.moves.values()) {
@@ -173,6 +178,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public Map<RiftCreatureEnums.Stats, Double> getStats() {
+        if (this.stats == null && this.defaultPhase != null) return this.defaultPhase.getStats();
         return this.stats;
     }
 
@@ -197,6 +203,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public Element[] getElement() {
+        if (this.element == null && this.defaultPhase != null) return this.defaultPhase.getElement();
         return this.element;
     }
 
@@ -211,6 +218,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public RiftCreatureEnums.CreatureCategory getCreatureCategory() {
+        if (this.creatureCategory == null && this.defaultPhase != null) return this.defaultPhase.getCreatureCategory();
         return this.creatureCategory;
     }
 
@@ -225,6 +233,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public RiftCreatureEnums.CreatureDiet getCreatureDiet() {
+        if (this.creatureDiet == null && this.defaultPhase != null) return this.defaultPhase.getCreatureDiet();
         return this.creatureDiet;
     }
 
@@ -239,7 +248,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public int[] getSpawnEggColors() {
-        return this.spawnEggColors.clone();
+        if (this.spawnEggColors == null && this.defaultPhase != null) return this.defaultPhase.getSpawnEggColors();
+        return this.spawnEggColors == null ? null : this.spawnEggColors.clone();
     }
 
     /**
@@ -254,7 +264,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public float[] getScaleRangeForAge() {
-        return this.scaleRangeForAge.clone();
+        if (this.scaleRangeForAge == null && this.defaultPhase != null) return this.defaultPhase.getScaleRangeForAge();
+        return this.scaleRangeForAge == null ? null : this.scaleRangeForAge.clone();
     }
 
     /**
@@ -269,32 +280,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public String getTributeItemPartName() {
+        if (this.tributeItemPartName == null && this.defaultPhase != null) return this.defaultPhase.getTributeItemPartName();
         return this.tributeItemPartName;
-    }
-
-    /**
-     * Legacy creature-local declaration. Prefer CreatureMoveRegistry.registerMove,
-     * setSpawnMoves and setMoveAnimations for shared moves.
-     * */
-    @Deprecated
-    public T addMove(@NotNull String name, @NotNull CreatureMoveBuilder moveBuilder) {
-        this.checkIfLocked();
-        if (this.moves.containsKey(name)) throw new IllegalArgumentException("Move " + name + " is already registered!");
-
-        Map<String, MoveDefinition> declarations = new LinkedHashMap<>(this.moves);
-        declarations.put(name, new MoveDefinition(name, moveBuilder, List.of()));
-        List<CreatureMoveSelectorBuilder.MoveRule> policies = this.moveSelector.getMoveRules();
-        Map<String, MoveDefinition> moves = CreatureMoveUtil.groupMoveRules(declarations, policies);
-        Map<DetectionRule, MoveDefinition> owners = CreatureMoveUtil.indexDetectionOwners(moves);
-        List<ImmutablePair<String, CreatureMoveBuilder>> orderedMoves = new ArrayList<>(this.orderedMoves);
-        orderedMoves.add(new ImmutablePair<>(name, moveBuilder));
-
-        this.moves = moves;
-        this.detectionOwners = owners;
-        this.orderedMoves = List.copyOf(orderedMoves);
-        this.moveRules = List.copyOf(policies);
-
-        return this.getThis();
     }
 
     /**
@@ -310,6 +297,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     public Map<String, MoveDefinition> getMoveDefinitions() {
         if (this.locked) return this.resolvedMoves;
         Map<String, MoveDefinition> definitions = new LinkedHashMap<>();
+        if (this.defaultPhase != null) definitions.putAll(this.defaultPhase.getMoveDefinitions());
         for (String name : this.moveAnimations.keySet()) {
             MoveDefinition definition = CreatureMoveRegistry.getMove(name);
             if (definition != null) definitions.put(name, definition);
@@ -339,7 +327,9 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
                 rules.add(new CreatureMoveSelectorBuilder.MoveRule(CreatureMoveResult.USE_MOVE, rule));
             }
         }
-        for (CreatureMoveSelectorBuilder.MoveRule rule : this.moveRules) {
+        List<CreatureMoveSelectorBuilder.MoveRule> policies = this.moveRules;
+        if (!this.moveSelectorConfigured && this.defaultPhase != null) policies = this.defaultPhase.getMoveRules();
+        for (CreatureMoveSelectorBuilder.MoveRule rule : policies) {
             if (rule.moveResult() != CreatureMoveResult.USE_MOVE) rules.add(rule);
         }
         return List.copyOf(rules);
@@ -356,7 +346,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public int getMaximumMoveSlots() {
-        return this.maximumMoveSlots < 0 ? this.orderedMoves.size() : this.maximumMoveSlots;
+        if (this.maximumMoveSlots == null && this.defaultPhase != null) return this.defaultPhase.getMaximumMoveSlots();
+        return this.maximumMoveSlots == null ? this.orderedMoves.size() : this.maximumMoveSlots;
     }
 
     /**
@@ -375,6 +366,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     @NotNull
     public List<String> getSpawnMoves() {
         if (this.spawnMoves != null) return this.spawnMoves;
+        if (this.defaultPhase != null) return this.defaultPhase.getSpawnMoves();
         return this.orderedMoves.stream().map(ImmutablePair::getKey).toList();
     }
 
@@ -408,7 +400,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * */
     @NotNull
     public Map<Integer, List<String>> getLevelupMoves() {
-        return this.levelupMoves;
+        if (this.levelupMoves == null && this.defaultPhase != null) return this.defaultPhase.getLevelupMoves();
+        return this.levelupMoves == null ? Map.of() : this.levelupMoves;
     }
 
     /**
@@ -425,12 +418,15 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
 
     @NotNull
     public List<String> getMoveAnimations(@NotNull String moveName) {
-        return this.moveAnimations.getOrDefault(moveName, List.of());
+        List<String> animations = this.moveAnimations.get(moveName);
+        if (animations == null && this.defaultPhase != null) return this.defaultPhase.getMoveAnimations(moveName);
+        return animations == null ? List.of() : animations;
     }
 
     @NotNull
     public List<String> getMoveAnimations(@NotNull String moveName, @NotNull ChargeupPhase phase) {
         Map<ChargeupPhase, List<String>> phases = this.chargeupMoveAnimations.get(moveName);
+        if (phases == null && this.defaultPhase != null) phases = this.defaultPhase.chargeupMoveAnimations.get(moveName);
         if (phases != null && phases.containsKey(phase)) return phases.get(phase);
         return this.getMoveAnimations(moveName).stream().map(name -> name + "_" + phase.name().toLowerCase()).toList();
     }
@@ -446,7 +442,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public float[] getMainHitboxSize() {
-        return this.mainHitboxSize.clone();
+        if (this.mainHitboxSize == null && this.defaultPhase != null) return this.defaultPhase.getMainHitboxSize();
+        return this.mainHitboxSize == null ? new float[]{1f, 1f} : this.mainHitboxSize.clone();
     }
 
     /**
@@ -455,7 +452,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * */
     public T setMaxFallHeight(int maxFallHeight) {
         this.checkIfLocked();
-        if (this.fallSlowly) {
+        if (this.getFallSlowly()) {
             //todo: replace w logger
             System.out.println("This creature is set to fall slowly! This will be ignored");
             return this.getThis();
@@ -467,26 +464,32 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public int getMaxFallHeight() {
-        return this.maxFallHeight;
+        if (this.maxFallHeight == null && this.defaultPhase != null) return this.defaultPhase.getMaxFallHeight();
+        return this.maxFallHeight == null ? 3 : this.maxFallHeight;
     }
 
     /**
      * Makes this creature create a damaging impact ray when it lands after falling.
      * */
     public T setFallCreatesImpact() {
+        return this.setFallCreatesImpact(true);
+    }
+
+    public T setFallCreatesImpact(boolean value) {
         this.checkIfLocked();
-        if (this.fallSlowly) {
+        if (value && this.getFallSlowly()) {
             //todo: replace w logger
             System.out.println("This creature is set to fall slowly! This will be ignored");
             return this.getThis();
         }
 
-        this.fallCreatesImpact = true;
+        this.fallCreatesImpact = value;
         return this.getThis();
     }
 
     public boolean getFallCreatesImpact() {
-        return this.fallCreatesImpact;
+        if (this.fallCreatesImpact == null && this.defaultPhase != null) return this.defaultPhase.getFallCreatesImpact();
+        return Boolean.TRUE.equals(this.fallCreatesImpact);
     }
 
     /**
@@ -494,15 +497,20 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * and be immune to fall damage
      * */
     public T setFallSlowly() {
+        return this.setFallSlowly(true);
+    }
+
+    public T setFallSlowly(boolean value) {
         this.checkIfLocked();
 
-        this.fallSlowly = true;
-        this.fallCreatesImpact = false;
+        this.fallSlowly = value;
+        if (value) this.fallCreatesImpact = false;
         return this.getThis();
     }
 
     public boolean getFallSlowly() {
-        return this.fallSlowly;
+        if (this.fallSlowly == null && this.defaultPhase != null) return this.defaultPhase.getFallSlowly();
+        return Boolean.TRUE.equals(this.fallSlowly);
     }
 
     /**
@@ -520,11 +528,13 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public boolean getLeapDealsContactDamage() {
-        return this.leapDealsContactDamage;
+        if (this.leapDealsContactDamage == null && this.defaultPhase != null) return this.defaultPhase.getLeapDealsContactDamage();
+        return Boolean.TRUE.equals(this.leapDealsContactDamage);
     }
 
     public int getLeapBasePower() {
-        return this.leapBasePower;
+        if (this.leapBasePower == null && this.defaultPhase != null) return this.defaultPhase.getLeapBasePower();
+        return this.leapBasePower == null ? 10 : this.leapBasePower;
     }
 
     /**
@@ -537,7 +547,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public int getLeapCooldown() {
-        return this.leapCooldown;
+        if (this.leapCooldown == null && this.defaultPhase != null) return this.defaultPhase.getLeapCooldown();
+        return this.leapCooldown == null ? 300 : this.leapCooldown;
     }
 
     /**
@@ -551,7 +562,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public int getSprintBasePower() {
-        return this.sprintBasePower;
+        if (this.sprintBasePower == null && this.defaultPhase != null) return this.defaultPhase.getSprintBasePower();
+        return this.sprintBasePower == null ? 10 : this.sprintBasePower;
     }
 
     /**
@@ -565,7 +577,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public int getSprintCooldown() {
-        return this.sprintCooldown;
+        if (this.sprintCooldown == null && this.defaultPhase != null) return this.defaultPhase.getSprintCooldown();
+        return this.sprintCooldown == null ? 300 : this.sprintCooldown;
     }
 
     /**
@@ -585,6 +598,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
 
     @Nullable
     public BiFunction<ICreature, EntityLivingBase, Boolean> getRetaliateWhenAttacked() {
+        if (this.retaliateWhenAttacked == null && this.defaultPhase != null) return this.defaultPhase.getRetaliateWhenAttacked();
         return this.retaliateWhenAttacked;
     }
 
@@ -593,54 +607,75 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * attacks this, they will remember that player and always be hostile to them.
      * */
     public T setRememberPlayerAttacker() {
-        this.rememberPlayerAttacker = true;
+        return this.setRememberPlayerAttacker(true);
+    }
+
+    public T setRememberPlayerAttacker(boolean value) {
+        this.checkIfLocked();
+        this.rememberPlayerAttacker = value;
         return this.getThis();
     }
 
     public boolean getRememberPlayerAttacker() {
-        return this.rememberPlayerAttacker;
+        if (this.rememberPlayerAttacker == null && this.defaultPhase != null) return this.defaultPhase.getRememberPlayerAttacker();
+        return Boolean.TRUE.equals(this.rememberPlayerAttacker);
     }
 
     /**
      * Make creature nocturnal
      * */
     public T setIsNocturnal() {
+        return this.setIsNocturnal(true);
+    }
+
+    public T setIsNocturnal(boolean value) {
         this.checkIfLocked();
 
-        this.isNocturnal = true;
+        this.isNocturnal = value;
         return this.getThis();
     }
 
     public boolean getIsNocturnal() {
-        return this.isNocturnal;
+        if (this.isNocturnal == null && this.defaultPhase != null) return this.defaultPhase.getIsNocturnal();
+        return Boolean.TRUE.equals(this.isNocturnal);
     }
 
     /**
      * Make it so the creature can be knocked back
      * */
     public T setCanBeKnockedBack() {
+        return this.setCanBeKnockedBack(true);
+    }
+
+    public T setCanBeKnockedBack(boolean value) {
         this.checkIfLocked();
 
-        this.canBeKnockedBack = true;
+        this.canBeKnockedBack = value;
         return this.getThis();
     }
 
     public boolean getCanBeKnockedBack() {
-        return this.canBeKnockedBack;
+        if (this.canBeKnockedBack == null && this.defaultPhase != null) return this.defaultPhase.getCanBeKnockedBack();
+        return Boolean.TRUE.equals(this.canBeKnockedBack);
     }
 
     /**
      * Make creature flop on land, effectively making them waterbound
      * */
     public T setFlopOnLand() {
+        return this.setFlopOnLand(true);
+    }
+
+    public T setFlopOnLand(boolean value) {
         this.checkIfLocked();
 
-        this.flopOnLand = true;
+        this.flopOnLand = value;
         return this.getThis();
     }
 
     public boolean getFlopOnLand() {
-        return this.flopOnLand;
+        if (this.flopOnLand == null && this.defaultPhase != null) return this.defaultPhase.getFlopOnLand();
+        return Boolean.TRUE.equals(this.flopOnLand);
     }
 
     /**
@@ -654,7 +689,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public String[] getBreathableBlocks() {
-        return this.breathableBlocks.clone();
+        if (this.breathableBlocks == null && this.defaultPhase != null) return this.defaultPhase.getBreathableBlocks();
+        return this.breathableBlocks == null ? new String[]{"minecraft:air"} : this.breathableBlocks.clone();
     }
 
     /**
@@ -677,11 +713,13 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public boolean isHerder() {
-        return this.isHerder;
+        if (this.isHerder == null && this.defaultPhase != null) return this.defaultPhase.isHerder();
+        return Boolean.TRUE.equals(this.isHerder);
     }
 
     public int getMaxHerdSize() {
-        return this.maxHerdSize;
+        if (this.maxHerdSize == null && this.defaultPhase != null) return this.defaultPhase.getMaxHerdSize();
+        return this.maxHerdSize == null ? 0 : this.maxHerdSize;
     }
 
     /**
@@ -698,6 +736,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
 
     @Nullable
     public CreatureDomesticationBuilder getDomestication() {
+        if (this.domestication == null && this.defaultPhase != null) return this.defaultPhase.getDomestication();
         return this.domestication;
     }
 
@@ -712,7 +751,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public int getDaysUntilAdult() {
-        return this.daysUntilAdult;
+        if (this.daysUntilAdult == null && this.defaultPhase != null) return this.defaultPhase.getDaysUntilAdult();
+        return this.daysUntilAdult == null ? 1 : this.daysUntilAdult;
     }
 
     /**
@@ -728,6 +768,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
 
     @Nullable
     public CreatureNavigationBuilder getNavigation() {
+        if (this.navigation == null && this.defaultPhase != null) return this.defaultPhase.getNavigation();
         return this.navigation;
     }
 
@@ -741,6 +782,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         Map<String, MoveDefinition> moves = CreatureMoveUtil.groupMoveRules(this.moves, policies);
         Map<DetectionRule, MoveDefinition> owners = CreatureMoveUtil.indexDetectionOwners(moves);
         moveSelector.lock();
+        this.moveSelectorConfigured = true;
         this.moveSelector = moveSelector;
         this.moves = moves;
         this.detectionOwners = owners;
@@ -750,6 +792,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
 
     @NotNull
     public CreatureMoveSelectorBuilder getMoveSelector() {
+        if (!this.locked && !this.moveSelectorConfigured && this.defaultPhase != null) return this.defaultPhase.getMoveSelector();
         return this.moveSelector;
     }
 
@@ -767,6 +810,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
 
     @NotNull
     public BiFunction<ICreature, EntityLivingBase, MoveCategory[]> getMoveCategorySelector() {
+        if (this.moveCategorySelector == null && this.defaultPhase != null) return this.defaultPhase.getMoveCategorySelector();
         return this.moveCategorySelector;
     }
 
@@ -787,7 +831,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
 
     @NotNull
     public List<String> getBlockBreakAnimations() {
-        return this.blockBreakAnimations;
+        if (this.blockBreakAnimations == null && this.defaultPhase != null) return this.defaultPhase.getBlockBreakAnimations();
+        return this.blockBreakAnimations == null ? List.of() : this.blockBreakAnimations;
     }
 
     public T addBlockBreakLevel(@NotNull String tool, int level) {
@@ -802,6 +847,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
 
     @Nullable
     public Map<String, Integer> getBlockBreakLevelMap() {
+        if (this.blockBreakLevelMap == null && this.defaultPhase != null) return this.defaultPhase.getBlockBreakLevelMap();
         if (this.blockBreakLevelMap == null) return null;
         return Map.copyOf(this.blockBreakLevelMap);
     }
@@ -821,11 +867,12 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public boolean hasDefaultTargetWhitelist() {
-        return this.defaultTargetWhitelist != null;
+        return this.getDefaultTargetWhitelist() != null;
     }
 
     @Nullable
     public List<String> getDefaultTargetWhitelist() {
+        if (this.defaultTargetWhitelist == null && this.defaultPhase != null) return this.defaultPhase.getDefaultTargetWhitelist();
         if (this.defaultTargetWhitelist == null) return null;
         return List.copyOf(this.defaultTargetWhitelist);
     }
@@ -845,11 +892,12 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public boolean hasDefaultTargetBlacklist() {
-        return this.defaultTargetBlacklist != null;
+        return this.getDefaultTargetBlacklist() != null;
     }
 
     @Nullable
     public List<String> getDefaultTargetBlacklist() {
+        if (this.defaultTargetBlacklist == null && this.defaultPhase != null) return this.defaultPhase.getDefaultTargetBlacklist();
         if (this.defaultTargetBlacklist == null) return null;
         return List.copyOf(this.defaultTargetBlacklist);
     }
@@ -878,11 +926,12 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public boolean hasDefaultFoodItemWhitelist() {
-        return this.defaultFoodItemWhitelist != null;
+        return this.getDefaultFoodItemWhitelist() != null;
     }
 
     @Nullable
     public List<Object> getDefaultFoodItemWhitelist() {
+        if (this.defaultFoodItemWhitelist == null && this.defaultPhase != null) return this.defaultPhase.getDefaultFoodItemWhitelist();
         if (this.defaultFoodItemWhitelist == null) return null;
         return List.copyOf(this.defaultFoodItemWhitelist);
     }
@@ -902,11 +951,12 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     public boolean hasDefaultFoodItemBlacklist() {
-        return this.defaultFoodItemBlacklist != null;
+        return this.getDefaultFoodItemBlacklist() != null;
     }
 
     @Nullable
     public List<String> getDefaultFoodItemBlacklist() {
+        if (this.defaultFoodItemBlacklist == null && this.defaultPhase != null) return this.defaultPhase.getDefaultFoodItemBlacklist();
         if (this.defaultFoodItemBlacklist == null) return null;
         return List.copyOf(this.defaultFoodItemBlacklist);
     }
@@ -915,16 +965,16 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * Get validity based on if all params are not null
      * */
     public boolean isValid() {
-        return this.stats != null
-                && this.element != null
-                && this.creatureCategory != null
-                && this.creatureDiet != null
-                && this.spawnEggColors != null
-                && this.scaleRangeForAge != null
-                && this.moveCategorySelector != null
-                && (this.navigation == null || this.navigation.isValid())
-                && (this.domestication == null || this.domestication.isValid())
-                && this.tributeItemPartName != null;
+        return this.getStats() != null
+                && this.getElement() != null
+                && this.getCreatureCategory() != null
+                && this.getCreatureDiet() != null
+                && this.getSpawnEggColors() != null
+                && this.getScaleRangeForAge() != null
+                && this.getMoveCategorySelector() != null
+                && (this.getNavigation() == null || this.getNavigation().isValid())
+                && (this.getDomestication() == null || this.getDomestication().isValid())
+                && this.getTributeItemPartName() != null;
     }
 
     /**

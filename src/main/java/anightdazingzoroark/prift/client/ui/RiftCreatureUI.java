@@ -1,14 +1,13 @@
 package anightdazingzoroark.prift.client.ui;
 
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.client.ui.widgets.*;
 import anightdazingzoroark.prift.server.item.RiftItems;
+import com.cleanroommc.modularui.api.GuiAxis;
+import com.cleanroommc.modularui.api.drawable.IIcon;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fml.common.Loader;
 import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
-import anightdazingzoroark.prift.client.ui.widgets.DynamicPageButton;
-import anightdazingzoroark.prift.client.ui.widgets.DynamicPagedWidget;
-import anightdazingzoroark.prift.client.ui.widgets.MoveIconTextures;
-import anightdazingzoroark.prift.client.ui.widgets.CreatureMoveButton;
 import anightdazingzoroark.prift.client.ui.syncValues.CreatureMovesSyncHandler;
 import com.cleanroommc.modularui.value.BoolValue;
 import com.cleanroommc.modularui.widgets.ToggleButton;
@@ -52,19 +51,25 @@ import net.minecraft.util.text.TextComponentTranslation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.stream.IntStream;
+import java.util.List;
+import java.util.stream.Stream;
 
 public class RiftCreatureUI {
     @NotNull
     public static ModularPanel show(RiftCreatureGuiData data, PanelSyncManager syncManager, UISettings settings) {
         if (data.isBoxed()) settings.getRecipeViewerSettings().disable();
         IRiftCreature creature = data.getCreature();
-        IPanelHandler releaseWarning = RiftConfirmationUI.register(syncManager, "gui.prift.box.release_warning", () -> {
-            if (!data.isBoxed() || !RiftCreatureGuiFactory.INSTANCE.canInteractWith(data.getPlayer(), data)) return;
-            if (PlayerCreatureBoxProperties.releaseCreature(data.getPlayer(), data.getBoxIndex(), data.getBoxSlot(), creature.getUniqueID())) {
-                data.getPlayer().sendStatusMessage(new TextComponentTranslation("gui.prift.box.released"), false);
-                CreatureBoxGuiFactory.INSTANCE.open(data.getPlayer(), data.getBoxPosition(), data.getBoxIndex());
-            }
-        }, () -> {});
+        IPanelHandler releaseWarning = RiftConfirmationUI.register(
+                syncManager, "gui.prift.box.release_warning",
+                () -> {
+                    if (!data.isBoxed() || !RiftCreatureGuiFactory.INSTANCE.canInteractWith(data.getPlayer(), data)) return;
+                    if (PlayerCreatureBoxProperties.releaseCreature(data.getPlayer(), data.getBoxIndex(), data.getBoxSlot(), creature.getUniqueID())) {
+                        data.getPlayer().sendStatusMessage(new TextComponentTranslation("gui.prift.box.released"), false);
+                        CreatureBoxGuiFactory.INSTANCE.open(data.getPlayer(), data.getBoxPosition(), data.getBoxIndex());
+                    }
+                },
+                () -> {}
+        );
 
         //inventory
         RiftLibInventoryHandler creatureInventory = creature.getCreatureInventory();
@@ -175,6 +180,10 @@ public class RiftCreatureUI {
         int maximumBankSize = Math.max(creature.getCreatureType().getMoveDefinitions().size(),
                 creature.getCreatureType().getPhaseBuilderMaps().values().stream()
                         .mapToInt(phase -> phase.getMoveDefinitions().size()).max().orElse(0));
+
+        List<String> movePhases = Stream.concat(Stream.of(""), creature.getCreatureType().getPhaseBuilderMaps().keySet().stream()).toList();
+        // Phase controls, the divider, and their spacing share the existing move list height.
+        int moveListHeight = 150 - (movePhases.size() > 1 ? 22 + 1 + 2 * 3 : 0);
 
         //for stat table
         int statsNameColumnWidth = 72;
@@ -402,7 +411,7 @@ public class RiftCreatureUI {
                                 .child(Flow.row().coverChildren().childPadding(2)
                                         .crossAxisAlignment(Alignment.CrossAxis.CENTER)
                                         .child(IKey.lang("gui.prift.creature_summary.elements").scale(0.8f).asWidget())
-                                        .child(MoveIconTextures.getCreatureElementWidget(creature.getCreatureType().getElement()))
+                                        .child(MoveIconTextures.getCreatureElementWidget(creature.getPhaseConfiguration().getElement()))
                                 )
                                 .child(IKey.lang("gui.prift.creature_summary.level", creature.getLevel()).scale(0.8f).asWidget().textAlign(Alignment.CenterLeft).widthRel(1f))
                                 .child(IKey.lang("gui.prift.creature_summary.xp", creature.getXP(), creature.getMaxXP()).scale(0.8f)
@@ -468,18 +477,33 @@ public class RiftCreatureUI {
                                                         .addTooltipLine(IKey.lang("gui.prift.creature_moves.swap"))
                                         )
                                 )
+                                .childIf(movePhases.size() > 1, () -> new BetterListWidget<>().maxSizeRel(1f).height(22).scrollDirection(GuiAxis.X)
+                                        .childSeparator(IIcon.EMPTY.asIcon().width(5)).horizontalCenter()
+                                        .children(movePhases, phase -> new ToggleButton().width(85).height(20)
+                                                .value(new BoolValue.Dynamic(
+                                                        () -> moveLists.getSnapshot().phase().equals(phase),
+                                                        selected -> {
+                                                            if (selected) moveLists.setSelectedPhase(phase);
+                                                        }
+                                                ))
+                                                .background(false, GuiTextures.MC_BUTTON)
+                                                .background(true, GuiTextures.MC_BUTTON_PRESSED)
+                                                .overlay(IKey.lang(phase.isEmpty() ? "gui.prift.creature_moves.default_phase"
+                                                        : "entity." + creature.getCreatureType().getName() + ".phase." + phase).scale(0.7f)))
+                                )
+                                .childIf(movePhases.size() > 1, () -> new Rectangle().color(0xFF555555).asWidget().widthRel(1f).height(1))
                                 .child(Flow.row().widthRel(1f).coverChildrenHeight().childPadding(5)
                                         .crossAxisAlignment(Alignment.CrossAxis.START)
                                         .child(Flow.column().expanded().coverChildrenHeight().childPadding(3)
                                                 .child(IKey.lang("gui.prift.creature_moves.current")
                                                         .scale(0.7f).asWidget().widthRel(1f).height(12).textAlign(Alignment.CENTER))
-                                                .child(new ListWidget<>().widthRel(1f).maxSize(150)
+                                                .child(new ListWidget<>().widthRel(1f).height(moveListHeight)
                                                         .children(maximumMoveSlots, index -> new CreatureMoveButton(moveLists, creature, false, index))))
                                         .child(new Rectangle().color(0xFF555555).asWidget().width(1).heightRel(1f))
                                         .child(Flow.column().expanded().coverChildrenHeight().childPadding(3)
                                                 .child(IKey.lang("gui.prift.creature_moves.bank")
                                                         .scale(0.7f).asWidget().widthRel(1f).height(12).textAlign(Alignment.CENTER))
-                                                .child(new ListWidget<>().widthRel(1f).maxSize(150)
+                                                .child(new ListWidget<>().widthRel(1f).height(moveListHeight)
                                                         .children(maximumBankSize + 1, index -> new CreatureMoveButton(moveLists, creature, true, index))))
                                 )
                         )

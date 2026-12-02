@@ -67,7 +67,7 @@ public class CreatureBoxInfo extends Widget<CreatureBoxInfo> {
                 .draw(context, 6, 3, 86, 9, theme);
         IKey.lang("gui.prift.creature_summary.level", creature.getLevel()).scale(0.4f).alignment(Alignment.CenterLeft)
                 .draw(context, 6, 11, 86, 9, theme);
-        MoveIconTextures.drawCreatureElements(creature.getCreatureType().getElement(), 6, 21, 8);
+        MoveIconTextures.drawCreatureElements(creature.getPhaseConfiguration().getElement(), 6, 21, 8);
         this.drawBar(context, theme, 32, creature.getHealth(), creature.getMaxHealth(), 0xFFFF0000);
         this.drawBar(context, theme, 37, creature.getStamina(), creature.getMaxStamina(), 0xFFFFFF00);
         this.drawBar(context, theme, 42, creature.getXP(), creature.getMaxXP(), 0xFF90EE90);

@@ -33,7 +33,7 @@ public class RiftHurtByTarget extends EntityAIHurtByTarget {
         }
 
         //getRetaliateWhenAttacked check
-        if (this.creature.getCreatureType().getRetaliateWhenAttacked() == null || !this.creature.getCreatureType().getRetaliateWhenAttacked().apply(this.creature, revengeTarget)
+        if (this.creature.getPhaseConfiguration().getRetaliateWhenAttacked() == null || !this.creature.getPhaseConfiguration().getRetaliateWhenAttacked().apply(this.creature, revengeTarget)
         ) {
             return false;
         }
@@ -46,7 +46,7 @@ public class RiftHurtByTarget extends EntityAIHurtByTarget {
         super.startExecuting();
 
         //remember target if its a player
-        if (this.creature.getCreatureType().getRememberPlayerAttacker()
+        if (this.creature.getPhaseConfiguration().getRememberPlayerAttacker()
                 && this.creature.getRevengeTarget() instanceof EntityPlayer player
         ) this.creature.rememberPlayerTarget(player);
 

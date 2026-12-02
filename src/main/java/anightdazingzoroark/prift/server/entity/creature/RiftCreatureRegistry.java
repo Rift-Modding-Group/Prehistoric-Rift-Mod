@@ -109,6 +109,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new UtahraptorBuilder());
         registerCreatureType(new ApatosaurusBuilder());
         registerCreatureType(new ParasaurolophusBuilder());
+        registerCreatureType(new DimetrodonBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

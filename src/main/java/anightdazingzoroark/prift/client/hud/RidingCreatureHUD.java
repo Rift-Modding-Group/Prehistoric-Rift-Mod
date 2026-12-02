@@ -232,13 +232,24 @@ public class RidingCreatureHUD {
                 );
             }
 
-            //Keep the element badge visible above cooldown shading.
-            MoveIconTextures.drawElementIcon(move.getValue().getElement(), slotLeft + SLOT_SIZE - 9, top + 1, 8);
+            //show element
+            Element element;
+            if (move.getValue().getElementProvider() != null) {
+                element = move.getValue().getElementProvider().apply(creature);
+            }
+            else element = move.getValue().getElement();
+            MoveIconTextures.drawElementIcon(element, slotLeft + SLOT_SIZE - 9, top + 1, 8);
         }
 
         //show currently selected move above move hotbar
         if (selectedMove < 0 || selectedMove >= moves.size()) return;
-        Element selectedElement = moves.get(selectedMove).getValue().getElement();
+        CreatureMoveBuilder selectedMoveBuilder = moves.get(selectedMove).getValue();
+        Element selectedElement;
+        if (selectedMoveBuilder.getElementProvider() != null) {
+            selectedElement = selectedMoveBuilder.getElementProvider().apply(creature);
+        }
+        else selectedElement = selectedMoveBuilder.getElement();
+
         String selectedMoveLabel = I18n.format("move.creature." + moves.get(selectedMove).getKey());
         int selectedMoveLabelLeft = (width - minecraft.fontRenderer.getStringWidth(selectedMoveLabel) - 16) / 2;
         int selectedMoveLabelTop = top - minecraft.fontRenderer.FONT_HEIGHT - 30;

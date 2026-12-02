@@ -22,7 +22,7 @@ public class RiftGoToLandFromWater extends EntityAIBase {
     @Override
     public boolean shouldExecute() {
         //cannot do anything if no navigation
-        if (this.creature.getCreatureType().getNavigation() == null) return false;
+        if (this.creature.getPhaseConfiguration().getNavigation() == null) return false;
 
         //cannot search when staggered
         if (this.creature.isStaggered() || this.creature.isBoxSitting()) return false;
@@ -31,7 +31,7 @@ public class RiftGoToLandFromWater extends EntityAIBase {
         if (this.creature.isBeingRidden()) return false;
 
         //cannot search if can swim, this is a landlubber only ai goal
-        if (this.creature.getCreatureType().getNavigation().getCanSwim()) return false;
+        if (this.creature.getPhaseConfiguration().getNavigation().getCanSwim()) return false;
 
         //cannot search if not in water
         if (!this.creature.bodyTouchingLiquid()) return false;

@@ -6,19 +6,16 @@ import anightdazingzoroark.prift.client.rendering.block.SmokenutBushBlockRendere
 import anightdazingzoroark.prift.client.rendering.block.CreatureBoxRangeRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftCreatureRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftProjectileRenderer;
-import anightdazingzoroark.prift.client.rendering.entity.RiftMagmaStormRenderer;
+import anightdazingzoroark.prift.client.rendering.entity.RiftSwirlerRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftVineCageRenderer;
-import anightdazingzoroark.prift.client.rendering.entity.RiftPetalStormRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftCannonRenderer;
 import anightdazingzoroark.prift.server.entity.largeWeapon.RiftCannon;
 import anightdazingzoroark.prift.server.ServerProxy;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.projectile.RiftProjectile;
-import anightdazingzoroark.prift.server.entity.RiftMagmaStorm;
-import anightdazingzoroark.prift.server.entity.RiftTornado;
+import anightdazingzoroark.prift.server.entity.RiftSwirler;
 import anightdazingzoroark.prift.server.entity.RiftVineCage;
-import anightdazingzoroark.prift.server.entity.RiftPetalStorm;
 import anightdazingzoroark.riftlib.renderers.geo.GeoBlockRenderer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
@@ -40,10 +37,8 @@ public class ClientProxy extends ServerProxy {
         //register entity renderers
         RenderingRegistry.registerEntityRenderingHandler(RiftCreature.class, RiftCreatureRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftProjectile.class, RiftProjectileRenderer::new);
-        RenderingRegistry.registerEntityRenderingHandler(RiftMagmaStorm.class, RiftMagmaStormRenderer::new);
-        RenderingRegistry.registerEntityRenderingHandler(RiftTornado.class, RiftMagmaStormRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(RiftSwirler.class, RiftSwirlerRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftVineCage.class, RiftVineCageRenderer::new);
-        RenderingRegistry.registerEntityRenderingHandler(RiftPetalStorm.class, RiftPetalStormRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftCannon.class, RiftCannonRenderer::new);
 
         //register block renderers

@@ -150,7 +150,7 @@ public class RiftCreatureSprintHelper {
         return (int) Math.ceil(MathUtil.slopeResult(
                 Math.clamp(sprintTicks, 0, MAXIMUM_SPRINT_TICKS), true,
                 0, MAXIMUM_SPRINT_TICKS,
-                0D, Math.max(0, this.creature.getCreatureType().getSprintCooldown())
+                0D, Math.max(0, this.creature.getPhaseConfiguration().getSprintCooldown())
         ));
     }
 
@@ -167,7 +167,7 @@ public class RiftCreatureSprintHelper {
     }
 
     public void resetCooldown() {
-        this.setCooldown(this.creature.getCreatureType().getSprintCooldown());
+        this.setCooldown(this.creature.getPhaseConfiguration().getSprintCooldown());
     }
 
     /**

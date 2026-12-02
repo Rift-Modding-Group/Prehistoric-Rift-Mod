@@ -52,15 +52,15 @@ public class RiftEntities {
                 .build()
         );
 
-        //---others---
-        ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftMagmaStorm>create()
-                .entity(RiftMagmaStorm.class)
-                .factory(RiftMagmaStorm::new)
-                .id(new ResourceLocation(RiftInitialize.MODID, "magma_storm"), 3)
-                .name("magma_storm")
+        ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftSwirler>create()
+                .entity(RiftSwirler.class)
+                .factory(RiftSwirler::new)
+                .id(new ResourceLocation(RiftInitialize.MODID, "internal/swirler"), 3)
+                .name("rift_swirler")
                 .tracker(64, 1, true)
                 .build());
 
+        //---others---
         ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftVineCage>create()
                 .entity(RiftVineCage.class)
                 .factory(RiftVineCage::new)
@@ -69,27 +69,11 @@ public class RiftEntities {
                 .tracker(64, 1, false)
                 .build());
 
-        ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftPetalStorm>create()
-                .entity(RiftPetalStorm.class)
-                .factory(RiftPetalStorm::new)
-                .id(new ResourceLocation(RiftInitialize.MODID, "petal_storm"), 5)
-                .name("petal_storm")
-                .tracker(64, 1, false)
-                .build());
-
         ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftCannon>create()
                 .entity(RiftCannon.class)
                 .factory(RiftCannon::new)
                 .id(new ResourceLocation(RiftInitialize.MODID, "cannon"), 6)
                 .name("cannon")
-                .tracker(64, 1, true)
-                .build());
-
-        ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftTornado>create()
-                .entity(RiftTornado.class)
-                .factory(RiftTornado::new)
-                .id(new ResourceLocation(RiftInitialize.MODID, "tornado"), 7)
-                .name("tornado")
                 .tracker(64, 1, true)
                 .build());
     }

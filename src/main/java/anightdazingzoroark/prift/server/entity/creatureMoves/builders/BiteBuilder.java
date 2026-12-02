@@ -1,16 +1,26 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
+import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 
-public class BiteBuilder extends StandardMeleeBuilder {
+public class BiteBuilder extends CreatureMoveBuilder {
+    private static HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
+            "jaw", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+    );
+
     public BiteBuilder() {
         this.setBasePower(50)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setMakesContact()
+                .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
+                .setRequireFindTargetToUse()
+                .setStaminaCost(0.02f)
+                .setOnMoveBeginEffect(JAW_ATTACK.preparePose())
                 .setUseLookBasedFacing()
-                .setOnMoveHitEffect(creature -> creature.createOffenseHitboxesByTag("jaw", 4))
+                .setOnMoveHitEffect(creature -> CreatureMoveUtil.attackWithGeometry(creature, JAW_ATTACK, 4))
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.WIDE);
     }
@@ -18,8 +28,8 @@ public class BiteBuilder extends StandardMeleeBuilder {
     public static class Rule extends MoveRuleBuilder {
         public Rule() {
             super("bite", MoveCategory.MELEE);
-            this.setPriorityPredicate((creature, target) -> target != null)
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("jaw", CreatureLookUtil::captureHeadAttackLook));
+            this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
+                    .addDetectionRule(new AnimatedHitboxDetectionRule(JAW_ATTACK));
         }
     }
 }

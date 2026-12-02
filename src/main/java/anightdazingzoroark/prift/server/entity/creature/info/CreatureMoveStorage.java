@@ -58,6 +58,8 @@ public class CreatureMoveStorage {
     //the name of the move that is currently being used
     @NotNull
     private String currentMove = "";
+    @NotNull
+    private String currentMovePhase = "";
     private long currentMoveUseId;
     @Nullable
     private ChargeupPhase currentMoveChargeupPhase;
@@ -80,6 +82,8 @@ public class CreatureMoveStorage {
             this.learnedMoves.clear();
             this.moveBanks.clear();
             this.checkedLevelupLevel = -1;
+            this.creaturePhase = "";
+            this.clearCurrentMove();
         }
         this.creatureType = creatureUser;
         if (creatureUser == null) return;
@@ -194,21 +198,30 @@ public class CreatureMoveStorage {
 
     /**
      * This is to be used by creatures when on their own
-     * note that phase name has no use yet since no creatures have phases yet
      * */
     @NotNull
     public List<ImmutablePair<String, CreatureMoveBuilder>> getUsableMoves() {
+        return this.getUsableMoves(this.creaturePhase);
+    }
+
+    @NotNull
+    public List<ImmutablePair<String, CreatureMoveBuilder>> getUsableMoves(@NotNull String phase) {
         if (!this.isInitialized()) return Collections.emptyList();
-        AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(this.creaturePhase);
+        AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
         if (configuration == null) return List.of();
-        return this.learnedMoves.getOrDefault(this.creaturePhase, configuration.getSpawnMoves()).stream()
+        return this.learnedMoves.getOrDefault(phase, configuration.getSpawnMoves()).stream()
                 .filter(configuration.getMoveDefinitions()::containsKey)
                 .map(name -> new ImmutablePair<>(name, configuration.getMoveDefinitions().get(name).moveBuilder())).toList();
     }
 
     @NotNull
     public List<String> getMoveBank() {
-        return this.moveBanks.getOrDefault(this.creaturePhase, List.of());
+        return this.getMoveBank(this.creaturePhase);
+    }
+
+    @NotNull
+    public List<String> getMoveBank(@NotNull String phase) {
+        return this.moveBanks.getOrDefault(phase, List.of());
     }
 
     @NotNull
@@ -242,12 +255,17 @@ public class CreatureMoveStorage {
 
     /** Swap occupied slots or move an entry to an empty destination, preserving all learned moves. */
     public boolean swapMoves(boolean sourceBank, int sourceIndex, boolean destinationBank, int destinationIndex) {
+        return this.swapMoves(this.creaturePhase, sourceBank, sourceIndex, destinationBank, destinationIndex);
+    }
+
+    public boolean swapMoves(@NotNull String phase, boolean sourceBank, int sourceIndex, boolean destinationBank, int destinationIndex) {
+        if (this.getMoveConfiguration(phase) == null) return false;
         if (!this.isInitialized() || !this.currentMove.isEmpty() || sourceIndex < 0 || destinationIndex < 0) return false;
-        List<String> equipped = new ArrayList<>(this.getUsableMoves().stream().map(ImmutablePair::getKey).toList());
-        List<String> bank = new ArrayList<>(this.getMoveBank());
+        List<String> equipped = new ArrayList<>(this.getUsableMoves(phase).stream().map(ImmutablePair::getKey).toList());
+        List<String> bank = new ArrayList<>(this.getMoveBank(phase));
         List<String> source = sourceBank ? bank : equipped;
         List<String> destination = destinationBank ? bank : equipped;
-        int destinationCapacity = destinationBank ? bank.size() + 1 : Math.min(this.getMaximumMoveSlots(), equipped.size() + 1);
+        int destinationCapacity = destinationBank ? bank.size() + 1 : Math.min(this.getMaximumMoveSlots(phase), equipped.size() + 1);
         if (sourceIndex >= source.size() || destinationIndex >= destinationCapacity) return false;
         if (sourceBank == destinationBank && sourceIndex == destinationIndex) return false;
         String move = source.get(sourceIndex);
@@ -259,8 +277,8 @@ public class CreatureMoveStorage {
             source.remove(sourceIndex);
             destination.add(move);
         }
-        this.setMoves(equipped);
-        this.moveBanks.put(this.creaturePhase, List.copyOf(bank));
+        this.setMoves(phase, equipped);
+        this.moveBanks.put(phase, List.copyOf(bank));
         return true;
     }
 
@@ -294,7 +312,7 @@ public class CreatureMoveStorage {
             }
         }
         List<String> previousMoves = this.learnedMoves.getOrDefault(phase, configuration.getSpawnMoves());
-        if (phase.equals(this.creaturePhase) && !this.currentMove.isEmpty() && !moves.equals(previousMoves)) {
+        if (phase.equals(this.currentMovePhase) && !this.currentMove.isEmpty() && !moves.equals(previousMoves)) {
             throw new IllegalStateException("The active move must finish before equipped moves can change");
         }
         if (phase.equals(this.creaturePhase) && !moves.equals(previousMoves)) this.resetAiMoveRepeats();
@@ -311,11 +329,16 @@ public class CreatureMoveStorage {
     }
 
     public int getMaximumMoveSlots() {
-        AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(this.creaturePhase);
+        return this.getMaximumMoveSlots(this.creaturePhase);
+    }
+
+    public int getMaximumMoveSlots(@NotNull String phase) {
+        AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
         return configuration == null ? 0 : configuration.getMaximumMoveSlots();
     }
 
     public void setCreaturePhase(@NotNull String phase) {
+        if (this.getMoveConfiguration(phase) == null) throw new IllegalArgumentException("Unknown creature phase: " + phase);
         if (phase.equals(this.creaturePhase)) return;
         this.resetAiMoveRepeats();
         for (CreatureMoveSelectorBuilder.MoveRule rule : this.getUsableMoveRules()) this.prioritizedUsableMoves.remove(rule);
@@ -331,12 +354,13 @@ public class CreatureMoveStorage {
 
     @Nullable
     public CreatureMoveBuilder getMoveBuilderCurrentMove() {
-        return this.getUsableMoveBuilder(this.creaturePhase, this.currentMove);
+        return this.getUsableMoveBuilder(this.currentMovePhase, this.currentMove);
     }
 
     @Nullable
     public CreatureMoveBuilder getUsableMoveBuilder(@NotNull String moveName) {
-        return this.getUsableMoveBuilder(this.creaturePhase, moveName);
+        String phase = !this.currentMove.isEmpty() && moveName.equals(this.currentMove) ? this.currentMovePhase : this.creaturePhase;
+        return this.getUsableMoveBuilder(phase, moveName);
     }
 
     @Nullable
@@ -352,6 +376,11 @@ public class CreatureMoveStorage {
     @NotNull
     public String getCurrentMove() {
         return this.currentMove;
+    }
+
+    @NotNull
+    public String getCurrentMovePhase() {
+        return this.currentMovePhase;
     }
 
     public long getCurrentMoveUseId() {
@@ -378,6 +407,7 @@ public class CreatureMoveStorage {
         else {
             this.currentMoveUseId++;
             this.currentMove = moveName;
+            this.currentMovePhase = this.creaturePhase;
             this.currentMoveTicks = 0;
             this.currentMoveChargeUpTicks = 0;
             this.currentMoveReleaseTicks = 0;
@@ -630,6 +660,7 @@ public class CreatureMoveStorage {
 
     private void clearCurrentMove() {
         this.currentMove = "";
+        this.currentMovePhase = "";
         this.currentMoveChargeupPhase = null;
         this.currentMoveTicks = 0;
         this.currentMoveChargeUpTicks = 0;
@@ -714,6 +745,7 @@ public class CreatureMoveStorage {
         this.creatureType = creatureTypeName.isEmpty() ? null : RiftCreatureRegistry.getCreatureBuilder(creatureTypeName);
 
         this.creaturePhase = nbtTagCompound.getString("CreaturePhase");
+        if (this.getMoveConfiguration(this.creaturePhase) == null) this.creaturePhase = "";
         if (this.creatureType != null) {
             this.setCreatureUser(this.creatureType);
             NBTTagCompound movesNBT = nbtTagCompound.getCompoundTag("LearnedMoves");
@@ -760,6 +792,7 @@ public class CreatureMoveStorage {
     public NBTTagCompound getAsSyncNBT() {
         NBTTagCompound toReturn = this.getAsNBT();
         toReturn.setString("CurrentMove", this.currentMove);
+        toReturn.setString("CurrentMovePhase", this.currentMovePhase);
         toReturn.setLong("CurrentMoveUseId", this.currentMoveUseId);
         toReturn.setByte(
                 "CurrentMoveChargeupPhase",
@@ -776,6 +809,8 @@ public class CreatureMoveStorage {
     public void readFromSyncNBT(@NotNull NBTTagCompound nbtTagCompound) {
         this.readFromNBT(nbtTagCompound);
         this.currentMove = nbtTagCompound.getString("CurrentMove");
+        this.currentMovePhase = nbtTagCompound.hasKey("CurrentMovePhase")
+                ? nbtTagCompound.getString("CurrentMovePhase") : this.creaturePhase;
         this.currentMoveUseId = nbtTagCompound.getLong("CurrentMoveUseId");
         byte phaseOrdinal = nbtTagCompound.getByte("CurrentMoveChargeupPhase");
         this.currentMoveChargeupPhase = phaseOrdinal >= 0 && phaseOrdinal < ChargeupPhase.values().length

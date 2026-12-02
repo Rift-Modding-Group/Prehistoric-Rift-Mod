@@ -3,7 +3,7 @@ package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
-import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
+import anightdazingzoroark.prift.api.creature.builder.detectionRule.DistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -19,7 +19,10 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleAppearance
 import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialState.ParticleInitialSpeedComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
+import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
+import anightdazingzoroark.riftlib.ray.rayShape.motion.RiftLibRayConeMotionShape;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
 public class FlameSpitBuilder extends CreatureMoveBuilder {
@@ -29,7 +32,10 @@ public class FlameSpitBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setElement(Element.FIRE)
                 .setMoveType(CreatureMoveBuilder.MoveType.SPECIAL)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> {
+                    CreatureLookUtil.captureHeadAttackLook(creature);
+                    CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource");
+                })
                 .setOnMoveHitEffect(creature -> {
                     //particles
                     RiftLibParticleHelper.createParticle(
@@ -43,7 +49,7 @@ public class FlameSpitBuilder extends CreatureMoveBuilder {
                                             RawMolangValue.compileExpression("math.random(-0.15, 0.15)"),
                                             new Constant(-1D)))
                                     .addParticleComponent(new ParticleLifetimeExpressionComponent.Builder()
-                                            .setMaxLifetime("math.random(0.95, 1.15)"))
+                                            .setMaxLifetime("math.random(0.5, 0.6)"))
                                     .addParticleComponent(new ParticleInitialSpeedComponent.Builder().setInitialSpeed(14D))
                                     .addParticleComponent(new ParticleMotionDynamicComponent.Builder())
                                     .addParticleComponent(new AppearanceBillboardComponent.Builder()
@@ -54,20 +60,36 @@ public class FlameSpitBuilder extends CreatureMoveBuilder {
                             (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
                     );
 
-                    //flame spit hitbox
-                    creature.createOffenseHitboxesByTag("flame_spit", 4, entity -> entity.setFire(5));
+                    creature.createRay(
+                            new RiftLibRayBuilder("prift:flame_spit")
+                                    .setMotionOnly()
+                                    .setMovementShape(() -> new RiftLibRayConeMotionShape(0.1D, 0.15D, 0.15D, 3, 12, false, false))
+                                    .setMotionSpeed(0.7D)
+                                    .setMaxMotionDistance(8D)
+                                    .setOnlyOneSegment()
+                                    .setHitHandler((rayCreator, rayOrigin, rayHitResult) -> {
+                                        for (Entity hitEntity : rayHitResult.hitEntities()) {
+                                            if (!(hitEntity instanceof EntityLivingBase) || creature.isRelatedToEntity(hitEntity)) continue;
+                                            creature.attackEntityAsMob(hitEntity);
+                                            hitEntity.setFire(5);
+                                        }
+                                    }),
+                            "straightCreatureRaySource"
+                    );
                 })
                 .setUseLookBasedFacing()
-                .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
-                .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.WIDE)
+                .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.RANGED)
+                .setRiddenAimLocator("straightCreatureRaySource", 8D)
+                .setRiddenPitchBounds(-75f, 35f)
+                .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.POINT)
                 .setCooldown(300);
     }
 
     public static class Rule extends MoveRuleBuilder {
         public Rule() {
-            super("flame_spit", MoveCategory.MELEE);
+            super("flame_spit", MoveCategory.RANGED);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("flame_spit", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new DistanceFromUserDetectionRule(8D));
         }
     }
 }

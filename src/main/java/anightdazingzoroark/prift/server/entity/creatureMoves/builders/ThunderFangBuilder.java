@@ -1,7 +1,10 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
 import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
+import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeometry;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
+import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
@@ -28,12 +31,25 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.Vec3d;
 
-public class ThunderFangBuilder extends StandardMeleeBuilder {
+import java.util.List;
+
+public class ThunderFangBuilder extends CreatureMoveBuilder {
+    private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
+            "jaw", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+    );
+    private static final LocatorAttackGeometry JAW_LOCATORS = new LocatorAttackGeometry(
+            List.of("straightCreatureRaySource"), JAW_ATTACK.preparePose()
+    );
+
     public ThunderFangBuilder() {
         this.setBasePower(50)
+                .setMakesContact()
+                .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
+                .setRequireFindTargetToUse()
+                .setStaminaCost(0.02f)
                 .setElement(Element.ELECTRIC)
                 .setOnMoveBeginEffect((creature, target) -> {
-                    CreatureLookUtil.captureHeadAttackLook(creature);
+                    JAW_ATTACK.preparePose().accept(creature, target);
 
                     Vec3d creaturePos = creature.getPositionVector();
                     creature.getEntityWorld().playSound(
@@ -42,6 +58,7 @@ public class ThunderFangBuilder extends StandardMeleeBuilder {
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
 
+                    if (!creature.hasAttackGeometry(JAW_LOCATORS)) return;
                     RiftLibParticleHelper.createParticle(
                             new ParticleBuilder().setIdentifier("prift:thunder_fang")
                                     .setTexture(new ResourceLocation("textures/particle/particles.png"))
@@ -61,24 +78,20 @@ public class ThunderFangBuilder extends StandardMeleeBuilder {
                                             .setFramesPerSecond(20f).setMaxFrame(7D).setLoop(true))
                                     .addParticleComponent(new AppearanceTintingComponent.Builder()
                                             .setRed(1D).setGreen(0.88235D).setBlue(0D).setAlpha(1D)),
-                            "straightCreatureRaySource",
+                            LocatorAttackGeometry.getActiveLocator(JAW_LOCATORS, creature),
                             (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
                     );
                 })
                 .setOnMoveEndEffect(creature -> RiftLibParticleHelper.killParticle(
                         (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
-                        "prift:thunder_fang", "straightCreatureRaySource"
+                        "prift:thunder_fang", LocatorAttackGeometry.getActiveLocator(JAW_LOCATORS, creature)
                 ))
                 .setUseLookBasedFacing()
-                .setOnMoveHitEffect(creature -> {
-                    int paralysisChance = creature.getEntityWorld().rand.nextInt(4);
-                    creature.createOffenseHitboxesByTag(
-                            "jaw", 4, entity -> {
-                                if (paralysisChance == 0 && entity instanceof EntityLivingBase entityLivingBase) {
-                                    entityLivingBase.addPotionEffect(new PotionEffect(RiftEffects.PARALYSIS, 300));
-                                }
-                            }
-                    );
+                .setOnMoveHitEffect(creature -> CreatureMoveUtil.attackWithGeometry(creature, JAW_ATTACK, 4))
+                .setOnHitTargetEffect((creature, target, damage) -> {
+                    if (creature.getEntityWorld().rand.nextInt(4) == 0 && target instanceof EntityLivingBase living) {
+                        living.addPotionEffect(new PotionEffect(RiftEffects.PARALYSIS, 300));
+                    }
                 })
                 .setCooldown(100)
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
@@ -89,7 +102,7 @@ public class ThunderFangBuilder extends StandardMeleeBuilder {
         public Rule() {
             super("thunder_fang", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("jaw", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule(JAW_ATTACK));
         }
     }
 }

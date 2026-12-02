@@ -32,7 +32,7 @@ public class CreaturePlatformUtils {
         if (!(creature.world instanceof WorldServer world) || !creature.supportsPlatformSaddle()) return;
         if (!creature.isEntityAlive()) return;
 
-        CreatureDomesticationBuilder domesticationBuilder = creature.getCreatureType().getDomestication();
+        CreatureDomesticationBuilder domesticationBuilder = creature.getPhaseConfiguration().getDomestication();
         if (domesticationBuilder == null) return;
 
         PlatformSaddle platform = domesticationBuilder.getPlatformSaddle();
@@ -143,7 +143,7 @@ public class CreaturePlatformUtils {
         ) {
             return false;
         }
-        CreatureDomesticationBuilder domesticationBuilder = creature.getCreatureType().getDomestication();
+        CreatureDomesticationBuilder domesticationBuilder = creature.getPhaseConfiguration().getDomestication();
         if (domesticationBuilder == null) return false;
 
         PlatformSaddle platform = domesticationBuilder.getPlatformSaddle();

@@ -39,6 +39,8 @@ public class CreatureMoveBuilder {
     private boolean useLookBasedFacing;
     @NotNull
     private Element element = Element.NEUTRAL;
+    @Nullable
+    private Function<ICreature, Element> elementProvider;
     private int elementEffectStrength;
     private Consumer<ICreature> onMoveHitEffect;
     @Nullable
@@ -283,12 +285,28 @@ public class CreatureMoveBuilder {
     public CreatureMoveBuilder setElement(@NotNull Element element) {
         this.checkIfLocked();
         this.element = element;
+        this.elementProvider = null;
+        return this;
+    }
+
+    /**
+     * Resolve the element for a particular user without mutating the registered move.
+     * */
+    @NotNull
+    public CreatureMoveBuilder setElement(@NotNull Function<ICreature, Element> elementProvider) {
+        this.checkIfLocked();
+        this.elementProvider = elementProvider;
         return this;
     }
 
     @NotNull
     public Element getElement() {
         return this.element;
+    }
+
+    @Nullable
+    public Function<ICreature, Element> getElementProvider() {
+        return this.elementProvider;
     }
 
     /**
@@ -459,6 +477,7 @@ public class CreatureMoveBuilder {
         toReturn.makesContact = this.makesContact;
         toReturn.useLookBasedFacing = this.useLookBasedFacing;
         toReturn.element = this.element;
+        toReturn.elementProvider = this.elementProvider;
         toReturn.elementEffectStrength = this.elementEffectStrength;
         toReturn.onMoveHitEffect = this.onMoveHitEffect;
         toReturn.whileMoveUseEffect = this.whileMoveUseEffect;

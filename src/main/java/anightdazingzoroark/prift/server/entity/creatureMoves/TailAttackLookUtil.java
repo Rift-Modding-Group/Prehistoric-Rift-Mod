@@ -100,7 +100,7 @@ public class TailAttackLookUtil {
         AnimatedGeoModel<?> model = ServerModelRegistry.getServerModel(animatable);
         if (model == null) return null;
 
-        List<String> names = CreatureMoveUtil.getAnimationNames(creature, creature.getPhase(), moveName, phase);
+        List<String> names = CreatureMoveUtil.getAnimationNames(creature, creature.getCurrentMove().isEmpty() ? creature.getPhase() : creature.getCurrentMovePhase(), moveName, phase);
         if (names.isEmpty()) return null;
         Animation animation = model.getAnimations(names.getFirst(), animatable);
         if (animation == null) return null;

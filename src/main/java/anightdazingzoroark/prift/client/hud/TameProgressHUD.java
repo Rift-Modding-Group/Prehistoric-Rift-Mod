@@ -23,7 +23,7 @@ public class TameProgressHUD {
 
     public static void renderTamingProgress(Minecraft minecraft, int scaledWidth, int scaledHeight) {
         RiftCreature creature = getCreature(minecraft.objectMouseOver.entityHit);
-        if (creature == null || creature.isTamed() || creature.getCreatureType().getDomestication() == null) return;
+        if (creature == null || creature.isTamed() || creature.getPhaseConfiguration().getDomestication() == null) return;
 
         float progress = creature.getTamingProgress();
         if (progress <= 0f) return;

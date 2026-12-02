@@ -14,7 +14,7 @@ public class AllyCallUtil {
         if (!caller.isTamed() && (!caller.canDoHerding() || caller.isInHerd())) return;
         if (caller.isTamed() && caller.getOwnerId() == null) return;
 
-        int maximumAllies = caller.isTamed() ? 3 : Math.min(3, caller.getCreatureType().getMaxHerdSize() - 1);
+        int maximumAllies = caller.isTamed() ? 3 : Math.min(3, caller.getPhaseConfiguration().getMaxHerdSize() - 1);
         for (int index = 0; index < maximumAllies; index++) {
             RiftCreature ally = RiftCreatureRegistry.createCreature(caller.world, caller.getCreatureType().getName());
             boolean foundPosition = false;

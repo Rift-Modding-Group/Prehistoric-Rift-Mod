@@ -43,13 +43,13 @@ public class LeapMoveResultTicker extends AbstractMoveResultTicker {
         if (!this.leapPrepared) return;
 
         if (!this.creature.onGround) this.hasLeftGround = true;
-        if (this.creature.getCreatureType().getLeapDealsContactDamage()) this.tryDamageTargetOnContact();
+        if (this.creature.getPhaseConfiguration().getLeapDealsContactDamage()) this.tryDamageTargetOnContact();
     }
 
     @Override
     public void onEndTicker() {
         if (this.leapPrepared && this.hasLeftGround && this.creature.onGround) {
-            if (this.creature.getCreatureType().getLeapDealsContactDamage()) this.tryDamageTargetOnContact();
+            if (this.creature.getPhaseConfiguration().getLeapDealsContactDamage()) this.tryDamageTargetOnContact();
         }
         this.creature.getCreaturePathNavigate().clearPath();
     }
@@ -62,7 +62,7 @@ public class LeapMoveResultTicker extends AbstractMoveResultTicker {
     private boolean prepareLeap() {
         if (this.target == null) return false;
         RiftCreatureMoveHelperBase moveHelper = this.creature.getCreatureMoveHelper();
-        if (this.creature.getCreatureType().getLeapDealsContactDamage()) {
+        if (this.creature.getPhaseConfiguration().getLeapDealsContactDamage()) {
             return moveHelper.setLeapTo(
                     this.target.posX,
                     this.target.posY,

@@ -430,7 +430,7 @@ public class RiftCreatureHerdHelper {
         private HerdState(@NotNull RiftCreature initialMember) {
             this.world = initialMember.world;
             this.creatureType = initialMember.getCreatureType();
-            this.maximumSize = this.creatureType.getMaxHerdSize();
+            this.maximumSize = initialMember.getPhaseConfiguration().getMaxHerdSize();
             this.members.add(initialMember);
             this.leader = initialMember;
         }

@@ -1,7 +1,9 @@
 package anightdazingzoroark.prift.client.ui.widgets;
 
+import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.CreatureMoveRegistry;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
+import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.client.ClientEnums;
 import anightdazingzoroark.prift.client.ui.syncValues.CreatureMovesSyncHandler;
@@ -97,13 +99,14 @@ public class CreatureMoveButton extends ButtonWidget<CreatureMoveButton> impleme
             return;
         }
         CreatureMoveBuilder move = definition.moveBuilder();
+        ICreature elementUser = this.creature instanceof ICreature entity ? entity : null;
         ClientEnums.StaminaUse staminaUse = ClientEnums.StaminaUse.getUse(Math.max(move.getStaminaCost(), move.getStaminaDrainPerSecond()));
         this.child(new FlowUnhoverable(GuiAxis.Y).sizeRel(1f).padding(4, 3).childPadding(1)
                 .child(IKey.dynamic(() -> I18n.format("move.creature." + this.displayedMove)).scale(0.75f).asWidget()
                         .widthRel(1f).height(11).textAlign(Alignment.CENTER))
                 .child(new FlowUnhoverable(GuiAxis.X).widthRel(1f).height(16).childPadding(2)
                         .child(MoveIconTextures.getTextureForMoveType(move.getMoveType()))
-                        .child(MoveIconTextures.getTextureForElementType(move.getElement()))
+                        .child(MoveIconTextures.getTextureForElementType(elementUser, move))
                         .childIf(
                                 move.getMoveChargeupBuilder() != null,
                                 () -> {
@@ -120,9 +123,13 @@ public class CreatureMoveButton extends ButtonWidget<CreatureMoveButton> impleme
                                         power = I18n.format("gui.prift.not_applicable");
                                     }
                                     else {
-                                        double basePower = CreatureMoveHelper.getBasePowerWithElementBonus(move, this.creature.getCreatureType().getElement());
+                                        AbstractCreatureBuilder<?> configuration = this.creature.getCreatureType();
+                                        if (!this.moves.getSnapshot().phase().isEmpty()) {
+                                            configuration = this.creature.getCreatureType().getPhaseBuilderMaps().get(this.moves.getSnapshot().phase());
+                                        }
+                                        double basePower = CreatureMoveHelper.getBasePowerWithElementBonus(move, configuration.getElement(), elementUser);
                                         power = BigDecimal.valueOf(basePower).stripTrailingZeros().toPlainString();
-                                        if (CreatureMoveHelper.hasSameElementAttackBonus(move, this.creature.getCreatureType().getElement())) {
+                                        if (CreatureMoveHelper.hasSameElementAttackBonus(move, configuration.getElement(), elementUser)) {
                                             power = TextFormatting.BLUE + power + TextFormatting.RESET;
                                         }
                                     }

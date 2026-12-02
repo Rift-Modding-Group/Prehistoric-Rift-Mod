@@ -536,6 +536,9 @@
 		"animation.tyrannosaurus.flame_spit": {
 			"animation_length": 1,
 			"bones": {
+				"base": {
+					"rotation": [0, "head_attack_yaw", 0]
+				},
 				"body": {
 					"rotation": {
 						"0.0": [0, 0, 0],
@@ -548,12 +551,12 @@
 				},
 				"neck": {
 					"rotation": {
-						"0.0": ["head_attack_pitch", "head_attack_yaw", 0],
-						"0.25": ["head_attack_pitch - 10 * head_attack_swing + (head_attack_upward ? -17.5 : 17.5)", "head_attack_yaw", 0],
-						"0.375": ["head_attack_pitch - 10 * head_attack_swing", "head_attack_yaw", 0],
-						"0.5": ["head_attack_pitch - 10 * head_attack_swing", "head_attack_yaw", 0],
-						"0.625": ["head_attack_pitch + 7.5 * head_attack_swing", "head_attack_yaw", 0],
-						"1.0": ["head_attack_pitch", "head_attack_yaw", 0]
+						"0.0": ["head_attack_pitch", 0, 0],
+						"0.25": ["head_attack_pitch - 10 * head_attack_swing + (head_attack_upward ? -17.5 : 17.5)", 0, 0],
+						"0.375": ["head_attack_pitch - 10 * head_attack_swing", 0, 0],
+						"0.5": ["head_attack_pitch - 10 * head_attack_swing", 0, 0],
+						"0.625": ["head_attack_pitch + 7.5 * head_attack_swing", 0, 0],
+						"1.0": ["head_attack_pitch", 0, 0]
 					}
 				},
 				"lowerJaw": {
@@ -571,7 +574,7 @@
 				}
 			},
 			"timeline": {
-				"0.375": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect');"
+				"0.375": "function.send_message('moveHitEffect');"
 			}
 		},
 		"animation.tyrannosaurus.look": {

@@ -267,7 +267,7 @@ public class RiftCreatureLeapHelper {
         return (int) Math.ceil(MathUtil.slopeResult(
                 Math.clamp(chargeTicks, 1, MAXIMUM_RIDDEN_LEAP_CHARGE_TICKS), true,
                 0, MAXIMUM_RIDDEN_LEAP_CHARGE_TICKS,
-                0D, Math.max(0, this.creature.getCreatureType().getLeapCooldown())
+                0D, Math.max(0, this.creature.getPhaseConfiguration().getLeapCooldown())
         ));
     }
 
@@ -501,7 +501,7 @@ public class RiftCreatureLeapHelper {
         if (previousBounds == null) previousBounds = currentBounds;
         this.previousRiddenLeapBounds = currentBounds;
 
-        if (!this.creature.getCreatureType().getLeapDealsContactDamage()) return;
+        if (!this.creature.getPhaseConfiguration().getLeapDealsContactDamage()) return;
 
         for (EntityLivingBase entity : this.creature.world.getEntitiesWithinAABB(EntityLivingBase.class,
                 previousBounds.union(currentBounds).grow(1E-5D))) {

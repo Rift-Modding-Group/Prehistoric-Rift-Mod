@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.client.ui.widgets;
 
 import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import com.cleanroommc.modularui.api.drawable.IKey;
@@ -12,6 +13,7 @@ import com.cleanroommc.modularui.screen.RichTooltip;
 import com.cleanroommc.modularui.widget.Widget;
 import net.minecraft.client.renderer.GlStateManager;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -71,7 +73,13 @@ public class MoveIconTextures {
     }
 
     @NotNull
-    public static Widget<?> getTextureForElementType(@NotNull Element element) {
+    public static Widget<?> getTextureForElementType(@Nullable ICreature elementUser, @NotNull CreatureMoveBuilder creatureMoveBuilder) {
+        Element element;
+        if (creatureMoveBuilder.getElementProvider() != null && elementUser != null) {
+            element = creatureMoveBuilder.getElementProvider().apply(elementUser);
+        }
+        else element = creatureMoveBuilder.getElement();
+
         return getElementTexture(element).asWidget().size(16, 16)
                 .tooltipBuilder(tooltip -> {
                     tooltip.add(getElementTexture(element).asIcon().size(16)).space()

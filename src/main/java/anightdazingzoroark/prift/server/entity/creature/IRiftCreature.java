@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
+import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
 import anightdazingzoroark.prift.server.ServerProxy;
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureConfig;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
@@ -85,14 +86,21 @@ public interface IRiftCreature {
     }
 
     default boolean canBeRidden() {
-        return this.getCreatureType() != null && this.getCreatureType().getDomestication() != null
-                && this.getCreatureType().getDomestication().getControllerRideLocator() != null;
+        return this.getCreatureType() != null && this.getPhaseConfiguration().getDomestication() != null
+                && this.getPhaseConfiguration().getDomestication().getControllerRideLocator() != null;
     }
 
     //-----boilerplate code incomin... omaga...-----
     default boolean supportsPlatformSaddle() {
-        return this.getCreatureType() != null && this.getCreatureType().getDomestication() != null
-                && this.getCreatureType().getDomestication().getPlatformSaddle() != null;
+        return this.getCreatureType() != null && this.getPhaseConfiguration().getDomestication() != null
+                && this.getPhaseConfiguration().getDomestication().getPlatformSaddle() != null;
+    }
+
+    @NotNull
+    default AbstractCreatureBuilder<?> getPhaseConfiguration() {
+        CreatureMoveStorage moves = this.getCreatureMoves();
+        if (moves == null || moves.getMoveConfiguration(moves.getCreaturePhase()) == null) return this.getCreatureType();
+        return moves.getMoveConfiguration(moves.getCreaturePhase());
     }
 
     String getName();
@@ -146,9 +154,9 @@ public interface IRiftCreature {
     void setCustomNameTag(String value);
     void regenerateStaminaInactive();
     default int getMaxXP() {
-        if (this.getCreatureType() == null || this.getCreatureType().getDomestication() == null) return 0;
+        if (this.getCreatureType() == null || this.getPhaseConfiguration().getDomestication() == null) return 0;
         return Math.max(1, (int) Math.round(
-                Math.max(1, this.getLevel()) * (double) (RiftGeneralConfig.creatures.levelUpFactor) / this.getCreatureType().getDomestication().getLevelupRate().getRate()
+                Math.max(1, this.getLevel()) * (double) (RiftGeneralConfig.creatures.levelUpFactor) / this.getPhaseConfiguration().getDomestication().getLevelupRate().getRate()
         ));
     }
 }

@@ -1,9 +1,11 @@
 package anightdazingzoroark.prift.api.creature;
 
+import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureConfig;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
+import anightdazingzoroark.prift.api.swirler.RiftSwirlerBuilder;
 import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractPropertyValue;
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
@@ -57,6 +59,8 @@ public interface ICreature {
 
     boolean attackEntityAsMob(Entity entity);
 
+    boolean attackEntityWithMove(@NotNull Entity entity);
+
     void setRecoilDamage(@Nullable Function<Double, Double> recoilDamage);
 
     void knockbackEntity(@NotNull Entity entity, double horizontalStrength, double verticalStrength);
@@ -91,6 +95,8 @@ public interface ICreature {
 
     @NotNull
     AnimationDataEntityLiving getAnimationData();
+
+    void createSwirler(@NotNull RiftSwirlerBuilder builder);
 
     void createRay(@NotNull RiftLibRayBuilder rayBuilder, @NotNull String locatorName);
 
@@ -150,12 +156,22 @@ public interface ICreature {
     @NotNull
     String getCurrentMove();
 
+    @NotNull
+    String getCurrentMovePhase();
+
     //index of the current move's selected animation variant
     int getCurrentMoveAnimationIndex();
 
+    @NotNull
     String getPhase();
 
-    void setPhase(String value);
+    /**
+     * Change to a registered phase, or the default phase named "".
+     * */
+    void setPhase(@NotNull String value);
+
+    @NotNull
+    AbstractCreatureBuilder<?> getPhaseConfiguration();
 
     @NotNull
     RiftCreatureBuilder getCreatureType();

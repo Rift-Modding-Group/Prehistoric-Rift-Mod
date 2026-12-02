@@ -71,7 +71,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     @NotNull
     public ItemStack getItemForLocator(@NotNull RiftCreature creature, @NotNull String locator, float partialTicks) {
         if (!creature.isPlatformEquipped() || !creature.supportsPlatformSaddle()) return ItemStack.EMPTY;
-        if (!creature.getCreatureType().getDomestication().getPlatformSaddle().locator().equals(locator)) return ItemStack.EMPTY;
+        if (!creature.getPhaseConfiguration().getDomestication().getPlatformSaddle().locator().equals(locator)) return ItemStack.EMPTY;
         ItemStack platform = new ItemStack(RiftItems.CREATURE_PLATFORM);
         platform.setTagCompound(new NBTTagCompound());
         platform.getTagCompound().setBoolean("PlatformAttachment", true);
@@ -92,7 +92,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
             @NotNull RiftCreature creature, @NotNull String locator, @NotNull ItemStack stack, float partialTicks
     ) {
         if (!creature.supportsPlatformSaddle()) return null;
-        PlatformSaddle platform = creature.getCreatureType().getDomestication().getPlatformSaddle();
+        PlatformSaddle platform = creature.getPhaseConfiguration().getDomestication().getPlatformSaddle();
         GeoLocator modelLocator = this.modelProvider.getModel(creature).getAllLocators().stream()
                 .filter(candidate -> candidate.name.equals(locator)).findFirst().orElse(null);
         if (modelLocator == null) return null;

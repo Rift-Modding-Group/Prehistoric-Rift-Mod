@@ -56,7 +56,10 @@ public class RiftVineCage extends Entity implements IAnimatable<AnimationDataEnt
         this(creator.world);
         this.creator = creator;
         this.damage = (float) CreatureMoveHelper.calculateDamage(creator, null, move);
-        this.element = move.getElement();
+        if (move.getElementProvider() != null) {
+            this.element = move.getElementProvider().apply(creator);
+        }
+        else this.element = move.getElement();
         if (target != null) this.setSize(Math.max(3f, (target.width + 0.5f) * 1.2f), Math.max(3f, target.height + 0.5f));
         this.setPosition(floor.x, floor.y, floor.z);
     }

@@ -20,6 +20,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("ice_fang", new IceFangBuilder(), new IceFangBuilder.Rule());
         CreatureMoveRegistry.registerMove("aqua_fang", new AquaFangBuilder(), new AquaFangBuilder.Rule());
         CreatureMoveRegistry.registerMove("stomp", new StompBuilder(), new StompBuilder.Rule());
+        CreatureMoveRegistry.registerMove("climate_blast", new ClimateBlastBuilder(), new ClimateBlastBuilder.Rule());
         CreatureMoveRegistry.registerMove("tremor", new TremorBuilder(), new TremorBuilder.Rule());
         CreatureMoveRegistry.registerMove("flame_spit", new FlameSpitBuilder(), new FlameSpitBuilder.Rule());
         CreatureMoveRegistry.registerMove("snarl", new SnarlBuilder(), new SnarlBuilder.Rule());
@@ -63,6 +64,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("root_spike", new RootSpikeBuilder(), new RootSpikeBuilder.Rule());
         CreatureMoveRegistry.registerMove("vine_cage", new VineCageBuilder(), new VineCageBuilder.Rule());
         CreatureMoveRegistry.registerMove("hydro_pump", new HydroPumpBuilder(), new HydroPumpBuilder.Rule());
+        CreatureMoveRegistry.registerMove("ice_beam", new IceBeamBuilder(), new IceBeamBuilder.Rule());
         CreatureMoveRegistry.registerMove("leaf_dart", new LeafDartBuilder(), new LeafDartBuilder.Rule());
         CreatureMoveRegistry.registerMove("acid_water", new AcidWaterBuilder(), new AcidWaterBuilder.Rule());
         CreatureMoveRegistry.registerMove("bubble_bomb", new BubbleBombBuilder(), new BubbleBombBuilder.Rule());
@@ -75,6 +77,10 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("aeroblast", new AeroblastBuilder(), new AeroblastBuilder.Rule());
         CreatureMoveRegistry.registerMove("tornado", new TornadoBuilder(), new TornadoBuilder.Rule());
         CreatureMoveRegistry.registerMove("hurricane", new HurricaneBuilder(), new HurricaneBuilder.Rule());
+        CreatureMoveRegistry.registerMove("aqua_spit", new AquaSpitBuilder(), new AquaSpitBuilder.Rule());
+        CreatureMoveRegistry.registerMove("hyper_beam", new HyperBeamBuilder(), new HyperBeamBuilder.Rule());
+        CreatureMoveRegistry.registerMove("icicle_spear", new IcicleSpearBuilder(), new IcicleSpearBuilder.Rule());
+        CreatureMoveRegistry.registerMove("icy_wind", new IcyWindBuilder(), new IcyWindBuilder.Rule());
 
         registered = true;
     }

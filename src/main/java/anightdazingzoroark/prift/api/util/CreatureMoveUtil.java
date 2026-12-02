@@ -1,8 +1,14 @@
 package anightdazingzoroark.prift.api.util;
 
+import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.Vec3d;
 import anightdazingzoroark.prift.api.creature.CreatureMoveResult;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreaturePhaseBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder.ChargeupPhase;
 import anightdazingzoroark.prift.api.creature.CreatureMoveRegistry.MoveDefinition;
@@ -31,6 +37,41 @@ import java.util.regex.Pattern;
  * Shared move declarations, animation bindings, and AI policy indexes.
  * */
 public class CreatureMoveUtil {
+    /** Use tagged offense hitboxes or a vanilla-style target strike at the animation's hit cue. */
+    public static void attackWithGeometry(
+            @NotNull ICreature creature, @NotNull HitboxTagAttackGeometry geometry,
+            int lifetime
+    ) {
+        if (creature.hasCollisionHitboxes()) {
+            if (creature.hasAttackGeometry(geometry)) {
+                creature.createOffenseHitboxesByTag(geometry.hitboxTag(), lifetime);
+            }
+            return;
+        }
+
+        Entity target = creature.getAttackTarget();
+        if (creature.getControllingPassenger() != null) {
+            RayTraceResult crosshair = creature.getCrosshairTargets();
+            if (crosshair != null) {
+                if (crosshair.typeOfHit != RayTraceResult.Type.ENTITY) return;
+                target = crosshair.entityHit;
+            }
+            else {
+                Vec3d position = creature.getPositionVector();
+                Vec3d facing = Vec3d.fromPitchYaw(0f, creature.getAnimationData().getModelYaw());
+                double reach = creature.getSize()[0] * 2D;
+                target = creature.getEntityWorld().getEntitiesWithinAABB(EntityLivingBase.class, creature.getAreaAroundCreature(reach),
+                                candidate -> candidate != null && candidate.isEntityAlive() && !creature.isRelatedToEntity(candidate)
+                                        && candidate.getPositionVector().subtract(position).dotProduct(facing) >= 0D
+                                        && candidate.getPositionVector().squareDistanceTo(position) <= reach * reach + candidate.width)
+                        .stream().min(Comparator.comparingDouble(candidate -> candidate.getPositionVector().squareDistanceTo(position)))
+                        .orElse(null);
+            }
+        }
+        if (target == null || !target.isEntityAlive()) return;
+        creature.attackEntityWithMove(target);
+    }
+
     private static final Pattern HIT_EFFECT_MESSAGE = Pattern.compile(
             "(?i:function\\.send_message)\\s*\\(\\s*(['\"])moveHitEffect\\1\\s*\\)"
     );
@@ -91,16 +132,19 @@ public class CreatureMoveUtil {
     /** Select the configured playback variant, or the charge-up sequence, for prediction. */
     @NotNull
     public static List<String> getPreviewAnimationNames(@NotNull ICreature creature, @NotNull String moveName) {
+        String movePhase = creature.getPhase();
+        if (moveName.equals(creature.getCurrentMove())) movePhase = creature.getCurrentMovePhase();
         AbstractCreatureBuilder<?> configuration = creature.getCreatureType();
-        if (!creature.getPhase().isEmpty()) configuration = creature.getCreatureType().getPhaseBuilderMaps().get(creature.getPhase());
+        if (!movePhase.isEmpty()) configuration = creature.getCreatureType().getPhaseBuilderMaps().get(movePhase);
         if (configuration == null) return List.of();
         MoveDefinition definition = configuration.getMoveDefinitions().get(moveName);
         if (definition == null) return List.of();
+        String animationPhase = movePhase;
         if (definition.moveBuilder().getMoveChargeupBuilder() != null) {
             return Arrays.stream(ChargeupPhase.values())
-                    .flatMap(phase -> getAnimationNames(creature, creature.getPhase(), moveName, phase).stream()).toList();
+                    .flatMap(phase -> getAnimationNames(creature, animationPhase, moveName, phase).stream()).toList();
         }
-        List<String> names = getAnimationNames(creature, creature.getPhase(), moveName, null);
+        List<String> names = getAnimationNames(creature, animationPhase, moveName, null);
         if (names.isEmpty()) return List.of();
         int index = 0;
         if (creature.getCurrentMove().equals(moveName)) {
@@ -135,9 +179,15 @@ public class CreatureMoveUtil {
         List<String> names;
         if (chargeupPhase == null) names = configuration.getMoveAnimations(moveName);
         else names = configuration.getMoveAnimations(moveName, chargeupPhase);
+        String animationSpecies = creatureName;
+        if (configuration instanceof CreaturePhaseBuilder phase
+                && phase.getHasDifferentAnimations()) {
+            animationSpecies += "_" + phase.getPhaseName();
+        }
+        String prefix = "animation." + animationSpecies + ".";
         return names.stream().map(name -> {
             if (name.startsWith("animation.")) return name;
-            return "animation." + creatureName + "." + name;
+            return prefix + name;
         }).toList();
     }
 

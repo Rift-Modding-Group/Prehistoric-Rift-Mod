@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.projectile;
 
+import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.projectile.IProjectile;
@@ -222,9 +223,14 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     @Override
     @NotNull
     public DamageSource getDamageSource() {
+        Element element;
+        if (this.shootingEntity instanceof ICreature creature && this.creatureMoveBuilder.getElementProvider() != null) {
+            element = this.creatureMoveBuilder.getElementProvider().apply(creature);
+        }
+        else element = this.creatureMoveBuilder.getElement();
         return RiftDamage.getElementDamageSource(
                 "arrow", this, this.shootingEntity == null ? this : this.shootingEntity,
-                this.creatureMoveBuilder.getElement()
+                element
         ).setProjectile();
     }
 

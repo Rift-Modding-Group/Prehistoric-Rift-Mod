@@ -148,8 +148,8 @@ public class PlayerPartyHUD {
             GlStateManager.scale(scale, scale, scale);
             Gui.drawModalRectWithCustomSizedTexture(iconX, iconY, 0, 0, 24, 24, 24, 24);
             MoveIconTextures.drawCreatureElements(
-                    creature.getCreatureType().getElement(),
-                    backgroundX + 38 - creature.getCreatureType().getElement().length * 13,
+                    creature.getPhaseConfiguration().getElement(),
+                    backgroundX + 38 - creature.getPhaseConfiguration().getElement().length * 13,
                     backgroundY + 26, 12
             );
             GlStateManager.popMatrix();

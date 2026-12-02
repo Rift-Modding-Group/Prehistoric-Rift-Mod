@@ -23,17 +23,27 @@ public class CreatureMovesSyncHandler extends SyncHandler {
     private boolean selectedBank;
     private int selectedIndex = -1;
     private boolean pending;
+    @NotNull
+    private String selectedPhase;
 
     public CreatureMovesSyncHandler(@NotNull RiftCreatureGuiData data) {
         this.data = data;
         CreatureMoveStorage storage = data.getCreature().getCreatureMoves();
         storage.setCreatureUser(data.getCreature().getCreatureType());
-        this.snapshot = Snapshot.fromStorage(storage);
+        this.selectedPhase = storage.getCreaturePhase();
+        this.snapshot = Snapshot.fromStorage(storage, this.selectedPhase);
     }
 
     @NotNull
     public Snapshot getSnapshot() {
         return this.snapshot;
+    }
+
+    public void setSelectedPhase(@NotNull String phase) {
+        if (this.pending || this.snapshot.phase().equals(phase)) return;
+        this.selectedIndex = -1;
+        this.pending = true;
+        this.syncToServer(2, buffer -> buffer.writeString(phase));
     }
 
     public boolean isSwapping() {
@@ -104,6 +114,16 @@ public class CreatureMovesSyncHandler extends SyncHandler {
 
     @Override
     public void readOnServer(int id, PacketBuffer buffer) throws IOException {
+        if (id == 2) {
+            String phase = buffer.readString(256);
+            if (RiftCreatureGuiFactory.INSTANCE.canInteractWith(this.data.getPlayer(), this.data)
+                    && this.data.getCreature().isOwner(this.data.getPlayer())
+                    && this.data.getCreature().getCreatureMoves().getMoveConfiguration(phase) != null) {
+                this.selectedPhase = phase;
+            }
+            this.detectAndSendChanges(true);
+            return;
+        }
         if (id != 1) return;
         long expectedRevision = buffer.readLong();
         boolean sourceBank = buffer.readBoolean();
@@ -113,9 +133,9 @@ public class CreatureMovesSyncHandler extends SyncHandler {
         if (RiftCreatureGuiFactory.INSTANCE.canInteractWith(this.data.getPlayer(), this.data)
                 && this.data.getCreature().isOwner(this.data.getPlayer()) && expectedRevision == this.revision) {
             CreatureMoveStorage storage = this.data.getCreature().getCreatureMoves();
-            if (storage.getCreaturePhase().equals(this.snapshot.phase())
-                    && Snapshot.fromStorage(storage).equals(this.snapshot)
-                    && storage.swapMoves(sourceBank, source, destinationBank, destination)) {
+            if (this.selectedPhase.equals(this.snapshot.phase())
+                    && Snapshot.fromStorage(storage, this.selectedPhase).equals(this.snapshot)
+                    && storage.swapMoves(this.selectedPhase, sourceBank, source, destinationBank, destination)) {
                 this.data.getCreature().setCreatureMoves(storage);
                 this.data.saveChanges();
             }
@@ -130,7 +150,8 @@ public class CreatureMovesSyncHandler extends SyncHandler {
             this.data.getCreature().setCreatureMoves(storage);
             this.data.saveChanges();
         }
-        Snapshot next = Snapshot.fromStorage(storage);
+        if (storage.getMoveConfiguration(this.selectedPhase) == null) this.selectedPhase = "";
+        Snapshot next = Snapshot.fromStorage(storage, this.selectedPhase);
         if (!init && next.equals(this.snapshot)) return;
         this.snapshot = next;
         this.revision++;
@@ -154,9 +175,9 @@ public class CreatureMovesSyncHandler extends SyncHandler {
         }
 
         @NotNull
-        public static Snapshot fromStorage(@NotNull CreatureMoveStorage storage) {
-            return new Snapshot(storage.getCreaturePhase(), storage.getMaximumMoveSlots(), !storage.getCurrentMove().isEmpty(),
-                    storage.getUsableMoves().stream().map(move -> move.getKey()).toList(), storage.getMoveBank());
+        public static Snapshot fromStorage(@NotNull CreatureMoveStorage storage, @NotNull String phase) {
+            return new Snapshot(phase, storage.getMaximumMoveSlots(phase), !storage.getCurrentMove().isEmpty(),
+                    storage.getUsableMoves(phase).stream().map(move -> move.getKey()).toList(), storage.getMoveBank(phase));
         }
     }
 }

@@ -15,12 +15,25 @@ import java.util.Arrays;
 
 public class CreatureMoveHelper {
     public static boolean hasSameElementAttackBonus(@NotNull CreatureMoveBuilder move, @NotNull Element[] userElements) {
-        return move.getMoveType() != CreatureMoveBuilder.MoveType.STATUS && move.getBasePower() > 0
-                && Arrays.stream(userElements).anyMatch(element -> element == move.getElement());
+        return hasSameElementAttackBonus(move, userElements, null);
+    }
+
+    public static boolean hasSameElementAttackBonus(@NotNull CreatureMoveBuilder move, @NotNull Element[] userElements, @Nullable ICreature user) {
+        if (move.getMoveType() == CreatureMoveBuilder.MoveType.STATUS || move.getBasePower() <= 0) return false;
+        Element moveElement;
+        if (user != null && move.getElementProvider() != null) {
+            moveElement = move.getElementProvider().apply(user);
+        }
+        else moveElement = move.getElement();
+        return Arrays.stream(userElements).anyMatch(element -> element == moveElement);
     }
 
     public static double getBasePowerWithElementBonus(@NotNull CreatureMoveBuilder move, @NotNull Element[] userElements) {
-        return move.getBasePower() * (hasSameElementAttackBonus(move, userElements) ? 1.5D : 1D);
+        return getBasePowerWithElementBonus(move, userElements, null);
+    }
+
+    public static double getBasePowerWithElementBonus(@NotNull CreatureMoveBuilder move, @NotNull Element[] userElements, @Nullable ICreature user) {
+        return move.getBasePower() * (hasSameElementAttackBonus(move, userElements, user) ? 1.5D : 1D);
     }
 
     //calculate the damage a move will do to hit targets
@@ -42,7 +55,7 @@ public class CreatureMoveHelper {
 
         //get base power
         int basePower = moveBuilder.getBasePower();
-        double finalBasePower = getBasePowerWithElementBonus(moveBuilder, attackingCreature.getCreatureType().getElement());
+        double finalBasePower = getBasePowerWithElementBonus(moveBuilder, attackingCreature.getPhaseConfiguration().getElement(), attackingCreature);
         //normal multiplier
         if (moveBuilder.getMovePowerMultiplier() != null && hitEntity != null) {
             finalBasePower *= moveBuilder.getMovePowerMultiplier().apply(attackingCreature, hitEntity);

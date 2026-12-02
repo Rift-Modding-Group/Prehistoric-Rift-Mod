@@ -66,7 +66,7 @@ public class SolarBeamBuilder extends CreatureMoveBuilder {
 
                             RiftLibParticleHelper.createParticle(
                                     new ParticleBuilder().setIdentifier("prift:solar_beam_prepare")
-                                            .setTexture(new ResourceLocation("textures/entity/experience_orb.png"))
+                                            .setTexture(new ResourceLocation("prift", "textures/particles/white_orb.png"))
                                             .setMaterial(ParticleMaterial.ADD)
                                             .addEmitterComponent(new EmitterSteadyComponent.Builder()
                                                     .setSpawnRate(32D).setMaxParticleCount(24D))
@@ -78,7 +78,7 @@ public class SolarBeamBuilder extends CreatureMoveBuilder {
                                             .addParticleComponent(new ParticleInitialSpeedComponent.Builder().setInitialSpeed(0D))
                                             .addParticleComponent(new AppearanceBillboardComponent.Builder()
                                                     .setSize(0.18D, 0.18D).setCameraMode(ParticleCameraMode.ROTATE_XYZ)
-                                                    .setTextureWidth(64).setTextureHeight(64)
+                                                    .setTextureWidth(16).setTextureHeight(16)
                                                     .setUv(0D, 0D).setUvSize(16D, 16D))
                                             .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0xFFF39A, false)),
                                     "straightCreatureRaySource",
@@ -105,7 +105,7 @@ public class SolarBeamBuilder extends CreatureMoveBuilder {
                             //create the particles
                             RiftLibParticleHelper.createParticle(
                                     new ParticleBuilder().setIdentifier("prift:solar_beam_ray")
-                                            .setTexture(new ResourceLocation("textures/entity/experience_orb.png"))
+                                            .setTexture(new ResourceLocation("prift", "textures/particles/white_orb.png"))
                                             .setMaterial(ParticleMaterial.ADD)
                                             .addEmitterComponent(new EmitterSteadyComponent.Builder()
                                                     .setSpawnRate(96D).setMaxParticleCount(192D))
@@ -117,7 +117,7 @@ public class SolarBeamBuilder extends CreatureMoveBuilder {
                                             .addParticleComponent(new ParticleMotionDynamicComponent.Builder())
                                             .addParticleComponent(new AppearanceBillboardComponent.Builder()
                                                     .setSize(0.18D, 0.18D).setCameraMode(ParticleCameraMode.ROTATE_XYZ)
-                                                    .setTextureWidth(64).setTextureHeight(64)
+                                                    .setTextureWidth(16).setTextureHeight(16)
                                                     .setUv(0D, 0D).setUvSize(16D, 16D))
                                             .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0xFFF39A, false)),
                                     "straightCreatureRaySource",
