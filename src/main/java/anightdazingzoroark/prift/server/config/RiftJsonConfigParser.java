@@ -117,11 +117,11 @@ public class RiftJsonConfigParser {
         );
         defaultList.targetGroups.put(
                 "herbivoreCreature",
-                List.of("prift:stegosaurus", "prift:triceratops")
+                List.of("prift:stegosaurus", "prift:triceratops", "prift:apatosaurus", "prift:parasaurolophus")
         );
         defaultList.targetGroups.put(
                 "carnivoreCreature",
-                List.of("prift:tyrannosaurus")
+                List.of("prift:tyrannosaurus", "prift:utahraptor", "prift:dimetrodon", "prift:megapiranha")
         );
 
         //---now food groups---
@@ -200,6 +200,14 @@ public class RiftJsonConfigParser {
                         new RiftCreatureFood.Builder("minecraft:fish:2")
                                 .setPercentHealed(0.1f)
                                 .setTamingEffectiveness(0.05f, 0.1f)
+                                .build(),
+                        new RiftCreatureFood.Builder("prift:raw_megapiranha")
+                                .setPercentHealed(0.1f)
+                                .setTamingEffectiveness(0.05f, 0.1f)
+                                .build(),
+                        new RiftCreatureFood.Builder("prift:cooked_megapiranha")
+                                .setPercentHealed(0.1f)
+                                .setTamingEffectiveness(0.15f, 0.2f)
                                 .build()
                 )
         );
