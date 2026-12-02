@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.util.RiftUtil;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.pathfinding.PathNodeType;
@@ -36,9 +37,9 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
     @Override
     public void init(@NotNull IBlockAccess source, @NotNull EntityLiving mob) {
         super.init(source, mob);
-        // An integral body height fits below a ceiling at that height without an extra air block.
         this.entitySizeY = MathHelper.ceil(mob.height);
-        if (!this.waterPathingAllowed) mob.setPathPriority(PathNodeType.WATER, -1f);
+        if (this.creature.getNavigationBuilder().getCanSwim()) mob.setPathPriority(PathNodeType.WATER, 0f);
+        else if (!this.waterPathingAllowed) mob.setPathPriority(PathNodeType.WATER, -1f);
     }
 
     @Override
@@ -56,6 +57,13 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
     public PathPoint getStart() {
         int x = MathHelper.floor(this.creature.posX - this.entitySizeX * 0.5D);
         int z = MathHelper.floor(this.creature.posZ - this.entitySizeZ * 0.5D);
+
+        if (this.creature.isInSwimmableBlock()) {
+            BlockPos position = getSwimmingStartPosition(this.creature.getEntityBoundingBox(), this.entitySizeX, this.entitySizeZ);
+            PathPoint start = this.openPoint(position.getX(), position.getY(), position.getZ());
+            start.nodeType = PathNodeType.WATER;
+            return start;
+        }
 
         if (this.creature.getNavigationBuilder().getCanClimb() && this.creature.isOnLadder()) {
             // Replanning on a wall starts at the current height rather than at the ground below it.
@@ -98,6 +106,14 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
         int targetY = MathHelper.floor(y);
         int targetX = MathHelper.floor(x - this.entitySizeX * 0.5D);
         int targetZ = MathHelper.floor(z - this.entitySizeZ * 0.5D);
+        if (this.creature.getNavigationBuilder().getCanSwim()
+                && (!this.creature.getNavigationBuilder().getCanWalk()
+                || RiftUtil.blockMatchesWhitelist(this.blockaccess.getBlockState(new BlockPos(x, y, z)),
+                        this.creature.getNavigationBuilder().getSwimmingBlockWhitelist()))) {
+            PathPoint target = this.openPoint(targetX, targetY, targetZ);
+            target.nodeType = PathNodeType.WATER;
+            return target;
+        }
         int surfaceY = this.waterPathingAllowed
                 ? this.findWaterSurfaceY(MathHelper.floor(x), targetY, MathHelper.floor(z))
                 : Integer.MIN_VALUE;
@@ -111,6 +127,9 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
 
     @Override
     public PathNodeType getPathNodeType(IBlockAccess blockAccess, int x, int y, int z) {
+        if (this.creature.getNavigationBuilder().getCanSwim()
+                && RiftUtil.blockMatchesWhitelist(blockAccess.getBlockState(new BlockPos(x, y, z)),
+                        this.creature.getNavigationBuilder().getSwimmingBlockWhitelist())) return PathNodeType.WATER;
         PathNodeType nodeType = super.getPathNodeType(blockAccess, x, y, z);
         return this.waterPathingAllowed
                 && nodeType == PathNodeType.OPEN
@@ -121,6 +140,30 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
 
     @Override
     public int findPathOptions(PathPoint[] pathOptions, PathPoint currentPoint, PathPoint targetPoint, float maxDistance) {
+        if (this.creature.getNavigationBuilder().getCanSwim() && currentPoint.nodeType == PathNodeType.WATER) {
+            int count = 0;
+            for (EnumFacing facing : EnumFacing.values()) {
+                int x = currentPoint.x + facing.getXOffset();
+                int y = currentPoint.y + facing.getYOffset();
+                int z = currentPoint.z + facing.getZOffset();
+                PathNodeType type = getSwimmingNodeType(this.blockaccess, new BlockPos(x, y, z),
+                        this.entitySizeX, this.entitySizeY, this.entitySizeZ,
+                        this.creature.getNavigationBuilder().getSwimmingBlockWhitelist());
+                if (type != PathNodeType.WATER) {
+                    if (!this.creature.getNavigationBuilder().getCanWalk()) continue;
+                    type = this.getNodeType(x, y, z);
+                    if (type != PathNodeType.WALKABLE) continue;
+                }
+                PathPoint candidate = this.openPoint(x, y, z);
+                if (candidate.visited || candidate.distanceTo(targetPoint) >= maxDistance) continue;
+                candidate.nodeType = type;
+                candidate.costMalus = Math.max(0f, this.creature.getPathPriority(type));
+                pathOptions[count++] = candidate;
+            }
+            return count;
+        }
+        if (!this.creature.getNavigationBuilder().getCanWalk() && !this.creature.getNavigationBuilder().getCanClimb()) return 0;
+
         int count = super.findPathOptions(pathOptions, currentPoint, targetPoint, maxDistance);
         int supportedOptions = 0;
         for (int index = 0; index < count; index++) {
@@ -540,6 +583,25 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
                 this.getCanOpenDoors(),
                 this.getCanEnterDoors()
         );
+    }
+
+    @NotNull
+    public static BlockPos getSwimmingStartPosition(@NotNull AxisAlignedBB body, int width, int depth) {
+        Vec3d center = body.getCenter();
+        // Flooring the virtual footprint can place a small swimmer's first waypoint inside an adjacent wall.
+        return new BlockPos(Math.round(center.x - width * 0.5D), body.minY, Math.round(center.z - depth * 0.5D));
+    }
+
+    @NotNull
+    public static PathNodeType getSwimmingNodeType(
+            @NotNull IBlockAccess blocks, @NotNull BlockPos position,
+            int width, int height, int depth, @NotNull String[] whitelist
+    ) {
+        for (BlockPos block : BlockPos.getAllInBoxMutable(position, position.add(width - 1, height - 1, depth - 1))) {
+            if (block.getY() < 0 || block.getY() >= 256
+                    || !RiftUtil.blockMatchesWhitelist(blocks.getBlockState(block), whitelist)) return PathNodeType.BLOCKED;
+        }
+        return PathNodeType.WATER;
     }
 
     public void setWaterPathingAllowed(boolean waterPathingAllowed) {

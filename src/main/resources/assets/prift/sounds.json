@@ -748,6 +748,17 @@
     "subtitle": "sounds.subtitle.tenontosaurus_death"
   },
 
+  "prift.creature.flop": {
+    "category": "neutral",
+    "sounds": [
+      "mob/guardian/flop1",
+      "mob/guardian/flop2",
+      "mob/guardian/flop3",
+      "mob/guardian/flop4"
+    ],
+    "subtitle": "sounds.subtitle.creature_flop"
+  },
+
   "prift.generic_move.bite": {
     "category": "neutral",
     "sounds": [

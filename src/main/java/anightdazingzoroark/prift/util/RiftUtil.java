@@ -4,6 +4,8 @@ import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.server.ServerProxy;
 import anightdazingzoroark.prift.server.config.RiftListsConfig;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.item.EntityItem;
@@ -21,6 +23,18 @@ import java.util.List;
 import java.util.UUID;
 
 public class RiftUtil {
+    public static boolean blockMatchesWhitelist(@NotNull IBlockState state, @NotNull String[] whitelist) {
+        ResourceLocation registryName = state.getBlock().getRegistryName();
+        for (String name : whitelist) {
+            ResourceLocation allowed = new ResourceLocation(name);
+            if (allowed.equals(registryName)) return true;
+
+            if (allowed.equals(new ResourceLocation("minecraft:water")) && state.getMaterial() == Material.WATER) return true;
+            if (allowed.equals(new ResourceLocation("minecraft:lava")) && state.getMaterial() == Material.LAVA) return true;
+        }
+        return false;
+    }
+
     @Nullable
     public static Entity getEntityWithUUID(@Nullable World world, @Nullable UUID uuid) {
         if (world == null || uuid == null) return null;

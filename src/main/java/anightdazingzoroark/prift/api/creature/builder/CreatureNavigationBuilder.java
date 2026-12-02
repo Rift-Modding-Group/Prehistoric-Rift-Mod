@@ -16,7 +16,9 @@ public class CreatureNavigationBuilder {
     private boolean canClimb;
 
     private boolean canSwim;
-    private String[] swimmingBlockWhitelist;
+    private double swimSpeed = 1.5D;
+    private String[] swimmingBlockWhitelist = new String[0];
+    private boolean canFlopAround;
 
     private boolean canFly;
 
@@ -82,7 +84,7 @@ public class CreatureNavigationBuilder {
     public CreatureNavigationBuilder setCanSwim(@NotNull String... swimmingBlockWhitelist) {
         this.checkIfLocked();
         for (String blockName : swimmingBlockWhitelist) {
-            if (blockName.isBlank()) {
+            if (blockName == null || blockName.isBlank()) {
                 throw new IllegalArgumentException("A swimming block whitelist cannot contain a null or blank name!");
             }
         }
@@ -96,9 +98,40 @@ public class CreatureNavigationBuilder {
         return this.canSwim;
     }
 
+    /**
+     * Set the entity's swim speed multiplier, from 0 to 1024. Defaults to 1.5.
+     * */
+    @NotNull
+    public CreatureNavigationBuilder setSwimSpeed(double swimSpeed) {
+        this.checkIfLocked();
+        if (swimSpeed >= 0D && swimSpeed <= 1024D) {
+            this.swimSpeed = swimSpeed;
+        }
+        else throw new IllegalArgumentException("Swim speed must be between 0 and 1024!");
+        return this;
+    }
+
+    public double getSwimSpeed() {
+        return this.swimSpeed;
+    }
+
     @NotNull
     public String[] getSwimmingBlockWhitelist() {
         return this.swimmingBlockWhitelist.clone();
+    }
+
+    /**
+     * Only works on swimming creatures that do not have land movement
+     * Makes it so that when in a place it cant swim in, it will flop about
+     * */
+    public CreatureNavigationBuilder setCanFlopAround() {
+        this.checkIfLocked();
+        this.canFlopAround = true;
+        return this;
+    }
+
+    public boolean getCanFlopAround() {
+        return this.canFlopAround;
     }
 
     /**

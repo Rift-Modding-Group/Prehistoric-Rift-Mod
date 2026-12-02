@@ -1,0 +1,68 @@
+package anightdazingzoroark.prift.server.entity.ai;
+
+import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreaturePathNavigate;
+import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import net.minecraft.entity.ai.EntityAIWander;
+import net.minecraft.entity.ai.RandomPositionGenerator;
+import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+public class RiftWander extends EntityAIWander {
+    @NotNull
+    private final RiftCreature creature;
+
+    public RiftWander(@NotNull RiftCreature creature) {
+        super(creature, 1D);
+        this.creature = creature;
+    }
+
+    @Override
+    @Nullable
+    protected Vec3d getPosition() {
+        if (!this.creature.isInSwimmableBlock()) return super.getPosition();
+
+        Vec3d origin = this.creature.getPositionVector();
+        Vec3d direction = Vec3d.fromPitchYaw(0f, this.creature.rotationYaw);
+        Vec3d destination = null;
+        double bestScore = -1D;
+        for (int attempt = 0; attempt < 10; attempt++) {
+            Vec3d candidate = RandomPositionGenerator.findRandomTarget(this.creature, 10, 3);
+            if (candidate == null || !this.creature.isWithinDeploymentRange(candidate.x, candidate.y, candidate.z)) continue;
+            double x = candidate.x - origin.x;
+            double z = candidate.z - origin.z;
+            double score = x * x + z * z + Math.max(0D, x * direction.x + z * direction.z) * 4D;
+            if (score > bestScore && RiftCreaturePathNavigate.canSwimDirectly(this.creature.world,
+                    this.creature.getEntityBoundingBox(), candidate, this.creature.getNavigationBuilder().getSwimmingBlockWhitelist())) {
+                destination = candidate;
+                bestScore = score;
+            }
+        }
+        return destination;
+    }
+
+    @Override
+    public boolean shouldExecute() {
+        this.setExecutionChance(this.creature.isInSwimmableBlock() ? 1 : 120);
+        if (this.creature.isInSwimmableBlock()) this.makeUpdate();
+        return (!this.creature.isTamed() || this.creature.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.BASE
+                && this.creature.getBaseDeploymentBehavior() == RiftCreatureEnums.BaseDeploymentBehavior.WANDER)
+                && !this.creature.getIsSleeping() && !this.creature.isStaggered() && this.creature.canLeadHerdBehavior() && super.shouldExecute();
+    }
+
+    @Override
+    public boolean shouldContinueExecuting() {
+        return (!this.creature.isTamed() || this.creature.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.BASE
+                && this.creature.getBaseDeploymentBehavior() == RiftCreatureEnums.BaseDeploymentBehavior.WANDER)
+                && !this.creature.getIsSleeping() && !this.creature.isStaggered() && this.creature.canLeadHerdBehavior() && super.shouldContinueExecuting();
+    }
+
+    @Override
+    public void resetTask() {
+        if (this.creature.isTamed() && this.creature.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE
+                || this.creature.getBaseDeploymentBehavior() != RiftCreatureEnums.BaseDeploymentBehavior.WANDER
+                || this.creature.isStaggered() || !this.creature.canLeadHerdBehavior()) this.creature.getNavigator().clearPath();
+        super.resetTask();
+    }
+}

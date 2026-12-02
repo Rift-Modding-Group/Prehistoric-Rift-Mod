@@ -155,6 +155,7 @@ public abstract class RiftCreatureMoveHelperBase extends EntityMoveHelper {
     protected void stopWalkingControls() {
         this.creature.setAIMoveSpeed(0f);
         this.creature.setMoveForward(0f);
+        this.creature.moveVertical = 0f;
         this.creature.setMoveStrafing(0f);
     }
 

@@ -17,11 +17,13 @@ entity.utahraptor.spawn_description=A pack hunter with feathers as hard as steel
 entity.apatosaurus.name=Apatosaurus
 entity.apatosaurus.spawn_description=A heavy herding grazer that gains its water attacks from the fruits it eats. Slow, but deadly.
 entity.parasaurolophus.name=Parasaurolophus
-entity.parasaurolophus.spawn_description=A simple-minded herding grazer, with a horn that emits powerful noises and blowing air.
+entity.parasaurolophus.spawn_description=A simple-minded herding grazer, with a horn that emits powerful noises and blows air.
 entity.dimetrodon.name=Dimetrodon
 entity.dimetrodon.phase.fire_active=Fire Active
 entity.dimetrodon.phase.ice_active=Ice Active
 entity.dimetrodon.spawn_description=A small predator whose element depends on the environment it's in.
+entity.coelacanth.name=Coelacanth
+entity.coelacanth.spawn_description=A simple fish with oily and poisonous meat.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -98,6 +100,7 @@ sounds.subtitle.tranq_bomb_impact=Tranq bomb bursts
 sounds.subtitle.stink_bomb_impact=Stink bomb bursts
 sounds.subtitle.poison_bomb_impact=Poison bomb bursts
 sounds.subtitle.generic_spray_breathe=Creature sprays
+sounds.subtitle.creature_flop=Creature flops
 
 info.level=Level %s
 info.owner_name=Owner: %s
@@ -278,8 +281,8 @@ gui.prift.element.none=None
 prift.chargeup.charge_up_then_release.description=This move requires building up charge before releasing.
 prift.chargeup.charge_up_while_use.description=This move builds up charge while being used.
 
-move.creature.placeholder=Do Nothing
-move.creature.placeholder.description=Remains a harmless plush doll.
+move.creature.placeholder=Nothing
+move.creature.placeholder.description=Does nothing lol.
 move.creature.bite=Bite
 move.creature.bite.description=Bites a target with its powerful jaws.
 move.creature.headbutt=Headbutt

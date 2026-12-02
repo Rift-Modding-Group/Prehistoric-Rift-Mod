@@ -2,6 +2,8 @@ package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.api.util.MathUtil;
+import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
+import anightdazingzoroark.prift.util.RiftUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -17,6 +19,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.ChunkCache;
+import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.event.ForgeEventFactory;
 
 import org.jetbrains.annotations.NotNull;
@@ -117,7 +120,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     public boolean tryMoveToPositionUsingWater(BlockPos target, double speed) {
         if (this.creature.isBoxSitting() || !this.creature.isWithinDeploymentRange(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D)) return false;
         this.riftNodeProcessor.setWaterPathingAllowed(true);
-        Path path = super.getPathToPos(target);
+        Path path = this.getPathToPos(target);
         this.riftNodeProcessor.setWaterPathingAllowed(false);
         return path != null && this.setPath(path, speed);
     }
@@ -126,7 +129,43 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     @Nullable
     public Path getPathToPos(@NotNull BlockPos target) {
         if (this.creature.isBoxSitting() || !this.creature.isWithinDeploymentRange(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D)) return null;
+        CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
+        if (navigation.getCanSwim() && !navigation.getCanWalk() && !this.canEntityStandOnPos(target)) return null;
         return super.getPathToPos(target);
+    }
+
+    @Override
+    public boolean canEntityStandOnPos(@NotNull BlockPos position) {
+        CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
+        if (navigation.getCanSwim() && (!navigation.getCanWalk() || this.creature.isInSwimmableBlock())) {
+            int nodeSize = MathHelper.floor(this.creature.width + 1f);
+            BlockPos nodePosition = new BlockPos(
+                    position.getX() + 0.5D - nodeSize * 0.5D,
+                    position.getY(),
+                    position.getZ() + 0.5D - nodeSize * 0.5D
+            );
+            return RiftCreatureWalkNodeProcessor.getSwimmingNodeType(
+                    this.world, nodePosition,
+                    nodeSize, MathHelper.ceil(this.creature.height), nodeSize, navigation.getSwimmingBlockWhitelist()
+            ) == PathNodeType.WATER;
+        }
+        return super.canEntityStandOnPos(position);
+    }
+
+    @Override
+    public void onUpdateNavigation() {
+        if (!this.creature.isInSwimmableBlock()) {
+            super.onUpdateNavigation();
+            return;
+        }
+        this.totalTicks++;
+        if (this.tryUpdatePath) this.updatePath();
+        if (this.noPath()) return;
+        this.pathFollow();
+        if (!this.noPath()) {
+            Vec3d waypoint = this.currentPath.getPosition(this.creature);
+            this.creature.getMoveHelper().setMoveTo(waypoint.x, waypoint.y, waypoint.z, this.speed);
+        }
     }
 
     @Override
@@ -149,13 +188,13 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
     @Override
     protected boolean canNavigate() {
-        return (this.creature.getNavigationBuilder().getCanWalk() || this.creature.getNavigationBuilder().getCanClimb())
-                && (super.canNavigate() || this.creature.bodyTouchingLiquid() || this.creature.isOnLadder());
+        CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
+        return this.creature.isInSwimmableBlock() || (navigation.getCanWalk() || navigation.getCanClimb()) && (super.canNavigate() || this.creature.bodyTouchingLiquid() || this.creature.isOnLadder());
     }
 
     @Override
     protected Vec3d getEntityPosition() {
-        if (this.creature.bodyTouchingLiquid() || this.riftNodeProcessor.isFollowingClimbPath(this.currentPath)) {
+        if (this.creature.isInSwimmableBlock() || this.creature.bodyTouchingLiquid() || this.riftNodeProcessor.isFollowingClimbPath(this.currentPath)) {
             return new Vec3d(this.creature.posX, this.creature.posY, this.creature.posZ);
         }
         return super.getEntityPosition();
@@ -163,6 +202,27 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
     @Override
     protected void pathFollow() {
+        if (this.creature.isInSwimmableBlock()) {
+            Vec3d position = this.getEntityPosition();
+            double radius = Math.max(0.35D, this.creature.width * 0.5D);
+            while (this.currentPath != null && !this.currentPath.isFinished()
+                    && position.squareDistanceTo(this.currentPath.getPosition(this.creature)) <= radius * radius) {
+                this.currentPath.incrementPathIndex();
+            }
+            if (this.currentPath != null && !this.currentPath.isFinished()) {
+                for (int index = Math.min(this.currentPath.getCurrentPathIndex() + 6, this.currentPath.getCurrentPathLength() - 1);
+                     index > this.currentPath.getCurrentPathIndex(); index--) {
+                    Vec3d waypoint = this.currentPath.getVectorFromIndex(this.creature, index);
+                    if (canSwimDirectly(this.world, this.creature.getEntityBoundingBox(), waypoint,
+                            this.creature.getNavigationBuilder().getSwimmingBlockWhitelist())) {
+                        this.currentPath.setCurrentPathIndex(index);
+                        break;
+                    }
+                }
+            }
+            this.checkForStuck(position);
+            return;
+        }
         if (this.currentPath != null && this.currentPath.getCurrentPathIndex() == 0
                 && (this.currentPath.getCurrentPathLength() > 1 || this.currentPath == this.blockedAttackApproachPath)) {
             Vec3d position = this.getEntityPosition();
@@ -266,6 +326,33 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         }
 
         this.checkForStuck(creaturePosition);
+    }
+
+    public static boolean canSwimDirectly(
+            @NotNull IBlockAccess blocks, @NotNull AxisAlignedBB body,
+            @NotNull Vec3d destination, @NotNull String[] whitelist
+    ) {
+        Vec3d center = body.getCenter();
+        double x = destination.x - center.x;
+        double y = destination.y - body.minY;
+        double z = destination.z - center.z;
+        int samples = Math.max(1, (int) Math.ceil(Math.sqrt(x * x + y * y + z * z) / 0.25D));
+        AxisAlignedBB previousBody = body;
+        for (int sample = 0; sample <= samples; sample++) {
+            AxisAlignedBB nextBody = body.offset(
+                    MathUtil.slopeResult(sample, false, 0, samples, 0D, x),
+                    MathUtil.slopeResult(sample, false, 0, samples, 0D, y),
+                    MathUtil.slopeResult(sample, false, 0, samples, 0D, z));
+            AxisAlignedBB sweptBody = previousBody.union(nextBody);
+            BlockPos minimum = new BlockPos(sweptBody.minX + 1E-6D, sweptBody.minY + 1E-6D, sweptBody.minZ + 1E-6D);
+            BlockPos maximum = new BlockPos(sweptBody.maxX - 1E-6D, sweptBody.maxY - 1E-6D, sweptBody.maxZ - 1E-6D);
+            for (BlockPos block : BlockPos.getAllInBoxMutable(minimum, maximum)) {
+                if (block.getY() < 0 || block.getY() >= 256
+                        || !RiftUtil.blockMatchesWhitelist(blocks.getBlockState(block), whitelist)) return false;
+            }
+            previousBody = nextBody;
+        }
+        return true;
     }
 
     public boolean isFollowingWaterPath() {
@@ -1143,12 +1230,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         BlockPos maximum = new BlockPos(bounds.maxX, bounds.minY, bounds.maxZ);
         for (BlockPos blockPos : BlockPos.getAllInBoxMutable(minimum, maximum)) {
             IBlockState blockState = this.world.getBlockState(blockPos);
-            if (blockState.getMaterial() != Material.WATER) continue;
-
-            String registryName = String.valueOf(Block.REGISTRY.getNameForObject(blockState.getBlock()));
-            for (String swimmingBlock : this.creature.getNavigationBuilder().getSwimmingBlockWhitelist()) {
-                if (swimmingBlock.equals(registryName)) return true;
-            }
+            if (RiftUtil.blockMatchesWhitelist(blockState, this.creature.getNavigationBuilder().getSwimmingBlockWhitelist())) return true;
         }
         return false;
     }

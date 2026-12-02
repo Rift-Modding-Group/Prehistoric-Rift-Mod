@@ -62,6 +62,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private Map<Integer, List<String>> levelupMoves;
     private final Map<String, List<String>> moveAnimations = new LinkedHashMap<>();
     private final Map<String, Map<ChargeupPhase, List<String>>> chargeupMoveAnimations = new LinkedHashMap<>();
+    @Nullable
+    private CreatureNavigationBuilder navigation;
 
     //the following can be left alone
     private float[] mainHitboxSize;
@@ -84,8 +86,6 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private Integer sprintCooldown;
     @Nullable
     private CreatureDomesticationBuilder domestication;
-    @Nullable
-    private CreatureNavigationBuilder navigation;
     private CreatureMoveSelectorBuilder moveSelector = new CreatureMoveSelectorBuilder();
     private boolean moveSelectorConfigured;
     @Nullable
@@ -684,13 +684,19 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     /**
      * Set which blocks a creature can breathe in. If left alone, just air is considered
      * */
-    public T setBreathableBlocks(String... breathableBlocks) {
+    public T setBreathableBlocks(@NotNull String... breathableBlocks) {
         this.checkIfLocked();
+        for (String blockName : breathableBlocks) {
+            if (blockName == null || blockName.isBlank()) {
+                throw new IllegalArgumentException("A breathable block name cannot be null or blank!");
+            }
+        }
 
-        this.breathableBlocks = breathableBlocks;
+        this.breathableBlocks = breathableBlocks.clone();
         return this.getThis();
     }
 
+    @NotNull
     public String[] getBreathableBlocks() {
         if (this.breathableBlocks == null && this.defaultPhase != null) return this.defaultPhase.getBreathableBlocks();
         return this.breathableBlocks == null ? new String[]{"minecraft:air"} : this.breathableBlocks.clone();
@@ -759,7 +765,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     /**
-     * Set how the creature can navigate in the world. No navigation means it just does nothing.
+     * Set how the creature can navigate in the world.
      * */
     public T setNavigation(@NotNull CreatureNavigationBuilder navigation) {
         this.checkIfLocked();
@@ -769,9 +775,10 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         return this.getThis();
     }
 
-    @Nullable
+    @NotNull
     public CreatureNavigationBuilder getNavigation() {
         if (this.navigation == null && this.defaultPhase != null) return this.defaultPhase.getNavigation();
+        if (this.navigation == null) throw new IllegalStateException("Creature navigation is not configured!");
         return this.navigation;
     }
 
@@ -1002,7 +1009,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
                 && this.getSpawnEggColors() != null
                 && this.getScaleRangeForAge() != null
                 && this.getMoveCategorySelector() != null
-                && (this.getNavigation() == null || this.getNavigation().isValid())
+                && this.getNavigation().isValid()
                 && (this.getDomestication() == null || this.getDomestication().isValid())
                 && this.getTributeItemPartName() != null;
     }

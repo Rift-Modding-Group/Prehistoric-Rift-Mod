@@ -144,7 +144,7 @@ public interface ICreature {
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     boolean isHerdLeader();
 
-    @Nullable
+    @NotNull
     CreatureNavigationBuilder getNavigationBuilder();
 
     <I extends AbstractPropertyValue<?>> I getProperty(String key);

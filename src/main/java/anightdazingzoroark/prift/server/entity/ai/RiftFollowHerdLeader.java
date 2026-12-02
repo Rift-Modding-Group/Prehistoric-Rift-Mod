@@ -124,7 +124,14 @@ public class RiftFollowHerdLeader extends EntityAIBase {
     @Nullable
     private Vec3d getFollowPosition() {
         RiftCreatureHerdHelper herd = this.creature.getHerd();
-        return herd == null ? null : herd.getFollowPosition(this.creature);
+        if (herd == null) return null;
+        Vec3d position = herd.getFollowPosition(this.creature);
+        RiftCreature currentLeader = herd.getLeader();
+        if (position != null && currentLeader != null && this.creature.isInSwimmableBlock()
+                && !this.creature.getNavigator().canEntityStandOnPos(new BlockPos(position))) {
+            return currentLeader.getPositionVector();
+        }
+        return position;
     }
 
     private double getStopDistance() {
@@ -137,9 +144,15 @@ public class RiftFollowHerdLeader extends EntityAIBase {
         double destinationY = position.y;
         if (this.pathLeader == currentLeader && this.pathDestination != null
                 && Math.floor(position.x) == Math.floor(this.pathDestination.x)
+                && (!this.creature.isInSwimmableBlock() || Math.floor(position.y) == Math.floor(this.pathDestination.y))
                 && Math.floor(position.z) == Math.floor(this.pathDestination.z)
         ) {
             destinationY = this.pathDestination.y;
+        }
+        if (this.creature.isInSwimmableBlock()) {
+            double displacementY = this.creature.posY - destinationY;
+            return displacementX * displacementX + displacementY * displacementY + displacementZ * displacementZ
+                    <= horizontalDistance * horizontalDistance;
         }
         return displacementX * displacementX + displacementZ * displacementZ <= horizontalDistance * horizontalDistance
                 && (this.creature.bodyTouchingLiquid() || Math.abs(this.creature.posY - destinationY) <= MAXIMUM_SLOT_HEIGHT_DIFFERENCE);
@@ -190,6 +203,7 @@ public class RiftFollowHerdLeader extends EntityAIBase {
         int expectedX = MathHelper.floor(targetPosition.getX() + 0.5D - nodeSize * 0.5D);
         int expectedZ = MathHelper.floor(targetPosition.getZ() + 0.5D - nodeSize * 0.5D);
         return finalPoint.x == expectedX && finalPoint.z == expectedZ
+                && (!this.creature.isInSwimmableBlock() || finalPoint.y == targetPosition.getY())
                 ? path.getVectorFromIndex(this.creature, path.getCurrentPathLength() - 1) : null;
     }
 }

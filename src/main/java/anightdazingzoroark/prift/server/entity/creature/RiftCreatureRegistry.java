@@ -6,6 +6,7 @@ import anightdazingzoroark.prift.server.entity.creatureMoves.RiftMoves;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCategory;
 import net.minecraft.world.World;
 
@@ -97,6 +98,7 @@ public class RiftCreatureRegistry {
                 .setScaleRangeForAge(1f, 1f)
                 .setSpawnEggColors(0x4F7942, 0xD9C7A3)
                 .setMainHitboxSize(1f, 1.375f)
+                .setNavigation(new CreatureNavigationBuilder().setCanWalk())
                 .setMaximumMoveSlots(1)
                 .setMoveCategorySelector((creature, target) -> new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED})
                 .setSpawnMoves("placeholder")
@@ -110,6 +112,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new ApatosaurusBuilder());
         registerCreatureType(new ParasaurolophusBuilder());
         registerCreatureType(new DimetrodonBuilder());
+        registerCreatureType(new CoelacanthBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

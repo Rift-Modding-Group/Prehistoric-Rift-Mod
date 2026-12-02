@@ -16,8 +16,14 @@ entity.utahraptor.name=Utahraptor
 entity.utahraptor.spawn_description=Un depredador que caza en grupo con plumas tan duras como acero. Frágil pero ataca rapidamente.
 entity.apatosaurus.name=Apatosaurus
 entity.apatosaurus.spawn_description=Dedicado al pastoreo y va en manadas que consigue sus ataques acuaticos de las frutas que come. Pesado y lento, pero letal.
+entity.parasaurolophus.name=Parasaurolophus
+entity.parasaurolophus.spawn_description=Dedicado al pastoreo, con un cuerno que emite ruidos poderosos y sopla viento.
 entity.dimetrodon.name=Dimetrodon
+entity.dimetrodon.phase.fire_active=Modo fuego
+entity.dimetrodon.phase.ice_active=Modo hielo
 entity.dimetrodon.spawn_description=Un depredador pequeño cuyo elemento depende de su ambiente.
+entity.coelacanth.name=Coelacanth
+entity.coelacanth.spawn_description=Un pez sencillo de carne oleaginosa y venenosa.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne cruda exótica
@@ -94,6 +100,7 @@ sounds.subtitle.tranq_bomb_impact=La bomba tranquilizante estalla
 sounds.subtitle.stink_bomb_impact=La bomba fétida estalla
 sounds.subtitle.poison_bomb_impact=La bomba venenosa estalla
 sounds.subtitle.generic_spray_breathe=Una criatura fulmiga
+sounds.subtitle.creature_flop=Una criatura se sacude
 
 info.level=Nivel %s
 info.owner_name=Dueño: %s
@@ -274,8 +281,8 @@ gui.prift.element.none=Ninguno
 prift.chargeup.charge_up_then_release.description=Este movimiento requiere acumular carga antes de soltarlo.
 prift.chargeup.charge_up_while_use.description=Este movimiento acumula carga mientras se usa.
 
-move.creature.placeholder=No hacer nada
-move.creature.placeholder.description=Permanece como un inofensivo muñeco de peluche.
+move.creature.placeholder=Nada
+move.creature.placeholder.description=No hace nada xd.
 move.creature.bite=Mordisco
 move.creature.bite.description=Muerde a un objetivo con sus poderosas mandíbulas.
 move.creature.headbutt=Cabezazo

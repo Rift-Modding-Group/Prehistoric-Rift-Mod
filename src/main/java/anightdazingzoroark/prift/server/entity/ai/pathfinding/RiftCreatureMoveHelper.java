@@ -88,6 +88,35 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
     private void updateMoveTo(CreatureAction requestedAction) {
         this.creatureAction = CreatureAction.WAIT;
 
+        if (this.creature.isInSwimmableBlock()) {
+            double x = this.posX - this.creature.posX;
+            double y = this.posY - this.creature.posY;
+            double z = this.posZ - this.creature.posZ;
+            double distance = Math.sqrt(x * x + y * y + z * z);
+            this.leapHelper.resetDelay();
+            this.continuePathMovementThroughControlGap = false;
+            if (distance < 0.1D) {
+                this.stopWalkingControls();
+                return;
+            }
+            double horizontalDistance = Math.hypot(x, z);
+            if (horizontalDistance > 1E-4D) {
+                float yaw = (float) Math.toDegrees(Math.atan2(z, x)) - 90f;
+                this.creature.rotationYaw = this.limitAngle(this.creature.rotationYaw, yaw, 90f);
+                this.creature.renderYawOffset = this.creature.rotationYaw;
+            }
+            float speed = (float) (this.speed * this.creature.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue());
+            this.creature.setAIMoveSpeed(speed);
+            this.creature.setMoveForward((float) (horizontalDistance / distance));
+            this.creature.moveVertical = (float) (y / distance);
+            this.creature.setMoveStrafing(0f);
+            return;
+        }
+        CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
+        if (navigation == null || !navigation.getCanWalk() && !navigation.getCanClimb()) {
+            this.stopWalkingControls();
+            return;
+        }
         EntityLivingBase attackTarget = this.creature.getAttackTarget();
         Path currentPath = this.creature.getCreaturePathNavigate().getPath();
         boolean climbingTransition = this.creature.getCreaturePathNavigate().getNodeProcessor().isFollowingClimbPath(currentPath);
@@ -161,7 +190,6 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
             );
             this.continuePathMovementThroughControlGap = requestedAction == CreatureAction.MOVE_TO;
 
-            CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
             double maximumClearance = navigation.getCanLeap() ?
                     navigation.getLeapHeight() : STANDARD_JUMP_CLEARANCE;
             double obstacleClearance = this.leapHelper.getObstacleClearance(this.posX, this.posZ, maximumClearance);
