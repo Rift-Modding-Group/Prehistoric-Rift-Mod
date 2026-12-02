@@ -46,10 +46,13 @@ item.placeholder_stuffing.name=Relleno de peluche
 item.tyrannosaurus_arm.name=Brazo de Tyrannosaurus
 item.stegosaurus_plate.name=Placa de Stegosaurus
 item.dodo_beak.name=Pico de Dodo
-item.triceraopts_horn.name=Cuerno de Triceratops
+item.triceratops_horn.name=Cuerno de Triceratops
 item.utahraptor_claw.name=Garra de Utahraptor
-item.utahraptor_claw.name=Vértebras de Apatosaurus
-item.tribute_item.tooltip=El/La %s de un/una %s. Un recurso escaso y exclusivo utilizado en recetas especializadas.
+item.apatosaurus_vertebrae.name=Vértebras de Apatosaurus
+item.parasaurolophus_horn.name=Cuerno de Parasaurolophus
+item.dimetrodon_sail.name=Vela de Dimetrodon
+item.coelacanth_scales.name=Escamas de Coelacanth
+item.tribute_item.tooltip=%s. Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift
 itemGroup.prift_spawn_eggs=Generadores de Prehistoric Rift

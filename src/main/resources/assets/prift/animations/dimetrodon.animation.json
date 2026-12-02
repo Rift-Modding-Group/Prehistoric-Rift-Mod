@@ -888,6 +888,53 @@
 					}
 				}
 			}
+		},
+		"animation.dimetrodon.staggered": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"body": {
+					"position": [0, -0.5, 0]
+				},
+				"leftFrontLeg": {
+					"rotation": [-15, 0, 0]
+				},
+				"rightFrontLeg": {
+					"rotation": [-15, 0, 0]
+				},
+				"tail0": {
+					"rotation": [-7.5, 0, 0]
+				},
+				"neck": {
+					"rotation": {
+						"0.0": [10, 0, 0],
+						"1.0": [5, 0, 0],
+						"2.0": [10, 0, 0]
+					}
+				},
+				"head": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"1.0": [5, 0, 0],
+						"2.0": [0, 0, 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [17.5, 0, 0],
+						"1.0": [10, 0, 0],
+						"2.0": [17.5, 0, 0]
+					}
+				},
+				"rightBackLeg": {
+					"rotation": [15, 0, 0],
+					"position": [0, -0.5, 0]
+				},
+				"leftBackLeg": {
+					"rotation": [15, 0, 0],
+					"position": [0, -0.5, 0]
+				}
+			}
 		}
 	}
 }

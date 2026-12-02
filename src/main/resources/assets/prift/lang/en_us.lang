@@ -49,7 +49,10 @@ item.dodo_beak.name=Dodo Beak
 item.triceratops_horn.name=Triceratops Horn
 item.utahraptor_claw.name=Utahraptor Claw
 item.apatosaurus_vertebrae.name=Apatosaurus Vertebrae
-item.tribute_item.tooltip=The %s of a/an %s. A rare exclusive drop used in specialized recipes.
+item.parasaurolophus_horn.name=Parasaurolophus Horn
+item.dimetrodon_sail.name=Dimetrodon Sail
+item.coelacanth_scales.name=Coelacanth Scales
+item.tribute_item.tooltip=%s. A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items
 itemGroup.prift_spawn_eggs=Prehistoric Rift Spawn Eggs

@@ -6,6 +6,9 @@ import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
 import anightdazingzoroark.prift.server.entity.largeWeapon.RiftCannon;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.block.CreatureBoxBlock;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.MobEffects;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.block.Block;
 import net.minecraft.client.resources.I18n;
@@ -55,6 +58,7 @@ public class RiftItems {
     public static Item CANNONBALL;
     public static Item SIGNAL_RECEIVER;
     public static Item COMMAND_CONSOLE;
+    public static Item RAW_COELACANTH;
 
     public static Item getTributeItem(@NotNull String creatureName) {
         return TRIBUTE_ITEMS.get(creatureName);
@@ -104,6 +108,13 @@ public class RiftItems {
         CANNONBALL = registerItem(new Item().setMaxStackSize(16), "cannonball", true);
         SIGNAL_RECEIVER = registerItem(new Item().setMaxStackSize(1), "signal_receiver", true);
         COMMAND_CONSOLE = registerItem(new CommandConsoleItem(), "command_console", true);
+        RAW_COELACANTH = registerItem(new ItemFood(2, false) {
+            @Override
+            protected void onFoodEaten(ItemStack stack, World worldIn, EntityPlayer player) {
+                if (worldIn.isRemote) return;
+                player.addPotionEffect(new PotionEffect(MobEffects.WITHER, 100));
+            }
+        }, "raw_coelacanth", true);
 
         for (Map.Entry<String, RiftCreatureBuilder> creatureEntry : RiftCreatureRegistry.getCreatureBuilders().entrySet()) {
             String creatureName = creatureEntry.getKey();
@@ -115,8 +126,7 @@ public class RiftItems {
                         public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag tooltipFlag) {
                             tooltip.add(TextFormatting.GRAY + I18n.format(
                                     "item.tribute_item.tooltip",
-                                    creatureEntry.getValue().getTributeItemPartName(),
-                                    creatureEntry.getValue().getLocalizedName()
+                                    this.getItemStackDisplayName(stack)
                             ));
                         }
                     },
