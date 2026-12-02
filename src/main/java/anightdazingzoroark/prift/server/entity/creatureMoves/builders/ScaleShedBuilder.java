@@ -39,7 +39,12 @@ public class ScaleShedBuilder extends CreatureMoveBuilder {
     public static class Rule extends MoveRuleBuilder {
         public Rule() {
             super("scale_shed", MoveCategory.STATUS);
-            this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive());
+            this.setPriorityPredicate((creature, target) -> {
+                if (target == null || !target.isEntityAlive()) return false;
+                boolean atInterval = creature.getTicksExisted() % 300 == 0;
+                boolean canUse = creature.getEntityWorld().rand.nextInt(4) == 0;
+                return atInterval && canUse;
+            });
         }
     }
 }

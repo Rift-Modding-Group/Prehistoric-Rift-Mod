@@ -32,6 +32,7 @@ public class DimetrodonBuilder extends RiftCreatureBuilder {
                 .addPhase("fire_active", new CreaturePhaseBuilder()
                         .setHasDifferentTexture()
                         .setCreatureElement(Element.FIRE)
+                        .addParticle("sailEmitter", "prift:dimetrodon_fire")
                         .setMaximumMoveSlots(3)
                         .setSpawnMoves("bite", "fire_fang", "climate_blast")
                         .setLevelupMoves(Map.of(
@@ -48,6 +49,7 @@ public class DimetrodonBuilder extends RiftCreatureBuilder {
                 .addPhase("ice_active", new CreaturePhaseBuilder()
                         .setHasDifferentModel().setHasDifferentTexture()
                         .setCreatureElement(Element.ICE, Element.WATER)
+                        .addParticle("sailEmitter", "prift:dimetrodon_ice")
                         .setMaximumMoveSlots(3)
                         .setSpawnMoves("bite", "ice_fang", "climate_blast")
                         .setLevelupMoves(Map.of(

@@ -11,6 +11,7 @@ import anightdazingzoroark.prift.api.creature.builder.detectionRule.DetectionRul
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
+import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import net.minecraft.entity.EntityLivingBase;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.jetbrains.annotations.NotNull;
@@ -89,6 +90,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private boolean moveSelectorConfigured;
     @Nullable
     private Map<String, Integer> blockBreakLevelMap;
+    @Nullable
+    private Map<String, Object> particles;
     @Nullable
     private List<String> blockBreakAnimations;
     private List<String> defaultTargetWhitelist;
@@ -850,6 +853,33 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         if (this.blockBreakLevelMap == null && this.defaultPhase != null) return this.defaultPhase.getBlockBreakLevelMap();
         if (this.blockBreakLevelMap == null) return null;
         return Map.copyOf(this.blockBreakLevelMap);
+    }
+
+    /**
+     * Add a new particle using its identifier from a particle json that will always play on a creature
+     * */
+    public T addParticle(@NotNull String locator, @NotNull String particleIdentifier) {
+        this.checkIfLocked();
+        if (this.particles == null) this.particles = new HashMap<>();
+        this.particles.put(locator, particleIdentifier);
+        return this.getThis();
+    }
+
+    /**
+     * Add a new particle using a particle builder that will always play on a creature
+     * */
+    public T addParticle(@NotNull String locator, @NotNull ParticleBuilder particleBuilder) {
+        this.checkIfLocked();
+        if (this.particles == null) this.particles = new HashMap<>();
+        this.particles.put(locator, particleBuilder);
+        return this.getThis();
+    }
+
+    @Nullable
+    public Map<String, Object> getParticles() {
+        if (this.particles == null && this.defaultPhase != null) return this.defaultPhase.getParticles();
+        if (this.particles == null) return null;
+        return Map.copyOf(this.particles);
     }
 
     /**

@@ -93,6 +93,7 @@ import anightdazingzoroark.riftlib.inventory.RiftLibInventoryHandler;
 import anightdazingzoroark.riftlib.model.AnimatedBoundingBox;
 import anightdazingzoroark.riftlib.model.AnimatedLocator;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractPropertyValue;
+import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayHelper;
 import anightdazingzoroark.riftlib.ray.rayShape.impact.RiftLibRayEllipsoidImpactShape;
@@ -3564,6 +3565,24 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         for (String phase : java.util.stream.Stream.concat(java.util.stream.Stream.of(""),
                 this.creatureType.getPhaseBuilderMaps().keySet().stream()).toList()) {
             AbstractCreatureBuilder<?> configuration = phase.isEmpty() ? this.creatureType : this.creatureType.getPhaseBuilderMaps().get(phase);
+            Map<String, Object> particles = configuration.getParticles();
+            if (particles != null && !particles.isEmpty()) {
+                AnimationControllerState<AnimationDataEntityLiving> activeParticles = new AnimationControllerState<AnimationDataEntityLiving>("active")
+                        .addStateTransition("inactive", animData -> !this.getPhase().equals(phase));
+                particles.forEach((locator, particle) -> {
+                    switch (particle) {
+                        case String identifier -> activeParticles.addParticleEffect(identifier, locator);
+                        case ParticleBuilder builder -> activeParticles.addParticleEffect(builder, locator);
+                        default -> throw new IllegalArgumentException("Unsupported creature particle: " + particle);
+                    }
+                });
+                animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(
+                        this, "particles" + phase, this.getPhase().equals(phase) ? "active" : "inactive",
+                        new AnimationControllerState<AnimationDataEntityLiving>("inactive")
+                                .addStateTransition("active", animData -> this.getPhase().equals(phase)),
+                        activeParticles
+                ));
+            }
             String animationSpecies = this.creatureType.getName();
             if (configuration instanceof CreaturePhaseBuilder phaseBuilder && phaseBuilder.getHasDifferentAnimations()) {
                 animationSpecies += "_" + phase;
