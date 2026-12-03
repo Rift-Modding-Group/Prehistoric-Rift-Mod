@@ -35,7 +35,7 @@ import java.util.List;
 
 public class ThunderFangBuilder extends CreatureMoveBuilder {
     private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
-            "jaw", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
     );
     private static final LocatorAttackGeometry JAW_LOCATORS = new LocatorAttackGeometry(
             List.of("straightCreatureRaySource"), JAW_ATTACK.preparePose()

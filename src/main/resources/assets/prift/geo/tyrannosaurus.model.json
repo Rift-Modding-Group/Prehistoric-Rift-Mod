@@ -16,8 +16,7 @@
 					"pivot": [0, 0, -14],
 					"locators": {
 						"centerPoint": [0, 0, 0],
-						"stompOrigin": [-6, 0, -1],
-						"fireDistPoint": [0, 14, -30.4]
+						"stompOrigin": [-6, 0, -1]
 					},
 					"bounding_boxes": {
 						"stompHitZone": {
@@ -213,31 +212,13 @@
 							"origin": [-3.25, 15.25, -37.25],
 							"size": [6.5, 8.5],
 							"collision": true,
-							"tags": ["head", "jaw"]
+							"tags": ["head", "jawHitZone"]
 						},
 						"jaw2": {
 							"origin": [-3.25, 15.25, -33.25],
 							"size": [6.5, 8.5],
 							"collision": true,
-							"tags": ["head", "jaw"]
-						},
-						"flameSpitNear": {
-							"origin": [-3, 16.5, -43.25],
-							"size": [6, 6],
-							"collision": false,
-							"tags": ["flame_spit"]
-						},
-						"flameSpitMiddle": {
-							"origin": [-4, 15.5, -48.25],
-							"size": [8, 8],
-							"collision": false,
-							"tags": ["flame_spit"]
-						},
-						"flameSpitFar": {
-							"origin": [-5, 14.5, -55.25],
-							"size": [10, 10],
-							"collision": false,
-							"tags": ["flame_spit"]
+							"tags": ["head", "jawHitZone"]
 						}
 					}
 				},

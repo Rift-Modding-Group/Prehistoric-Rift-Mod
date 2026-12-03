@@ -27,7 +27,7 @@ public class ShieldBashBuilder extends CreatureMoveBuilder {
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
 
-                    creature.createOffenseHitboxesByTag("headAttack", 4, hitEntity -> {
+                    creature.createOffenseHitboxesByTag("headHitZone", 4, hitEntity -> {
                         if (!(hitEntity instanceof EntityLivingBase)) return;
                         creature.knockbackEntity(hitEntity, 2D, 0.5D);
                     });
@@ -41,7 +41,7 @@ public class ShieldBashBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("shield_bash", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("headAttack", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("headHitZone", CreatureLookUtil::captureHeadAttackLook));
         }
     }
 }

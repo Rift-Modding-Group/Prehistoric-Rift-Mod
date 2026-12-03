@@ -132,7 +132,7 @@
 							"origin": [-14, 9.35, -42],
 							"size": [28, 24],
 							"collision": false,
-							"tags": ["headAttack"]
+							"tags": ["headHitZone"]
 						}
 					}
 				},

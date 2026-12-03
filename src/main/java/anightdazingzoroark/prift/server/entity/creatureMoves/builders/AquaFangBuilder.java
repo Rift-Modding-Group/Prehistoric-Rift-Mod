@@ -12,7 +12,7 @@ public class AquaFangBuilder extends StandardMeleeBuilder {
                 .setElement(Element.ELECTRIC)
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
                 .setUseLookBasedFacing()
-                .setOnMoveHitEffect(creature -> creature.createOffenseHitboxesByTag("jaw", 4))
+                .setOnMoveHitEffect(creature -> creature.createOffenseHitboxesByTag("jawHitZone", 4))
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.WIDE);
     }
@@ -21,7 +21,7 @@ public class AquaFangBuilder extends StandardMeleeBuilder {
         public Rule() {
             super("aqua_fang", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null)
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("jaw", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("jawHitZone", CreatureLookUtil::captureHeadAttackLook));
         }
     }
 }

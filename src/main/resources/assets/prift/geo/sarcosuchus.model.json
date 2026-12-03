@@ -109,13 +109,13 @@
 							"origin": [-3.6, 2.4, -26.6],
 							"size": [7.2, 7.2],
 							"collision": true,
-							"tags": ["jaw", "head"]
+							"tags": ["jawHitZone", "head"]
 						},
 						"jaws_0": {
 							"origin": [-3.6, 2.4, -31.1],
 							"size": [7.2, 7.2],
 							"collision": true,
-							"tags": ["jaw", "head"]
+							"tags": ["jawHitZone", "head"]
 						}
 					}
 				},

@@ -189,7 +189,7 @@
 							"origin": [-10, 11.4, -42.4],
 							"size": [20, 20],
 							"collision": false,
-							"tags": ["headAttack"]
+							"tags": ["headHitZone"]
 						}
 					}
 				},

@@ -23,7 +23,7 @@ public class BackstabBuilder extends CreatureMoveBuilder {
 
     @NotNull
     private static final AttackGeometry.HitboxTagAttackGeometry JAW_ATTACK = new AttackGeometry.HitboxTagAttackGeometry(
-            "jaw", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
     );
 
     public BackstabBuilder() {

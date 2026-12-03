@@ -66,7 +66,7 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
                                 return;
                             }
                             if (!(boolean) creature.getProperty("DeathRollLatched").getValue()) {
-                                if (!creature.aabbIntersectsBoundingBoxTag(victim.getEntityBoundingBox(), "jaw")) {
+                                if (!creature.aabbIntersectsBoundingBoxTag(victim.getEntityBoundingBox(), "jawHitZone")) {
                                     creature.finishMoveUse();
                                     return;
                                 }
@@ -111,16 +111,16 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
         if (creature.getControllingPassenger() == null) {
             EntityLivingBase target = creature.getAttackTarget();
             return isSuitableTarget(creature, target)
-                    && creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jaw") ? target : null;
+                    && creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jawHitZone") ? target : null;
         }
         RayTraceResult crosshair = creature.getCrosshairTargets();
         if (crosshair != null) {
             if (!(crosshair.entityHit instanceof EntityLivingBase target) || !isSuitableTarget(creature, target)) return null;
-            return creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jaw") ? target : null;
+            return creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jawHitZone") ? target : null;
         }
         return creature.getEntityWorld().getEntitiesWithinAABB(EntityLivingBase.class, creature.getAreaAroundCreature(4D),
                         target -> isSuitableTarget(creature, target)
-                                && creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jaw"))
+                                && creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jawHitZone"))
                 .stream().min(Comparator.comparingDouble(target -> target.getPositionVector().squareDistanceTo(creature.getPositionVector())))
                 .orElse(null);
     }
@@ -148,7 +148,7 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("death_roll", MoveCategory.MELEE);
             this.setPriorityPredicate(DeathRollBuilder::isSuitableTarget)
-                    .addDetectionRule(new BoundingBoxDetectionRule("jaw", true));
+                    .addDetectionRule(new BoundingBoxDetectionRule("jawHitZone", true));
         }
     }
 }

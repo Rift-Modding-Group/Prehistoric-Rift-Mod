@@ -25,7 +25,7 @@ public class CrunchBuilder extends StandardMeleeBuilder {
                 })
                 .setUseLookBasedFacing()
                 .setOnMoveHitEffect(creature -> {
-                    creature.createOffenseHitboxesByTag("jaw", 4);
+                    creature.createOffenseHitboxesByTag("jawHitZone", 4);
                 })
                 .setOnHitTargetEffect((creature, target, damage) -> {
                     if (!(target instanceof EntityLivingBase entityLivingBase)) return;
@@ -41,7 +41,7 @@ public class CrunchBuilder extends StandardMeleeBuilder {
         public Rule() {
             super("crunch", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("jaw", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("jawHitZone", CreatureLookUtil::captureHeadAttackLook));
         }
     }
 }

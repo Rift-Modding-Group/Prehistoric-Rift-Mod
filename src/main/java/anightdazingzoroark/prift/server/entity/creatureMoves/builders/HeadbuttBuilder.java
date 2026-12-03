@@ -26,7 +26,7 @@ public class HeadbuttBuilder extends CreatureMoveBuilder {
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
 
-                    creature.createOffenseHitboxesByTag("headAttack", 4);
+                    creature.createOffenseHitboxesByTag("headHitZone", 4);
                 })
                 .setUseLookBasedFacing()
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
@@ -37,7 +37,7 @@ public class HeadbuttBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("headbutt", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("headAttack", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("headHitZone", CreatureLookUtil::captureHeadAttackLook));
         }
     }
 }
