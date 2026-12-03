@@ -13,12 +13,14 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityMultiPart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 
 public class DeathRollBuilder extends CreatureMoveBuilder {
     public DeathRollBuilder() {
@@ -40,21 +42,17 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
                     CreatureLookUtil.captureHeadAttackLook(creature);
                     EntityLivingBase victim = findTarget(creature);
                     creature.setProperty("DeathRollTarget", victim == null ? -1 : victim.getEntityId());
-                    creature.setProperty("DeathRollLatched", false);
                     creature.setProperty("DeathRollDamageTicks", 0);
                     creature.getAnimationData().setVariable("death_roll_finish_roll", 0D);
                     if (victim == null) creature.finishMoveUse();
                 })
                 .setWhileMoveUseEffect((creature, target) -> {
-                    EntityLivingBase victim = getHeldTarget(creature);
-                    double reach = creature.getSize()[0] * 4D;
-                    if (victim == null || victim.getPositionVector().squareDistanceTo(creature.getPositionVector()) > reach * reach) {
-                        creature.finishMoveUse();
-                    }
+                    if (getHeldTarget(creature) == null) creature.finishMoveUse();
                 })
                 .setOnMoveEndEffect(DeathRollBuilder::releaseTarget)
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
+                        .setCooldownMultiplier(6)
                         .setMaxChargeUp(100)
                         .setPrereleaseEndEffect(creature -> RiftLibSoundHelper.playLoopingSound(
                                 creature.getAnimationData().getHolder(),
@@ -64,13 +62,6 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
                             if (victim == null) {
                                 creature.finishMoveUse();
                                 return;
-                            }
-                            if (!(boolean) creature.getProperty("DeathRollLatched").getValue()) {
-                                if (!creature.aabbIntersectsBoundingBoxTag(victim.getEntityBoundingBox(), "jawHitZone")) {
-                                    creature.finishMoveUse();
-                                    return;
-                                }
-                                creature.setProperty("DeathRollLatched", true);
                             }
                             Vec3d grip = creature.getLocatorWorldPos("deathRollGrip");
                             double feetY = Math.max(creature.getPositionVector().y, grip.y - victim.height * 0.5D);
@@ -103,7 +94,7 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
         double[] creatureSize = creature.getSize();
         double creatureVolume = creatureSize[0] * creatureSize[0] * creatureSize[1];
         double targetVolume = target.width * target.width * target.height;
-        return creatureVolume + creatureVolume * 0.5D >= targetVolume;
+        return creatureVolume * 8D >= targetVolume;
     }
 
     @Nullable
@@ -113,14 +104,18 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
             return isSuitableTarget(creature, target)
                     && creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jawHitZone") ? target : null;
         }
-        RayTraceResult crosshair = creature.getCrosshairTargets();
-        if (crosshair != null) {
-            if (!(crosshair.entityHit instanceof EntityLivingBase target) || !isSuitableTarget(creature, target)) return null;
-            return creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jawHitZone") ? target : null;
-        }
-        return creature.getEntityWorld().getEntitiesWithinAABB(EntityLivingBase.class, creature.getAreaAroundCreature(4D),
+        List<AxisAlignedBB> jawHitZones = creature.getAnimationData().getAnimatedBoundingBoxesByTag()
+                .getOrDefault("jawHitZone", List.of()).stream()
+                .map(hitbox -> creature.getAnimationData().getWorldSpaceAABB(hitbox.getName()))
+                .filter(Objects::nonNull).toList();
+        AxisAlignedBB searchBounds = jawHitZones.stream().reduce(AxisAlignedBB::union).orElse(null);
+        if (searchBounds == null) return null;
+
+        boolean aiming = creature.getRiddenAimPosition() != null;
+        return creature.getEntityWorld().getEntitiesWithinAABB(EntityLivingBase.class, searchBounds,
                         target -> isSuitableTarget(creature, target)
-                                && creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jawHitZone"))
+                                && jawHitZones.stream().anyMatch(bounds -> bounds.intersects(target.getEntityBoundingBox()))
+                                && (!aiming || creature.getRiddenAimHitPosition(target.getEntityBoundingBox()) != null))
                 .stream().min(Comparator.comparingDouble(target -> target.getPositionVector().squareDistanceTo(creature.getPositionVector())))
                 .orElse(null);
     }

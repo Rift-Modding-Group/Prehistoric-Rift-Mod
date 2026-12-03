@@ -25,8 +25,8 @@ public class WhirlpoolBuilder extends CreatureMoveBuilder {
     public WhirlpoolBuilder() {
         RiftSwirlerBuilder swirler = new RiftSwirlerBuilder()
                 .setSpeed(0D).setRadius(3D).setHeight(8f)
-                .setLifetime(100).setEmissionTicks(100)
-                .setBreaksBlocks(false).setVortex(true).setVortexPullRange(16D, 8D).setLoopingSound("");
+                .setLifetime(300).setEmissionTicks(100)
+                .setBreaksBlocks(false).setVortex(true).setVortexPullRange(16D, 8D).setLoopingSound("whirlpool.use_loop");
         swirler.setParticles(new ParticleBuilder().setIdentifier("prift:whirlpool_bubbles")
                 .setTexture(new ResourceLocation("textures/particle/particles.png"))
                 .setMaterial(ParticleMaterial.BLEND)
@@ -43,19 +43,20 @@ public class WhirlpoolBuilder extends CreatureMoveBuilder {
                                                 + "return math.cos(variable.whirlpool_angle) * variable.whirlpool_radius;"),
                                 RawMolangValue.compileExpression("variable.whirlpool_height"),
                                 RawMolangValue.compileExpression("math.sin(variable.whirlpool_angle) * variable.whirlpool_radius"))
-                        .setDirection(RawMolangValue.compileExpression("-math.sin(variable.whirlpool_angle)"),
-                                RawMolangValue.compileExpression("0.1"),
-                                RawMolangValue.compileExpression("math.cos(variable.whirlpool_angle)")))
-                .addParticleComponent(new ParticleLifetimeExpressionComponent.Builder().setMaxLifetime(0.4D))
+                        .setDirection(RawMolangValue.compileExpression("-math.sin(variable.whirlpool_angle + 9)"),
+                                RawMolangValue.compileExpression("0"),
+                                RawMolangValue.compileExpression("math.cos(variable.whirlpool_angle + 9)")))
+                .addParticleComponent(new ParticleLifetimeExpressionComponent.Builder().setMaxLifetime(15D))
                 .addParticleComponent(new ParticleExpireNotInBlockComponent.Builder().setBlocks("minecraft:water:-1"))
                 .addParticleComponent(new ParticleInitialSpeedComponent.Builder().setInitialSpeed(
                         "variable.whirlpool_birth_angle = variable.whirlpool_angle; "
                                 + "variable.whirlpool_birth_radius = variable.whirlpool_radius; "
-                                + "return variable.whirlpool_birth_radius * 6.283185307179586;"))
+                                + "variable.whirlpool_acceleration = -1600 * variable.whirlpool_birth_radius * math.sin(9) * math.sin(9); "
+                                + "return 40 * variable.whirlpool_birth_radius * math.sin(9);"))
                 .addParticleComponent(new ParticleMotionDynamicComponent.Builder().setLinearAcceleration(
-                        RawMolangValue.compileExpression("-math.cos(variable.whirlpool_birth_angle + variable.particle_age * 360) * variable.whirlpool_birth_radius * 39.47841760435743"),
+                        RawMolangValue.compileExpression("math.cos(variable.whirlpool_birth_angle + variable.particle_age * 360) * variable.whirlpool_acceleration"),
                         RawMolangValue.compileExpression("0"),
-                        RawMolangValue.compileExpression("-math.sin(variable.whirlpool_birth_angle + variable.particle_age * 360) * variable.whirlpool_birth_radius * 39.47841760435743")))
+                        RawMolangValue.compileExpression("math.sin(variable.whirlpool_birth_angle + variable.particle_age * 360) * variable.whirlpool_acceleration")))
                 .addParticleComponent(new AppearanceBillboardComponent.Builder()
                         .setSize(0.2D, 0.2D).setCameraMode(ParticleCameraMode.ROTATE_XYZ)
                         .setTextureWidth(128).setTextureHeight(128).setUv(0D, 16D).setUvSize(8D, 8D))
@@ -66,7 +67,7 @@ public class WhirlpoolBuilder extends CreatureMoveBuilder {
                 .setElement(Element.WATER)
                 .setMoveType(MoveType.SPECIAL)
                 .setStaminaCost(0.3f)
-                .setCooldown(600)
+                .setCooldown(1200)
                 .setCanUse(ICreature::isInWater)
                 .setOnMoveHitEffect(creature -> {
                     if (creature.isInWater()) creature.createSwirler(swirler);

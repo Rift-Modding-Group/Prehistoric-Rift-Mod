@@ -399,7 +399,8 @@
 			},
 			"sound_effects": {
 				"0.25": {
-					"effect": "prift.sarcosuchus.warn"
+					"effect": "prift.sarcosuchus.warn",
+					"locator": "centerPoint"
 				}
 			},
 			"timeline": {
@@ -751,7 +752,7 @@
 			"loop": true,
 			"bones": {
 				"head": {
-					"rotation": ["math.clamp(query.target_x_rotation, -12.5, 12.5)", "math.clamp(query.target_y_rotation, -5, 5)", 0]
+					"rotation": ["math.clamp(query.head_x_rotation, -12.5, 12.5)", "math.clamp(query.head_y_rotation, -5, 5)", 0]
 				}
 			}
 		},
@@ -816,7 +817,8 @@
 			},
 			"sound_effects": {
 				"0.5": {
-					"effect": "prift.sarcosuchus.warn"
+					"effect": "prift.sarcosuchus.warn",
+					"locator": "centerPoint"
 				}
 			},
 			"timeline": {
@@ -828,7 +830,7 @@
 			"bones": {
 				"head": {
 					"rotation": {
-						"0.0": ["math.clamp(query.target_x_rotation, -12.5, 12.5)", "math.clamp(query.target_y_rotation, -5, 5)", 0],
+						"0.0": ["math.clamp(query.head_x_rotation, -12.5, 12.5)", "math.clamp(query.head_y_rotation, -5, 5)", 0],
 						"0.25": [-10, 0, 0],
 						"0.375": [-9.9161, -1.2988, -7.3873],
 						"0.5": [-9.9161, 1.2988, 7.3873],
@@ -836,7 +838,7 @@
 						"0.75": [-9.9161, 1.2988, 7.3873],
 						"0.875": [-9.9161, -1.2988, -7.3873],
 						"1.0": [-10, 0, 0],
-						"1.25": ["math.clamp(query.target_x_rotation, -12.5, 12.5)", "math.clamp(query.target_y_rotation, -5, 5)", 0]
+						"1.25": ["math.clamp(query.head_x_rotation, -12.5, 12.5)", "math.clamp(query.head_y_rotation, -5, 5)", 0]
 					}
 				},
 				"lowerJaw": {

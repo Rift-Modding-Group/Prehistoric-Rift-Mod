@@ -44,7 +44,7 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
                             SoundCategory.NEUTRAL
                     );
 
-                    RiftLibParticleHelper.createParticle(
+                    RiftLibParticleHelper.createParticleByTag(
                             new ParticleBuilder().setIdentifier("prift:superpower")
                                     .setTexture(new ResourceLocation("textures/particle/particles.png"))
                                     .setMaterial(ParticleMaterial.BLEND)
@@ -90,6 +90,11 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
                     );
                 })
                 .setOnMoveHitEffect(creature -> {
+                    RiftLibParticleHelper.killParticleByTag(
+                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                            "prift:superpower", "tailEffectLocator"
+                    );
+
                     RiftLibSoundHelper.stopLoopingSound(
                             creature.getAnimationData().getHolder(),
                             RiftSounds.getSound("generic_move.energy_chargeup"),
@@ -113,10 +118,6 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
                     int amplifier = weaknessEffect != null ? weaknessEffect.getAmplifier() + 3 : 2;
                     creature.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 60 * 20, amplifier));
                 })
-                .setOnMoveEndEffect(creature -> RiftLibParticleHelper.killParticle(
-                        (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
-                        "prift:superpower", "tailEffectLocator"
-                ))
                 .setUseLookBasedFacing()
                 .setStaminaCost(0.15f)
                 .setBasePower(110)

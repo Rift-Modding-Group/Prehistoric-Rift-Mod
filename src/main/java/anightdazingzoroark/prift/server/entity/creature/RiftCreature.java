@@ -2344,7 +2344,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         ) {
             if (hitEntity.getLowestRidingEntity() == this.getLowestRidingEntity()) return false;
             if (this.riddenAreaHitEntities.contains(hitEntity.getEntityId())) return false;
-            Vec3d hitPosition = this.riddenAimArea.getHitPosition(entityIn.getEntityBoundingBox());
+            Vec3d hitPosition = this.getRiddenAimHitPosition(entityIn.getEntityBoundingBox());
             Vec3d eyes = this.getPositionEyes(1f);
             if (hitPosition == null || hitPosition.squareDistanceTo(eyes) > this.riddenMeleeAimReach * this.riddenMeleeAimReach) return false;
             for (Vec3d origin : List.of(eyes, this.riddenAimArea.origin())) {
@@ -2363,6 +2363,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
 
         return this.attackEntityAsMob(entityIn);
+    }
+
+    @Override
+    @Nullable
+    public Vec3d getRiddenAimHitPosition(@NotNull AxisAlignedBB bounds) {
+        return this.riddenAimArea == null ? null : this.riddenAimArea.getHitPosition(bounds);
     }
 
     @Override

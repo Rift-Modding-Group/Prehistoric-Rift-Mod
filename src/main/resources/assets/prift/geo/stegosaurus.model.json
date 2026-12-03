@@ -300,7 +300,10 @@
 						{"origin": [-5.58649, 15.34053, 43.54358], "size": [5, 2, 2], "inflate": -0.375, "pivot": [-1.5, 15.85, 44.5], "rotation": [0, 0, 10], "uv": [20, 50]}
 					],
 					"locators": {
-						"tailEffectLocator": [0, 16, 42]
+						"tailEffectLocator": {
+							"offset": [0, 16, 42],
+							"tags": ["tailEffectLocator"]
+						}
 					},
 					"bounding_boxes": {
 						"tail5": {
@@ -330,14 +333,14 @@
 						"thazomizer0": {
 							"origin": [-6.5, 12.2, 29.5],
 							"size": [13, 9],
-							"collision": true,
-							"tags": ["tail", "tailHitZone"]
+							"collision": false,
+							"tags": ["tailHitZone"]
 						},
 						"thazomizer1": {
 							"origin": [-9, 12.2, 34],
 							"size": [18, 10],
-							"collision": true,
-							"tags": ["tail", "tailHitZone"]
+							"collision": false,
+							"tags": ["tailHitZone"]
 						}
 					}
 				},

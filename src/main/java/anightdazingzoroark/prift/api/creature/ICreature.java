@@ -23,7 +23,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Random;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -214,6 +213,9 @@ public interface ICreature {
 
     @Nullable
     Vec3d getRiddenAimPosition();
+
+    @Nullable
+    Vec3d getRiddenAimHitPosition(@NotNull AxisAlignedBB bounds);
 
     default void launchProjectile(@NotNull ProjectileBuilder projectileBuilder, float velocity, float inaccuracy) {
         this.launchProjectile(projectileBuilder, velocity, inaccuracy, 0f, 0f);

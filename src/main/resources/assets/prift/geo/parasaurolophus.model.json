@@ -40,60 +40,6 @@
 							"size": [16, 30],
 							"collision": false,
 							"tags": ["frontZone"]
-						},
-						"hurricaneZone0": {
-							"origin": [-16, 0, -40],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
-						},
-						"hurricaneZone1": {
-							"origin": [-16, 0, -72],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
-						},
-						"hurricaneZone2": {
-							"origin": [16, 0, -40],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
-						},
-						"hurricaneZone3": {
-							"origin": [16, 0, -72],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
-						},
-						"hurricaneZone4": {
-							"origin": [-48, 0, -72],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
-						},
-						"hurricaneZone5": {
-							"origin": [-48, 0, -40],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
-						},
-						"hurricaneZone6": {
-							"origin": [-16, 0, -104],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
-						},
-						"hurricaneZone7": {
-							"origin": [-48, 0, -104],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
-						},
-						"hurricaneZone8": {
-							"origin": [16, 0, -104],
-							"size": [32, 30],
-							"collision": false,
-							"tags": ["hurricane"]
 						}
 					}
 				},

@@ -1069,6 +1069,13 @@
     ],
     "subtitle": "sounds.subtitle.petal_storm_use"
   },
+  "prift.whirlpool.use_loop": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/generic_move/whirlpool_use_loop"
+    ],
+    "subtitle": "sounds.subtitle.whirlpool_use_loop"
+  },
   "prift.hammerhead.use": {
     "category": "neutral",
     "sounds": [

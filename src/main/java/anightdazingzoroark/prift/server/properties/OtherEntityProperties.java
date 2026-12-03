@@ -9,15 +9,19 @@ import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.AbstractEntityP
 import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.RiftLibProperty;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
+import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import anightdazingzoroark.riftlib.util.MiscUtils;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.SoundCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class OtherEntityProperties extends AbstractEntityProperties<EntityLivingBase> {
     public static final String PROPERTY_NAME = "OtherProperties";
+    private boolean hasAquaRing;
 
     public OtherEntityProperties(@NotNull String propertyName, @NonNull EntityLivingBase entityHolder) {
         super(propertyName, entityHolder);
@@ -101,7 +105,12 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
                     if (aquaRingDuration % 100 == 0) {
                         this.getEntityHolder().heal(this.getEntityHolder().getMaxHealth() / 16f);
                     }
-                    this.set("AquaRingDuration", aquaRingDuration - 1, aquaRingDuration == 1);
+                    int newAquaRingDuration = aquaRingDuration - 1;
+                    if (newAquaRingDuration <= 0) {
+                        RiftLibSoundHelper.stopLoopingSound(this.getEntityHolder(), SoundEvents.BLOCK_WATER_AMBIENT, SoundCategory.NEUTRAL);
+                        this.hasAquaRing = false;
+                    }
+                    this.set("AquaRingDuration", newAquaRingDuration, aquaRingDuration == 1);
                 }
             }
         }
@@ -165,7 +174,15 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
     public void setAquaRing(int duration) {
         EntityLivingBase entity = this.getEntityHolder();
         boolean touchingLiquid = entity instanceof ICreature creature ? creature.bodyTouchingLiquid() : entity.isInWater();
-        this.set("AquaRingDuration", touchingLiquid ? Math.clamp(duration, 0, 600) : 0);
+        if (duration > 0 && !this.hasAquaRing) {
+            RiftLibSoundHelper.playLoopingSound(this.getEntityHolder(), SoundEvents.BLOCK_WATER_AMBIENT, SoundCategory.NEUTRAL);
+            this.hasAquaRing = true;
+        }
+        else if (duration <= 0) {
+            RiftLibSoundHelper.stopLoopingSound(this.getEntityHolder(), SoundEvents.BLOCK_WATER_AMBIENT, SoundCategory.NEUTRAL);
+            this.hasAquaRing = false;
+        }
+        this.set("AquaRingDuration", touchingLiquid ? duration : 0);
     }
 
     public static float getAquaRingDamageMultiplier(@NotNull EntityLivingBase entity, @NotNull DamageSource source) {

@@ -340,7 +340,8 @@
 			},
 			"sound_effects": {
 				"0.5": {
-					"effect": "prift.dimetrodon.warn"
+					"effect": "prift.dimetrodon.warn",
+					"locator": "centerPoint"
 				}
 			},
 			"timeline": {
@@ -351,7 +352,7 @@
 			"loop": true,
 			"bones": {
 				"neck": {
-					"rotation": ["math.clamp(query.target_x_rotation, -10, 10)", "Math.clamp(query.target_y_rotation, -10, 10)", 0]
+					"rotation": ["math.clamp(query.head_x_rotation, -10, 10)", "Math.clamp(query.head_y_rotation, -10, 10)", 0]
 				}
 			}
 		},
@@ -799,7 +800,7 @@
 					"rotation": {
 						"0.0": ["(head_attack_pitch - (math.clamp(head_attack_pitch + 35, -60, 0))) / 2", 0, 0],
 						"0.125": ["(head_attack_pitch - (math.clamp(head_attack_pitch + 35, -60, 0))) / 2", 0, 0],
-						"0.5": ["math.clamp(query.target_x_rotation, -10, 10)", "math.clamp(query.target_y_rotation, -10, 10)", 0]
+						"0.5": ["math.clamp(query.head_x_rotation, -10, 10)", "math.clamp(query.head_y_rotation, -10, 10)", 0]
 					}
 				},
 				"head": {
