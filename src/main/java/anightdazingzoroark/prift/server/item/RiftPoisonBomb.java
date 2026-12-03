@@ -42,6 +42,7 @@ public class RiftPoisonBomb extends RiftThrowableItem {
     @NotNull
     public ProjectileBuilder getProjectileBuilder() {
         return new ProjectileBuilder().setName("poison_bomb")
+                .setIgnoreWaterDrag()
                 .setProjectileModel(ProjectileBuilder.ProjectileModel.CUBE)
                 .setProjectileTrail(ProjectileTrail.makeBuilderForParticleTrail()
                         .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0x87A363, false))
