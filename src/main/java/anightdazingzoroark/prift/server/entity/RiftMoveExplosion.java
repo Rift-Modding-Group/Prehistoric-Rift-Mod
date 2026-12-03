@@ -42,13 +42,14 @@ public class RiftMoveExplosion extends Explosion {
     private final Vec3d origin;
     private final float strength;
     private final boolean damagesTerrain;
+    private boolean ignoreWaterResistance;
     private final double moveDamage;
     @NotNull
     private final DamageSource damageSource;
 
     public RiftMoveExplosion(
             @NotNull RiftProjectile projectile, @Nullable EntityLivingBase directHit,
-            @NotNull Vec3d origin, float strength, boolean damagesTerrain
+            @NotNull Vec3d origin, float strength, boolean damagesTerrain, boolean ignoreWaterResistance
     ) {
         super(projectile.world, projectile.shootingEntity, origin.x, origin.y, origin.z, strength, false, damagesTerrain);
         this.world = projectile.world;
@@ -57,6 +58,7 @@ public class RiftMoveExplosion extends Explosion {
         this.origin = origin;
         this.strength = strength;
         this.damagesTerrain = damagesTerrain;
+        this.ignoreWaterResistance = ignoreWaterResistance;
         this.moveDamage = projectile.getDamage();
         if (projectile.getDamageSource() instanceof RiftDamage.RiftElementDamageSource source) {
             this.damageSource = RiftDamage.getElementDamageSource(
@@ -68,7 +70,7 @@ public class RiftMoveExplosion extends Explosion {
 
     public static void create(
             @NotNull IProjectile projectile, @Nullable EntityLivingBase directHit,
-            @NotNull Vec3d origin, float strength
+            @NotNull Vec3d origin, float strength, boolean ignoreWaterResistance
     ) {
         if (!(projectile instanceof RiftProjectile source) || !(source.world instanceof WorldServer world) || strength <= 0f) return;
         // RiftLibrary supplies the projectile's pre-impact position, so recover the contacted surface.
@@ -79,7 +81,7 @@ public class RiftMoveExplosion extends Explosion {
         else contact = directHit.getEntityBoundingBox().grow(0.3D).calculateIntercept(origin, end);
         if (contact != null) origin = contact.hitVec;
         boolean damagesTerrain = ForgeEventFactory.getMobGriefingEvent(world, source.shootingEntity);
-        RiftMoveExplosion explosion = new RiftMoveExplosion(source, directHit, origin, strength, damagesTerrain);
+        RiftMoveExplosion explosion = new RiftMoveExplosion(source, directHit, origin, strength, damagesTerrain, ignoreWaterResistance);
         if (ForgeEventFactory.onExplosionStart(world, explosion)) return;
         explosion.doExplosionA();
         explosion.doExplosionB(false);
@@ -113,7 +115,8 @@ public class RiftMoveExplosion extends Explosion {
                         while (energy > 0f) {
                             BlockPos position = new BlockPos(point);
                             IBlockState state = this.world.getBlockState(position);
-                            if (state.getMaterial() != Material.AIR) {
+                            boolean ignoresWater = this.ignoreWaterResistance && state.getMaterial() == Material.WATER;
+                            if (state.getMaterial() != Material.AIR && !ignoresWater) {
                                 float resistance;
                                 if (this.projectile.shootingEntity != null) {
                                     resistance = this.projectile.shootingEntity.getExplosionResistance(this, this.world, position, state);
@@ -121,7 +124,7 @@ public class RiftMoveExplosion extends Explosion {
                                 else resistance = state.getBlock().getExplosionResistance(this.world, position, null, this);
                                 energy -= (resistance + 0.3f) * 0.3f;
                             }
-                            if (energy > 0f && (this.projectile.shootingEntity == null
+                            if (energy > 0f && !ignoresWater && (this.projectile.shootingEntity == null
                                     || this.projectile.shootingEntity.canExplosionDestroyBlock(this, this.world, position, state, energy))) {
                                 affectedBlocks.add(position);
                             }

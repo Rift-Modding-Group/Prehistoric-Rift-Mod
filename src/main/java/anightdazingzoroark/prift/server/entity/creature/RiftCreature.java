@@ -2683,7 +2683,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         int horizontalDetectBound = (int) Math.ceil(detectRange / 2D);
         int minimumY = MathHelper.floor(bodyYPos) - 1;
         int maximumY = MathHelper.floor(bodyYPos) + 1;
-        if (this.isInSwimmableBlock()) {
+        if (this.isInSwimmableBlock() || this.world.containsAnyLiquid(this.getEntityBoundingBox())) {
             // A swimmer's feet can remain below the bank while its body reaches the surface.
             maximumY = MathHelper.ceil(this.getEntityBoundingBox().maxY) + 1;
         }
@@ -2859,7 +2859,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         boolean riddenGroundMovement = this.isBeingRidden() && this.riderCanControl() && (forward != 0f || strafe != 0f);
         if (useStandardTravel) {
             CreatureNavigationBuilder navigation = this.getNavigationBuilder();
-            if (navigation.getCanWalk() && riddenGroundMovement && forward > 0f && this.bodyTouchingLiquid()) {
+            // The animated body can clear the water before the feet can reach the bank.
+            if (navigation.getCanWalk() && riddenGroundMovement && forward > 0f
+                    && (this.bodyTouchingLiquid() || this.world.containsAnyLiquid(this.getEntityBoundingBox()))) {
                 BlockPos shorePos = this.findNearestLandBlock(this.width * 2D, true);
                 if (shorePos != null) this.tryMoveOntoShore(shorePos);
             }
@@ -2875,6 +2877,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 if (this.getAIMoveSpeed() <= 0f || vertical == 0f) this.motionY = 0D;
                 this.moveRelative(strafe, vertical, forward, this.getAIMoveSpeed() * 0.1f);
                 this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
+                //no jumping upon breaching
+                if (this.motionY > 0D && !this.isInSwimmableBlock()) this.motionY = 0D;
                 this.motionX *= 0.9D;
                 this.motionY *= 0.9D;
                 this.motionZ *= 0.9D;
@@ -2886,7 +2890,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 vertical = 0f;
             }
             //float above water
-            if (this.bodyTouchingLiquid()) this.motionY += 0.1D;
+            if (this.bodyTouchingLiquid()) this.motionY = Math.min(this.motionY + 0.1D, 0.1D);
 
             this.getCreatureMoveHelper().getClimbHelper().updateClimbing(strafe, forward);
 

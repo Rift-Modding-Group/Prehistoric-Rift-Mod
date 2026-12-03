@@ -37,6 +37,7 @@ public class ProjectileBuilder {
     private boolean stayAfterImpact;
     private boolean rotateAlongPitch;
     private boolean straightFlight;
+    private boolean ignoreWaterDrag;
     @NotNull
     private ProjectileModel projectileModel = ProjectileModel.NONE;
     @Nullable
@@ -161,6 +162,19 @@ public class ProjectileBuilder {
 
     public boolean getStraightFlight() {
         return this.straightFlight;
+    }
+
+    /**
+     * Uses air drag in water while retaining gravity.
+     * */
+    @NotNull
+    public ProjectileBuilder setIgnoreWaterDrag() {
+        this.ignoreWaterDrag = true;
+        return this;
+    }
+
+    public boolean getIgnoreWaterDrag() {
+        return this.ignoreWaterDrag;
     }
 
     public ProjectileBuilder setProjectileModel(@NotNull ProjectileModel projectileModel) {

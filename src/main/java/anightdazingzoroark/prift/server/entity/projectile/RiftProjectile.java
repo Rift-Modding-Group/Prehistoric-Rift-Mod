@@ -42,6 +42,7 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     private static final DataParameter<Boolean> VERTICAL_ROTATE = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> DESTROY_ON_HIT = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> STRAIGHT_FLIGHT = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> IGNORE_WATER_DRAG = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
 
     @Nullable
     private AnimationDataProjectile data;
@@ -101,6 +102,7 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
         this.dataManager.set(VERTICAL_ROTATE, builder.getRotateAlongPitch());
         this.dataManager.set(DESTROY_ON_HIT, !builder.getStayAfterImpact());
         this.dataManager.set(STRAIGHT_FLIGHT, builder.getStraightFlight());
+        this.dataManager.set(IGNORE_WATER_DRAG, builder.getIgnoreWaterDrag());
         this.setNoGravity(builder.getStraightFlight());
         if (builder.getProjectileTrail() != null) this.dataManager.set(PARTICLE_TRAIL, ParticleBuilder.toNBT(builder.getProjectileTrail()));
         if (builder.getPropertyValueMap() != null) this.propertyValueMap = Map.copyOf(builder.getPropertyValueMap());
@@ -116,6 +118,7 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
         this.dataManager.register(VERTICAL_ROTATE, false);
         this.dataManager.register(DESTROY_ON_HIT, false);
         this.dataManager.register(STRAIGHT_FLIGHT, false);
+        this.dataManager.register(IGNORE_WATER_DRAG, false);
     }
 
     //should help out in being able to aim at target dummies
@@ -152,6 +155,14 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
             this.motionX = launchMotion.x;
             this.motionY = launchMotion.y;
             this.motionZ = launchMotion.z;
+        }
+        else if (this.dataManager.get(IGNORE_WATER_DRAG) && this.isInWater() && !this.inGround && !this.isDead) {
+            // Replace arrow water drag after RiftLibrary updates, preserving gravity and impact motion.
+            double dragCorrection = (double) 0.99f / 0.6f;
+            double gravity = this.hasNoGravity() ? 0D : 0.05f;
+            this.motionX *= dragCorrection;
+            this.motionY = (this.motionY + gravity) * dragCorrection - gravity;
+            this.motionZ *= dragCorrection;
         }
 
         if (this.world.isRemote) return;

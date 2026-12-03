@@ -118,20 +118,26 @@
 							"tags": ["head"]
 						},
 						"jawHitZone0": {
-							"origin": [-12, -4, -38],
-							"size": [24, 20],
+							"origin": [-12, -12, -38],
+							"size": [24, 36],
 							"collision": false,
 							"tags": ["jawHitZone"]
 						},
 						"jawHitZone1": {
-							"origin": [-12, -4, -46],
-							"size": [24, 20],
+							"origin": [-12, -12, -46],
+							"size": [24, 36],
 							"collision": false,
 							"tags": ["jawHitZone"]
 						},
 						"jawHitZone2": {
-							"origin": [-12, -4, -54],
-							"size": [24, 20],
+							"origin": [-12, -12, -54],
+							"size": [24, 36],
+							"collision": false,
+							"tags": ["jawHitZone"]
+						},
+						"jawHitZone3": {
+							"origin": [-12, -12, -61],
+							"size": [24, 36],
 							"collision": false,
 							"tags": ["jawHitZone"]
 						}

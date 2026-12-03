@@ -28,7 +28,7 @@ public class BubbleBombBuilder extends CreatureMoveBuilder {
                             .setProjectileModel(ProjectileBuilder.ProjectileModel.CUBE)
                             .setImpactSoundEvent(RiftSounds.getSound("generic_water.hit"))
                             .setOnImpactFromCreatureEffect((iCreature, projectile, hitEntity, hitPos) ->
-                                    RiftMoveExplosion.create(projectile, hitEntity, hitPos, 3f)
+                                    RiftMoveExplosion.create(projectile, hitEntity, hitPos, 3f, true)
                             );
 
                     creature.playSound(

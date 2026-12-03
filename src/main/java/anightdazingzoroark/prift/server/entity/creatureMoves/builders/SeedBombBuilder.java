@@ -23,7 +23,7 @@ public class SeedBombBuilder extends CreatureMoveBuilder {
                     ProjectileBuilder seedBombProjectile = new ProjectileBuilder().setName("seed_bomb")
                             .setProjectileModel(ProjectileBuilder.ProjectileModel.CUBE)
                             .setOnImpactFromCreatureEffect((iCreature, projectile, hitEntity, hitPos) ->
-                                    RiftMoveExplosion.create(projectile, hitEntity, hitPos, 3f)
+                                    RiftMoveExplosion.create(projectile, hitEntity, hitPos, 3f, false)
                             );
 
                     //when ridden, shoot forward

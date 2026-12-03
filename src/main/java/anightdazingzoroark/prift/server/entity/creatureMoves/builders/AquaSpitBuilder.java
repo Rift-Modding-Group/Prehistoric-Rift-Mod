@@ -38,6 +38,7 @@ public class AquaSpitBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
                 .setOnMoveHitEffect(creature -> {
                     ProjectileBuilder aquaSpitProjectile = new ProjectileBuilder().setName("aqua_spit")
+                            .setIgnoreWaterDrag()
                             .setProjectileModel(ProjectileBuilder.ProjectileModel.CUBE)
                             .setProjectileTrail(ProjectileTrail.makeBuilderForParticleTrail()
                                     .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0x2870cd, false))

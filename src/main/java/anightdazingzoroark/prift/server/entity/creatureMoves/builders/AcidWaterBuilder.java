@@ -36,6 +36,7 @@ public class AcidWaterBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
                 .setOnMoveHitEffect(creature -> {
                     ProjectileBuilder acidWaterProjectile = new ProjectileBuilder().setName("acid_water")
+                            .setIgnoreWaterDrag()
                             .setProjectileModel(ProjectileBuilder.ProjectileModel.CUBE)
                             .setScale(2f)
                             .setProjectileTrail(ProjectileTrail.makeBuilderForParticleTrail()
