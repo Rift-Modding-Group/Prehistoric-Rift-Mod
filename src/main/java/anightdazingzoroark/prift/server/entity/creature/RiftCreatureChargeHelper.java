@@ -15,6 +15,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -163,9 +164,22 @@ public class RiftCreatureChargeHelper {
                     }
                 }
 
+                boolean canGrief = ForgeEventFactory.getMobGriefingEvent(this.creature.world, this.creature);
                 for (Map.Entry<BlockPos, Double> hit : blocks.entrySet()) {
                     if (rushState.stopOnImpact() && hit.getValue() > firstContact + 1E-6D) continue;
+                    BlockPos position = hit.getKey();
                     this.creature.applyRecoilDamage(CreatureMoveHelper.calculateDamage(this.creature, null));
+
+                    if (!canGrief || !this.creature.canBreakBlock(position)
+                            || this.creature.getCreaturePathNavigate().isBlockBreakTemporarilyDenied(position)) continue;
+                    IBlockState state = this.creature.world.getBlockState(position);
+                    if (ForgeEventFactory.onEntityDestroyBlock(this.creature, position, state)) {
+                        this.creature.world.destroyBlock(position, true);
+                    }
+                    else this.creature.getCreaturePathNavigate().markBlockBreakDenied(position);
+                }
+                if (canGrief) {
+                    this.creature.getCreaturePathNavigate().invalidateBlockBreakPathCache();
                 }
             }
             if (rushState.stopOnImpact() || !this.creature.isWithinDeploymentRange(

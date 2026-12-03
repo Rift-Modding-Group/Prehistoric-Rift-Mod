@@ -2,10 +2,7 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
-import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
-import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
-import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
-import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
+import anightdazingzoroark.prift.api.creature.builder.*;
 
 import java.util.Map;
 import java.util.List;
@@ -47,6 +44,9 @@ public class SarcosuchusBuilder extends RiftCreatureBuilder {
                         7, List.of("aqua_ring", "scale_shed", "backstab"),
                         9, List.of("crunch", "whirlpool", "superpower")
                 ))
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setCanSprintToAttack(8D, 16D)
+                )
                 .setMoveAnimations("bite", "bite")
                 .setMoveAnimations("aqua_jet", "aqua_jet")
                 .setMoveAnimations("death_roll", "death_roll")

@@ -109,7 +109,9 @@ public class RiftCreatureSprintHelper {
         this.hitEntities.addAll(newlyHitEntities);
 
         if (this.riddenSprint) {
-            if (!newlyHitEntities.isEmpty() || !this.canContinueSprinting()) {
+            boolean hitBreakableBlocks = this.creature.hasBreakableBlocksInFront();
+            if (hitBreakableBlocks) this.creature.breakBlocksInFrontInPathing();
+            if (!newlyHitEntities.isEmpty() || hitBreakableBlocks || !this.canContinueSprinting()) {
                 this.endSprint();
             }
         }
