@@ -104,7 +104,7 @@ public class CameraHandler {
             this.restorePreviousCamera(minecraft);
             return;
         }
-        if (shouldEnable) CreatureLookUtil.clampRiddenAimPitch(minecraft.player, riddenCreature, this.aimSettings.moveName());
+        if (shouldEnable) riddenCreature.clampRiddenAimPitch(minecraft.player, this.aimSettings.moveName());
 
         if (shouldEnable && riddenCreature != null && this.cameraCreatureId != riddenCreature.getEntityId()) {
             this.cameraCreatureId = riddenCreature.getEntityId();
@@ -164,7 +164,7 @@ public class CameraHandler {
         //vanilla has already probed camera collisions using these input angles.
         float yaw = minecraft.player.rotationYaw;
         float pitch = minecraft.player.rotationPitch;
-        if (this.ridingAimActive) CreatureLookUtil.clampRiddenAimPitch(minecraft.player, riddenCreature, this.aimSettings.moveName());
+        if (this.ridingAimActive) riddenCreature.clampRiddenAimPitch(minecraft.player, this.aimSettings.moveName());
 
         double transition = MathUtil.slopeResult(
                 partialTicks, true, 0D, 1D,
@@ -244,7 +244,7 @@ public class CameraHandler {
     //target selection and HUD drawing use the same camera and move settings.
     @NotNull
     public RiddenAimTarget sendRidingAimUpdate(@NotNull Minecraft minecraft, @NotNull RiftCreature riddenCreature, int ridingAimMove) {
-        CreatureLookUtil.clampRiddenAimPitch(minecraft.player, riddenCreature, this.aimSettings.moveName());
+        riddenCreature.clampRiddenAimPitch(minecraft.player, this.aimSettings.moveName());
         CameraFrame frame = this.getCameraFrame(minecraft, riddenCreature, 1D, this.cameraTransition);
         RiddenAimTarget target = RidingAimTargeting.sendUpdate(
                 minecraft, riddenCreature, ridingAimMove, frame, this.aimSettings,
@@ -331,6 +331,8 @@ public class CameraHandler {
         }
         if (move != null && move.getRiddenAimingType() == RiddenAimingType.CHARGE) {
             Vec3d direction = new Vec3d(forward.x, 0D, forward.z).normalize();
+            float[] bounds = riddenCreature.getRiddenAimPitchBounds(this.aimSettings.moveName());
+            if (bounds[0] != 0f || bounds[1] != 0f) direction = forward;
             Vec3d chargeFocus = this.getInterpolatedEyePosition(riddenCreature, partialTicks)
                     .add(0D, 0.1D - riddenCreature.getEyeHeight(), 0D)
                     .add(direction.scale(RIDING_CHARGE_AIM_DISTANCE * riddenCreature.getAnimationData().getScale()));

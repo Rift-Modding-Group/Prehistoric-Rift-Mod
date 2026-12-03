@@ -61,7 +61,8 @@ public class CreatureMoveBuilder {
     private String riddenAimLocator;
     private double riddenAimDistance;
     private double riddenHorizontalRange;
-    private float @NotNull [] riddenPitchBounds = new float[]{-15f, 15f};
+    @NotNull
+    private Function<ICreature, float[]> riddenPitchBounds = creature -> new float[]{-15f, 15f};
 
     /**
      * This locks this object so that when accessing any instances of this, it can never be modified ever
@@ -402,12 +403,20 @@ public class CreatureMoveBuilder {
         if (min < -90f || max > 90f || min > max) {
             throw new IllegalArgumentException("Ridden pitch bounds must be ordered within -90 and 90 degrees!");
         }
-        this.riddenPitchBounds = new float[]{min, max};
+        this.riddenPitchBounds = creature -> new float[]{min, max};
         return this;
     }
 
-    public float @NotNull [] getRiddenPitchBounds() {
-        return this.riddenPitchBounds.clone();
+    @NotNull
+    public CreatureMoveBuilder setRiddenPitchBounds(@NotNull Function<ICreature, float[]> riddenPitchBounds) {
+        this.checkIfLocked();
+        this.riddenPitchBounds = riddenPitchBounds;
+        return this;
+    }
+
+    @NotNull
+    public Function<ICreature, float[]> getRiddenPitchBounds() {
+        return this.riddenPitchBounds;
     }
 
     /**
@@ -491,7 +500,7 @@ public class CreatureMoveBuilder {
         toReturn.riddenAimLocator = this.riddenAimLocator;
         toReturn.riddenAimDistance = this.riddenAimDistance;
         toReturn.riddenHorizontalRange = this.riddenHorizontalRange;
-        toReturn.riddenPitchBounds = this.riddenPitchBounds.clone();
+        toReturn.riddenPitchBounds = this.riddenPitchBounds;
 
         return toReturn;
     }

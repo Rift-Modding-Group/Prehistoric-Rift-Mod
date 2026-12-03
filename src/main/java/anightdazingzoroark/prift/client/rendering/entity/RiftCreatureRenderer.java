@@ -68,6 +68,13 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     }
 
     @Override
+    protected void applyRotations(@NotNull RiftCreature creature, float yaw, float partialTicks) {
+        super.applyRotations(creature, yaw, partialTicks);
+        Float pitch = creature.getAquaticBodyPitch(partialTicks);
+        if (pitch != null) GlStateManager.rotate(-pitch, 1f, 0f, 0f);
+    }
+
+    @Override
     @NotNull
     public ItemStack getItemForLocator(@NotNull RiftCreature creature, @NotNull String locator, float partialTicks) {
         if (!creature.isPlatformEquipped() || !creature.supportsPlatformSaddle()) return ItemStack.EMPTY;

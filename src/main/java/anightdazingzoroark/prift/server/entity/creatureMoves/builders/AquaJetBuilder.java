@@ -36,7 +36,21 @@ public class AquaJetBuilder extends CreatureMoveBuilder {
                 .setStaminaDrainPerSecond(0.025f)
                 .setBasePower(60)
                 .setRiddenAimingType(RiddenAimingType.CHARGE)
-                .setRiddenPitchBounds(0f, 0f)
+                .setRiddenPitchBounds(creature -> {
+                    boolean startedInWater = creature.isInWater();
+                    if (creature.getCurrentMove().equals("aqua_jet") && creature.hasProperty("AquaJetStartedInWater")) {
+                        startedInWater = (boolean) creature.getProperty("AquaJetStartedInWater").getValue();
+                    }
+                    return startedInWater ? new float[]{-30f, 30f} : new float[]{0f, 0f};
+                })
+                .setOnMoveBeginEffect((creature, target) -> creature.setProperty(
+                        "AquaJetStartedInWater", creature.isInWater(), true
+                ))
+                .setWhileMoveUseEffect((creature, target) -> {
+                    if ((boolean) creature.getProperty("AquaJetStartedInWater").getValue() && !creature.isInWater()) {
+                        creature.finishMoveUse();
+                    }
+                })
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
                         .setCanRotateWhileCharging()

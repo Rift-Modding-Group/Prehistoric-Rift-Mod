@@ -39,7 +39,7 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
             CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(creature, creature.getCurrentMove());
             CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
             if (charge != null && charge.getCanLookWhileUsing() && move.getRiddenAimLocator() != null) {
-                float[] bounds = move.getRiddenPitchBounds();
+                float[] bounds = move.getRiddenPitchBounds().apply(creature);
                 float pitch = (float) Math.clamp(this.getVariable("head_attack_pitch"), bounds[0], bounds[1]);
                 long moveUseId = creature.getCreatureMoves().getCurrentMoveUseId();
                 float previousPitch = this.lastSyncedAttackMoveUseId == moveUseId ? this.lastSyncedAttackPitch : pitch;
@@ -64,7 +64,7 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
             CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(creature, creature.getCurrentMove());
             CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
             if (charge != null && charge.getCanLookWhileUsing()) {
-                float[] bounds = move.getRiddenPitchBounds();
+                float[] bounds = move.getRiddenPitchBounds().apply(creature);
                 if (creature.getControllingPassenger() instanceof EntityPlayer rider) {
                     float slopeLookResult = (float) MathUtil.slopeResult(
                             partialTicks, true, 0D, 1D,

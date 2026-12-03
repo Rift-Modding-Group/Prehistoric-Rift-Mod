@@ -30,7 +30,7 @@ import java.util.Set;
  */
 public class RiftCreatureChargeHelper {
     @NotNull
-    private RiftCreature creature;
+    private final RiftCreature creature;
     private boolean active;
     private float heading;
     private double ticks;
@@ -51,12 +51,13 @@ public class RiftCreatureChargeHelper {
         RushState rushState = this.creature.getRushState();
         if (charge == null || rushState.move().isEmpty() || !rushState.move().equals(this.creature.getCurrentMove())) {
             if (!rushState.move().isEmpty() && !this.creature.world.isRemote) this.creature.setRushState(RushState.EMPTY);
-            this.preparedState = null;
             if (this.active) {
                 this.active = false;
                 this.creature.motionX = 0D;
+                if (this.preparedState != null && this.preparedState.verticalTravel()) this.creature.motionY = 0D;
                 this.creature.motionZ = 0D;
             }
+            this.preparedState = null;
             return false;
         }
         if (this.preparedState != rushState) {
@@ -69,12 +70,19 @@ public class RiftCreatureChargeHelper {
         this.creature.setMoveForward(0f);
         this.creature.setMoveStrafing(0f);
         this.creature.rotationPitch = this.creature.prevRotationPitch = 0f;
+        if (rushState.verticalTravel() && this.creature.getCreatureMoves().currentMoveMatches(this.creature.getCurrentMove(), ChargeupPhase.FINISHING)) {
+            this.active = false;
+            this.preparedState = null;
+            if (!this.creature.world.isRemote) this.creature.setRushState(RushState.EMPTY);
+            return false;
+        }
         boolean releasing = this.creature.getCreatureMoves().currentMoveMatches(this.creature.getCurrentMove(), ChargeupPhase.RELEASING);
         if (!releasing || !this.creature.isEntityAlive() || this.creature.getIsSleeping()
                 || this.creature.isStaggered() || this.creature.isBoxSitting() || this.creature.isLeaping()
         ) {
             this.active = false;
             this.creature.motionX = 0D;
+            if (rushState.verticalTravel()) this.creature.motionY = 0D;
             this.creature.motionZ = 0D;
             if (releasing && !this.creature.world.isRemote) this.creature.getCreatureMoves().finishCurrentMoveUse(this.creature);
             return true;
@@ -94,10 +102,13 @@ public class RiftCreatureChargeHelper {
         if (phase == UpdatePhase.TICK) {
             if (!justStarted) this.ticks += RiftParalysisEffect.getSpeedMultiplier(this.creature);
             if (!this.creature.world.isRemote && (this.ticks >= this.maximumTicks
-                    || rushState.stopOnImpact() && this.creature.collidedHorizontally)) {
+                    || rushState.stopOnImpact() && (this.creature.collidedHorizontally
+                    || rushState.verticalTravel() && this.creature.collidedVertically))
+            ) {
                 this.creature.getCreatureMoves().finishCurrentMoveUse(this.creature);
                 this.active = false;
                 this.creature.motionX = 0D;
+                if (rushState.verticalTravel()) this.creature.motionY = 0D;
                 this.creature.motionZ = 0D;
             }
             return true;
@@ -105,7 +116,13 @@ public class RiftCreatureChargeHelper {
 
         double speed = this.creature.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue() * rushState.speedMultiplier();
         double radians = Math.toRadians(rushState.travelYaw());
-        Vec3d movement = new Vec3d(-Math.sin(radians) * speed, 0D, Math.cos(radians) * speed);
+        boolean swimmingRush = rushState.verticalTravel() && this.creature.isInSwimmableBlock();
+        double pitch = swimmingRush ? Math.toRadians(rushState.travelPitch()) : 0D;
+        double verticalMovement = 0D;
+        if (swimmingRush) verticalMovement = -Math.sin(pitch) * speed;
+        else if (rushState.verticalTravel()) verticalMovement = this.creature.motionY;
+        Vec3d movement = new Vec3d(-Math.sin(radians) * Math.cos(pitch) * speed,
+                verticalMovement, Math.cos(radians) * Math.cos(pitch) * speed);
         Map<Entity, Double> entities = new HashMap<>();
         Map<BlockPos, Double> blocks = new HashMap<>();
         double firstContact = 2D;
@@ -114,7 +131,7 @@ public class RiftCreatureChargeHelper {
             for (AnimatedBoundingBox zone : zones) {
                 AxisAlignedBB bounds = this.creature.getAnimationData().getWorldSpaceAABB(zone.getName());
                 if (bounds == null) continue;
-                AxisAlignedBB sweep = bounds.expand(movement.x, 0D, movement.z);
+                AxisAlignedBB sweep = bounds.expand(movement.x, movement.y, movement.z);
                 for (Entity entity : this.creature.world.getEntitiesWithinAABB(Entity.class, sweep)) {
                     if (!entity.isEntityAlive() || !entity.canBeCollidedWith()
                             || entity.getLowestRidingEntity() == this.creature.getLowestRidingEntity()
@@ -142,11 +159,11 @@ public class RiftCreatureChargeHelper {
         }
 
         if (!this.creature.world.isRemote && (firstContact <= 1D || !this.creature.isWithinDeploymentRange(
-                this.creature.posX + movement.x, this.creature.posY, this.creature.posZ + movement.z))
+                this.creature.posX + movement.x, this.creature.posY + movement.y, this.creature.posZ + movement.z))
         ) {
             if (firstContact <= 1D) {
                 if (rushState.stopOnImpact()) {
-                    this.creature.move(MoverType.SELF, movement.x * firstContact, 0D, movement.z * firstContact);
+                    this.creature.move(MoverType.SELF, movement.x * firstContact, movement.y * firstContact, movement.z * firstContact);
                 }
                 if (this.creature.getRushImpactEffect() != null) {
                     this.creature.getRushImpactEffect().accept(this.creature);
@@ -183,16 +200,18 @@ public class RiftCreatureChargeHelper {
                 }
             }
             if (rushState.stopOnImpact() || !this.creature.isWithinDeploymentRange(
-                    this.creature.posX + movement.x, this.creature.posY, this.creature.posZ + movement.z)) {
+                    this.creature.posX + movement.x, this.creature.posY + movement.y, this.creature.posZ + movement.z)) {
                 this.creature.getCreatureMoves().finishCurrentMoveUse(this.creature);
                 this.active = false;
                 this.creature.motionX = 0D;
+                if (rushState.verticalTravel()) this.creature.motionY = 0D;
                 this.creature.motionZ = 0D;
                 return true;
             }
         }
         if (this.active) {
             this.creature.motionX = movement.x;
+            if (swimmingRush) this.creature.motionY = movement.y;
             this.creature.motionZ = movement.z;
         }
         return true;
@@ -217,9 +236,10 @@ public class RiftCreatureChargeHelper {
     //transient data between server and client
     public record RushState(
             @NotNull String move, double speedMultiplier, int maxTicks, float yaw, float travelYaw,
+            float travelPitch, boolean verticalTravel,
             boolean includeKnockback, boolean stopOnImpact
     ) {
         @NotNull
-        public static final RushState EMPTY = new RushState("", 0D, 0, 0f, 0f, false, true);
+        public static final RushState EMPTY = new RushState("", 0D, 0, 0f, 0f, 0f, false, false, true);
     }
 }

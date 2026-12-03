@@ -194,8 +194,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<Integer> LEAP_COOLDOWN = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Integer> SPRINT_COOLDOWN = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Boolean> RIDDEN_AIMING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
-    private static DataParameter<Integer> RIDDEN_SWIM_DIRECTION = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> RIDDEN_SWIM_DIRECTION = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<RushState> RUSH_STATE = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.RUSH_STATE);
+    private static final DataParameter<NBTTagCompound> PROPERTIES = EntityDataManager.createKey(RiftCreature.class, DataSerializers.COMPOUND_TAG);
     private static final DataParameter<com.google.common.base.Optional<UUID>> PLATFORM_SHIP_ID = EntityDataManager.createKey(RiftCreature.class, DataSerializers.OPTIONAL_UNIQUE_ID);
 
     //--custom property values, which can be called and manipulated from a creature builder--
@@ -269,6 +270,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private double lastFallImpactYDelta;
     @Nullable
     private RiftLibRayBuilder fallImpactRayBuilder;
+
+    //body pitch interpolation history
+    private float previousAquaticBodyPitch;
+    private float aquaticBodyPitch;
 
     public RiftCreature(World worldIn) {
         this(worldIn, RiftCreatureRegistry.PLACEHOLDER_CREATURE);
@@ -399,6 +404,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(RIDDEN_AIMING, false);
         this.dataManager.register(RIDDEN_SWIM_DIRECTION, 0);
         this.dataManager.register(RUSH_STATE, RushState.EMPTY);
+        this.dataManager.register(PROPERTIES, new NBTTagCompound());
     }
 
     //this is gonna be mostly for registering the custom attributes
@@ -972,6 +978,26 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             //tick platform related stuff
             if (Loader.isModLoaded("valkyrienskies")) CreaturePlatformUtils.tick(this);
         }
+
+        float targetBodyPitch = 0f;
+        if (this.isEntityAlive() && this.isInSwimmableBlock() && !this.getIsSleeping()
+                && !this.isStaggered() && !this.isBoxSitting() && !this.isBreakingBlocks()) {
+            RushState rush = this.getRushState();
+            if (rush.verticalTravel() && rush.move().equals(this.getCurrentMove())
+                    && this.getCreatureMoves().currentMoveMatches(this.getCurrentMove(), ChargeupPhase.RELEASING)) {
+                targetBodyPitch = rush.travelPitch();
+            }
+            else if (this.isSprinting()) {
+                if (this.riderCanControl() && this.getControllingPassenger() instanceof EntityPlayer rider) {
+                    targetBodyPitch = rider.rotationPitch;
+                }
+                else targetBodyPitch = (float) Math.toDegrees(Math.atan2(-this.motionY, Math.hypot(this.motionX, this.motionZ)));
+            }
+        }
+        this.previousAquaticBodyPitch = this.aquaticBodyPitch;
+        this.aquaticBodyPitch = (float) MathUtil.slopeResult(
+                0.35D, true, 0D, 1D, this.aquaticBodyPitch, targetBodyPitch);
+        if (Math.abs(this.aquaticBodyPitch - targetBodyPitch) < 0.01f) this.aquaticBodyPitch = targetBodyPitch;
     }
 
     @Override
@@ -1602,6 +1628,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     //-----properties management-----
+    @Override
+    @NotNull
     @SuppressWarnings("unchecked")
     public <I extends AbstractPropertyValue<?>> I getProperty(@NotNull String key) {
         if (!this.propertyValueMap.containsKey(key)) {
@@ -1610,11 +1638,19 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return (I) this.propertyValueMap.get(key);
     }
 
+    @Override
     public boolean hasProperty(@NotNull String key) {
         return this.propertyValueMap.containsKey(key);
     }
 
+    @Override
     public <I> void setProperty(@NotNull String key, I value) {
+        this.setProperty(key, value, false);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <I> void setProperty(@NotNull String key, I value, boolean syncToClient) {
         //if no property exists, time to create it
         AbstractPropertyValue<I> propertyValue = (AbstractPropertyValue<I>) this.propertyValueMap.computeIfAbsent(key, _ -> {
             if (value.getClass() == Integer.class) return new IntegerPropertyValue(key, (int) value);
@@ -1627,7 +1663,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             throw new UnsupportedOperationException("Key " + key + " does not represent given value " + value + "!");
         }
         propertyValue.setValue(value);
-        //todo: make this able to sync to client as well
+        if (syncToClient && !this.world.isRemote) {
+            NBTTagCompound properties = this.dataManager.get(PROPERTIES).copy();
+            propertyValue.writeToNBT(properties);
+            this.dataManager.set(PROPERTIES, properties);
+        }
     }
 
     @Override
@@ -1779,22 +1819,36 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (speedMultiplier <= 0D || maximumTicks <= 0) return;
         float heading = this.getAnimationData().getModelYaw();
         float travelYaw;
+        float travelPitch = 0f;
+        CreatureMoveBuilder move = this.getCreatureMoves().getMoveBuilderCurrentMove();
+        float[] pitchBounds = this.getRiddenAimPitchBounds(this.getCurrentMove());
+        boolean verticalTravel = move != null && move.getRiddenAimingType() == RiddenAimingType.CHARGE
+                && (pitchBounds[0] != 0f || pitchBounds[1] != 0f);
         if (this.getControllingPassenger() instanceof EntityPlayer rider) {
-            CreatureMoveBuilder move = this.getCreatureMoves().getMoveBuilderCurrentMove();
             Vec3d aimPosition = this.getRiddenAimPosition();
             if (aimPosition != null) heading = rider.rotationYaw;
             travelYaw = heading;
             if (move != null && move.getRiddenAimingType() == RiddenAimingType.CHARGE && aimPosition != null) {
-                Vec3d direction = aimPosition.subtract(this.getPositionVector());
+                Vec3d direction = aimPosition.subtract(this.getPositionVector().add(0D, 0.1D, 0D));
                 if (direction.x * direction.x + direction.z * direction.z > 1E-12D) {
                     travelYaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
                 }
+                if (verticalTravel && direction.lengthSquared() > 1E-12D) {
+                    travelPitch = Math.clamp((float) Math.toDegrees(Math.atan2(-direction.y,
+                            Math.hypot(direction.x, direction.z))), pitchBounds[0], pitchBounds[1]);
+                }
             }
+            else if (verticalTravel) travelPitch = Math.clamp(rider.rotationPitch, pitchBounds[0], pitchBounds[1]);
         }
         else {
             EntityLivingBase target = this.getAttackTarget();
             if (target != null && target.isEntityAlive()) {
                 heading = (float) Math.toDegrees(Math.atan2(this.posX - target.posX, target.posZ - this.posZ));
+                if (verticalTravel) {
+                    travelPitch = Math.clamp((float) Math.toDegrees(Math.atan2(
+                            this.posY + this.height * 0.5D - target.posY - target.height * 0.5D,
+                            Math.hypot(target.posX - this.posX, target.posZ - this.posZ))), pitchBounds[0], pitchBounds[1]);
+                }
             }
             travelYaw = heading;
         }
@@ -1802,7 +1856,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.renderYawOffset = this.prevRenderYawOffset = heading;
         this.rotationYawHead = this.prevRotationYawHead = heading;
         this.rushImpactEffect = impactEffect;
-        this.setRushState(new RushState(this.getCurrentMove(), speedMultiplier, maximumTicks, heading, travelYaw, includeKnockback, stopOnImpact));
+        this.setRushState(new RushState(this.getCurrentMove(), speedMultiplier, maximumTicks, heading, travelYaw,
+                travelPitch, verticalTravel, includeKnockback, stopOnImpact));
     }
 
     @Nullable
@@ -2046,6 +2101,16 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void notifyDataManagerChange(@NotNull DataParameter<?> key) {
         super.notifyDataManagerChange(key);
+        if (PROPERTIES.equals(key) && this.world.isRemote) {
+            NBTTagCompound properties = this.dataManager.get(PROPERTIES);
+            for (String propertyKey : properties.getKeySet()) {
+                switch (properties.getTagId(propertyKey)) {
+                    case 1 -> this.setProperty(propertyKey, properties.getBoolean(propertyKey));
+                    case 3 -> this.setProperty(propertyKey, properties.getInteger(propertyKey));
+                    case 6 -> this.setProperty(propertyKey, properties.getDouble(propertyKey));
+                }
+            }
+        }
         if (CREATURE_MOVES.equals(key) && this.creatureType != null && this.animData != null
                 && !this.getPhase().equals(this.appliedPhase)) {
             this.applyCreatureTypeSettings();
@@ -2309,6 +2374,19 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     //-----ridden aiming management-----
+    /**
+     * Clamp input as well as interpolation history so excess mouse movement cannot accumulate.
+     * */
+    public void clampRiddenAimPitch(@NotNull EntityPlayer rider, @Nullable String moveName) {
+        float[] bounds = this.getRiddenAimPitchBounds(moveName);
+        rider.rotationPitch = Math.clamp(rider.rotationPitch, bounds[0], bounds[1]);
+        rider.prevRotationPitch = Math.clamp(rider.prevRotationPitch, bounds[0], bounds[1]);
+    }
+
+    public float @NotNull [] getRiddenAimPitchBounds(@Nullable String moveName) {
+        return CreatureLookUtil.getRiddenAimPitchBounds(this, moveName);
+    }
+
     @Override
     @Nullable
     public Vec3d getRiddenAimPosition() {
@@ -2809,8 +2887,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         boolean riddenMoveActive = this.isBeingRidden() && !this.getCurrentMove().isEmpty();
         if (this.chargeHelper.updateCharge(RiftCreatureChargeHelper.UpdatePhase.TRAVEL)) {
             if (this.isInSwimmableBlock()) {
-                this.motionY = 0D;
-                this.move(MoverType.SELF, this.motionX, 0D, this.motionZ);
+                if (!this.getRushState().verticalTravel()) this.motionY = 0D;
+                this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
                 return;
             }
             float previousStepHeight = this.stepHeight;
@@ -2867,8 +2945,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
             if (this.isInSwimmableBlock()) {
                 if (!this.isServerWorld() && !this.canPassengerSteer()) return;
-                if (this.isBeingRidden() && this.riderCanControl() && this.getControllingPassenger() instanceof EntityPlayer) {
+                if (this.isBeingRidden() && this.riderCanControl() && this.getControllingPassenger() instanceof EntityPlayer rider) {
                     vertical = this.getRiddenSwimDirection();
+                    if (this.isSprinting()) {
+                        double pitch = Math.toRadians(rider.rotationPitch);
+                        vertical -= (float) (Math.sin(pitch) * forward);
+                        forward *= (float) Math.cos(pitch);
+                    }
                 }
                 if (this.getAIMoveSpeed() <= 0f || strafe == 0f && forward == 0f) {
                     this.motionX = 0D;
@@ -3568,6 +3651,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public float getRenderPitch(float partialTicks) {
+        // A tilted swimming body carries the head without adding a second neck bend.
+        if (this.getAquaticBodyPitch(partialTicks) != null) return 0f;
         CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(this, this.getCurrentMove());
         CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
         Entity rider = this.getControllingPassenger();
@@ -3576,6 +3661,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     partialTicks, true, 0D, 1D, rider.prevRotationPitch, rider.rotationPitch);
         }
         return IDynamicRideUser.super.getRenderPitch(partialTicks);
+    }
+
+    @Nullable
+    public Float getAquaticBodyPitch(float partialTicks) {
+        if (this.previousAquaticBodyPitch == 0f && this.aquaticBodyPitch == 0f) return null;
+        return (float) MathUtil.slopeResult(
+                partialTicks, true, 0D, 1D, this.previousAquaticBodyPitch, this.aquaticBodyPitch);
     }
 
     @Override
@@ -3598,7 +3690,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public void updatePassenger(Entity passenger) {
         IDynamicRideUser.super.updatePassenger(passenger);
         if (passenger == this.getControllingPassenger() && this.canRotateMounted() && this.isRiddenAiming()) {
-            float[] bounds = CreatureLookUtil.getRiddenAimPitchBounds(this, this.riddenAimingMoveName);
+            float[] bounds = this.getRiddenAimPitchBounds(this.riddenAimingMoveName);
             this.rotationPitch = Math.clamp(passenger.rotationPitch, bounds[0], bounds[1]);
         }
     }

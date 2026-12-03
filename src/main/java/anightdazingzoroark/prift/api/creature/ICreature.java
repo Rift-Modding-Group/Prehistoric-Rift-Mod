@@ -158,7 +158,15 @@ public interface ICreature {
 
     boolean hasProperty(String key);
 
-    <I> void setProperty(String key, I value);
+    /**
+     * Sets a property locally without sending the update to clients.
+     * */
+    <I> void setProperty(@NotNull String key, I value);
+
+    /**
+     * Sets a property and optionally synchronizes this update from the server to clients.
+     * */
+    <I> void setProperty(@NotNull String key, I value, boolean syncToClient);
 
     @NotNull
     String getCurrentMove();

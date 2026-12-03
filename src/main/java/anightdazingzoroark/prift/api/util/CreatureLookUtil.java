@@ -114,7 +114,7 @@ public class CreatureLookUtil {
         if (rider == null) return null;
         double previousPitch = data.getVariable("head_attack_pitch");
         double previousYaw = data.getVariable("head_attack_yaw");
-        float[] bounds = move.getRiddenPitchBounds();
+        float[] bounds = move.getRiddenPitchBounds().apply(creature);
         double pitch = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationPitch, rider.rotationPitch);
         double yawChange = MathHelper.wrapDegrees(rider.rotationYaw - rider.prevRotationYaw);
         double yaw = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationYaw, rider.prevRotationYaw + yawChange);
@@ -209,7 +209,7 @@ public class CreatureLookUtil {
 
     public static float @NotNull [] getRiddenAimPitchBounds(@Nullable ICreature creature, @Nullable String moveName) {
         CreatureMoveBuilder move = getRiddenAimMove(creature, moveName);
-        return move == null ? new float[]{HEAD_PITCH_MIN, HEAD_PITCH_MAX} : move.getRiddenPitchBounds();
+        return move == null ? new float[]{HEAD_PITCH_MIN, HEAD_PITCH_MAX} : move.getRiddenPitchBounds().apply(creature);
     }
 
     @Nullable
