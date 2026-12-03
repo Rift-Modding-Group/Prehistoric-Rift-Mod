@@ -103,6 +103,13 @@ public class DimetrodonBuilder extends RiftCreatureBuilder {
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
                 .addDefaultFoodItemWhitelistEntry("meat")
                 .setRetaliateWhenAttacked()
+                .setFleeBehavior(
+                        16f,
+                        (creature, threat) -> {
+                            return creature.getHealth() <= creature.getMaxHealth() * 0.15f
+                                    && creature.entityInTargetGroup(threat, "human");
+                        }
+                )
                 .setRememberPlayerAttacker();
     }
 }

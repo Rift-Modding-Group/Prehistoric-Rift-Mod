@@ -100,4 +100,10 @@ public class RiftUtil {
 
         return targetGroupList.stream().anyMatch(entityId -> entityMatchesID(entity, entityId));
     }
+
+    public static boolean entityMatchesTargetList(@NotNull Entity entity, @Nullable List<String> entries) {
+        return entries != null && entries.stream().anyMatch(entry -> {
+            return entityInTargetGroup(entity, entry) || entityMatchesID(entity, entry);
+        });
+    }
 }

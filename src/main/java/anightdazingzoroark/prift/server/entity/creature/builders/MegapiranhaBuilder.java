@@ -34,6 +34,7 @@ public class MegapiranhaBuilder extends RiftCreatureBuilder {
                 .addDefaultTargetWhitelistEntry("human")
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
                 .addDefaultTargetWhitelistEntry("prift:coelacanth")
+                .addDefaultFleeWhitelistEntry("prift:sarcosuchus")
                 .setRetaliateWhenAttacked()
                 .setRememberPlayerAttacker();
     }

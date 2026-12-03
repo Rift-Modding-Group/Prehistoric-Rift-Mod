@@ -64,14 +64,22 @@ public class SarcosuchusBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("superpower", "tail_whip")
                 .setMaximumMoveSlots(3)
                 .setMoveCategorySelector((creature, target) -> new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED})
+                //---food---
+                .addDefaultFoodItemWhitelistEntry("meat")
+                .addDefaultFoodItemWhitelistEntry("fish")
                 //---targeting---
                 .addDefaultTargetWhitelistEntry("animal")
                 .addDefaultTargetWhitelistEntry("human")
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
                 .addDefaultTargetWhitelistEntry("prift:megapiranha")
-                .addDefaultFoodItemWhitelistEntry("meat")
-                .addDefaultFoodItemWhitelistEntry("fish")
                 .setRetaliateWhenAttacked()
+                .setFleeBehavior(
+                        16f,
+                        (creature, threat) -> {
+                            return creature.getHealth() <= creature.getMaxHealth() * 0.15f
+                                    && creature.entityInTargetGroup(threat, "human");
+                        }
+                )
                 .setRememberPlayerAttacker();
     }
 }

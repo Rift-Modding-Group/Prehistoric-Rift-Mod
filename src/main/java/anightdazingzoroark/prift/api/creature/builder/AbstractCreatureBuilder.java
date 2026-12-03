@@ -96,6 +96,10 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private List<String> blockBreakAnimations;
     private List<String> defaultTargetWhitelist;
     private List<String> defaultTargetBlacklist;
+    @Nullable
+    private List<String> defaultFleeWhitelist;
+    @Nullable
+    private List<String> defaultFleeBlacklist;
     private List<Object> defaultFoodItemWhitelist;
     private List<String> defaultFoodItemBlacklist;
 
@@ -937,6 +941,54 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         if (this.defaultTargetBlacklist == null && this.defaultPhase != null) return this.defaultPhase.getDefaultTargetBlacklist();
         if (this.defaultTargetBlacklist == null) return null;
         return List.copyOf(this.defaultTargetBlacklist);
+    }
+
+    /**
+     * Add an entity id or target group as a default flee whitelist entry in the creature config.
+     */
+    @NotNull
+    public T addDefaultFleeWhitelistEntry(@NotNull String entry) {
+        this.checkIfLocked();
+
+        if (this.defaultFleeWhitelist == null) this.defaultFleeWhitelist = new ArrayList<>();
+        this.defaultFleeWhitelist.add(entry);
+
+        return this.getThis();
+    }
+
+    public boolean hasDefaultFleeWhitelist() {
+        return this.getDefaultFleeWhitelist() != null;
+    }
+
+    @Nullable
+    public List<String> getDefaultFleeWhitelist() {
+        if (this.defaultFleeWhitelist == null && this.defaultPhase != null) return this.defaultPhase.getDefaultFleeWhitelist();
+        if (this.defaultFleeWhitelist == null) return null;
+        return List.copyOf(this.defaultFleeWhitelist);
+    }
+
+    /**
+     * Add an entity id or target group as a default flee blacklist entry in the creature config.
+     */
+    @NotNull
+    public T addDefaultFleeBlacklistEntry(@NotNull String entry) {
+        this.checkIfLocked();
+
+        if (this.defaultFleeBlacklist == null) this.defaultFleeBlacklist = new ArrayList<>();
+        this.defaultFleeBlacklist.add(entry);
+
+        return this.getThis();
+    }
+
+    public boolean hasDefaultFleeBlacklist() {
+        return this.getDefaultFleeBlacklist() != null;
+    }
+
+    @Nullable
+    public List<String> getDefaultFleeBlacklist() {
+        if (this.defaultFleeBlacklist == null && this.defaultPhase != null) return this.defaultPhase.getDefaultFleeBlacklist();
+        if (this.defaultFleeBlacklist == null) return null;
+        return List.copyOf(this.defaultFleeBlacklist);
     }
 
     /**

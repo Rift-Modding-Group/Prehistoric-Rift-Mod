@@ -25,7 +25,7 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
     @Nullable
     private Consumer<ICreature> updateEffect;
     private Map<String, Function<ICreature, Double>> hitboxTagDamageInfo;
-    private float fleeSearchDistance;
+    private float fleeSearchDistance = 16f;
     @Nullable
     private BiPredicate<ICreature, EntityLivingBase> fleePredicate;
     private boolean setPanicOnHit;

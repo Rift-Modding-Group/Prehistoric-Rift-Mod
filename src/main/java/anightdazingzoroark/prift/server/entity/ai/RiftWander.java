@@ -3,6 +3,8 @@ package anightdazingzoroark.prift.server.entity.ai;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreaturePathNavigate;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIWander;
 import net.minecraft.entity.ai.RandomPositionGenerator;
 import net.minecraft.util.math.Vec3d;
@@ -58,6 +60,15 @@ public class RiftWander extends EntityAIWander {
         return (!this.creature.isTamed() || this.creature.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.BASE
                 && this.creature.getBaseDeploymentBehavior() == RiftCreatureEnums.BaseDeploymentBehavior.WANDER)
                 && !this.creature.getIsSleeping() && !this.creature.isStaggered() && this.creature.canLeadHerdBehavior() && super.shouldContinueExecuting();
+    }
+
+    @Override
+    public void updateTask() {
+        double computedSpeed = this.creature.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue();
+        if (this.creature.isInWater() || this.creature.isInLava()) {
+            computedSpeed *= this.creature.getEntityAttribute(EntityLivingBase.SWIM_SPEED).getAttributeValue();
+        }
+        this.creature.getNavigator().setSpeed(computedSpeed > 0.25D ? 0.25D / computedSpeed : 1D);
     }
 
     @Override

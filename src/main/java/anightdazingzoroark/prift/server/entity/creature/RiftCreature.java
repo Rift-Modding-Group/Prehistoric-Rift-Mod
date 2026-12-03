@@ -506,33 +506,34 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             });
         }
-        if (this.creatureType.getFleePredicate() != null) {
-            this.tasks.addTask(0, new EntityAIAvoidEntity<EntityLivingBase>(
-                    this, EntityLivingBase.class,
-                    this::shouldFleeFrom, this.creatureType.getFleeSearchDistance(),
-                    1D, 1D
-            ) {
-                @Override
-                public boolean shouldExecute() {
-                    return !RiftCreature.this.isTamed() && !RiftCreature.this.isStaggered() && super.shouldExecute();
-                }
+        this.tasks.addTask(0, new EntityAIAvoidEntity<EntityLivingBase>(
+                this, EntityLivingBase.class,
+                this::shouldFleeFrom, this.creatureType.getFleeSearchDistance(),
+                1D, 1D
+        ) {
+            @Override
+            public boolean shouldExecute() {
+                RiftCreatureConfig config = RiftCreature.this.getCreatureConfig();
+                if (RiftCreature.this.creatureType.getFleePredicate() == null
+                        && (config.fleeWhitelist == null || config.fleeWhitelist.isEmpty())) return false;
+                return !RiftCreature.this.isTamed() && !RiftCreature.this.isStaggered() && super.shouldExecute();
+            }
 
-                @Override
-                public boolean shouldContinueExecuting() {
-                    return this.closestLivingEntity != null
-                            && RiftCreature.this.shouldFleeFrom(this.closestLivingEntity)
-                            && !RiftCreature.this.isTamed()
-                            && !RiftCreature.this.isStaggered()
-                            && super.shouldContinueExecuting();
-                }
+            @Override
+            public boolean shouldContinueExecuting() {
+                return this.closestLivingEntity != null
+                        && RiftCreature.this.shouldFleeFrom(this.closestLivingEntity)
+                        && !RiftCreature.this.isTamed()
+                        && !RiftCreature.this.isStaggered()
+                        && super.shouldContinueExecuting();
+            }
 
-                @Override
-                public void startExecuting() {
-                    RiftCreature.this.setAttackTarget(null);
-                    super.startExecuting();
-                }
-            });
-        }
+            @Override
+            public void startExecuting() {
+                RiftCreature.this.setAttackTarget(null);
+                super.startExecuting();
+            }
+        });
         this.tasks.addTask(0, new RiftBreakBlocks(this));
         this.tasks.addTask(1, new RiftUnmountedUseMove(this));
         if (this.getNavigationBuilder().getCanWalk() && !this.getNavigationBuilder().getCanSwim()) {
@@ -1361,8 +1362,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean shouldFleeFrom(@Nullable EntityLivingBase entity) {
-        return !this.isTamed() && entity != null && this.creatureType.getFleePredicate() != null
-                && this.creatureType.getFleePredicate().test(this, entity);
+        if (this.isTamed() || entity == null || entity == this) return false;
+        if (this.creatureType.getFleePredicate() != null && this.creatureType.getFleePredicate().test(this, entity)) return true;
+
+        RiftCreatureConfig config = this.getCreatureConfig();
+        if (RiftUtil.entityMatchesTargetList(entity, config.fleeBlacklist)) return false;
+        return RiftUtil.entityMatchesTargetList(entity, config.fleeWhitelist);
     }
 
     @Override

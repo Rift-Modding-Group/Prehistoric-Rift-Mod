@@ -23,6 +23,14 @@ public class RiftCreatureConfig {
     @SerializedName("targetBlacklist")
     public List<String> targetBlacklist = new ArrayList<>();
 
+    //target groups or individual entity ids this creature flees from instead of targeting
+    @SerializedName("fleeWhitelist")
+    public List<String> fleeWhitelist = new ArrayList<>();
+
+    //target groups or individual entity ids excluded from configured fleeing
+    @SerializedName("fleeBlacklist")
+    public List<String> fleeBlacklist = new ArrayList<>();
+
     //food groups or individual food items this creature can eat
     //individual food items are prioritized over entries w same itemId in groups
     @SerializedName("foodItemWhitelist")

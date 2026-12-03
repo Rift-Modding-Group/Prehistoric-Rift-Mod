@@ -73,6 +73,8 @@ public class RiftJsonConfigParser {
             if (builder.getDomestication() != null) defaultValue.tameFactor = builder.getDomestication().getTameFactor();
             if (builder.hasDefaultTargetWhitelist()) defaultValue.targetWhitelist = builder.getDefaultTargetWhitelist();
             if (builder.hasDefaultTargetBlacklist()) defaultValue.targetBlacklist = builder.getDefaultTargetBlacklist();
+            if (builder.hasDefaultFleeWhitelist()) defaultValue.fleeWhitelist = builder.getDefaultFleeWhitelist();
+            if (builder.hasDefaultFleeBlacklist()) defaultValue.fleeBlacklist = builder.getDefaultFleeBlacklist();
             if (builder.hasDefaultFoodItemWhitelist()) defaultValue.foodItemWhitelist = builder.getDefaultFoodItemWhitelist();
             if (builder.hasDefaultFoodItemBlacklist()) defaultValue.foodItemBlacklist = builder.getDefaultFoodItemBlacklist();
 
