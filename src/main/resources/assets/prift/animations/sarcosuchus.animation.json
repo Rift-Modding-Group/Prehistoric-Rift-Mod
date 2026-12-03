@@ -5,16 +5,16 @@
 			"loop": true,
 			"bones": {
 				"leftFrontLeg": {
-					"rotation": ["-math.sin(query.anim_time * 30) * 15", 0, 0]
+					"rotation": ["-math.sin(query.anim_time * 30) * (query.is_sprinting ? 30 : 15)", 0, 0]
 				},
 				"rightFrontLeg": {
-					"rotation": ["-math.sin(query.anim_time * 30) * -15", 0, 0]
+					"rotation": ["-math.sin(query.anim_time * 30) * (query.is_sprinting ? 30 : -15)", 0, 0]
 				},
 				"leftBackLeg": {
-					"rotation": ["-math.sin(query.anim_time * 30) * -15", 0, 0]
+					"rotation": ["-math.sin(query.anim_time * 30) * (query.is_sprinting ? -30 : -15)", 0, 0]
 				},
 				"rightBackLeg": {
-					"rotation": ["-math.sin(query.anim_time * 30) * 15", 0, 0]
+					"rotation": ["-math.sin(query.anim_time * 30) * (query.is_sprinting ? -30 : 15)", 0, 0]
 				}
 			},
 			"anim_time_update": "query.modified_distance_moved"
@@ -65,6 +65,78 @@
 				"rightBackLeg": {
 					"rotation": [90, 0, 0],
 					"position": [0, -1, 0]
+				}
+			}
+		},
+		"animation.sarcosuchus.sprint_pose": {
+			"loop": true,
+			"animation_length": 5,
+			"bones": {
+				"body": {
+					"position": [0, 1, 0]
+				},
+				"head": {
+					"rotation": [-5, 0, 0]
+				},
+				"upperJaw": {
+					"rotation": [-7.5, 0, 0]
+				},
+				"lowerJaw": {
+					"rotation": [12.5, 0, 0]
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "prift.sarcosuchus.charge",
+					"locator": "centerPoint"
+				}
+			}
+		},
+		"animation.sarcosuchus.staggered": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"body": {
+					"position": {
+						"0.0": [0, -1, 0],
+						"1.0": [0, -0.75, 0],
+						"2.0": [0, -1, 0]
+					}
+				},
+				"head": {
+					"rotation": {
+						"0.0": [5, -7.5, 2.5],
+						"1.0": [2.5, -7.5, -2.5],
+						"2.0": [5, -7.5, 2.5]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [12.5, 0, 0],
+						"1.0": [7.5, 0, 0],
+						"2.0": [12.5, 0, 0]
+					}
+				},
+				"leftFrontLeg": {
+					"rotation": [-15, 0, -5]
+				},
+				"rightFrontLeg": {
+					"rotation": [-15, 0, 5]
+				},
+				"leftBackLeg": {
+					"rotation": [15, 0, -5]
+				},
+				"rightBackLeg": {
+					"rotation": [15, 0, 5]
+				},
+				"tail0": {
+					"rotation": [-2.5, 5, 0]
+				},
+				"tail1": {
+					"rotation": [0, 7.5, 0]
+				},
+				"tail2": {
+					"rotation": [2.5, 10, 0]
 				}
 			}
 		},

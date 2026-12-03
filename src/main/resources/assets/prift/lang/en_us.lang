@@ -60,6 +60,7 @@ item.parasaurolophus_horn.name=Parasaurolophus Horn
 item.dimetrodon_sail.name=Dimetrodon Sail
 item.coelacanth_scales.name=Coelacanth Scales
 item.megapiranha_scales.name=Megapiranha Scales
+item.sarcosuchus_snout.name=Sarcosuchus Snout
 item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items

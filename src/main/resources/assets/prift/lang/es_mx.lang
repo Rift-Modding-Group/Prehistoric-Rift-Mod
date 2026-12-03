@@ -60,6 +60,7 @@ item.parasaurolophus_horn.name=Cuerno de Parasaurolophus
 item.dimetrodon_sail.name=Vela de Dimetrodon
 item.coelacanth_scales.name=Escamas de Coelacanth
 item.megapiranha_scales.name=Escamas de Megapiraña
+item.sarcosuchus_snout.name=Hocico de Sarcosuchus
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift
