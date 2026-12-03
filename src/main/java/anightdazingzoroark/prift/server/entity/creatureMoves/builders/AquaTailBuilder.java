@@ -25,7 +25,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -41,9 +40,7 @@ public class AquaTailBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> {
                     CreatureLookUtil.captureHeadAttackLook(creature);
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             SoundEvents.ENTITY_PLAYER_SPLASH,
                             SoundCategory.NEUTRAL, 1f, 1.4f
                     );
@@ -74,9 +71,7 @@ public class AquaTailBuilder extends CreatureMoveBuilder {
                     );
                 })
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             SoundEvents.ENTITY_GENERIC_SPLASH,
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

@@ -21,7 +21,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.Par
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class BlowBuilder extends CreatureMoveBuilder {
     public BlowBuilder() {
@@ -40,9 +39,7 @@ public class BlowBuilder extends CreatureMoveBuilder {
                     data.setVariable("head_attack_yaw", look.yaw());
                 })
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.blow"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

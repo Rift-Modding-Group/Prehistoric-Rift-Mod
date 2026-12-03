@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitb
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class HeadbuttBuilder extends CreatureMoveBuilder {
     public HeadbuttBuilder() {
@@ -19,9 +18,7 @@ public class HeadbuttBuilder extends CreatureMoveBuilder {
                 .setBasePower(50)
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.head"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

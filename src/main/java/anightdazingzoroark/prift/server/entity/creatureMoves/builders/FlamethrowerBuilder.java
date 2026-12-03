@@ -33,7 +33,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class FlamethrowerBuilder extends CreatureMoveBuilder {
@@ -116,9 +115,7 @@ public class FlamethrowerBuilder extends CreatureMoveBuilder {
                             );
 
                             //play the sound
-                            Vec3d creaturePos = creature.getPositionVector();
-                            creature.getEntityWorld().playSound(
-                                    null, creaturePos.x, creaturePos.y, creaturePos.z,
+                            creature.playSound(
                                     RiftSounds.getSound("flamethrower.breathe_start"),
                                     SoundCategory.NEUTRAL, 1f, 1f
                             );

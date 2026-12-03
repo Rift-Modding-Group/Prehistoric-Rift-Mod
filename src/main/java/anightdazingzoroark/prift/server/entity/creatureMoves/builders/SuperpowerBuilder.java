@@ -29,7 +29,6 @@ import net.minecraft.init.SoundEvents;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class SuperpowerBuilder extends CreatureMoveBuilder {
     public SuperpowerBuilder() {
@@ -106,9 +105,7 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
                     );
                     creature.createOffenseHitboxesByTag("tailHitZone", 4);
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             SoundEvents.ENTITY_GENERIC_EXPLODE,
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

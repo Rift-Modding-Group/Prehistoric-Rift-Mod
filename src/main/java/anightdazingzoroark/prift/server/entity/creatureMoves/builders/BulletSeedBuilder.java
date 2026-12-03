@@ -8,7 +8,6 @@ import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class BulletSeedBuilder extends CreatureMoveBuilder {
     public BulletSeedBuilder() {
@@ -33,9 +32,7 @@ public class BulletSeedBuilder extends CreatureMoveBuilder {
 
                             //when ridden, shoot forward
                             if (creature.getControllingPassenger() != null) {
-                                Vec3d creaturePos = creature.getPositionVector();
-                                creature.getEntityWorld().playSound(
-                                        null, creaturePos.x, creaturePos.y, creaturePos.z,
+                                creature.playSound(
                                         RiftSounds.getSound("generic_move.projectile"),
                                         SoundCategory.NEUTRAL, 1f, 1f
                                 );
@@ -45,9 +42,7 @@ public class BulletSeedBuilder extends CreatureMoveBuilder {
                             else {
                                 if (target == null || !target.isEntityAlive()) return;
 
-                                Vec3d creaturePos = creature.getPositionVector();
-                                creature.getEntityWorld().playSound(
-                                        null, creaturePos.x, creaturePos.y, creaturePos.z,
+                                creature.playSound(
                                         RiftSounds.getSound("generic_move.projectile"),
                                         SoundCategory.NEUTRAL, 1f, 1f
                                 );

@@ -13,7 +13,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleAppearance
 import net.minecraft.init.MobEffects;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class IcyWindBuilder extends CreatureMoveBuilder {
@@ -34,9 +33,10 @@ public class IcyWindBuilder extends CreatureMoveBuilder {
                                     .setTextureWidth(128).setTextureHeight(128)
                                     .setUv(16D, 32D).setUvSize(8D, 8D),
                             0xB8EEFF, ParticleMaterial.BLEND);
-                    Vec3d position = creature.getPositionVector();
-                    world.playSound(null, position.x, position.y, position.z,
-                            RiftSounds.getSound("generic_move.blow"), SoundCategory.NEUTRAL, 1f, 1.3f);
+                    creature.playSound(
+                            RiftSounds.getSound("generic_move.blow"),
+                            SoundCategory.NEUTRAL, 1f, 1.3f
+                    );
                 })
                 .setUseLookBasedFacing()
                 .setCooldown(300);

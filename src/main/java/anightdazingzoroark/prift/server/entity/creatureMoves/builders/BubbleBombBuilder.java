@@ -10,7 +10,6 @@ import anightdazingzoroark.prift.server.entity.RiftMoveExplosion;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class BubbleBombBuilder extends CreatureMoveBuilder {
     public BubbleBombBuilder() {
@@ -32,10 +31,9 @@ public class BubbleBombBuilder extends CreatureMoveBuilder {
                                     RiftMoveExplosion.create(projectile, hitEntity, hitPos, 3f)
                             );
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
-                            RiftSounds.getSound("generic_water.use"), SoundCategory.NEUTRAL, 1f, 1f
+                    creature.playSound(
+                            RiftSounds.getSound("generic_water.use"),
+                            SoundCategory.NEUTRAL, 1f, 1f
                     );
                     if (creature.getControllingPassenger() != null) {
                         creature.launchProjectile(bubbleBombProjectile, 0.5f, 0f);

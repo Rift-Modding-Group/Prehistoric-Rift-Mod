@@ -25,7 +25,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class AcidWaterBuilder extends CreatureMoveBuilder {
     public AcidWaterBuilder() {
@@ -72,9 +71,7 @@ public class AcidWaterBuilder extends CreatureMoveBuilder {
 
                     //when ridden, shoot forward
                     if (creature.getControllingPassenger() != null) {
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_water.use"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );
@@ -85,9 +82,7 @@ public class AcidWaterBuilder extends CreatureMoveBuilder {
                         EntityLivingBase target = creature.getAttackTarget();
                         if (target == null || !target.isEntityAlive()) return;
 
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_water.use"),
                                 SoundCategory.NEUTRAL, 1.5f, 1f
                         );

@@ -10,7 +10,6 @@ import anightdazingzoroark.riftlib.ray.rayShape.impact.RiftLibRayEllipsoidImpact
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class StompBuilder extends CreatureMoveBuilder {
     public StompBuilder() {
@@ -34,9 +33,7 @@ public class StompBuilder extends CreatureMoveBuilder {
                                     }),
                             "stompOrigin"
                     );
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.stomp"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

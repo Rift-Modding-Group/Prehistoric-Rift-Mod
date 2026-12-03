@@ -29,7 +29,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
 
@@ -51,9 +50,7 @@ public class ThunderFangBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> {
                     JAW_ATTACK.preparePose().accept(creature, target);
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.electric_release"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

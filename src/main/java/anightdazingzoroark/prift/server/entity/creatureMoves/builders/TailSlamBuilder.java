@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.BoundingBoxDetectionRule;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class TailSlamBuilder extends CreatureMoveBuilder {
     public TailSlamBuilder() {
@@ -15,9 +14,7 @@ public class TailSlamBuilder extends CreatureMoveBuilder {
                 .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
                 .setRequireFindTargetToUse()
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.tail"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

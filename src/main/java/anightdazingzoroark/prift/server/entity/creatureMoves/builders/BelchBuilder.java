@@ -11,7 +11,6 @@ import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleAppearance.AppearanceTintingComponent;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class BelchBuilder extends CreatureMoveBuilder {
     public BelchBuilder() {
@@ -31,9 +30,7 @@ public class BelchBuilder extends CreatureMoveBuilder {
                 .setRiddenPitchBounds(-75f, 35f)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.POINT)
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.burp"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

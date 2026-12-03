@@ -13,7 +13,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class SonicShriekBuilder extends CreatureMoveBuilder {
     public SonicShriekBuilder() {
@@ -22,9 +21,7 @@ public class SonicShriekBuilder extends CreatureMoveBuilder {
                 .setMoveType(CreatureMoveBuilder.MoveType.SPECIAL)
                 .setElement(Element.SONIC)
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("sonic_shriek.use"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

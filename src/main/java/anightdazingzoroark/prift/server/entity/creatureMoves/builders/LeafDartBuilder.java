@@ -8,7 +8,6 @@ import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class LeafDartBuilder extends CreatureMoveBuilder {
     public LeafDartBuilder() {
@@ -29,9 +28,7 @@ public class LeafDartBuilder extends CreatureMoveBuilder {
                             .setStayAfterImpact()
                             .setProjectileModel(ProjectileBuilder.ProjectileModel.CUSTOM);
                     if (creature.getControllingPassenger() != null) {
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_move.projectile"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );
@@ -45,9 +42,7 @@ public class LeafDartBuilder extends CreatureMoveBuilder {
                         EntityLivingBase target = creature.getAttackTarget();
                         if (target == null || !target.isEntityAlive()) return;
 
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_move.projectile"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );

@@ -12,7 +12,6 @@ import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
 
@@ -39,9 +38,7 @@ public class MetalClawBuilder extends StandardMeleeBuilder {
                 })
                 .setUseLookBasedFacing()
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("metal_claw.use"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

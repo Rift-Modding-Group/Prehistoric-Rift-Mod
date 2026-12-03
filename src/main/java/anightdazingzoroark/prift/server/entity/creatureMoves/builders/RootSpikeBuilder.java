@@ -46,9 +46,7 @@ public class RootSpikeBuilder extends CreatureMoveBuilder {
                             new CreatureMoveGraphic("root_spike", "animation.move_graphic.root_spike", null, CreatureMoveGraphic.Placement.TARGET_GROUND),
                             target
                     );
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("root_stab.use"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
@@ -59,8 +57,7 @@ public class RootSpikeBuilder extends CreatureMoveBuilder {
                     ) {
                         creature.attackEntityAsMob(target);
 
-                        creature.getEntityWorld().playSound(
-                                null, target.posX, target.posY, target.posZ,
+                        creature.playSound(
                                 RiftSounds.getSound("root_stab.use"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );

@@ -22,7 +22,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.P
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class TornadoBuilder extends CreatureMoveBuilder {
     public TornadoBuilder() {
@@ -75,9 +74,7 @@ public class TornadoBuilder extends CreatureMoveBuilder {
                 .setOnMoveHitEffect(creature -> {
                     creature.createSwirler(swirler);
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.blow"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

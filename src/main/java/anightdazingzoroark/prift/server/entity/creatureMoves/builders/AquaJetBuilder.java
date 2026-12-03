@@ -23,7 +23,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
 
@@ -45,9 +44,7 @@ public class AquaJetBuilder extends CreatureMoveBuilder {
                         .setPrereleaseEndEffect(creature -> {
                             creature.prepareRush(4D, 60, false, true, null);
 
-                            Vec3d creaturePos = creature.getPositionVector();
-                            creature.getEntityWorld().playSound(
-                                    null, creaturePos.x, creaturePos.y, creaturePos.z,
+                            creature.playSound(
                                     SoundEvents.ENTITY_PLAYER_SPLASH,
                                     SoundCategory.NEUTRAL, 1f, 1.4f
                             );

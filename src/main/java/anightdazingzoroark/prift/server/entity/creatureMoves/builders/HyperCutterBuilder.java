@@ -80,14 +80,9 @@ public class HyperCutterBuilder extends CreatureMoveBuilder {
                 })
                 .setOnMoveHitEffect(creature -> {
                     creature.setProperty("HyperCutterHit", false);
-                    creature.getEntityWorld().playSound(
-                            null,
-                            creature.getPositionVector().x,
-                            creature.getPositionVector().y,
-                            creature.getPositionVector().z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.slash"),
-                            SoundCategory.NEUTRAL,
-                            1f, 1f
+                            SoundCategory.NEUTRAL, 1f, 1f
                     );
 
                     stopChargeParticles(creature);
@@ -97,36 +92,21 @@ public class HyperCutterBuilder extends CreatureMoveBuilder {
                         int hyperCutterCount = (int) creature.getProperty("HyperCutterCount").getValue();
 
                         if (hyperCutterCount == 0 || hyperCutterCount == 1) {
-                            creature.getEntityWorld().playSound(
-                                    null,
-                                    creature.getPositionVector().x,
-                                    creature.getPositionVector().y,
-                                    creature.getPositionVector().z,
+                            creature.playSound(
                                     RiftSounds.getSound("generic_move.chargeup_weak"),
-                                    SoundCategory.NEUTRAL,
-                                    1f, 1f
+                                    SoundCategory.NEUTRAL, 1f, 1f
                             );
                         }
                         else if (hyperCutterCount == 2 || hyperCutterCount == 3) {
-                            creature.getEntityWorld().playSound(
-                                    null,
-                                    creature.getPositionVector().x,
-                                    creature.getPositionVector().y,
-                                    creature.getPositionVector().z,
+                            creature.playSound(
                                     RiftSounds.getSound("generic_move.chargeup_medium"),
-                                    SoundCategory.NEUTRAL,
-                                    1f, 1f
+                                    SoundCategory.NEUTRAL, 1f, 1f
                             );
                         }
                         else if (hyperCutterCount == 4) {
-                            creature.getEntityWorld().playSound(
-                                    null,
-                                    creature.getPositionVector().x,
-                                    creature.getPositionVector().y,
-                                    creature.getPositionVector().z,
+                            creature.playSound(
                                     RiftSounds.getSound("generic_move.chargeup_strong"),
-                                    SoundCategory.NEUTRAL,
-                                    1f, 1f
+                                    SoundCategory.NEUTRAL, 1f, 1f
                             );
                         }
 

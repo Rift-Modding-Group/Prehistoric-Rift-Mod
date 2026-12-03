@@ -26,7 +26,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class BideBuilder extends CreatureMoveBuilder {
     public BideBuilder() {
@@ -70,13 +69,9 @@ public class BideBuilder extends CreatureMoveBuilder {
                         );
                     });
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null,
-                            creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.bide_release"),
-                            SoundCategory.NEUTRAL,
-                            1f, 1f
+                            SoundCategory.NEUTRAL, 1f, 1f
                     );
                 })
                 .setOnMoveEndEffect(creature -> {

@@ -14,7 +14,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldServer;
 
 public class TremorBuilder extends CreatureMoveBuilder {
@@ -56,9 +55,7 @@ public class TremorBuilder extends CreatureMoveBuilder {
                                     }),
                             "stompOrigin"
                     );
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.stomp"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

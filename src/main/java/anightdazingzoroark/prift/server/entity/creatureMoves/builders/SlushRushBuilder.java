@@ -169,9 +169,7 @@ public class SlushRushBuilder extends CreatureMoveBuilder {
                         })
                 )
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("slush_rush.hit"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

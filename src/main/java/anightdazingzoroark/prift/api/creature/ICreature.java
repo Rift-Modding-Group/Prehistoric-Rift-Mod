@@ -13,6 +13,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
@@ -32,6 +34,8 @@ import java.util.function.Predicate;
  */
 public interface ICreature {
     World getEntityWorld();
+
+    void playSound(@Nullable SoundEvent sound, @NotNull SoundCategory category, float volume, float pitch);
 
     Random getRNG();
 
@@ -213,9 +217,6 @@ public interface ICreature {
 
     @Nullable
     Vec3d getRiddenAimPosition();
-
-    @Nullable
-    Vec3d getRiddenAimHitPosition(@NotNull AxisAlignedBB bounds);
 
     default void launchProjectile(@NotNull ProjectileBuilder projectileBuilder, float velocity, float inaccuracy) {
         this.launchProjectile(projectileBuilder, velocity, inaccuracy, 0f, 0f);

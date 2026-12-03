@@ -113,9 +113,7 @@ public class FlameChargeBuilder extends CreatureMoveBuilder {
                                 );
                             });
 
-                            Vec3d creaturePos = creature.getPositionVector();
-                            creature.getEntityWorld().playSound(
-                                    null, creaturePos.x, creaturePos.y, creaturePos.z,
+                            creature.playSound(
                                     RiftSounds.getSound("flamethrower.breathe_start"),
                                     SoundCategory.NEUTRAL, 1f, 1f
                             );
@@ -147,9 +145,7 @@ public class FlameChargeBuilder extends CreatureMoveBuilder {
                         })
                 )
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.fire_release"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

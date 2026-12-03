@@ -1,11 +1,13 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
 import anightdazingzoroark.prift.api.creature.ICreature;
+import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
-import anightdazingzoroark.prift.api.creature.builder.detectionRule.BoundingBoxDetectionRule;
+import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
+import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.entity.Entity;
@@ -13,16 +15,15 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityMultiPart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-
 public class DeathRollBuilder extends CreatureMoveBuilder {
+    private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
+            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+    );
+
     public DeathRollBuilder() {
         this.setMakesContact()
                 .setMoveType(MoveType.PHYSICAL)
@@ -34,49 +35,77 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
                 .setUseLookBasedFacing()
                 .setRiddenCrosshairType(RiddenCrosshairType.WIDE)
                 .setRiddenAimingType(RiddenAimingType.TARGETED_MELEE)
-                .setCanUse(creature -> {
-                    if (creature.getControllingPassenger() != null) return findTarget(creature) != null;
-                    return isSuitableTarget(creature, creature.getAttackTarget());
-                })
+                .setCanUse(creature -> creature.getControllingPassenger() != null
+                        || isSuitableTarget(creature, creature.getAttackTarget()))
                 .setOnMoveBeginEffect((creature, target) -> {
-                    CreatureLookUtil.captureHeadAttackLook(creature);
-                    EntityLivingBase victim = findTarget(creature);
-                    creature.setProperty("DeathRollTarget", victim == null ? -1 : victim.getEntityId());
+                    JAW_ATTACK.preparePose().accept(creature, target);
+                    creature.setProperty("DeathRollTarget", -1);
+                    creature.setProperty("DeathRollCaptureEndTick", -1);
                     creature.setProperty("DeathRollDamageTicks", 0);
                     creature.getAnimationData().setVariable("death_roll_finish_roll", 0D);
-                    if (victim == null) creature.finishMoveUse();
+                })
+                .setOnMoveHitEffect(creature -> {
+                    creature.setProperty("DeathRollCaptureEndTick", creature.getTicksExisted() + 4);
+                    CreatureMoveUtil.attackWithGeometry(creature, JAW_ATTACK, 4);
+                    creature.playSound(RiftSounds.getSound("generic_move.bite"), SoundCategory.NEUTRAL, 1f, 1f);
+                })
+                .setOnHitTargetEffect((creature, target, damage) -> {
+                    if ((int) creature.getProperty("DeathRollCaptureEndTick").getValue() < creature.getTicksExisted()
+                            || !(target instanceof EntityLivingBase victim) || !isSuitableTarget(creature, victim)
+                    ) {
+                        return;
+                    }
+                    creature.setProperty("DeathRollTarget", victim.getEntityId());
+                    creature.setProperty("DeathRollCaptureEndTick", -1);
+                    holdTarget(creature, victim);
+                    creature.attackEntityAsMob(victim);
                 })
                 .setWhileMoveUseEffect((creature, target) -> {
-                    if (getHeldTarget(creature) == null) creature.finishMoveUse();
+                    Entity held = creature.getEntityWorld().getEntityByID((int) creature.getProperty("DeathRollTarget").getValue());
+                    if (held instanceof EntityLivingBase victim && isSuitableTarget(creature, victim)) {
+                        holdTarget(creature, victim);
+                    }
                 })
                 .setOnMoveEndEffect(DeathRollBuilder::releaseTarget)
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
                         .setCooldownMultiplier(6)
                         .setMaxChargeUp(100)
-                        .setPrereleaseEndEffect(creature -> RiftLibSoundHelper.playLoopingSound(
-                                creature.getAnimationData().getHolder(),
-                                RiftSounds.getSound("prift.sarcosuchus.death_roll"), SoundCategory.NEUTRAL))
-                        .setReleaseDuringUseEffect((creature, chargeUp, target) -> {
-                            EntityLivingBase victim = getHeldTarget(creature);
-                            if (victim == null) {
+                        .setPrereleaseEndEffect(creature -> {
+                            Entity held = creature.getEntityWorld().getEntityByID((int) creature.getProperty("DeathRollTarget").getValue());
+                            if (!(held instanceof EntityLivingBase victim) || !isSuitableTarget(creature, victim)) {
                                 creature.finishMoveUse();
                                 return;
                             }
-                            Vec3d grip = creature.getLocatorWorldPos("deathRollGrip");
-                            double feetY = Math.max(creature.getPositionVector().y, grip.y - victim.height * 0.5D);
-                            victim.setPositionAndUpdate(grip.x, feetY, grip.z);
+                            RiftLibSoundHelper.playLoopingSound(
+                                    creature.getAnimationData().getHolder(),
+                                    RiftSounds.getSound("prift.sarcosuchus.death_roll"), SoundCategory.NEUTRAL
+                            );
+                        })
+                        .setReleaseDuringUseEffect((creature, chargeUp, target) -> {
+                            Entity held = creature.getEntityWorld().getEntityByID((int) creature.getProperty("DeathRollTarget").getValue());
+                            if (!(held instanceof EntityLivingBase victim) || !isSuitableTarget(creature, victim)) {
+                                creature.finishMoveUse();
+                                return;
+                            }
                             int damageTicks = (int) creature.getProperty("DeathRollDamageTicks").getValue();
                             // The held victim takes repeated damage without the aimed strike's once-per-target filter.
                             if (damageTicks % 10 == 0) creature.attackEntityAsMob(victim);
                             creature.setProperty("DeathRollDamageTicks", damageTicks + 1);
-                            victim.motionX = 0D;
-                            victim.motionY = 0D;
-                            victim.motionZ = 0D;
-                            victim.fallDistance = 0f;
+                            holdTarget(creature, victim);
                         })
                         .setReleaseEndEffect(DeathRollBuilder::releaseTarget)
                 );
+    }
+
+    private static void holdTarget(@NotNull ICreature creature, @NotNull EntityLivingBase victim) {
+        Vec3d grip = creature.getLocatorWorldPos("deathRollGrip");
+        victim.setPositionAndUpdate(grip.x, grip.y, grip.z);
+        victim.motionX = 0D;
+        victim.motionY = 0D;
+        victim.motionZ = 0D;
+        victim.velocityChanged = true;
+        victim.fallDistance = 0f;
     }
 
     private static boolean isSuitableTarget(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
@@ -97,37 +126,6 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
         return creatureVolume * 8D >= targetVolume;
     }
 
-    @Nullable
-    private static EntityLivingBase findTarget(@NotNull ICreature creature) {
-        if (creature.getControllingPassenger() == null) {
-            EntityLivingBase target = creature.getAttackTarget();
-            return isSuitableTarget(creature, target)
-                    && creature.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), "jawHitZone") ? target : null;
-        }
-        List<AxisAlignedBB> jawHitZones = creature.getAnimationData().getAnimatedBoundingBoxesByTag()
-                .getOrDefault("jawHitZone", List.of()).stream()
-                .map(hitbox -> creature.getAnimationData().getWorldSpaceAABB(hitbox.getName()))
-                .filter(Objects::nonNull).toList();
-        AxisAlignedBB searchBounds = jawHitZones.stream().reduce(AxisAlignedBB::union).orElse(null);
-        if (searchBounds == null) return null;
-
-        boolean aiming = creature.getRiddenAimPosition() != null;
-        return creature.getEntityWorld().getEntitiesWithinAABB(EntityLivingBase.class, searchBounds,
-                        target -> isSuitableTarget(creature, target)
-                                && jawHitZones.stream().anyMatch(bounds -> bounds.intersects(target.getEntityBoundingBox()))
-                                && (!aiming || creature.getRiddenAimHitPosition(target.getEntityBoundingBox()) != null))
-                .stream().min(Comparator.comparingDouble(target -> target.getPositionVector().squareDistanceTo(creature.getPositionVector())))
-                .orElse(null);
-    }
-
-    @Nullable
-    private static EntityLivingBase getHeldTarget(@NotNull ICreature creature) {
-        if (!creature.hasProperty("DeathRollTarget")) return null;
-        int entityId = (int) creature.getProperty("DeathRollTarget").getValue();
-        Entity entity = creature.getEntityWorld().getEntityByID(entityId);
-        return entity instanceof EntityLivingBase target && isSuitableTarget(creature, target) ? target : null;
-    }
-
     private static void releaseTarget(@NotNull ICreature creature) {
         int ticks = creature.hasProperty("DeathRollDamageTicks")
                 ? (int) creature.getProperty("DeathRollDamageTicks").getValue() : 0;
@@ -135,6 +133,7 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
         if (roll > 180D) roll -= 360D;
         creature.getAnimationData().setVariable("death_roll_finish_roll", roll);
         creature.setProperty("DeathRollTarget", -1);
+        creature.setProperty("DeathRollCaptureEndTick", -1);
         RiftLibSoundHelper.stopLoopingSound(creature.getAnimationData().getHolder(),
                 RiftSounds.getSound("prift.sarcosuchus.death_roll"), SoundCategory.NEUTRAL);
     }
@@ -143,7 +142,7 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("death_roll", MoveCategory.MELEE);
             this.setPriorityPredicate(DeathRollBuilder::isSuitableTarget)
-                    .addDetectionRule(new BoundingBoxDetectionRule("jawHitZone", true));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule(JAW_ATTACK));
         }
     }
 }

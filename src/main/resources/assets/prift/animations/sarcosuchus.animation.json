@@ -580,7 +580,7 @@
 			}
 		},
 		"animation.sarcosuchus.death_roll_prewindup": {
-			"animation_length": 0.05,
+			"loop": true,
 			"timeline": {
 				"0.0": "function.send_message('moveChargeupPrewindupFinished');"
 			}
@@ -670,14 +670,14 @@
 			}
 		},
 		"animation.sarcosuchus.death_roll_prereleasing": {
-			"animation_length": 0.05,
+			"loop": true,
 			"bones": {
 				"head": {
 					"rotation": ["head_attack_pitch", "head_attack_yaw", 0]
 				}
 			},
 			"timeline": {
-				"0.05": "function.send_message('moveHitEffect'); function.send_message('moveChargeupPrereleasingFinished');"
+				"0.0": "function.send_message('moveHitEffect'); function.send_message('moveChargeupPrereleasingFinished');"
 			}
 		},
 		"animation.sarcosuchus.death_roll_releasing": {

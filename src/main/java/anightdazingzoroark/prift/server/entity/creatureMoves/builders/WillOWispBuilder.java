@@ -19,7 +19,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.Par
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class WillOWispBuilder extends CreatureMoveBuilder {
     public WillOWispBuilder() {
@@ -50,9 +49,7 @@ public class WillOWispBuilder extends CreatureMoveBuilder {
 
                     //when ridden, shoot forward
                     if (creature.getControllingPassenger() != null) {
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_move.fire"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );
@@ -63,9 +60,7 @@ public class WillOWispBuilder extends CreatureMoveBuilder {
                         EntityLivingBase target = creature.getAttackTarget();
                         if (target == null || !target.isEntityAlive()) return;
 
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_move.fire"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );

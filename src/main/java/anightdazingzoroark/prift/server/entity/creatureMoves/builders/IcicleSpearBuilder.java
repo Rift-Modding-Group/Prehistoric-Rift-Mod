@@ -21,7 +21,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.Par
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class IcicleSpearBuilder extends CreatureMoveBuilder {
     public IcicleSpearBuilder() {
@@ -39,9 +38,7 @@ public class IcicleSpearBuilder extends CreatureMoveBuilder {
                     //when ridden, shoot forward
                     if (creature.getControllingPassenger() != null) {
                         /*
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_ice.hit"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );
@@ -54,9 +51,7 @@ public class IcicleSpearBuilder extends CreatureMoveBuilder {
                         if (target == null || !target.isEntityAlive()) return;
 
                         /*
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_ice.hit"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );

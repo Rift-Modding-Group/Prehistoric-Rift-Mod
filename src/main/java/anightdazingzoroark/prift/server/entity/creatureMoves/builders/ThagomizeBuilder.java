@@ -13,7 +13,6 @@ import anightdazingzoroark.riftlib.particle.RiftLibParticleHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.Vec3d;
 
 public class ThagomizeBuilder extends CreatureMoveBuilder {
     public ThagomizeBuilder() {
@@ -30,13 +29,9 @@ public class ThagomizeBuilder extends CreatureMoveBuilder {
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.WIDE)
                 .setOnMoveBeginEffect(TailAttackLookUtil::captureThagomizeLook)
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null,
-                            creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.tail_strong"),
-                            SoundCategory.NEUTRAL,
-                            1f, 1f
+                            SoundCategory.NEUTRAL, 1f, 1f
                     );
                 })
                 .setOnMoveEndEffect(creature -> creature.setProperty("ChargeUpLevel", 0))
@@ -83,36 +78,21 @@ public class ThagomizeBuilder extends CreatureMoveBuilder {
 
                             //play sound
                             if (chargeUpLevel == 1 || chargeUpLevel == 2) {
-                                creature.getEntityWorld().playSound(
-                                        null,
-                                        creature.getPositionVector().x,
-                                        creature.getPositionVector().y,
-                                        creature.getPositionVector().z,
+                                creature.playSound(
                                         RiftSounds.getSound("generic_move.chargeup_weak"),
-                                        SoundCategory.NEUTRAL,
-                                        1f, 1f
+                                        SoundCategory.NEUTRAL, 1f, 1f
                                 );
                             }
                             else if (chargeUpLevel == 3 || chargeUpLevel == 4) {
-                                creature.getEntityWorld().playSound(
-                                        null,
-                                        creature.getPositionVector().x,
-                                        creature.getPositionVector().y,
-                                        creature.getPositionVector().z,
+                                creature.playSound(
                                         RiftSounds.getSound("generic_move.chargeup_medium"),
-                                        SoundCategory.NEUTRAL,
-                                        1f, 1f
+                                        SoundCategory.NEUTRAL, 1f, 1f
                                 );
                             }
                             else if (chargeUpLevel == 5) {
-                                creature.getEntityWorld().playSound(
-                                        null,
-                                        creature.getPositionVector().x,
-                                        creature.getPositionVector().y,
-                                        creature.getPositionVector().z,
+                                creature.playSound(
                                         RiftSounds.getSound("generic_move.chargeup_strong"),
-                                        SoundCategory.NEUTRAL,
-                                        1f, 1f
+                                        SoundCategory.NEUTRAL, 1f, 1f
                                 );
                             }
                         })

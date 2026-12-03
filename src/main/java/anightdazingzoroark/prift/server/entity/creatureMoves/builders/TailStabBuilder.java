@@ -6,16 +6,13 @@ import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitb
 import anightdazingzoroark.prift.server.entity.creatureMoves.TailAttackLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class TailStabBuilder extends StandardMeleeBuilder {
     public TailStabBuilder() {
         this.setBasePower(50)
                 .setOnMoveBeginEffect(TailAttackLookUtil::captureTailStabLook)
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.tail"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

@@ -12,7 +12,6 @@ import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
 
 public class BackstabBuilder extends CreatureMoveBuilder {
@@ -53,9 +52,7 @@ public class BackstabBuilder extends CreatureMoveBuilder {
                             SoundCategory.NEUTRAL
                     );
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.weakness_exploiter_2"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

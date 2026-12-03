@@ -10,7 +10,6 @@ import anightdazingzoroark.prift.server.entity.creatureMoves.WindParticleUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.particle.ParticleMaterial;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class HurricaneBuilder extends CreatureMoveBuilder {
@@ -24,9 +23,10 @@ public class HurricaneBuilder extends CreatureMoveBuilder {
                 .setOnMoveHitEffect(creature -> {
                     World world = creature.getEntityWorld();
                     if (world.isRemote) return;
-                    Vec3d position = creature.getPositionVector();
-                    world.playSound(null, position.x, position.y, position.z,
-                            RiftSounds.getSound("generic_move.blow"), SoundCategory.NEUTRAL, 1f, 1f);
+                    creature.playSound(
+                            RiftSounds.getSound("generic_move.blow"),
+                            SoundCategory.NEUTRAL, 1f, 1f
+                    );
                     RiftWindWave.spawn(creature, (source, victim, direction) -> {
                         victim.addVelocity(direction.x * 6D, 1D, direction.z * 6D);
                         victim.velocityChanged = true;

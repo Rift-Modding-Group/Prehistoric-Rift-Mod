@@ -28,7 +28,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -51,9 +50,7 @@ public class IceFangBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> {
                     JAW_ATTACK.preparePose().accept(creature, target);
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             SoundEvents.BLOCK_GLASS_BREAK,
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

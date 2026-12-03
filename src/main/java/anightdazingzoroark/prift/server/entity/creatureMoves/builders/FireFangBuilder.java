@@ -25,7 +25,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.Par
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
 
@@ -47,9 +46,7 @@ public class FireFangBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> {
                     JAW_ATTACK.preparePose().accept(creature, target);
 
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("flamethrower.breathe_start"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

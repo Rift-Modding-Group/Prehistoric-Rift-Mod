@@ -82,9 +82,7 @@ public class FireballBuilder extends CreatureMoveBuilder {
 
                     //when ridden, shoot forward
                     if (creature.getControllingPassenger() != null) {
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_move.fire"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );
@@ -95,9 +93,7 @@ public class FireballBuilder extends CreatureMoveBuilder {
                         EntityLivingBase target = creature.getAttackTarget();
                         if (target == null || !target.isEntityAlive()) return;
 
-                        Vec3d creaturePos = creature.getPositionVector();
-                        creature.getEntityWorld().playSound(
-                                null, creaturePos.x, creaturePos.y, creaturePos.z,
+                        creature.playSound(
                                 RiftSounds.getSound("generic_move.fire"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );

@@ -8,7 +8,6 @@ import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class ShieldBashBuilder extends CreatureMoveBuilder {
     public ShieldBashBuilder() {
@@ -20,9 +19,7 @@ public class ShieldBashBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
                 .setCooldown(200)
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.shield_bash"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

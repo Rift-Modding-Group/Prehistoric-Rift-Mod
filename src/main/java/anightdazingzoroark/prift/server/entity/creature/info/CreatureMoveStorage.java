@@ -532,6 +532,7 @@ public class CreatureMoveStorage {
         else {
             ChargeupPhase finishedPhase = this.currentMoveChargeupPhase;
             this.runChargeupPhaseEndEffect(creature, chargeupBuilder, finishedPhase);
+            if (this.currentMoveChargeupPhase != finishedPhase) return;
 
             if (finishedPhase == ChargeupPhase.PREWINDUP) {
                 this.currentMoveChargeupPhase = ChargeupPhase.WINDUP;

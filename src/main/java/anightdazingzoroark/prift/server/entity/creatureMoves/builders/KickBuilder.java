@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.detectionRule.BoundingBoxD
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 
 public class KickBuilder extends CreatureMoveBuilder {
     public KickBuilder() {
@@ -14,9 +13,7 @@ public class KickBuilder extends CreatureMoveBuilder {
                 .setMoveType(CreatureMoveBuilder.MoveType.STATUS)
                 .setRequireFindTargetToUse()
                 .setOnMoveHitEffect(creature -> {
-                    Vec3d creaturePos = creature.getPositionVector();
-                    creature.getEntityWorld().playSound(
-                            null, creaturePos.x, creaturePos.y, creaturePos.z,
+                    creature.playSound(
                             RiftSounds.getSound("generic_move.kick"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );

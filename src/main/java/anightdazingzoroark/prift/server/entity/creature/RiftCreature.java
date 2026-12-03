@@ -6,6 +6,7 @@ import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeomet
 import anightdazingzoroark.prift.api.creature.CreatureMoveRegistry.MoveDefinition;
 import anightdazingzoroark.prift.server.message.RiftCreateMoveGraphicMessage;
 import anightdazingzoroark.prift.server.message.RiftMessages;
+import net.minecraft.util.*;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
@@ -123,13 +124,6 @@ import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.CombatTracker;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -2344,7 +2338,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         ) {
             if (hitEntity.getLowestRidingEntity() == this.getLowestRidingEntity()) return false;
             if (this.riddenAreaHitEntities.contains(hitEntity.getEntityId())) return false;
-            Vec3d hitPosition = this.getRiddenAimHitPosition(entityIn.getEntityBoundingBox());
+            Vec3d hitPosition = this.riddenAimArea.getHitPosition(entityIn.getEntityBoundingBox());
             Vec3d eyes = this.getPositionEyes(1f);
             if (hitPosition == null || hitPosition.squareDistanceTo(eyes) > this.riddenMeleeAimReach * this.riddenMeleeAimReach) return false;
             for (Vec3d origin : List.of(eyes, this.riddenAimArea.origin())) {
@@ -2363,12 +2357,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
 
         return this.attackEntityAsMob(entityIn);
-    }
-
-    @Override
-    @Nullable
-    public Vec3d getRiddenAimHitPosition(@NotNull AxisAlignedBB bounds) {
-        return this.riddenAimArea == null ? null : this.riddenAimArea.getHitPosition(bounds);
     }
 
     @Override
@@ -2973,6 +2961,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @NotNull
     public RiftCreatureBuilder getCreatureType() {
         return this.creatureType;
+    }
+
+    @Override
+    public void playSound(@Nullable SoundEvent sound, @NotNull SoundCategory category, float volume, float pitch) {
+        Vec3d position = this.getPositionVector();
+        this.getEntityWorld().playSound(null, position.x, position.y, position.z, sound, category, volume, pitch);
     }
 
     @Override
