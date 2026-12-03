@@ -254,6 +254,22 @@ public class ClientEvents {
         Minecraft minecraft = Minecraft.getMinecraft();
         RiftCreature riddenCreature = this.updateRidingState(minecraft);
 
+        if (riddenCreature != null) {
+            int swimDirection = 0;
+            if (minecraft.currentScreen == null && minecraft.inGameHasFocus
+                    && riddenCreature.riderCanControl() && !riddenCreature.isBoxSitting()
+                    && riddenCreature.isInSwimmableBlock()) {
+                if (minecraft.gameSettings.keyBindJump.isKeyDown()) swimDirection++;
+                if (RiftControls.RIDDEN_DESCEND.isKeyDown()) swimDirection--;
+            }
+            if (riddenCreature.getRiddenSwimDirection() != swimDirection) {
+                riddenCreature.setRiddenSwimDirection(swimDirection);
+                RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
+                        RiftRidingActionMessage.Action.SET_SWIM_DIRECTION, swimDirection, false
+                ));
+            }
+        }
+
         if (riddenCreature != null && this.riddenLeapChargeStartTick >= 0
                 && riddenCreature.getCreatureMoveHelper().getLeapHelper().isRiddenLeap()) {
             this.riddenLeapChargeStartTick = -1;

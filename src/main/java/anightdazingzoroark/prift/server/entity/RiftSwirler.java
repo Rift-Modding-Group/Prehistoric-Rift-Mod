@@ -54,6 +54,8 @@ public class RiftSwirler extends Entity implements IAnimatable<AnimationDataEnti
     private double travelledDistance;
     @NotNull
     private final Set<UUID> hitEntities = new HashSet<>();
+    @NotNull
+    private Set<EntityLivingBase> trappedEntities = new HashSet<>();
     @Nullable
     private Vec3d clientTarget;
     private int interpolationTicks;
@@ -122,6 +124,56 @@ public class RiftSwirler extends Entity implements IAnimatable<AnimationDataEnti
 
         if (this.swirlerBuilder.getSpeed() <= 1E-8D) {
             AxisAlignedBB damageBounds = getDamageBounds(this.getPositionVector(), this.swirlerBuilder);
+            if (this.swirlerBuilder.getVortex()) {
+                if (this.ticksExisted % 20 == 0) this.hitEntities.clear();
+                double radius = this.swirlerBuilder.getRadius();
+                double horizontalPullRadius = Math.max(radius, this.swirlerBuilder.getVortexPullRadius());
+                double horizontalExpansion = horizontalPullRadius - radius;
+                Set<EntityLivingBase> nearby = new HashSet<>(this.world.getEntitiesWithinAABB(
+                        EntityLivingBase.class, damageBounds.grow(horizontalExpansion,
+                                this.swirlerBuilder.getVortexPullVerticalRange(), horizontalExpansion)));
+                nearby.addAll(this.trappedEntities);
+                for (EntityLivingBase living : nearby) {
+                    if (!living.isEntityAlive() || !EntitySelectors.NOT_SPECTATING.apply(living)
+                            || living.getLowestRidingEntity() == this.creator.getLowestRidingEntity()
+                            || this.creator.isRelatedToEntity(living)) {
+                        this.trappedEntities.remove(living);
+                        continue;
+                    }
+                    Vec3d offset = living.getPositionVector().subtract(this.getPositionVector());
+                    double distance = Math.sqrt(offset.x * offset.x + offset.z * offset.z);
+                    double pullRadius = horizontalPullRadius + living.width * 0.5D;
+                    if (!this.trappedEntities.contains(living) && distance > pullRadius) continue;
+                    if (distance <= radius + living.width * 0.5D && damageBounds.intersects(living.getEntityBoundingBox())) {
+                        this.trappedEntities.add(living);
+                    }
+
+                    double targetY = this.posY + Math.max(0D, (this.swirlerBuilder.getHeight() - living.height) * 0.5D);
+                    if (this.trappedEntities.contains(living)) {
+                        double confinementRadius = Math.max(0.25D, radius - living.width * 0.5D);
+                        double confinedY = Math.clamp(living.posY, this.posY,
+                                this.posY + Math.max(0D, this.swirlerBuilder.getHeight() - living.height));
+                        if (distance > confinementRadius || living.posY != confinedY) {
+                            double scale = Math.min(1D, confinementRadius / Math.max(distance, 1E-8D));
+                            living.setPosition(this.posX + offset.x * scale, confinedY, this.posZ + offset.z * scale);
+                            offset = living.getPositionVector().subtract(this.getPositionVector());
+                        }
+                        living.motionX = -offset.x * 0.2D - offset.z * 0.15D;
+                        living.motionZ = -offset.z * 0.2D + offset.x * 0.15D;
+                        if (this.hitEntities.add(living.getUniqueID())) {
+                            living.attackEntityFrom(RiftDamage.getElementDamageSource("mob", this, this.creator, this.element), (float) this.damage);
+                        }
+                    }
+                    else {
+                        living.motionX -= offset.x / Math.max(distance, 1E-8D) * 0.12D;
+                        living.motionZ -= offset.z / Math.max(distance, 1E-8D) * 0.12D;
+                    }
+                    living.motionY = Math.clamp((targetY - living.posY) * 0.2D, -0.25D, 0.25D);
+                    living.fallDistance = 0f;
+                    living.velocityChanged = true;
+                }
+                return;
+            }
             for (EntityLivingBase living : this.world.getEntitiesWithinAABB(
                     EntityLivingBase.class, damageBounds,
                     living -> living != null && living.isEntityAlive() && EntitySelectors.NOT_SPECTATING.apply(living)
@@ -346,6 +398,9 @@ public class RiftSwirler extends Entity implements IAnimatable<AnimationDataEnti
         buffer.writeBoolean(this.swirlerBuilder.getBreaksBlocks());
         buffer.writeInt(this.swirlerBuilder.getCount());
         buffer.writeBoolean(this.swirlerBuilder.getSpawnAtTarget());
+        buffer.writeBoolean(this.swirlerBuilder.getVortex());
+        buffer.writeDouble(this.swirlerBuilder.getVortexPullRadius());
+        buffer.writeDouble(this.swirlerBuilder.getVortexPullVerticalRange());
         ByteBufUtils.writeUTF8String(buffer, this.swirlerBuilder.getLoopingSound());
         buffer.writeInt(this.swirlerBuilder.getParticles().size());
         for (ParticleBuilder particle : this.swirlerBuilder.getParticles()) {
@@ -370,6 +425,8 @@ public class RiftSwirler extends Entity implements IAnimatable<AnimationDataEnti
                 .setBreaksBlocks(buffer.readBoolean())
                 .setCount(buffer.readInt())
                 .setSpawnAtTarget(buffer.readBoolean())
+                .setVortex(buffer.readBoolean())
+                .setVortexPullRange(buffer.readDouble(), buffer.readDouble())
                 .setLoopingSound(ByteBufUtils.readUTF8String(buffer));
         ParticleBuilder[] particles = new ParticleBuilder[buffer.readInt()];
         for (int index = 0; index < particles.length; index++) {

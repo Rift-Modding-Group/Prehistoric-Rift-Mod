@@ -72,7 +72,7 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
-    public void onHitEntity(LivingHurtEvent event) {
+    public void onHitEntity(@NotNull LivingHurtEvent event) {
         if (event.getEntityLiving() == null) return;
 
         //grant player immunity to entity attacks when riding
@@ -89,6 +89,8 @@ public class ServerEvents {
             float damageMultiplier = (defenseDown.getAmplifier() + 1f) / 10f + 1f;
             event.setAmount(event.getAmount() * damageMultiplier);
         }
+
+        event.setAmount(event.getAmount() * OtherEntityProperties.getAquaRingDamageMultiplier(event.getEntityLiving(), event.getSource()));
 
         //for increasing bide damage
         if (event.getEntityLiving() instanceof RiftCreature creature && creature.getCurrentMove().equals("bide")

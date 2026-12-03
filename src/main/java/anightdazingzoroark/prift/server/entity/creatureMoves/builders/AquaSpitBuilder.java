@@ -15,6 +15,7 @@ import anightdazingzoroark.riftlib.particle.ParticleMaterial;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterLifetime.EmitterLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterRate.EmitterSteadyComponent;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterShape.EmitterShapeDiscComponent;
+import anightdazingzoroark.riftlib.particle.particleComponent.particleAppearance.AppearanceTintingComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialState.ParticleInitialSpeedComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
@@ -39,22 +40,9 @@ public class AquaSpitBuilder extends CreatureMoveBuilder {
                 .setOnMoveHitEffect(creature -> {
                     ProjectileBuilder aquaSpitProjectile = new ProjectileBuilder().setName("aqua_spit")
                             .setProjectileModel(ProjectileBuilder.ProjectileModel.CUBE)
-                            .setProjectileTrail(new ParticleBuilder()
-                                    .setTexture(new ResourceLocation("textures/particle/particles.png"))
-                                    .setMaterial(ParticleMaterial.ALPHA)
-                                    .addEmitterComponent(new EmitterSteadyComponent.Builder().setSpawnRate(24).setMaxParticleCount(100))
-                                    .addEmitterComponent(new EmitterLifetimeExpressionComponent.Builder().setActivationExpression(1D))
-                                    .addEmitterComponent(new EmitterShapeDiscComponent.Builder().setDirection(
-                                            RawMolangValue.compileExpression("math.random(-0.15, 0.15)"),
-                                            RawMolangValue.compileExpression("math.random(-0.15, 0.15)"),
-                                            new Constant(-1D)
-                                    ).setRadius(0.8D).setPlaneNormal(0, 0, 1D))
-                                    .addParticleComponent(new ParticleLifetimeExpressionComponent.Builder().setMaxLifetime(0.7D))
-                                    .addParticleComponent(new ParticleInitialSpeedComponent.Builder().setInitialSpeed(0.8D))
-                                    .addParticleComponent(new ParticleMotionDynamicComponent.Builder())
-                                    .addParticleComponent(ProjectileTrail.makeAppearanceForParticleTrail()
-                                            .setSize(0.2D, 0.2D).setUv(0, 48).setUvSize(16, 16)
-                                    )
+                            .setProjectileTrail(ProjectileTrail.makeBuilderForParticleTrail()
+                                    .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0x2870cd, false))
+                                    .addParticleComponent(ProjectileTrail.DUST_APPEARANCE)
                             );
 
                     //when ridden, shoot forward

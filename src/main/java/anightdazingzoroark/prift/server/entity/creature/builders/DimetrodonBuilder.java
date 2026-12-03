@@ -25,7 +25,7 @@ public class DimetrodonBuilder extends RiftCreatureBuilder {
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk())
                 .setDomestication(new CreatureDomesticationBuilder()
                         .setInventorySize(9)
-                        .setTamingMethod(RiftCreatureEnums.TamingMethod.FEED)
+                        .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.NORMAL)
                 )
                 //---phase stuff---

@@ -83,6 +83,8 @@ public interface ICreature {
 
     boolean bodyTouchingLiquid();
 
+    boolean isInWater();
+
     boolean aabbIntersectsBoundingBox(@NotNull AxisAlignedBB otherAABB, @NotNull String boundingBoxName);
 
     boolean aabbIntersectsBoundingBoxTag(@NotNull AxisAlignedBB otherAABB, @NotNull String tagName);
@@ -114,6 +116,8 @@ public interface ICreature {
     void prepareRush(double speedMultiplier, int maximumTicks, boolean includeKnockback, @Nullable Consumer<ICreature> impactEffect);
 
     void prepareRush(double speedMultiplier, int maximumTicks, boolean includeKnockback, boolean stopOnImpact, @Nullable Consumer<ICreature> impactEffect);
+
+    void finishMoveUse();
 
     boolean canLeapToAttack();
 

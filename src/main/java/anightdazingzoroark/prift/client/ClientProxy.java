@@ -61,6 +61,7 @@ public class ClientProxy extends ServerProxy {
         ClientRegistry.registerKeyBinding(RiftControls.OPEN_PARTY_MENU);
         ClientRegistry.registerKeyBinding(RiftControls.TOGGLE_RIDING_MOVE_HOTBAR);
         ClientRegistry.registerKeyBinding(RiftControls.TOGGLE_RIDING_BLOCK_BREAK);
+        ClientRegistry.registerKeyBinding(RiftControls.RIDDEN_DESCEND);
 
         //register item renderers
         ItemRenderer.registerItemRenderer();

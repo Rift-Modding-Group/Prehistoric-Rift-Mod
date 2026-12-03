@@ -94,7 +94,7 @@ public class TailAttackLookUtil {
         AnimationDataEntityLiving data = creature.getAnimationData();
         if (!(data.getHolder() instanceof IAnimatable<?> animatable)) return null;
 
-        List<AnimatedBoundingBox> hitboxes = data.getAnimatedBoundingBoxesByTag().get("thagomizer");
+        List<AnimatedBoundingBox> hitboxes = data.getAnimatedBoundingBoxesByTag().get("tailHitZone");
         if (hitboxes == null || hitboxes.isEmpty() || data.getBoneSnapshotCollection().isEmpty()) return null;
 
         AnimatedGeoModel<?> model = ServerModelRegistry.getServerModel(animatable);

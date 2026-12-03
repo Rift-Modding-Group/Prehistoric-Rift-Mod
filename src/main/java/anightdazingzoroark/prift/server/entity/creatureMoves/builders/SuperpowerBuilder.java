@@ -99,7 +99,7 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
                             (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
                             "prift:superpower", "tailEffectLocator"
                     );
-                    creature.createOffenseHitboxesByTag("thagomizer", 4);
+                    creature.createOffenseHitboxesByTag("tailHitZone", 4);
 
                     Vec3d creaturePos = creature.getPositionVector();
                     creature.getEntityWorld().playSound(
@@ -129,7 +129,7 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("superpower", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("thagomizer", TailAttackLookUtil::captureTailStabLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", TailAttackLookUtil::captureTailStabLook));
         }
     }
 }

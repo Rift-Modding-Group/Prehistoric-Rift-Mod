@@ -30,8 +30,7 @@ public class RiftGoToLandFromWater extends EntityAIBase {
         //cannot search when ridden
         if (this.creature.isBeingRidden()) return false;
 
-        //cannot search if can swim, this is a landlubber only ai goal
-        if (this.creature.getPhaseConfiguration().getNavigation().getCanSwim()) return false;
+        if (!this.creature.getPhaseConfiguration().getNavigation().getCanWalk()) return false;
 
         //cannot search if not in water
         if (!this.creature.bodyTouchingLiquid()) return false;
@@ -60,15 +59,7 @@ public class RiftGoToLandFromWater extends EntityAIBase {
     public void updateTask() {
         if (this.landBlockPos == null || this.creature.isBoxSitting()) return;
 
-        double displacementX = this.landBlockPos.getX() - this.creature.posX;
-        double displacementZ = this.landBlockPos.getZ() - this.creature.posZ;
-        double shoreTransferDistanceSq = this.creature.width * this.creature.width;
-        if (displacementX * displacementX + displacementZ * displacementZ <= shoreTransferDistanceSq) {
-            this.creature.setPosition(
-                    this.landBlockPos.getX(),
-                    this.landBlockPos.getY(),
-                    this.landBlockPos.getZ()
-            );
+        if (this.creature.tryMoveOntoShore(this.landBlockPos)) {
             this.creature.getNavigator().clearPath();
             this.creature.getMoveHelper().setMoveTo(
                     this.creature.posX,
@@ -78,7 +69,7 @@ public class RiftGoToLandFromWater extends EntityAIBase {
             );
             return;
         }
-        this.creature.getMoveHelper().setMoveTo(this.landBlockPos.getX(), this.landBlockPos.getY(), this.landBlockPos.getZ(), 1D);
+        this.creature.getMoveHelper().setMoveTo(this.landBlockPos.getX() + 0.5D, this.landBlockPos.getY(), this.landBlockPos.getZ() + 0.5D, 1D);
     }
 
 }

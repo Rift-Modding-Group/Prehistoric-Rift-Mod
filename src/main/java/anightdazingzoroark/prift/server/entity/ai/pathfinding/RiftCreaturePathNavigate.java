@@ -137,7 +137,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     @Override
     public boolean canEntityStandOnPos(@NotNull BlockPos position) {
         CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
-        if (navigation.getCanSwim() && (!navigation.getCanWalk() || this.creature.isInSwimmableBlock())) {
+        if (navigation.getCanSwim() && (!navigation.getCanWalk()
+                || RiftUtil.blockMatchesWhitelist(this.world.getBlockState(position), navigation.getSwimmingBlockWhitelist()))) {
             int nodeSize = MathHelper.floor(this.creature.width + 1f);
             BlockPos nodePosition = new BlockPos(
                     position.getX() + 0.5D - nodeSize * 0.5D,

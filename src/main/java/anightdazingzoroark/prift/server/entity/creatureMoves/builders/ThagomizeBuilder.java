@@ -45,8 +45,7 @@ public class ThagomizeBuilder extends CreatureMoveBuilder {
                         .setCanRotateWhileCharging()
                         .setWindupEndEffect((creature, charge) -> {
                             TailAttackLookUtil.captureThagomizeLook(creature, creature.getAttackTarget());
-                            //Cover prerelease and the five-tick swing until the animation's cleanup cue.
-                            creature.createOffenseHitboxesByTag("thagomizer", 10);
+                            creature.createOffenseHitboxesByTag("tailHitZone", 10);
                         })
                         .setMaxChargeUp(100)
                         .setCooldownMultiplier(6D)
@@ -131,7 +130,7 @@ public class ThagomizeBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("thagomize", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("thagomizer", TailAttackLookUtil::captureThagomizeLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", TailAttackLookUtil::captureThagomizeLook));
         }
     }
 }

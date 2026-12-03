@@ -470,7 +470,7 @@ public class CreatureMoveStorage {
 
             if (chargeupBuilder.getChargeType() == ChargeType.CHARGE_UP_THEN_RELEASE && this.currentMoveChargeupPhase == ChargeupPhase.WINDUP) {
                 this.addCurrentMoveBuildup(creature, chargeupBuilder);
-                if (!creature.isBeingRidden() && this.currentMoveBuildup >= chargeupBuilder.getMaxChargeUp()) {
+                if (this.currentMoveBuildup >= chargeupBuilder.getMaxChargeUp()) {
                     this.finishCurrentMoveChargeupPhase(creature);
                 }
             }

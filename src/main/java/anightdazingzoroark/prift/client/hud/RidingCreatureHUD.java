@@ -317,8 +317,17 @@ public class RidingCreatureHUD {
             );
         }
 
-        //---spacebar for jumping---
-        if (creature.getNavigationBuilder().getCanLeap()) {
+        if (creature.isInSwimmableBlock()) {
+            this.drawControl(
+                    minecraft, minecraft.gameSettings.keyBindJump.getKeyCode(),
+                    I18n.format("hud.prift.riding.ascend"), true, rightRow++
+            );
+            this.drawControl(
+                    minecraft, RiftControls.RIDDEN_DESCEND.getKeyCode(),
+                    I18n.format("hud.prift.riding.descend"), true, rightRow++
+            );
+        }
+        else if (creature.getNavigationBuilder().getCanLeap()) {
             int maximumLeapCooldown = creature.getCreatureMoveHelper().getLeapHelper().getRiddenLeapCooldown(this.jumpCooldownDisplayChargeTicks);
             double leapProgress;
             if (this.jumpChargeTicks > 0) {

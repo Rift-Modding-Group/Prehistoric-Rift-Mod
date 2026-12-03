@@ -19,7 +19,7 @@ public class TailStabBuilder extends StandardMeleeBuilder {
                             RiftSounds.getSound("generic_move.tail"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
-                    creature.createOffenseHitboxesByTag("thagomizer", 4);
+                    creature.createOffenseHitboxesByTag("tailHitZone", 4);
                 })
                 .setUseLookBasedFacing()
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
@@ -30,7 +30,7 @@ public class TailStabBuilder extends StandardMeleeBuilder {
         public Rule() {
             super("tail_stab", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("thagomizer", TailAttackLookUtil::captureTailStabLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", TailAttackLookUtil::captureTailStabLook));
         }
     }
 }

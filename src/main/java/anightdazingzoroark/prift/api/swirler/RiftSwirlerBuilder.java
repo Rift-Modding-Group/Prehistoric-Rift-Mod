@@ -21,6 +21,9 @@ public class RiftSwirlerBuilder {
     private boolean breaksBlocks = true;
     private int count = 1;
     private boolean spawnAtTarget;
+    private boolean vortex;
+    private double vortexPullRadius = 6D;
+    private double vortexPullVerticalRange = 1D;
     @NotNull
     private String loopingSound = "generic_wind.use_loop";
     @NotNull
@@ -153,6 +156,32 @@ public class RiftSwirlerBuilder {
 
     public boolean getSpawnAtTarget() {
         return this.spawnAtTarget;
+    }
+
+    @NotNull
+    public RiftSwirlerBuilder setVortex(boolean vortex) {
+        this.vortex = vortex;
+        return this;
+    }
+
+    public boolean getVortex() {
+        return this.vortex;
+    }
+
+    @NotNull
+    public RiftSwirlerBuilder setVortexPullRange(double radius, double verticalRange) {
+        if (radius <= 0D || verticalRange < 0D) throw new IllegalArgumentException("Invalid vortex pull range");
+        this.vortexPullRadius = radius;
+        this.vortexPullVerticalRange = verticalRange;
+        return this;
+    }
+
+    public double getVortexPullRadius() {
+        return this.vortexPullRadius;
+    }
+
+    public double getVortexPullVerticalRange() {
+        return this.vortexPullVerticalRange;
     }
 
     @NotNull

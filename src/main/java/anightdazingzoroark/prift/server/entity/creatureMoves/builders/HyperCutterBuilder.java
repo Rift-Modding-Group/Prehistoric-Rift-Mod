@@ -26,7 +26,7 @@ public class HyperCutterBuilder extends CreatureMoveBuilder {
             "clawHitZone", ScratchLookUtil::captureScratchLook
     );
     private static final HitboxTagAttackGeometry TAIL_ATTACK = new HitboxTagAttackGeometry(
-            "thagomizer", TailAttackLookUtil::captureTailStabLook
+            "tailHitZone", TailAttackLookUtil::captureTailStabLook
     );
     private static final LocatorAttackGeometry CLAW_LOCATORS = new LocatorAttackGeometry(
             List.of("leftClawAim", "rightClawAim"), CLAW_ATTACK.preparePose()

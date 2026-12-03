@@ -200,6 +200,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<Integer> LEAP_COOLDOWN = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Integer> SPRINT_COOLDOWN = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Boolean> RIDDEN_AIMING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
+    private static DataParameter<Integer> RIDDEN_SWIM_DIRECTION = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<RushState> RUSH_STATE = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.RUSH_STATE);
     private static final DataParameter<com.google.common.base.Optional<UUID>> PLATFORM_SHIP_ID = EntityDataManager.createKey(RiftCreature.class, DataSerializers.OPTIONAL_UNIQUE_ID);
 
@@ -402,6 +403,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(LEAP_COOLDOWN, 0);
         this.dataManager.register(SPRINT_COOLDOWN, 0);
         this.dataManager.register(RIDDEN_AIMING, false);
+        this.dataManager.register(RIDDEN_SWIM_DIRECTION, 0);
         this.dataManager.register(RUSH_STATE, RushState.EMPTY);
     }
 
@@ -480,7 +482,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
         this.targetTasks.addTask(2, new RiftFindTarget(this, true));
 
-        if (this.getNavigationBuilder() != null && this.creatureType.getPanicOnHit()) {
+        if (this.creatureType.getPanicOnHit()) {
             this.tasks.addTask(0, new EntityAIPanic(this, 1.25D) {
                 @Override
                 public boolean shouldExecute() {
@@ -504,7 +506,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             });
         }
-        if (this.getNavigationBuilder() != null && this.creatureType.getFleePredicate() != null) {
+        if (this.creatureType.getFleePredicate() != null) {
             this.tasks.addTask(0, new EntityAIAvoidEntity<EntityLivingBase>(
                     this, EntityLivingBase.class,
                     this::shouldFleeFrom, this.creatureType.getFleeSearchDistance(),
@@ -531,15 +533,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             });
         }
-        if (this.getNavigationBuilder() != null) this.tasks.addTask(0, new RiftBreakBlocks(this));
+        this.tasks.addTask(0, new RiftBreakBlocks(this));
         this.tasks.addTask(1, new RiftUnmountedUseMove(this));
-        if (this.getNavigationBuilder() != null && !this.getNavigationBuilder().getCanSwim()) {
+        if (this.getNavigationBuilder().getCanWalk() && !this.getNavigationBuilder().getCanSwim()) {
             this.tasks.addTask(2, new RiftGoToLandFromWater(this));
         }
-        if (this.getNavigationBuilder() != null && this.getPhaseConfiguration().isHerder()) {
+        if (this.getPhaseConfiguration().isHerder()) {
             this.tasks.addTask(3, new RiftFollowHerdLeader(this));
         }
-        if (this.getNavigationBuilder() != null && this.getPhaseConfiguration().getDomestication() != null) {
+        if (this.getPhaseConfiguration().getDomestication() != null) {
             this.tasks.addTask(3, new RiftFollowBoxOwner(this));
             this.tasks.addTask(3, new EntityAIFollowOwner(this, 1D, 10f, 4f) {
                 @Override
@@ -588,7 +590,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public boolean canBreatheUnderwater() {
-        // Breathing in every environment is handled by the configured whitelist below.
         return true;
     }
 
@@ -635,6 +636,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         //server only operations
         if (!this.world.isRemote) {
+            if (!this.riderCanControl() || this.isBoxSitting() || !this.isInSwimmableBlock()) {
+                this.setRiddenSwimDirection(0);
+            }
             if (this.isFlopping() && this.onGround && this.isEntityAlive() && !this.isAIDisabled()
                     && !this.getIsSleeping() && !this.isStaggered() && !this.isMovementLockedByMove()) {
                 this.motionX += (this.rand.nextDouble() * 2D - 1D) * 0.05D;
@@ -1652,6 +1656,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
 
         Vec3d origin = this.getPositionVector();
+        if (builder.getSpeed() <= 1E-8D) {
+            for (int index = 0; index < builder.getCount(); index++) {
+                this.world.spawnEntity(new RiftSwirler(this, builder, move, origin, Vec3d.ZERO));
+            }
+            return;
+        }
         double yaw = Math.toRadians(this.rotationYaw);
         Vec3d direction = new Vec3d(-Math.sin(yaw), 0D, Math.cos(yaw));
         EntityLivingBase target = this.getAttackTarget();
@@ -1804,6 +1814,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Nullable
     public Consumer<ICreature> getRushImpactEffect() {
         return this.rushImpactEffect;
+    }
+
+    @Override
+    public void finishMoveUse() {
+        if (!this.world.isRemote) this.getCreatureMoves().finishCurrentMoveUse(this);
     }
 
     @NotNull
@@ -2583,6 +2598,14 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.set(RIDDEN_AIMING, active);
     }
 
+    public int getRiddenSwimDirection() {
+        return this.dataManager.get(RIDDEN_SWIM_DIRECTION);
+    }
+
+    public void setRiddenSwimDirection(int direction) {
+        this.dataManager.set(RIDDEN_SWIM_DIRECTION, Math.clamp(direction, -1, 1));
+    }
+
     //-----stamina use management-----
     //getting stamina cost excempts special modifiers: only base stamina stat matters
     private float getStaminaCost(float nominalMaximumFraction) {
@@ -2664,33 +2687,41 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         else bodyYPos = this.posY;
 
         int horizontalDetectBound = (int) Math.ceil(detectRange / 2D);
+        int minimumY = MathHelper.floor(bodyYPos) - 1;
+        int maximumY = MathHelper.floor(bodyYPos) + 1;
+        if (this.isInSwimmableBlock()) {
+            // A swimmer's feet can remain below the bank while its body reaches the surface.
+            maximumY = MathHelper.ceil(this.getEntityBoundingBox().maxY) + 1;
+        }
         BlockPos closest = null;
         double closestDistanceSq = Double.MAX_VALUE;
         BlockPos.MutableBlockPos posToTest = new BlockPos.MutableBlockPos();
         for (int x = -horizontalDetectBound; x <= horizontalDetectBound; x++) {
-            for (int y = -1; y <= 1; y++) {
+            for (int y = minimumY; y <= maximumY; y++) {
                 for (int z = -horizontalDetectBound; z <= horizontalDetectBound; z++) {
-                    posToTest.setPos(this.posX + x, bodyYPos + y, this.posZ + z);
+                    posToTest.setPos(this.posX + x, y, this.posZ + z);
                     if (this.world.getBlockState(posToTest).getMaterial() != Material.AIR
                             || !this.world.getBlockState(posToTest.down()).getMaterial().isSolid()) {
                         continue;
                     }
 
+                    double landingX = posToTest.getX() + 0.5D;
+                    double landingZ = posToTest.getZ() + 0.5D;
                     if (onlyInFront) {
-                        double displacementX = posToTest.getX() - this.posX;
-                        double displacementZ = posToTest.getZ() - this.posZ;
+                        double displacementX = landingX - this.posX;
+                        double displacementZ = landingZ - this.posZ;
                         double forwardX = Math.sin(-Math.toRadians(this.rotationYaw));
                         double forwardZ = Math.cos(Math.toRadians(this.rotationYaw));
                         if (displacementX * forwardX + displacementZ * forwardZ <= 0D) continue;
                     }
 
-                    double distanceSq = posToTest.distanceSq(this.posX, this.posY, this.posZ);
+                    double distanceSq = this.getDistanceSq(landingX, posToTest.getY(), landingZ);
                     if (distanceSq >= closestDistanceSq) continue;
 
                     AxisAlignedBB shoreBounds = this.getEntityBoundingBox().offset(
-                            posToTest.getX() - this.posX,
+                            landingX - this.posX,
                             posToTest.getY() - this.getEntityBoundingBox().minY,
-                            posToTest.getZ() - this.posZ
+                            landingZ - this.posZ
                     );
                     if (this.world.collidesWithAnyBlock(shoreBounds)) continue;
 
@@ -2700,6 +2731,25 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
         }
         return closest;
+    }
+
+    public boolean tryMoveOntoShore(@NotNull BlockPos shorePos) {
+        double landingX = shorePos.getX() + 0.5D;
+        double landingZ = shorePos.getZ() + 0.5D;
+        double shoreReach = (this.width + 1D) * 0.5D + 1E-4D;
+        if (Math.abs(landingX - this.posX) > shoreReach || Math.abs(landingZ - this.posZ) > shoreReach) return false;
+        if (this.world.getBlockState(shorePos).getMaterial() != Material.AIR
+                || !this.world.getBlockState(shorePos.down()).getMaterial().isSolid()) return false;
+
+        AxisAlignedBB landingBounds = this.getEntityBoundingBox().offset(
+                landingX - this.posX,
+                shorePos.getY() - this.getEntityBoundingBox().minY,
+                landingZ - this.posZ
+        );
+        if (this.world.collidesWithAnyBlock(landingBounds)) return false;
+
+        this.setPosition(landingX, shorePos.getY(), landingZ);
+        return true;
     }
 
     public boolean canRotateWhileCharging() {
@@ -2747,6 +2797,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             this.getCreatureMoveHelper().stopMovement();
             this.motionX = 0D;
             this.motionZ = 0D;
+            if (this.isInSwimmableBlock()) {
+                this.motionY = 0D;
+                return;
+            }
             super.travel(0f, 0f, 0f);
             return;
         }
@@ -2760,6 +2814,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
         boolean riddenMoveActive = this.isBeingRidden() && !this.getCurrentMove().isEmpty();
         if (this.chargeHelper.updateCharge(RiftCreatureChargeHelper.UpdatePhase.TRAVEL)) {
+            if (this.isInSwimmableBlock()) {
+                this.motionY = 0D;
+                this.move(MoverType.SELF, this.motionX, 0D, this.motionZ);
+                return;
+            }
             float previousStepHeight = this.stepHeight;
             if (!this.getRushState().stopOnImpact()) this.stepHeight = 1f;
             super.travel(0f, 0f, 0f);
@@ -2771,8 +2830,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (this.isStaggered() || riddenMoveActive) {
             strafe = 0;
             forward = 0;
+            vertical = 0;
             this.setAIMoveSpeed(0f);
             this.setMoveForward(0f);
+            this.moveVertical = 0f;
             this.setMoveStrafing(0f);
         }
 
@@ -2804,11 +2865,20 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         boolean riddenGroundMovement = this.isBeingRidden() && this.riderCanControl() && (forward != 0f || strafe != 0f);
         if (useStandardTravel) {
             CreatureNavigationBuilder navigation = this.getNavigationBuilder();
+            if (navigation.getCanWalk() && riddenGroundMovement && forward > 0f && this.bodyTouchingLiquid()) {
+                BlockPos shorePos = this.findNearestLandBlock(this.width * 2D, true);
+                if (shorePos != null) this.tryMoveOntoShore(shorePos);
+            }
             if (this.isInSwimmableBlock()) {
-                if (this.isBeingRidden() && this.riderCanControl() && this.getControllingPassenger() instanceof EntityPlayer rider) {
-                    vertical = -MathHelper.sin(rider.rotationPitch * ((float) Math.PI / 180f)) * forward;
-                    forward *= MathHelper.cos(rider.rotationPitch * ((float) Math.PI / 180f));
+                if (!this.isServerWorld() && !this.canPassengerSteer()) return;
+                if (this.isBeingRidden() && this.riderCanControl() && this.getControllingPassenger() instanceof EntityPlayer) {
+                    vertical = this.getRiddenSwimDirection();
                 }
+                if (this.getAIMoveSpeed() <= 0f || strafe == 0f && forward == 0f) {
+                    this.motionX = 0D;
+                    this.motionZ = 0D;
+                }
+                if (this.getAIMoveSpeed() <= 0f || vertical == 0f) this.motionY = 0D;
                 this.moveRelative(strafe, vertical, forward, this.getAIMoveSpeed() * 0.1f);
                 this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
                 this.motionX *= 0.9D;
@@ -2816,23 +2886,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 this.motionZ *= 0.9D;
                 return;
             }
-            if (navigation != null && !navigation.getCanWalk() && !navigation.getCanFly()) {
+            if (!navigation.getCanWalk() && !navigation.getCanFly()) {
                 strafe = 0f;
                 forward = 0f;
                 vertical = 0f;
             }
-            if (riddenGroundMovement && forward > 0f && this.bodyTouchingLiquid()) {
-                BlockPos shorePos = this.findNearestLandBlock(this.width * 2D, true);
-                if (shorePos != null) {
-                    double displacementX = shorePos.getX() - this.posX;
-                    double displacementZ = shorePos.getZ() - this.posZ;
-                    double shoreTransferDistanceSq = this.width * this.width;
-                    if (displacementX * displacementX + displacementZ * displacementZ <= shoreTransferDistanceSq) {
-                        this.setPosition(shorePos.getX(), shorePos.getY(), shorePos.getZ());
-                    }
-                }
-            }
-
             //float above water
             if (this.bodyTouchingLiquid()) this.motionY += 0.1D;
 
@@ -3584,7 +3642,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         boolean removedController = passenger == this.getControllingPassenger();
         super.removePassenger(passenger);
         if (removedController) {
-            this.getCreatureMoveHelper().getLeapHelper().cancelLeap();
+            this.getCreatureMoveHelper().stopMovement();
+            this.setRiddenSwimDirection(0);
+            this.motionX = 0D;
+            this.motionZ = 0D;
+            if (this.isInSwimmableBlock()) this.motionY = 0D;
+            this.velocityChanged = true;
             this.setRiddenAimActive(false);
             this.riddenAimingMoveName = "";
             this.riddenAimTarget = null;

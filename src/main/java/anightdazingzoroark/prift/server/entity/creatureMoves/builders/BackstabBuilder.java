@@ -1,9 +1,11 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.creature.AttackGeometry;
 import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
+import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import net.minecraft.client.resources.I18n;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
@@ -11,16 +13,31 @@ import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.NotNull;
 
-public class BackstabBuilder extends StandardMeleeBuilder {
+public class BackstabBuilder extends CreatureMoveBuilder {
+    @NotNull
+    private static final AttackGeometry.HitboxTagAttackGeometry CLAW_ATTACK = new AttackGeometry.HitboxTagAttackGeometry(
+            "clawHitZone", ScratchLookUtil::captureScratchLook
+    );
+
+    @NotNull
+    private static final AttackGeometry.HitboxTagAttackGeometry JAW_ATTACK = new AttackGeometry.HitboxTagAttackGeometry(
+            "jaw", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+    );
+
     public BackstabBuilder() {
         this.setElement(Element.DARK)
+                .setMakesContact()
+                .setMoveType(MoveType.PHYSICAL)
+                .setRequireFindTargetToUse()
                 .setStaminaCost(0.2f)
                 .setBasePower(120)
                 .setCooldown(900)
                 .setCanUse(creature -> !creature.isInAnyEntityLineOfSight(), I18n.format("move.creature.backstab.cannot_use"))
                 .setOnMoveBeginEffect((creature, target) -> {
-                    ScratchLookUtil.captureScratchLook(creature, target);
+                    AttackGeometry.HitboxTagAttackGeometry geometry = creature.hasAttackGeometry(CLAW_ATTACK) ? CLAW_ATTACK : JAW_ATTACK;
+                    geometry.preparePose().accept(creature, target);
                     creature.createMoveGraphic(new CreatureMoveGraphic("knife", "animation.move_graphic.backstab"), target);
                     RiftLibSoundHelper.playLoopingSound(
                             creature.getAnimationData().getHolder(),
@@ -43,7 +60,8 @@ public class BackstabBuilder extends StandardMeleeBuilder {
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
 
-                    creature.createOffenseHitboxesByTag("clawHitZone", 4);
+                    AttackGeometry.HitboxTagAttackGeometry geometry = creature.hasAttackGeometry(CLAW_ATTACK) ? CLAW_ATTACK : JAW_ATTACK;
+                    creature.createOffenseHitboxesByTag(geometry.hitboxTag(), 4);
                 })
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.WIDE);
@@ -53,7 +71,8 @@ public class BackstabBuilder extends StandardMeleeBuilder {
         public Rule() {
             super("backstab", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("clawHitZone", ScratchLookUtil::captureScratchLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule(CLAW_ATTACK.hitboxTag(), CLAW_ATTACK.preparePose()))
+                    .addDetectionRule(new AnimatedHitboxDetectionRule(JAW_ATTACK.hitboxTag(), JAW_ATTACK.preparePose()));
         }
     }
 }

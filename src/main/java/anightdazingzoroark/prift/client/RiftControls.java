@@ -25,4 +25,7 @@ public class RiftControls {
     public static final KeyBinding TOGGLE_RIDING_BLOCK_BREAK = new KeyBinding(
             "key.prift.toggle_riding_block_break", Keyboard.KEY_C, RiftInitialize.MODNAME
     );
+    public static KeyBinding RIDDEN_DESCEND = new KeyBinding(
+            "key.prift.ridden_descend", Keyboard.KEY_X, RiftInitialize.MODNAME
+    );
 }

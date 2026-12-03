@@ -53,6 +53,8 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("shield_bash", new ShieldBashBuilder(), new ShieldBashBuilder.Rule());
         CreatureMoveRegistry.registerMove("heavy_slam", new HeavySlamBuilder(), new HeavySlamBuilder.Rule());
         CreatureMoveRegistry.registerMove("drill_rush", new DrillRushBuilder(), new DrillRushBuilder.Rule());
+        CreatureMoveRegistry.registerMove("aqua_jet", new AquaJetBuilder(), new AquaJetBuilder.Rule());
+        CreatureMoveRegistry.registerMove("death_roll", new DeathRollBuilder(), new DeathRollBuilder.Rule());
         CreatureMoveRegistry.registerMove("sludge_wave", new SludgeWaveBuilder(), new SludgeWaveBuilder.Rule());
         CreatureMoveRegistry.registerMove("scratch", new ScratchBuilder(), new ScratchBuilder.Rule());
         CreatureMoveRegistry.registerMove("pack_call", new PackCallBuilder(), new PackCallBuilder.Rule());
@@ -81,6 +83,9 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("hyper_beam", new HyperBeamBuilder(), new HyperBeamBuilder.Rule());
         CreatureMoveRegistry.registerMove("icicle_spear", new IcicleSpearBuilder(), new IcicleSpearBuilder.Rule());
         CreatureMoveRegistry.registerMove("icy_wind", new IcyWindBuilder(), new IcyWindBuilder.Rule());
+        CreatureMoveRegistry.registerMove("aqua_tail", new AquaTailBuilder(), new AquaTailBuilder.Rule());
+        CreatureMoveRegistry.registerMove("aqua_ring", new AquaRingBuilder(), new AquaRingBuilder.Rule());
+        CreatureMoveRegistry.registerMove("whirlpool", new WhirlpoolBuilder(), new WhirlpoolBuilder.Rule());
 
         registered = true;
     }

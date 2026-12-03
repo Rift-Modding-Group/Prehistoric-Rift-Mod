@@ -55,6 +55,12 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
             case JUMP -> creature.getCreatureMoveHelper().getLeapHelper().jumpFromRider(player, new RiddenLeapRequest.Charged(message.value, message.active));
             case SET_SPRINTING -> creature.getSprintHelper().setSprintingFromRider(player, message.active);
             case SET_BLOCK_BREAK -> creature.setUseBlockBreak(message.active);
+            case SET_SWIM_DIRECTION -> {
+                if (creature.riderCanControl() && !creature.isBoxSitting() && creature.isInSwimmableBlock()) {
+                    creature.setRiddenSwimDirection(message.value);
+                }
+                else creature.setRiddenSwimDirection(0);
+            }
             case START_BLOCK_BREAK -> {
                 if (creature.getUseBlockBreak() && creature.isEntityAlive() && creature.riderCanControl()
                         && !creature.isBoxSitting() && !creature.isLeaping() && !creature.isMoveUseBlocked()
@@ -78,6 +84,7 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
         SET_SPRINTING,
         SET_BLOCK_BREAK,
         FIRE_LARGE_WEAPON,
-        START_BLOCK_BREAK
+        START_BLOCK_BREAK,
+        SET_SWIM_DIRECTION
     }
 }

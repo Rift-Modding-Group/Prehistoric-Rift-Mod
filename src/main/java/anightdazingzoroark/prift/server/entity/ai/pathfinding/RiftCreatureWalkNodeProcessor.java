@@ -152,6 +152,23 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
                 if (type != PathNodeType.WATER) {
                     if (!this.creature.getNavigationBuilder().getCanWalk()) continue;
                     type = this.getNodeType(x, y, z);
+                    if (type != PathNodeType.WALKABLE && facing.getAxis().isHorizontal()) {
+                        y++;
+                        type = this.getNodeType(x, y, z);
+                        if (type == PathNodeType.OPEN) {
+                            // A mixed water/land node can still support the creature's actual body.
+                            AxisAlignedBB body = this.creature.getEntityBoundingBox();
+                            AxisAlignedBB landing = body.offset(
+                                    x + this.entitySizeX * 0.5D - this.creature.posX,
+                                    y - body.minY,
+                                    z + this.entitySizeZ * 0.5D - this.creature.posZ
+                            );
+                            if (!this.creature.world.collidesWithAnyBlock(landing)
+                                    && this.creature.world.collidesWithAnyBlock(landing.offset(0D, -0.125D, 0D))) {
+                                type = PathNodeType.WALKABLE;
+                            }
+                        }
+                    }
                     if (type != PathNodeType.WALKABLE) continue;
                 }
                 PathPoint candidate = this.openPoint(x, y, z);
