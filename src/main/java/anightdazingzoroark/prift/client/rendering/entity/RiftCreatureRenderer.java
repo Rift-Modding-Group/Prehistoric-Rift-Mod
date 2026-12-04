@@ -65,6 +65,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     private long lastVisibilityFrame;
     private boolean renderingTranslucentAim;
     private boolean renderingCloak;
+    private boolean renderingGlowingTexture;
 
     public RiftCreatureRenderer(RenderManager renderManager) {
         super(renderManager, new CreatureModel());
@@ -252,7 +253,9 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);
         }
+        this.renderingGlowingTexture = animatable.getCreatureType().getName().equals("saurophaganax");
         super.render(model, animatable, partialTicks, red, green, blue, alpha * modelOpacity);
+        this.renderingGlowingTexture = false;
         this.renderingTranslucentAim = false;
         this.renderingCloak = false;
 
@@ -283,6 +286,11 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
             );
         }
         else super.renderModel(model, red, green, blue, alpha);
+    }
+
+    @Override
+    public boolean makeTranslucencyGlow() {
+        return this.renderingGlowingTexture;
     }
 
     @NotNull

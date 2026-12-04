@@ -30,6 +30,8 @@ entity.sarcosuchus.name=Sarcosuchus
 entity.sarcosuchus.spawn_description=Un depredador amfibio que es mas rápido en el agua que en la tierra.
 entity.anomalocaris.name=Anomalocaris
 entity.anomalocaris.spawn_description=Un depredador de embosca acuatico que se reviste para evadir su presa.
+entity.saurophaganax.name=Saurophaganax
+entity.saurophaganax.spawn_description=Un depredador nocturno que especializa en cazar a los monstruos que salen de noche.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -50,6 +52,8 @@ item.command_console.name=Consola de comandos
 item.raw_coelacanth.name=Coelacanth crudo
 item.raw_megapiranha.name=Megapiraña cruda
 item.cooked_megapiranha.name=Megapiraña cocinada
+item.raw_hemolymph.name=Hemolinfa cruda
+item.cooked_hemolymph.name=Hemolinfa cocinada
 
 item.placeholder_stuffing.name=Relleno de peluche
 item.tyrannosaurus_arm.name=Brazo de Tyrannosaurus
@@ -63,6 +67,7 @@ item.dimetrodon_sail.name=Vela de Dimetrodon
 item.coelacanth_scales.name=Escamas de Coelacanth
 item.megapiranha_scales.name=Escamas de Megapiraña
 item.sarcosuchus_snout.name=Hocico de Sarcosuchus
+item.anomalocaris_appendage.name=Apéndice de Anomalocaris
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift

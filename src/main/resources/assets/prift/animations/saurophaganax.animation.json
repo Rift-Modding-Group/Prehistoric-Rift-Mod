@@ -3,23 +3,13 @@
 	"animations": {
 		"animation.saurophaganax.walk": {
 			"loop": true,
-			"animation_length": 2.08,
+			"anim_time_update": "query.modified_distance_moved",
 			"bones": {
 				"leftLeg": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.52": [22.5, 0, 0],
-						"1.56": [-22.5, 0, 0],
-						"2.08": [0, 0, 0]
-					}
+					"rotation": ["-math.sin(query.anim_time * 30) * -22.5", 0, 0]
 				},
 				"rightLeg": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.52": [-22.5, 0, 0],
-						"1.56": [22.5, 0, 0],
-						"2.08": [0, 0, 0]
-					}
+					"rotation": ["-math.sin(query.anim_time * 30) * 22.5", 0, 0]
 				}
 			}
 		},
@@ -85,7 +75,7 @@
 				}
 			}
 		},
-		"animation.saurophaganax.sleeping": {
+		"animation.saurophaganax.sleep": {
 			"loop": true,
 			"bones": {
 				"leftShin": {
@@ -215,25 +205,17 @@
 						"0.64": [22.5, 0, 0],
 						"1.76": [22.5, 0, 0]
 					}
-				},
-				"light_blast": {
-					"scale": {
-						"0.0": [0, 0, 0],
-						"0.32": [0, 0, 0],
-						"0.64": [2, 1.25, 2],
-						"0.96": [8, 1.25, 8],
-						"1.28": [14, 1.25, 14],
-						"1.6": [20, 0, 20]
-					}
 				}
 			},
 			"sound_effects": {
 				"0.0": {
-					"effect": "lightBlastRoarSound"
-				},
-				"0.92": {
-					"effect": "lightBlastBoomSound"
+					"effect": "prift.saurophaganax.light_blast",
+					"locator": "centerPoint"
 				}
+			},
+			"particle_effects": {},
+			"timeline": {
+				"0.64": "function.send_message('moveHitEffect');"
 			}
 		},
 		"animation.saurophaganax.setup": {
@@ -298,39 +280,60 @@
 				}
 			}
 		},
-		"animation.saurophaganax.use_jaw_type_move": {
+		"animation.saurophaganax.bite": {
 			"animation_length": 0.5,
 			"bones": {
 				"lowerJaw": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.125": [30, 0, 0],
-						"0.25": [0, 0, 0]
+						"0.125": [45, 0, 0],
+						"0.1875": [45, 0, 0],
+						"0.25": [0, 0, 0],
+						"0.5": [0, 0, 0]
 					}
 				},
 				"body": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.125": [-7.5, 0, 0],
-						"0.25": [9, 0, 0],
+						"0.125": ["-7.5 * head_attack_swing", 0, 0],
+						"0.25": ["9 * head_attack_swing", 0, 0],
+						"0.375": ["3 * head_attack_swing", 0, 0],
+						"0.5": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.125": [0, 0, 2],
+						"0.25": [0, 0, -2],
+						"0.375": [0, 0, -0.5],
 						"0.5": [0, 0, 0]
 					}
 				},
 				"neck": {
 					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.125": [2.5, 0, 0],
-						"0.25": [2.5, 0, 0],
-						"0.5": [0, 0, 0]
+						"0.0": ["head_attack_pitch", "head_attack_yaw", 0],
+						"0.125": ["head_attack_pitch + 5 * head_attack_swing", "head_attack_yaw", 0],
+						"0.25": ["head_attack_pitch + 2.5 * head_attack_swing", "head_attack_yaw", 0],
+						"0.375": ["head_attack_pitch + head_attack_swing", "head_attack_yaw", 0],
+						"0.5": ["head_attack_pitch", "head_attack_yaw", 0]
 					}
 				},
 				"head": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.125": [22.5, 0, 0],
-						"0.25": [22.5, 0, 0],
+						"0.125": ["22.5 * head_attack_swing", 0, 0],
+						"0.25": ["22.5 * head_attack_swing", 0, 0],
+						"0.375": ["7.5 * head_attack_swing", 0, 0],
 						"0.5": [0, 0, 0]
 					}
+				}
+			},
+			"timeline": {
+				"0.25": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('blockBreakEffect');"
+			},
+			"sound_effects": {
+				"0.25": {
+					"effect": "prift.generic_move.bite",
+					"locator": "centerPoint"
 				}
 			}
 		},
@@ -379,38 +382,49 @@
 				}
 			}
 		},
-		"animation.saurophaganax.use_head_type_move": {
+		"animation.saurophaganax.headbutt": {
 			"animation_length": 0.5,
 			"bones": {
 				"body": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.125": [12.5, 0, 0],
-						"0.25": [12.5, 0, 0],
+						"0.125": ["12.5 * head_attack_swing", 0, 0],
+						"0.25": ["12.5 * head_attack_swing", 0, 0],
+						"0.375": ["3 * head_attack_swing", 0, 0],
+						"0.5": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.125": [0, 0, 2],
+						"0.25": [0, 0, -2],
+						"0.375": [0, 0, -0.5],
 						"0.5": [0, 0, 0]
 					}
 				},
 				"neck": {
 					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.125": [22.5, 0, 0],
-						"0.25": [0, 0, 0],
-						"0.5": [0, 0, 0]
+						"0.0": ["head_attack_pitch", "head_attack_yaw", 0],
+						"0.125": ["head_attack_pitch + 22.5 * head_attack_swing", "head_attack_yaw", 0],
+						"0.25": ["head_attack_pitch - 5 * head_attack_swing", "head_attack_yaw", 0],
+						"0.375": ["head_attack_pitch - 1.5 * head_attack_swing", "head_attack_yaw", 0],
+						"0.5": ["head_attack_pitch", "head_attack_yaw", 0]
 					}
 				},
 				"head": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.125": [30, 0, 0],
-						"0.25": [-17.5, 0, 0],
+						"0.125": ["30 * head_attack_swing", 0, 0],
+						"0.25": ["-17.5 * head_attack_swing", 0, 0],
+						"0.375": ["-5 * head_attack_swing", 0, 0],
 						"0.5": [0, 0, 0]
 					}
 				},
 				"tail0": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.125": [-12.5, 0, 0],
-						"0.25": [-12.5, 0, 0],
+						"0.125": ["-12.5 * head_attack_swing", 0, 0],
+						"0.25": ["-12.5 * head_attack_swing", 0, 0],
+						"0.375": ["-3 * head_attack_swing", 0, 0],
 						"0.5": [0, 0, 0]
 					}
 				},
@@ -452,32 +466,9 @@
 						"0.5": [0, 0, 0]
 					}
 				}
-			}
-		},
-		"animation.saurophaganax.use_claw_type_move_0": {
-			"animation_length": 0.5,
-			"bones": {
-				"leftArm": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.125": [-50.29011, 57.15935, 80.75168],
-						"0.25": [-93.67368, -17.69473, 39.07591],
-						"0.5": [0, 0, 0]
-					}
-				}
-			}
-		},
-		"animation.saurophaganax.use_claw_type_move_1": {
-			"animation_length": 0.5,
-			"bones": {
-				"rightArm": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.125": [-50.2901, -57.1594, -80.7517],
-						"0.25": [-93.6737, 17.6947, -39.0759],
-						"0.5": [0, 0, 0]
-					}
-				}
+			},
+			"timeline": {
+				"0.25": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('blockBreakEffect');"
 			}
 		},
 		"animation.saurophaganax.use_charged_gnash_type_move_start": {
@@ -650,6 +641,14 @@
 						"1.0": [7.5, 0, 0],
 						"1.25": [0, 0, 0]
 					}
+				}
+			}
+		},
+		"animation.saurophaganax.look": {
+			"loop": true,
+			"bones": {
+				"neck": {
+					"rotation": ["math.clamp(query.head_x_rotation, -15, 15)", "math.clamp(query.head_y_rotation, -15, 15)", 0]
 				}
 			}
 		}

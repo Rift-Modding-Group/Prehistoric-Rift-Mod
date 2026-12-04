@@ -61,6 +61,8 @@ public class RiftItems {
     public static Item RAW_COELACANTH;
     public static Item RAW_MEGAPIRANHA;
     public static Item COOKED_MEGAPIRANHA;
+    public static Item RAW_HEMOLYMPH;
+    public static Item COOKED_HEMOLYMPH;
 
     public static Item getTributeItem(@NotNull String creatureName) {
         return TRIBUTE_ITEMS.get(creatureName);
@@ -119,6 +121,8 @@ public class RiftItems {
         }, "raw_coelacanth", true);
         RAW_MEGAPIRANHA = registerItem(new ItemFood(2, 0.1f, true), "raw_megapiranha", true);
         COOKED_MEGAPIRANHA = registerItem(new ItemFood(6, 0.6f, true), "cooked_megapiranha", true);
+        RAW_HEMOLYMPH = registerItem(new ItemFood(3, 0.3f, false), "raw_hemolymph", true);
+        COOKED_HEMOLYMPH = registerItem(new ItemFood(6, 0.6f, false), "cooked_hemolymph", true);
 
         for (Map.Entry<String, RiftCreatureBuilder> creatureEntry : RiftCreatureRegistry.getCreatureBuilders().entrySet()) {
             String creatureName = creatureEntry.getKey();
@@ -148,6 +152,8 @@ public class RiftItems {
 
         GameRegistry.addSmelting(RiftItems.RAW_EXOTIC_MEAT, new ItemStack(RiftItems.COOKED_EXOTIC_MEAT), 0.35f);
         GameRegistry.addSmelting(RiftItems.RAW_MEGAPIRANHA, new ItemStack(RiftItems.COOKED_MEGAPIRANHA), 0.35f);
+        GameRegistry.addSmelting(RiftItems.RAW_HEMOLYMPH, new ItemStack(RiftItems.COOKED_HEMOLYMPH), 0.35f);
+        GameRegistry.addSmelting(RiftBlocks.RIFTED_COBBLESTONE, new ItemStack(RiftBlocks.RIFTED_STONE), 0.1f);
         recipesRegistered = true;
     }
 

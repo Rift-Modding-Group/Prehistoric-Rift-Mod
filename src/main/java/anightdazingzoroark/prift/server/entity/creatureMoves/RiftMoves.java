@@ -71,6 +71,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("hydro_pump", new HydroPumpBuilder(), new HydroPumpBuilder.Rule());
         CreatureMoveRegistry.registerMove("umbral_ray", new UmbralRayBuilder(), new UmbralRayBuilder.Rule());
         CreatureMoveRegistry.registerMove("night_daze", new NightDazeBuilder(), new NightDazeBuilder.Rule());
+        CreatureMoveRegistry.registerMove("light_blast", new LightBlastBuilder(), new LightBlastBuilder.Rule());
         CreatureMoveRegistry.registerMove("ice_beam", new IceBeamBuilder(), new IceBeamBuilder.Rule());
         CreatureMoveRegistry.registerMove("leaf_dart", new LeafDartBuilder(), new LeafDartBuilder.Rule());
         CreatureMoveRegistry.registerMove("acid_water", new AcidWaterBuilder(), new AcidWaterBuilder.Rule());

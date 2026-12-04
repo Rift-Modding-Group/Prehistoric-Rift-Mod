@@ -30,6 +30,8 @@ entity.sarcosuchus.name=Sarcosuchus
 entity.sarcosuchus.spawn_description=An amphibious predator that's faster in water than in land.
 entity.anomalocaris.name=Anomalocaris
 entity.anomalocaris.spawn_description=An aquatic ambush predator that cloaks itself in order to evade their prey.
+entity.saurophaganax.name=Saurophaganax
+entity.saurophaganax.spawn_description=A nocturnal predator that specializes in preying upon the monsters that come out at night.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -50,6 +52,8 @@ item.command_console.name=Command Console
 item.raw_coelacanth.name=Raw Coelacanth
 item.raw_megapiranha.name=Raw Megapiranha
 item.cooked_megapiranha.name=Cooked Megapiranha
+item.raw_hemolymph.name=Raw Hemolymph
+item.cooked_hemolymph.name=Cooked Hemolymph
 
 item.placeholder_stuffing.name=Plush Stuffing
 item.tyrannosaurus_arm.name=Tyrannosaurus Arm
@@ -63,6 +67,7 @@ item.dimetrodon_sail.name=Dimetrodon Sail
 item.coelacanth_scales.name=Coelacanth Scales
 item.megapiranha_scales.name=Megapiranha Scales
 item.sarcosuchus_snout.name=Sarcosuchus Snout
+item.anomalocaris_appendage.name=Anomalocaris Appendage
 item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items

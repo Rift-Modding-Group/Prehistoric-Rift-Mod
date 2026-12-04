@@ -108,7 +108,9 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.*;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttribute;
+import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.ai.attributes.RangedAttribute;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
@@ -172,6 +174,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     public static final IAttribute ELEMENTAL_DAMAGE_ATTRIBUTE = new RangedAttribute(null, "rift.elementalDamage", 2.0, 0.0, 2048.0).setShouldWatch(true);
     public static final IAttribute STAMINA_ATTRIBUTE = new RangedAttribute(null, "rift.stamina", 2.0, 0.0, 2048.0).setShouldWatch(true);
+
+    private static UUID NOCTURNAL_DAY_PENALTY = UUID.fromString("833cbb48-a778-4d37-8e84-c1036409b486");
 
     private static final DataParameter<Integer> LEVEL = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Integer> XP = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
@@ -244,6 +248,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     //tiredness of creature from tranq bombs. counts down every 0.5 seconds
     private int tiredness;
     private int tirednessCountdown;
+    private int nocturnalWakeTicks;
     private int staminaRegenCountdown;
     private int inactiveStaminaRegenTicks;
     private int baseFollowOutOfRangeTicks;
@@ -720,7 +725,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
 
             //sleep and tiredness from tranq bombs
-            if (!this.getIsSleeping() && this.tiredness >= 100) {
+            if (this.sleepCause != RiftCreatureEnums.SleepCause.TRANQ_BOMB && this.tiredness >= 100) {
                 this.sleepCause = RiftCreatureEnums.SleepCause.TRANQ_BOMB;
                 this.setIsSleeping(true);
             }
@@ -736,6 +741,33 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             if (this.tiredness <= 0 && this.sleepCause == RiftCreatureEnums.SleepCause.TRANQ_BOMB) {
                 this.sleepCause = null;
                 this.setIsSleeping(false);
+            }
+
+            //nocturnalism stuff
+            boolean nocturnalDay = this.getPhaseConfiguration().getIsNocturnal() && this.world.isDaytime();
+            if (!nocturnalDay) this.nocturnalWakeTicks = 0;
+            else if (this.nocturnalWakeTicks > 0 && (this.getAttackTarget() == null || !this.getAttackTarget().isEntityAlive())) {
+                this.nocturnalWakeTicks--;
+            }
+            if (this.sleepCause != RiftCreatureEnums.SleepCause.TRANQ_BOMB) {
+                if (nocturnalDay && this.nocturnalWakeTicks <= 0) {
+                    this.sleepCause = RiftCreatureEnums.SleepCause.NOCTURNALISM;
+                    this.setIsSleeping(true);
+                }
+                else if (this.sleepCause == RiftCreatureEnums.SleepCause.NOCTURNALISM) {
+                    this.sleepCause = null;
+                    this.setIsSleeping(false);
+                }
+            }
+            for (IAttribute attribute : List.of(SharedMonsterAttributes.MOVEMENT_SPEED,
+                    SharedMonsterAttributes.ATTACK_DAMAGE, ELEMENTAL_DAMAGE_ATTRIBUTE)) {
+                IAttributeInstance attributeInstance = this.getEntityAttribute(attribute);
+                AttributeModifier modifier = attributeInstance.getModifier(NOCTURNAL_DAY_PENALTY);
+                if (nocturnalDay && modifier == null) {
+                    attributeInstance.applyModifier(new AttributeModifier(NOCTURNAL_DAY_PENALTY,
+                            "Nocturnal daytime penalty", -0.5D, 2).setSaved(false));
+                }
+                else if (!nocturnalDay && modifier != null) attributeInstance.removeModifier(modifier);
             }
 
             //tick herding
@@ -1219,7 +1251,17 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
 
         if (!this.world.isRemote) this.recentlyHitTimer = 200;
-        return super.attackEntityFrom(source, amount);
+        boolean attacked = super.attackEntityFrom(source, amount);
+        if (attacked && !this.world.isRemote && source != null && source != RiftDamage.RIFT_RECOIL
+                && (source.getTrueSource() != null || source.getImmediateSource() != null)
+                && this.getPhaseConfiguration().getIsNocturnal() && this.world.isDaytime()) {
+            this.nocturnalWakeTicks = 200;
+            if (this.sleepCause == RiftCreatureEnums.SleepCause.NOCTURNALISM) {
+                this.sleepCause = null;
+                this.setIsSleeping(false);
+            }
+        }
+        return attacked;
     }
 
     @Override
@@ -3559,6 +3601,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         //sleep state
         compound.setInteger("Tiredness", this.tiredness);
+        compound.setInteger("NocturnalWakeTicks", this.nocturnalWakeTicks);
         compound.setBoolean("Sleeping", this.getIsSleeping());
         compound.setByte("SleepCause", this.sleepCause == null ? (byte) -1 : (byte) this.sleepCause.ordinal());
 
@@ -3597,6 +3640,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         //sleep state is restored last so entering sleep can cancel a saved move
         this.tiredness = Math.max(0, compound.getInteger("Tiredness"));
+        this.nocturnalWakeTicks = Math.clamp(compound.getInteger("NocturnalWakeTicks"), 0, 200);
         int savedSleepCauseOrdinal = compound.hasKey("SleepCause", 1) ? compound.getByte("SleepCause") : -1;
         this.sleepCause = savedSleepCauseOrdinal >= 0 ? RiftCreatureEnums.SleepCause.values()[savedSleepCauseOrdinal] : null;
 
