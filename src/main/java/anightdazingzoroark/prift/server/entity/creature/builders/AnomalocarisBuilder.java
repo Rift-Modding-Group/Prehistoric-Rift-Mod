@@ -67,6 +67,7 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                 .addDefaultFoodItemWhitelistEntry("meat")
                 .addDefaultFoodItemWhitelistEntry("fish")
                 //---targeting---
+                .setAdditionalTargetPredicate((creature, target) -> creature.isTamed() || target.isInWater())
                 .addDefaultTargetWhitelistEntry("animal")
                 .addDefaultTargetWhitelistEntry("human")
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")

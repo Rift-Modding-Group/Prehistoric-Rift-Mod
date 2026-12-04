@@ -95,6 +95,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private List<String> defaultTargetWhitelist;
     private List<String> defaultTargetBlacklist;
     @Nullable
+    private BiFunction<ICreature, EntityLivingBase, Boolean> additionalTargetPredicate;
+    @Nullable
     private List<String> defaultFleeWhitelist;
     @Nullable
     private List<String> defaultFleeBlacklist;
@@ -865,6 +867,23 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         if (this.particles == null && this.defaultPhase != null) return this.defaultPhase.getParticles();
         if (this.particles == null) return null;
         return Map.copyOf(this.particles);
+    }
+
+    /**
+     * Add conditions that targets must meet when the creature searches for targets.
+     */
+    @NotNull
+    public T setAdditionalTargetPredicate(@NotNull BiFunction<ICreature, EntityLivingBase, Boolean> additionalTargetPredicate) {
+        this.checkIfLocked();
+        this.additionalTargetPredicate = additionalTargetPredicate;
+        return this.getThis();
+    }
+
+    @NotNull
+    public BiFunction<ICreature, EntityLivingBase, Boolean> getAdditionalTargetPredicate() {
+        if (this.additionalTargetPredicate == null && this.defaultPhase != null) return this.defaultPhase.getAdditionalTargetPredicate();
+        if (this.additionalTargetPredicate == null) return (creature, target) -> true;
+        return this.additionalTargetPredicate;
     }
 
     /**

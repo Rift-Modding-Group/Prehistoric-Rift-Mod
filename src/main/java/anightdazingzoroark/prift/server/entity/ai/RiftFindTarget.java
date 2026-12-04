@@ -38,7 +38,8 @@ public class RiftFindTarget extends EntityAITarget {
         if (!this.creature.canLeadHerdBehavior()) return false;
 
         EntityLivingBase existingTarget = this.creature.getAttackTarget();
-        if (this.creature.isInHerd() && existingTarget != null && existingTarget.isEntityAlive()) {
+        if (this.creature.isInHerd() && existingTarget != null && existingTarget.isEntityAlive()
+                && this.matchesAdditionalTargetPredicate(existingTarget)) {
             this.targetEntity = existingTarget;
             return true;
         }
@@ -78,6 +79,7 @@ public class RiftFindTarget extends EntityAITarget {
         if (this.creature.isInHerd() && existingTarget != null && existingTarget != this.targetEntity) {
             this.targetEntity = existingTarget;
         }
+        if (!this.matchesAdditionalTargetPredicate(this.targetEntity)) return false;
         return super.shouldContinueExecuting();
     }
 
@@ -103,7 +105,7 @@ public class RiftFindTarget extends EntityAITarget {
     //will use creature config info and relation to user to determine target suitability then return super of this method
     @Override
     protected boolean isSuitableTarget(@Nullable EntityLivingBase target, boolean includeInvincibles) {
-        if (target == null) return false;
+        if (!this.matchesAdditionalTargetPredicate(target)) return false;
         if (this.creature.shouldFleeFrom(target) || this.creature.isEntityOnPlatform(target)) return false;
 
         if (this.creature.isRelatedToEntity(target)) return false;
@@ -115,6 +117,10 @@ public class RiftFindTarget extends EntityAITarget {
         if (!this.creature.isTamed() && !this.isAllowedByConfig(target)) return false;
 
         return super.isSuitableTarget(target, includeInvincibles);
+    }
+
+    private boolean matchesAdditionalTargetPredicate(@Nullable EntityLivingBase target) {
+        return target != null && this.creature.getPhaseConfiguration().getAdditionalTargetPredicate().apply(this.creature, target);
     }
 
     //---target group stuff from here---

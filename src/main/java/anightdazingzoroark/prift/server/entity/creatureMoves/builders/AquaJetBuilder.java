@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
+import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
@@ -122,6 +123,7 @@ public class AquaJetBuilder extends CreatureMoveBuilder {
             this.setPriorityPredicate((creature, target) -> {
                         return target != null && target.isEntityAlive() && (creature.bodyTouchingLiquid() || creature.isOnGround());
                     })
+                    .addDetectionRule(new HitboxDistanceFromUserDetectionRule(4D))
                     .setDontPathToTarget();
         }
     }

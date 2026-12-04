@@ -21,9 +21,6 @@ public class RiftGoToLandFromWater extends EntityAIBase {
 
     @Override
     public boolean shouldExecute() {
-        //cannot do anything if no navigation
-        if (this.creature.getPhaseConfiguration().getNavigation() == null) return false;
-
         //cannot search when staggered
         if (this.creature.isStaggered() || this.creature.isBoxSitting()) return false;
 
