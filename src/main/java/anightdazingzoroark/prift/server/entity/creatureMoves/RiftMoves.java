@@ -58,6 +58,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("leech_life", new LeechLifeBuilder(), new LeechLifeBuilder.Rule());
         CreatureMoveRegistry.registerMove("sludge_wave", new SludgeWaveBuilder(), new SludgeWaveBuilder.Rule());
         CreatureMoveRegistry.registerMove("scratch", new ScratchBuilder(), new ScratchBuilder.Rule());
+        CreatureMoveRegistry.registerMove("night_slash", new NightSlashBuilder(), new NightSlashBuilder.Rule());
         CreatureMoveRegistry.registerMove("poison_jab", new PoisonJabBuilder(), new PoisonJabBuilder.Rule());
         CreatureMoveRegistry.registerMove("pack_call", new PackCallBuilder(), new PackCallBuilder.Rule());
         CreatureMoveRegistry.registerMove("ally_call", new AllyCallBuilder(), new AllyCallBuilder.Rule());

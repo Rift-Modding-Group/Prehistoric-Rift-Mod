@@ -114,7 +114,13 @@
 					"rotation": [-5, 0, 0],
 					"cubes": [
 						{"origin": [-2.25, 2.5, -15], "size": [1, 1, 5], "uv": [0, 34]}
-					]
+					],
+					"locators": {
+						"leftAppendageDust0": {
+							"offset": [-1.75, 3, -12.5],
+							"tags": ["appendageEffectLocator"]
+						}
+					}
 				},
 				{
 					"name": "leftAppendage1",
@@ -123,7 +129,13 @@
 					"rotation": [20, 0, 0],
 					"cubes": [
 						{"origin": [-2.25, 2.5, -18.25], "size": [1, 1, 4], "inflate": -0.0625, "uv": [0, 18]}
-					]
+					],
+					"locators": {
+						"leftAppendageDust1": {
+							"offset": [-1.75, 3, -16.25],
+							"tags": ["appendageEffectLocator"]
+						}
+					}
 				},
 				{
 					"name": "leftAppendage2",
@@ -132,7 +144,13 @@
 					"rotation": [30, 0, 0],
 					"cubes": [
 						{"origin": [-2.25, 2.5, -21.5], "size": [1, 1, 4], "inflate": -0.125, "uv": [0, 13]}
-					]
+					],
+					"locators": {
+						"leftAppendageDust2": {
+							"offset": [-1.75, 3, -19.5],
+							"tags": ["appendageEffectLocator"]
+						}
+					}
 				},
 				{
 					"name": "leftAppendageSaddle",
@@ -151,7 +169,13 @@
 					"rotation": [-5, 0, 0],
 					"cubes": [
 						{"origin": [1.25, 2.5, -15], "size": [1, 1, 5], "uv": [33, 4]}
-					]
+					],
+					"locators": {
+						"rightAppendageDust0": {
+							"offset": [1.75, 3, -12.5],
+							"tags": ["appendageEffectLocator"]
+						}
+					}
 				},
 				{
 					"name": "rightAppendage1",
@@ -160,7 +184,13 @@
 					"rotation": [20, 0, 0],
 					"cubes": [
 						{"origin": [1.25, 2.5, -18.25], "size": [1, 1, 4], "inflate": -0.0625, "uv": [0, 5]}
-					]
+					],
+					"locators": {
+						"rightAppendageDust1": {
+							"offset": [1.75, 3, -16.25],
+							"tags": ["appendageEffectLocator"]
+						}
+					}
 				},
 				{
 					"name": "rightAppendage2",
@@ -169,7 +199,13 @@
 					"rotation": [30, 0, 0],
 					"cubes": [
 						{"origin": [1.25, 2.5, -21.5], "size": [1, 1, 4], "inflate": -0.125, "uv": [0, 0]}
-					]
+					],
+					"locators": {
+						"rightAppendageDust2": {
+							"offset": [1.75, 3, -19.5],
+							"tags": ["appendageEffectLocator"]
+						}
+					}
 				},
 				{
 					"name": "rightAppendageSaddle",

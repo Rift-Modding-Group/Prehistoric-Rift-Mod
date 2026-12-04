@@ -458,6 +458,8 @@ move.creature.umbral_ray=Umbral Ray
 move.creature.umbral_ray.description=Shoots a dark beam of energy that phases through solids.
 move.creature.poison_jab=Poison Jab
 move.creature.poison_jab.description=Stabs the target to poison them.
+move.creature.night_slash=Night Slash
+move.creature.night_slash.description=A melee move with longer reach than usual.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s

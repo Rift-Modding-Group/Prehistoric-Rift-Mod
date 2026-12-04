@@ -459,6 +459,8 @@ move.creature.night_daze=Pulso Nocturno
 move.creature.night_daze.description=Exhala un rayo oscuro de energía que atraviesa sólidos.
 move.creature.poison_jab=Golpe Venenoso
 move.creature.poison_jab.description=Apulñala al objetivo para envenonarlo.
+move.creature.night_slash=Corte Umbrío
+move.creature.night_slash.description=Un ataque físico que tiene un alcance mas largo que lo habitual.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

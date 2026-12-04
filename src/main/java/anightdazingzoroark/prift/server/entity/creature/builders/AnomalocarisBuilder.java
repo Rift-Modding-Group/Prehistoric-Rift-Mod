@@ -36,12 +36,13 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                 //---moves---
                 .setSpawnMoves("scratch", "leech_life", "hydro_pump", "cloak")
                 .setLevelupMoves(Map.of(
-                        1, List.of("poison_jab", "snarl"),
+                        1, List.of("poison_jab", "snarl", "night_slash"),
                         4, List.of("ice_fang", "aqua_tail"),
                         7, List.of("aqua_ring", "backstab"),
                         9, List.of("umbral_ray", "whirlpool", "night_daze")
                 ))
                 .setMoveAnimations("scratch", "scratch")
+                .setMoveAnimations("night_slash", "scratch")
                 .setMoveAnimations("poison_jab", "scratch")
                 .setMoveAnimations("leech_life", "leech_life")
                 .setMoveAnimations("hydro_pump", "hydro_pump")

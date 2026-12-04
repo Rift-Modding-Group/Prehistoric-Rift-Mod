@@ -196,8 +196,8 @@
 							"tags": ["tail"]
 						},
 						"tailHitZone2": {
-							"origin": [-8, -1, 10.5],
-							"size": [16, 16],
+							"origin": [-12, -3, 8.5],
+							"size": [24, 20],
 							"collision": false,
 							"tags": ["tailHitZone"]
 						}
@@ -232,8 +232,8 @@
 							"tags": ["tail"]
 						},
 						"tailHitZone1": {
-							"origin": [-8, -1, 20.5],
-							"size": [16, 16],
+							"origin": [-12, -3, 18.5],
+							"size": [24, 20],
 							"collision": false,
 							"tags": ["tailHitZone"]
 						}
@@ -268,8 +268,14 @@
 							"tags": ["tail"]
 						},
 						"tailHitZone0": {
-							"origin": [-8, -1, 30.5],
-							"size": [16, 16],
+							"origin": [-12, -3, 28.5],
+							"size": [24, 20],
+							"collision": false,
+							"tags": ["tailHitZone"]
+						},
+						"tailHitZone3": {
+							"origin": [-12, -3, 38.5],
+							"size": [24, 20],
 							"collision": false,
 							"tags": ["tailHitZone"]
 						}
