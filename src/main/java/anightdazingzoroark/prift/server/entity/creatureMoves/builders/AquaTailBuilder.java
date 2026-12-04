@@ -71,6 +71,7 @@ public class AquaTailBuilder extends CreatureMoveBuilder {
                     );
                 })
                 .setOnMoveHitEffect(creature -> {
+                    creature.createOffenseHitboxesByTag("tailHitZone", 4);
                     creature.playSound(
                             SoundEvents.ENTITY_GENERIC_SPLASH,
                             SoundCategory.NEUTRAL, 1f, 1f
@@ -90,7 +91,7 @@ public class AquaTailBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("aqua_tail", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("tail", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", CreatureLookUtil::captureHeadAttackLook));
         }
     }
 }

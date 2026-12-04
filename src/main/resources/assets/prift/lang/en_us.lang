@@ -28,6 +28,8 @@ entity.megapiranha.name=Megapiranha
 entity.megapiranha.spawn_description=An aggressive carnivorous fish that swims in swarms.
 entity.sarcosuchus.name=Sarcosuchus
 entity.sarcosuchus.spawn_description=An amphibious predator that's faster in water than in land.
+entity.anomalocaris.name=Anomalocaris
+entity.anomalocaris.spawn_description=An aquatic ambush predator that cloaks itself in order to evade their prey.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -446,6 +448,16 @@ move.creature.aqua_ring=Aqua Ring
 move.creature.aqua_ring.description=Covers itself in a curative ring of water that heals it over time and strengthens the resistances of the Water element. Requires water.
 move.creature.whirlpool=Whirlpool
 move.creature.whirlpool.description=Creates a whirlpool that traps mobs inside, dealing massive damage. Requires water.
+move.creature.leech_life=Leech Life
+move.creature.leech_life.description=Captures a target to drain its health for itself.
+move.creature.cloak=Cloak
+move.creature.cloak.description=Covers itself in a cloak that turns it invisible. Lasts until it attacks or gets hurt.
+move.creature.night_daze=Night Daze
+move.creature.night_daze.description=Releases a dark cloud of energy that blinds anything it hits and phases through solids.
+move.creature.umbral_ray=Umbral Ray
+move.creature.umbral_ray.description=Shoots a dark beam of energy that phases through solids.
+move.creature.poison_jab=Poison Jab
+move.creature.poison_jab.description=Stabs the target to poison them.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s

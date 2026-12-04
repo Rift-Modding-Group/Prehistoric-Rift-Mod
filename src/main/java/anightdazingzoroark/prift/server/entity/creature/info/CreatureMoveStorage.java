@@ -630,8 +630,7 @@ public class CreatureMoveStorage {
             //calculate the cooldown first
             int cooldown = this.calculateCurrentMoveCooldown(creature, currentMoveBuilder);
             if (cooldown > 0) {
-                this.moveCooldowns.put(this.currentMove, cooldown);
-                this.moveMaximumCooldowns.put(this.currentMove, cooldown);
+                this.setMoveCooldown(this.currentMove, cooldown);
             }
         }
 
@@ -673,6 +672,16 @@ public class CreatureMoveStorage {
     }
 
     //-------move cooldown management-------
+    public void setMoveCooldown(@NotNull String moveName, int cooldown) {
+        if (cooldown <= 0) {
+            this.moveCooldowns.remove(moveName);
+            this.moveMaximumCooldowns.remove(moveName);
+            return;
+        }
+        this.moveCooldowns.put(moveName, cooldown);
+        this.moveMaximumCooldowns.put(moveName, cooldown);
+    }
+
     public int moveCurrentCooldown(String moveName) {
         if (!this.moveCooldowns.containsKey(moveName)) return 0;
         return this.moveCooldowns.get(moveName);

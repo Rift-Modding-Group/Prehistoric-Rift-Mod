@@ -142,7 +142,14 @@ public interface ICreature {
 
     boolean getWasRecentlyHit();
 
+    boolean isCloaked();
+
+    void setCloaked(boolean value);
+
     boolean isTamed();
+
+    @Nullable
+    RiftCreatureEnums.CreatureDeployment getDeploymentType();
 
     boolean isTemporaryAlly();
 
@@ -205,6 +212,8 @@ public interface ICreature {
     float getHealth();
 
     float getMaxHealth();
+
+    void heal(float amount);
 
     float getStamina();
 

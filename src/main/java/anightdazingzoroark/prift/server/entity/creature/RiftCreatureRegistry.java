@@ -115,6 +115,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new CoelacanthBuilder());
         registerCreatureType(new MegapiranhaBuilder());
         registerCreatureType(new SarcosuchusBuilder());
+        registerCreatureType(new AnomalocarisBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

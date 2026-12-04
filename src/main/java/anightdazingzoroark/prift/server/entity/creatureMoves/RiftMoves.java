@@ -55,8 +55,10 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("drill_rush", new DrillRushBuilder(), new DrillRushBuilder.Rule());
         CreatureMoveRegistry.registerMove("aqua_jet", new AquaJetBuilder(), new AquaJetBuilder.Rule());
         CreatureMoveRegistry.registerMove("death_roll", new DeathRollBuilder(), new DeathRollBuilder.Rule());
+        CreatureMoveRegistry.registerMove("leech_life", new LeechLifeBuilder(), new LeechLifeBuilder.Rule());
         CreatureMoveRegistry.registerMove("sludge_wave", new SludgeWaveBuilder(), new SludgeWaveBuilder.Rule());
         CreatureMoveRegistry.registerMove("scratch", new ScratchBuilder(), new ScratchBuilder.Rule());
+        CreatureMoveRegistry.registerMove("poison_jab", new PoisonJabBuilder(), new PoisonJabBuilder.Rule());
         CreatureMoveRegistry.registerMove("pack_call", new PackCallBuilder(), new PackCallBuilder.Rule());
         CreatureMoveRegistry.registerMove("ally_call", new AllyCallBuilder(), new AllyCallBuilder.Rule());
         CreatureMoveRegistry.registerMove("feather_dart", new FeatherDartBuilder(), new FeatherDartBuilder.Rule());
@@ -66,6 +68,8 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("root_spike", new RootSpikeBuilder(), new RootSpikeBuilder.Rule());
         CreatureMoveRegistry.registerMove("vine_cage", new VineCageBuilder(), new VineCageBuilder.Rule());
         CreatureMoveRegistry.registerMove("hydro_pump", new HydroPumpBuilder(), new HydroPumpBuilder.Rule());
+        CreatureMoveRegistry.registerMove("umbral_ray", new UmbralRayBuilder(), new UmbralRayBuilder.Rule());
+        CreatureMoveRegistry.registerMove("night_daze", new NightDazeBuilder(), new NightDazeBuilder.Rule());
         CreatureMoveRegistry.registerMove("ice_beam", new IceBeamBuilder(), new IceBeamBuilder.Rule());
         CreatureMoveRegistry.registerMove("leaf_dart", new LeafDartBuilder(), new LeafDartBuilder.Rule());
         CreatureMoveRegistry.registerMove("acid_water", new AcidWaterBuilder(), new AcidWaterBuilder.Rule());
@@ -86,6 +90,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("aqua_tail", new AquaTailBuilder(), new AquaTailBuilder.Rule());
         CreatureMoveRegistry.registerMove("aqua_ring", new AquaRingBuilder(), new AquaRingBuilder.Rule());
         CreatureMoveRegistry.registerMove("whirlpool", new WhirlpoolBuilder(), new WhirlpoolBuilder.Rule());
+        CreatureMoveRegistry.registerMove("cloak", new CloakBuilder(), new CloakBuilder.Rule());
 
         registered = true;
     }

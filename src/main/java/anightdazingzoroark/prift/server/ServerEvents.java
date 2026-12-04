@@ -46,6 +46,21 @@ import valkyrienwarfare.api.RiftedValkyriumAPI;
 
 public class ServerEvents {
     @SubscribeEvent
+    public void onLivingUpdate(@NotNull LivingEvent.LivingUpdateEvent event) {
+        if (event.getEntityLiving().world.isRemote) return;
+
+        //cloaking clears targets
+        if (event.getEntityLiving() instanceof EntityLiving entityLiving) {
+            for (Entity target = entityLiving.getAttackTarget(); target != null; target = target.getRidingEntity()) {
+                if (target instanceof RiftCreature creature && creature.isCloaked()) {
+                    entityLiving.setAttackTarget(null);
+                    break;
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
     public void onGetCollisionBoxes(@NotNull GetCollisionBoxesEvent event) {
         for (RiftVineCage cage : event.getWorld().getEntitiesWithinAABB(RiftVineCage.class, event.getAabb(), RiftVineCage::isActive)) {
             for (AxisAlignedBB wall : RiftVineCage.getWallBounds(cage.getEntityBoundingBox())) {
@@ -143,6 +158,13 @@ public class ServerEvents {
         //be redirected to the creature it is riding on
         if (event.getTarget() instanceof EntityPlayer player && player.getRidingEntity() instanceof RiftCreature riddenCreature) {
             event.setNewTarget(riddenCreature);
+        }
+
+        for (Entity target = event.getTarget(); target != null; target = target.getRidingEntity()) {
+            if (target instanceof RiftCreature creature && creature.isCloaked()) {
+                event.setNewTarget(null);
+                break;
+            }
         }
 
         //make sure stink bombing clears targets

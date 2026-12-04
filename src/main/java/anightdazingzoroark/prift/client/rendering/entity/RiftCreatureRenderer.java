@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL14;
@@ -51,6 +52,7 @@ import java.util.List;
  * */
 public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> {
     public static float AIM_TRANSLUCENT_OPACITY = 0.5f;
+    public static float CLOAKED_OPACITY = 0.2f;
     private static boolean renderingAimAttachment;
     @NotNull
     private static final FloatBuffer transparentClearColor = BufferUtils.createFloatBuffer(4);
@@ -62,6 +64,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     private int fadingCreatureId = -1;
     private long lastVisibilityFrame;
     private boolean renderingTranslucentAim;
+    private boolean renderingCloak;
 
     public RiftCreatureRenderer(RenderManager renderManager) {
         super(renderManager, new CreatureModel());
@@ -192,15 +195,21 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
             this.fadingCreatureId = -1;
             this.aimVisibility = new FadeState(false, 1f);
         }
+        this.renderingCloak = animatable.isCloaked();
+        for (Entity mount = animatable.getRidingEntity(); !this.renderingCloak && mount != null; mount = mount.getRidingEntity()) {
+            if (mount instanceof RiftCreature creature && creature.isCloaked()) this.renderingCloak = true;
+        }
+        if (this.renderingCloak) modelOpacity = Math.min(modelOpacity, CLOAKED_OPACITY);
+        boolean canCopyDepth = false;
         if (modelOpacity < 1f) {
-            // Keep the ordinary opaque draw on contexts without a copyable depth buffer.
-            boolean canCopyDepth = OpenGlHelper.isFramebufferEnabled()
+            // Aiming needs copied depth; cloaking can fall back to ordinary alpha blending.
+            canCopyDepth = OpenGlHelper.isFramebufferEnabled()
                     && (GL.getCapabilities().OpenGL30 || GL.getCapabilities().GL_ARB_framebuffer_object);
-            if (!canCopyDepth || GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING) == 0
-                    || GL30.glGetFramebufferAttachmentParameteri(GL30.GL_DRAW_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT,
-                    GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE) != GL30.GL_RENDERBUFFER
-            ) {
-                modelOpacity = 1f;
+            canCopyDepth = canCopyDepth && GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING) != 0
+                    && GL30.glGetFramebufferAttachmentParameteri(GL30.GL_DRAW_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT,
+                    GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE) == GL30.GL_RENDERBUFFER;
+            if (!canCopyDepth) {
+                modelOpacity = this.renderingCloak ? CLOAKED_OPACITY : 1f;
                 this.aimVisibility = new FadeState(false, 1f);
             }
         }
@@ -231,8 +240,8 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
         GlStateManager.resetColor();
         GlStateManager.color(1f, 1f, 1f, 1f);
         GlStateManager.disableCull();
-        this.renderingTranslucentAim = modelOpacity < 1f;
-        if (this.renderingTranslucentAim) {
+        this.renderingTranslucentAim = modelOpacity < 1f && canCopyDepth;
+        if (modelOpacity < 1f) {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(
                     GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
@@ -246,6 +255,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
         }
         super.render(model, animatable, partialTicks, red, green, blue, alpha * modelOpacity);
         this.renderingTranslucentAim = false;
+        this.renderingCloak = false;
 
         GlStateManager.depthMask(depthWrites);
         GlStateManager.depthFunc(depthFunction);
@@ -269,7 +279,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     public void renderModel(@NotNull GeoModel model, float red, float green, float blue, float alpha) {
         if (this.renderingTranslucentAim) {
             this.aimDepthPass = DepthPass.render(
-                    this.aimDepthPass, this.aimVisibility.fading(),
+                    this.aimDepthPass, this.renderingCloak || this.aimVisibility.fading(),
                     () -> super.renderModel(model, red, green, blue, alpha)
             );
         }

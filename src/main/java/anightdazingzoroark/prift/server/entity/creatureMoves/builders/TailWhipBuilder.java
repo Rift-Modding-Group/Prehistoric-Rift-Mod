@@ -20,7 +20,7 @@ public class TailWhipBuilder extends CreatureMoveBuilder {
                             RiftSounds.getSound("generic_move.tail"),
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
-                    creature.createOffenseHitboxesByTag("tail", 4, hitEntity -> {
+                    creature.createOffenseHitboxesByTag("tailHitZone", 4, hitEntity -> {
                         if (!(hitEntity instanceof EntityLivingBase)) return;
                         creature.knockbackEntity(hitEntity, 0.5D, 0.1D);
                     });
@@ -35,7 +35,7 @@ public class TailWhipBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("tail_whip", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("tail", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", CreatureLookUtil::captureHeadAttackLook));
         }
     }
 }

@@ -33,7 +33,7 @@ public class BackstabBuilder extends CreatureMoveBuilder {
                 .setStaminaCost(0.2f)
                 .setBasePower(120)
                 .setCooldown(900)
-                .setCanUse(creature -> !creature.isInAnyEntityLineOfSight(), I18n.format("move.creature.backstab.cannot_use"))
+                .setCanUse(creature -> !creature.isInAnyEntityLineOfSight() || creature.isCloaked(), I18n.format("move.creature.backstab.cannot_use"))
                 .setOnMoveBeginEffect((creature, target) -> {
                     AttackGeometry.HitboxTagAttackGeometry geometry = creature.hasAttackGeometry(CLAW_ATTACK) ? CLAW_ATTACK : JAW_ATTACK;
                     geometry.preparePose().accept(creature, target);

@@ -25,6 +25,7 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.Par
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayHelper;
 import anightdazingzoroark.riftlib.ray.rayShape.motion.RiftLibRayConeMotionShape;
+import anightdazingzoroark.riftlib.ray.rayShape.motion.RiftLibRayStraightMotionShape;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -87,8 +88,7 @@ public class HydroPumpBuilder extends CreatureMoveBuilder {
                             creature.createRay(
                                     new RiftLibRayBuilder("prift:hydro_pump")
                                             .setMotionOnly()
-                                            .setMovementShape(() -> new RiftLibRayConeMotionShape(0.1D, 0.35D, 0.25D, 3, 12, false, false))
-                                            .setMotionSpeed(1D)
+                                            .setMovementShape(() -> new RiftLibRayStraightMotionShape(0.1D, 0.5D)).setMotionSpeed(1D)
                                             .setMaxMotionDistance(16D)
                                             .setBlockBreakCheck((rayCreator, pos) -> {
                                                 Material material = rayCreator.world.getBlockState(pos).getMaterial();

@@ -179,6 +179,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<Integer> AGE_TICKS = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Float> STAMINA_CURRENT = EntityDataManager.createKey(RiftCreature.class, DataSerializers.FLOAT);
     private static final DataParameter<Boolean> STAGGERED = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> CLOAKED = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<CreatureMoveStorage> CREATURE_MOVES = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.CREATURE_MOVE_STORAGE);
     private static final DataParameter<CreatureStatsStorage> CREATURE_STATS = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.CREATURE_STATS_STORAGE);
     private static final DataParameter<Boolean> LEAPING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
@@ -384,6 +385,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(AGE_TICKS, 0);
         this.dataManager.register(STAMINA_CURRENT, 0f);
         this.dataManager.register(STAGGERED, false);
+        this.dataManager.register(CLOAKED, false);
         this.dataManager.register(CreatureGearInventoryHandler.SADDLED, false);
         this.dataManager.register(CreatureGearInventoryHandler.PLATFORM_EQUIPPED, false);
         this.dataManager.register(PLATFORM_SHIP_ID, com.google.common.base.Optional.absent());
@@ -637,6 +639,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         //server only operations
         if (!this.world.isRemote) {
+            if (this.isCloaked()) {
+                CreatureMoveBuilder move = this.getCreatureMoves().getMoveBuilderCurrentMove();
+                if (this.getWasRecentlyHit() || move != null && move.getMoveType() != CreatureMoveBuilder.MoveType.STATUS) {
+                    this.setCloaked(false);
+                    this.getCreatureMoves().setMoveCooldown("cloak", 200);
+                }
+            }
             if (!this.riderCanControl() || this.isBoxSitting() || !this.isInSwimmableBlock()) {
                 this.setRiddenSwimDirection(0);
             }
@@ -3518,6 +3527,16 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public boolean getWasRecentlyHit() {
         return this.recentlyHitTimer > 0;
+    }
+
+    @Override
+    public boolean isCloaked() {
+        return this.dataManager.get(CLOAKED);
+    }
+
+    @Override
+    public void setCloaked(boolean value) {
+        this.dataManager.set(CLOAKED, value);
     }
 
     //-----nbt parsing related stuff-----

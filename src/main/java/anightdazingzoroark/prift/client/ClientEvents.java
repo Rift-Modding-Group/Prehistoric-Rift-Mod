@@ -26,13 +26,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.Entity;
 import net.minecraft.init.SoundEvents;
 import net.minecraftforge.client.GuiIngameForge;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
-import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
@@ -90,18 +92,27 @@ public class ClientEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onRiderRenderPre(@NotNull RenderPlayerEvent.Pre event) {
-        if (event.getEntityPlayer() != Minecraft.getMinecraft().player) return;
+    public void onRiderRenderPre(@NotNull RenderLivingEvent.Pre<?> event) {
+        if (event.getEntity() instanceof RiftCreature) return;
         this.translucentRiderId = -1;
-        this.riderAimVisibility = RiftCreatureRenderer.getRiderAimVisibility(event.getEntityPlayer());
+        this.riderAimVisibility = new RiftCreatureRenderer.FadeState(false, 1f);
+        if (event.getEntity() instanceof EntityPlayer player) {
+            this.riderAimVisibility = RiftCreatureRenderer.getRiderAimVisibility(player);
+        }
+        for (Entity mount = event.getEntity().getRidingEntity(); mount != null; mount = mount.getRidingEntity()) {
+            if (mount instanceof RiftCreature creature && creature.isCloaked()) {
+                this.riderAimVisibility = new RiftCreatureRenderer.FadeState(true, RiftCreatureRenderer.CLOAKED_OPACITY);
+                break;
+            }
+        }
         if (this.riderAimVisibility.opacity() >= 1f) return;
         this.riderAimPass = RiftCreatureRenderer.RiderPass.capture(this.riderAimPass);
-        if (this.riderAimPass != null) this.translucentRiderId = event.getEntityPlayer().getEntityId();
+        if (this.riderAimPass != null) this.translucentRiderId = event.getEntity().getEntityId();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onRiderRenderPost(@NotNull RenderPlayerEvent.Post event) {
-        if (event.getEntityPlayer().getEntityId() != this.translucentRiderId || this.riderAimPass == null) return;
+    public void onRiderRenderPost(@NotNull RenderLivingEvent.Post<?> event) {
+        if (event.getEntity().getEntityId() != this.translucentRiderId || this.riderAimPass == null) return;
         this.riderAimPass.composite(this.riderAimVisibility.opacity(), this.riderAimVisibility.fading());
         this.translucentRiderId = -1;
     }

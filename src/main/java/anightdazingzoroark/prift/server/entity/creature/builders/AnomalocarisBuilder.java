@@ -2,7 +2,10 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
-import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
+import anightdazingzoroark.prift.api.creature.builder.*;
+
+import java.util.List;
+import java.util.Map;
 
 public class AnomalocarisBuilder extends RiftCreatureBuilder {
     public AnomalocarisBuilder() {
@@ -12,8 +15,69 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                 .setCreatureElement(Element.WATER, Element.DARK)
                 .setTributeItemPartName("appendage")
                 .setStats(2, 7, 6, 5, 1)
-                .setScaleRangeForAge(0.3f, 1.5f)
-                .setSpawnEggColors(2302246, 2627379)
-                .setMainHitboxSize(1f, 1f);
+                .setScaleRangeForAge(1f, 2f)
+                .setSpawnEggColors(10892050, 12270358)
+                .setMainHitboxSize(2f, 0.75f)
+                .setMaxFallHeight(4)
+                .setDaysUntilAdult(3)
+                .setBreathableBlocks("water")
+                .setNavigation(new CreatureNavigationBuilder().setCanSprint().setCanSwim().setSwimSpeed(5D))
+                .setHitboxInformation()
+                .setDomestication(new CreatureDomesticationBuilder()
+                        .setInventorySize(9)
+                        .setControllerRideLocator("controllerPos")
+                        .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)
+                        .setLevelupRate(RiftCreatureEnums.LevelupRate.NORMAL)
+                        .setTameFactor(0.75f)
+                )
+                .addBlockBreakLevel("shovel", 1)
+                .addBlockBreakLevel("axe", 1)
+                .setBlockBreakAnimations("scratch")
+                //---moves---
+                .setSpawnMoves("scratch", "leech_life", "hydro_pump", "cloak")
+                .setLevelupMoves(Map.of(
+                        1, List.of("poison_jab", "snarl"),
+                        4, List.of("ice_fang", "aqua_tail"),
+                        7, List.of("aqua_ring", "backstab"),
+                        9, List.of("umbral_ray", "whirlpool", "night_daze")
+                ))
+                .setMoveAnimations("scratch", "scratch")
+                .setMoveAnimations("poison_jab", "scratch")
+                .setMoveAnimations("leech_life", "leech_life")
+                .setMoveAnimations("hydro_pump", "hydro_pump")
+                .setMoveAnimations("cloak", "cloak")
+                .setMoveAnimations("snarl", "snarl")
+                .setMoveAnimations("ice_fang", "scratch")
+                .setMoveAnimations("aqua_tail", "aqua_tail")
+                .setMoveAnimations("aqua_ring", "cloak")
+                .setMoveAnimations("backstab", "scratch")
+                .setMoveAnimations("umbral_ray", "hydro_pump")
+                .setMoveAnimations("whirlpool", "snarl")
+                .setMoveAnimations("night_daze", "night_daze")
+                .setMaximumMoveSlots(4)
+                .setMoveCategorySelector((creature, target) -> {
+                    if (creature.isCloaked()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE};
+                    return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
+                })
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setCanSprintToAttack(8D, 16D)
+                )
+                //---food---
+                .addDefaultFoodItemWhitelistEntry("meat")
+                .addDefaultFoodItemWhitelistEntry("fish")
+                //---targeting---
+                .addDefaultTargetWhitelistEntry("animal")
+                .addDefaultTargetWhitelistEntry("human")
+                .addDefaultTargetWhitelistEntry("herbivoreCreature")
+                .addDefaultTargetWhitelistEntry("prift:megapiranha")
+                .setRetaliateWhenAttacked()
+                .setFleeBehavior(
+                        16f,
+                        (creature, threat) -> {
+                            return creature.getHealth() <= creature.getMaxHealth() * 0.15f
+                                    && creature.entityInTargetGroup(threat, "human");
+                        }
+                )
+                .setRememberPlayerAttacker();
     }
 }
