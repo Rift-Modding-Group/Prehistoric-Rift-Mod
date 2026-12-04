@@ -38,6 +38,7 @@ public class NightSlashBuilder extends CreatureMoveBuilder {
 
     public NightSlashBuilder() {
         this.setBasePower(40)
+                .setMakesContact()
                 .setCooldown(200)
                 .setElement(Element.DARK)
                 .setMoveType(MoveType.PHYSICAL)

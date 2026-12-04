@@ -1269,6 +1269,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         //contact effects apply to the parent entity; damage still uses the struck hitbox
         if (creatureMoveBuilder.getMakesContact()) {
+            this.getCreatureMoves().currentMoveHitTarget = true;
             if (creatureMoveBuilder.getOnTargetHitEffect() != null) creatureMoveBuilder.getOnTargetHitEffect().accept(this, hitEntity, damage);
 
             if (creatureMoveBuilder.getMoveChargeupBuilder() != null && creatureMoveBuilder.getMoveChargeupBuilder().getOnHitEntityDuringRelease() != null) {

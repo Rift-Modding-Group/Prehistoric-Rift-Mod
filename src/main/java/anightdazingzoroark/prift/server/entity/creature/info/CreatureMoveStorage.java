@@ -67,6 +67,7 @@ public class CreatureMoveStorage {
     private int currentMoveChargeUpTicks;
     private int currentMoveReleaseTicks;
     private int currentMoveBuildup;
+    public boolean currentMoveHitTarget;
     private boolean currentMoveHitEffectFired;
     private boolean currentMoveEndEffectFired;
     private boolean currentMoveReleaseRequested;
@@ -412,6 +413,7 @@ public class CreatureMoveStorage {
             this.currentMoveChargeUpTicks = 0;
             this.currentMoveReleaseTicks = 0;
             this.currentMoveBuildup = 0;
+            this.currentMoveHitTarget = false;
             this.currentMoveHitEffectFired = false;
             this.currentMoveEndEffectFired = false;
             this.currentMoveReleaseRequested = false;
@@ -626,9 +628,18 @@ public class CreatureMoveStorage {
     public void resetCurrentMove(@NotNull RiftCreature creature) {
         //put on cooldown first
         CreatureMoveBuilder currentMoveBuilder = this.getMoveBuilderCurrentMove();
-        if (currentMoveBuilder != null) {
+        if (currentMoveBuilder != null && (!currentMoveBuilder.getMakesContact() || this.currentMoveHitTarget)) {
             //calculate the cooldown first
-            int cooldown = this.calculateCurrentMoveCooldown(creature, currentMoveBuilder);
+            CreatureMoveChargeupBuilder chargeupBuilder = currentMoveBuilder.getMoveChargeupBuilder();
+            int cooldown;
+            if (chargeupBuilder != null) {
+                double cooldownMultiplier = Math.max(0D, chargeupBuilder.getCooldownMultiplier().apply(creature));
+                cooldown = (int) Math.ceil(this.currentMoveChargeUpTicks * cooldownMultiplier);
+            }
+            else {
+                cooldown = currentMoveBuilder.getMoveCooldown() != null ? currentMoveBuilder.getMoveCooldown().apply(creature) : 0;
+                cooldown = Math.max(0, cooldown);
+            }
             if (cooldown > 0) {
                 this.setMoveCooldown(this.currentMove, cooldown);
             }
@@ -646,18 +657,6 @@ public class CreatureMoveStorage {
         this.currentMoveBuildup = Math.min(chargeupBuilder.getMaxChargeUp(), this.currentMoveBuildup + 1);
     }
 
-    private int calculateCurrentMoveCooldown(@NotNull RiftCreature creature, @NotNull CreatureMoveBuilder currentMoveBuilder) {
-        CreatureMoveChargeupBuilder chargeupBuilder = currentMoveBuilder.getMoveChargeupBuilder();
-        if (chargeupBuilder != null) {
-            double cooldownMultiplier = Math.max(0D, chargeupBuilder.getCooldownMultiplier().apply(creature));
-            return (int) Math.ceil(this.currentMoveChargeUpTicks * cooldownMultiplier);
-        }
-        else {
-            int cooldown = currentMoveBuilder.getMoveCooldown() != null ? currentMoveBuilder.getMoveCooldown().apply(creature) : 0;
-            return Math.max(0, cooldown);
-        }
-    }
-
     private void clearCurrentMove() {
         this.currentMove = "";
         this.currentMovePhase = "";
@@ -666,6 +665,7 @@ public class CreatureMoveStorage {
         this.currentMoveChargeUpTicks = 0;
         this.currentMoveReleaseTicks = 0;
         this.currentMoveBuildup = 0;
+        this.currentMoveHitTarget = false;
         this.currentMoveHitEffectFired = false;
         this.currentMoveEndEffectFired = false;
         this.currentMoveReleaseRequested = false;
@@ -811,6 +811,7 @@ public class CreatureMoveStorage {
         toReturn.setInteger("CurrentMoveTicks", this.currentMoveTicks);
         toReturn.setInteger("CurrentMoveChargeUpTicks", this.currentMoveChargeUpTicks);
         toReturn.setInteger("CurrentMoveBuildup", this.currentMoveBuildup);
+        toReturn.setBoolean("CurrentMoveHitTarget", this.currentMoveHitTarget);
         toReturn.setBoolean("CurrentMoveHitEffectFired", this.currentMoveHitEffectFired);
         toReturn.setBoolean("CurrentMoveEndEffectFired", this.currentMoveEndEffectFired);
         return toReturn;
@@ -828,6 +829,7 @@ public class CreatureMoveStorage {
         this.currentMoveTicks = Math.max(0, nbtTagCompound.getInteger("CurrentMoveTicks"));
         this.currentMoveChargeUpTicks = Math.max(0, nbtTagCompound.getInteger("CurrentMoveChargeUpTicks"));
         this.currentMoveBuildup = Math.max(0, nbtTagCompound.getInteger("CurrentMoveBuildup"));
+        this.currentMoveHitTarget = nbtTagCompound.getBoolean("CurrentMoveHitTarget");
         this.currentMoveHitEffectFired = nbtTagCompound.getBoolean("CurrentMoveHitEffectFired");
         this.currentMoveEndEffectFired = nbtTagCompound.getBoolean("CurrentMoveEndEffectFired");
         this.currentMoveReleaseRequested = false;
