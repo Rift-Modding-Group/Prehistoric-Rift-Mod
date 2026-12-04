@@ -110,7 +110,7 @@ public class CreatureMoveStorage {
 
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(this.creaturePhase);
         if (configuration == null) return;
-        List<MoveCategory> categories = Arrays.asList(configuration.getMoveCategorySelector().apply(creature, target));
+        List<MoveCategory> categories = Arrays.asList(configuration.getMoveSelector().getMoveCategorySelector().apply(creature, target));
         Set<String> selectedMoves = new HashSet<>();
         boolean hasTarget = target != null && target.isEntityAlive();
         for (CreatureMoveSelectorBuilder.MoveRule moveRule : this.getUsableMoveRules()) {

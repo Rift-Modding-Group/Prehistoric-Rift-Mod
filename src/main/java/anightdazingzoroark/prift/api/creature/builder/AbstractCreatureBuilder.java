@@ -4,7 +4,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.CreatureMoveRegistry;
 import anightdazingzoroark.prift.api.creature.CreatureMoveRegistry.MoveDefinition;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder.ChargeupPhase;
-import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCategory;
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureFood;
 import anightdazingzoroark.prift.api.creature.CreatureMoveResult;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.DetectionRule;
@@ -41,7 +40,6 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private int[] spawnEggColors;
     private float[] scaleRangeForAge;
     private String tributeItemPartName;
-    private BiFunction<ICreature, EntityLivingBase, MoveCategory[]> moveCategorySelector;
     @NotNull
     private Map<String, MoveDefinition> moves = Map.of();
     @NotNull
@@ -113,7 +111,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * */
     public void lock() {
         if (this.locked) return;
-        if (this.getMoveCategorySelector() == null) {
+        if (this.getMoveSelector().getMoveCategorySelector() == null) {
             throw new IllegalArgumentException("A creature move category selector is required");
         }
         if (this.getSpawnMoves().size() > this.getMaximumMoveSlots()) {
@@ -161,7 +159,9 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         this.resolvedDetectionOwners = this.getDetectionOwners();
         this.resolvedMoveRules = this.getMoveRules();
         this.moves.values().forEach(move -> move.moveBuilder().lock());
-        this.moveSelector = new CreatureMoveSelectorBuilder().setMoveRules(this.resolvedMoveRules);
+        this.moveSelector = new CreatureMoveSelectorBuilder()
+                .setMoveCategorySelector(this.getMoveSelector().getMoveCategorySelector())
+                .setMoveRules(this.resolvedMoveRules);
         this.moveSelector.lock();
         this.locked = true;
     }
@@ -803,24 +803,6 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     /**
-     * Required AI move categories for the current situation. Matching moves have equal chances;
-     * array order does not establish priority. Eligible STATUS moves are always considered first.
-     * Choose categories by distance here; detection rules describe the move's geometry.
-     */
-    @NotNull
-    public T setMoveCategorySelector(@NotNull BiFunction<ICreature, EntityLivingBase, MoveCategory[]> moveCategorySelector) {
-        this.checkIfLocked();
-        this.moveCategorySelector = moveCategorySelector;
-        return this.getThis();
-    }
-
-    @NotNull
-    public BiFunction<ICreature, EntityLivingBase, MoveCategory[]> getMoveCategorySelector() {
-        if (this.moveCategorySelector == null && this.defaultPhase != null) return this.defaultPhase.getMoveCategorySelector();
-        return this.moveCategorySelector;
-    }
-
-    /**
      * Set the animation suffixes used to clear blocks independently of moves. One is chosen per use.
      * The blockBreakEffect animation message marks the impact; otherwise blocks break at the end.
      */
@@ -1052,7 +1034,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
                 && this.getCreatureDiet() != null
                 && this.getSpawnEggColors() != null
                 && this.getScaleRangeForAge() != null
-                && this.getMoveCategorySelector() != null
+                && this.getMoveSelector().getMoveCategorySelector() != null
                 && this.getNavigation().isValid()
                 && (this.getDomestication() == null || this.getDomestication().isValid())
                 && this.getTributeItemPartName() != null;

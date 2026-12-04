@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 
@@ -29,6 +30,8 @@ public class CoelacanthBuilder extends RiftCreatureBuilder {
                 .setSpawnMoves("placeholder")
                 .setMoveAnimations("placeholder", "placeholder")
                 .setMaximumMoveSlots(1)
-                .setMoveCategorySelector((creature, target) -> new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED});
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED})
+                );
     }
 }

@@ -56,11 +56,11 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("whirlpool", "snarl")
                 .setMoveAnimations("night_daze", "night_daze")
                 .setMaximumMoveSlots(4)
-                .setMoveCategorySelector((creature, target) -> {
-                    if (creature.isCloaked()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE};
-                    return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
-                })
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (creature.isCloaked()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE};
+                            return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
+                        })
                         .setCanSprintToAttack(8D, 16D)
                 )
                 //---food---

@@ -80,11 +80,13 @@ public class DimetrodonBuilder extends RiftCreatureBuilder {
                     }
                 })
                 //---moves---
-                .setMoveCategorySelector((creature, target) -> {
-                    if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
-                    if (creature.isUnableToPathToTarget()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.RANGED};
-                    return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
-                })
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
+                            if (creature.isUnableToPathToTarget()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.RANGED};
+                            return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
+                        })
+                )
                 .setMaximumMoveSlots(2)
                 .setSpawnMoves("bite", "climate_blast")
                 .setLevelupMoves(Map.of(

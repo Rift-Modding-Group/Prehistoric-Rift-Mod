@@ -45,6 +45,7 @@ public class SarcosuchusBuilder extends RiftCreatureBuilder {
                         9, List.of("crunch", "whirlpool", "superpower")
                 ))
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED})
                         .setCanSprintToAttack(8D, 16D)
                 )
                 .setMoveAnimations("bite", "bite")
@@ -63,7 +64,6 @@ public class SarcosuchusBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("whirlpool", "aqua_ring")
                 .setMoveAnimations("superpower", "tail_whip")
                 .setMaximumMoveSlots(3)
-                .setMoveCategorySelector((creature, target) -> new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED})
                 //---food---
                 .addDefaultFoodItemWhitelistEntry("meat")
                 .addDefaultFoodItemWhitelistEntry("fish")

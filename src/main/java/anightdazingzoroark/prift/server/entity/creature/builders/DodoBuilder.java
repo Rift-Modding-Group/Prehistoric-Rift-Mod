@@ -5,6 +5,7 @@ import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCategory;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 
 import java.util.List;
@@ -34,10 +35,12 @@ public class DodoBuilder extends RiftCreatureBuilder {
                 .setPanicOnHit()
                 .setBlockBreakAnimations("peck")
                 //---moves---
-                .setMoveCategorySelector((creature, target) -> {
-                    if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
-                    return new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED};
-                })
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
+                            return new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED};
+                        })
+                )
                 .setMaximumMoveSlots(1)
                 .setSpawnMoves("peck")
                 .setLevelupMoves(Map.of(

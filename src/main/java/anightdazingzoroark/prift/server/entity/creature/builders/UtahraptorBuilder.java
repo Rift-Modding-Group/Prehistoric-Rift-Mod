@@ -50,11 +50,6 @@ public class UtahraptorBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("shovel", 0)
                 .setBlockBreakAnimations("scratch_1", "scratch_2")
                 //---moves---
-                .setMoveCategorySelector((creature, target) -> {
-                    if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
-                    if (creature.isUnableToPathToTarget()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.RANGED};
-                    return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
-                })
                 .setMaximumMoveSlots(3)
                 .setSpawnMoves("scratch", "pack_call", "feather_dart")
                 .setLevelupMoves(Map.of(
@@ -72,6 +67,11 @@ public class UtahraptorBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("hyper_cutter", "scratch_1", "scratch_2")
                 .setMoveAnimations("ally_call", "pack_call")
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
+                            if (creature.isUnableToPathToTarget()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.RANGED};
+                            return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
+                        })
                         .setCanLeapToAttack(6D, 12D)
                 )
                 //---targeting---

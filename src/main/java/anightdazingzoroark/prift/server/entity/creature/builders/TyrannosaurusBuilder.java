@@ -51,11 +51,6 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("axe", 2)
                 .setBlockBreakAnimations("bite")
                 //---moves---
-                .setMoveCategorySelector((creature, target) -> {
-                    if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
-                    if (creature.isUnableToPathToTarget()) return new MoveCategory[]{MoveCategory.RANGED};
-                    return new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED};
-                })
                 .setMaximumMoveSlots(5)
                 .setSpawnMoves("bite", "stomp", "fire_fang", "power_roar", "flamethrower")
                 .setLevelupMoves(Map.of(
@@ -83,6 +78,11 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("magma_storm", "power_roar")
                 .setMoveAnimations("heavy_slam", "heavy_slam")
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
+                            if (creature.isUnableToPathToTarget()) return new MoveCategory[]{MoveCategory.RANGED};
+                            return new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED};
+                        })
                         .setCanSprintToAttack(8D, 16D)
                         .setCanLeapToAttack(6D, 12D)
                 )

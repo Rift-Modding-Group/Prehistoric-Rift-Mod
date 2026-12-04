@@ -7,6 +7,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCategory;
 import net.minecraft.world.World;
 
@@ -100,7 +101,9 @@ public class RiftCreatureRegistry {
                 .setMainHitboxSize(1f, 1.375f)
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk())
                 .setMaximumMoveSlots(1)
-                .setMoveCategorySelector((creature, target) -> new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED})
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED})
+                )
                 .setSpawnMoves("placeholder")
                 .setMoveAnimations("placeholder", "placeholder")
         );

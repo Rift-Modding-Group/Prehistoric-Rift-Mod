@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 
@@ -52,11 +53,13 @@ public class ApatosaurusBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("axe", 2)
                 .setBlockBreakAnimations("stomp")
                 //---moves---
-                .setMoveCategorySelector((creature, target) -> {
-                    if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
-                    if (creature.isUnableToPathToTarget()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.RANGED};
-                    return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
-                })
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
+                            if (creature.isUnableToPathToTarget()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.RANGED};
+                            return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
+                        })
+                )
                 .setMaximumMoveSlots(4)
                 .setSpawnMoves("stomp", "tail_whip", "root_spike", "hydro_pump")
                 .setMoveAnimations("stomp", "stomp")

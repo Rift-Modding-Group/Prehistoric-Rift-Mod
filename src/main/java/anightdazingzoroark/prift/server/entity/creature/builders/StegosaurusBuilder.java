@@ -47,12 +47,14 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("axe", 2)
                 .setBlockBreakAnimations("tail_slam")
                 //---moves---
-                .setMoveCategorySelector((creature, target) -> {
-                    if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
-                    double distance = creature.horizontalDistanceFromEntity(target);
-                    if (distance >= 12D) return new MoveCategory[]{MoveCategory.RANGED};
-                    return new MoveCategory[]{MoveCategory.MELEE};
-                })
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
+                            double distance = creature.horizontalDistanceFromEntity(target);
+                            if (distance >= 12D) return new MoveCategory[]{MoveCategory.RANGED};
+                            return new MoveCategory[]{MoveCategory.MELEE};
+                        })
+                )
                 .setMaximumMoveSlots(4)
                 .setSpawnMoves("tail_stab", "tail_slam", "thagomize", "plate_fling")
                 .setLevelupMoves(Map.of(

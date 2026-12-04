@@ -1,12 +1,16 @@
 package anightdazingzoroark.prift.api.creature.builder;
 
 import anightdazingzoroark.prift.api.creature.CreatureMoveResult;
+import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCategory;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
+import net.minecraft.entity.EntityLivingBase;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 
 /**
  * Creature-level AI policy for choosing moves.
@@ -14,6 +18,9 @@ import java.util.List;
 public class CreatureMoveSelectorBuilder {
     //extremely important
     protected boolean locked;
+
+    @Nullable
+    private BiFunction<ICreature, EntityLivingBase, MoveCategory[]> moveCategorySelector;
 
     //general storage of move rules
     private final List<MoveRule> moveRules = new ArrayList<>();
@@ -23,6 +30,23 @@ public class CreatureMoveSelectorBuilder {
      * */
     public void lock() {
         this.locked = true;
+    }
+
+    /**
+     * Required AI move categories for the current situation. Matching moves have equal chances;
+     * array order does not establish priority. Eligible STATUS moves are always considered first.
+     * Choose categories by distance here; detection rules describe the move's geometry.
+     */
+    @NotNull
+    public CreatureMoveSelectorBuilder setMoveCategorySelector(@NotNull BiFunction<ICreature, EntityLivingBase, MoveCategory[]> moveCategorySelector) {
+        this.checkIfLocked();
+        this.moveCategorySelector = moveCategorySelector;
+        return this;
+    }
+
+    @Nullable
+    public BiFunction<ICreature, EntityLivingBase, MoveCategory[]> getMoveCategorySelector() {
+        return this.moveCategorySelector;
     }
 
     public CreatureMoveSelectorBuilder setMoveRule(MoveRuleBuilder moveRuleBuilder) {

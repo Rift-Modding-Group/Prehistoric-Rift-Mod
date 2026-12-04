@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 
@@ -43,12 +44,14 @@ public class ParasaurolophusBuilder extends RiftCreatureBuilder {
                 .setBlockBreakAnimations("headbutt")
                 .addBlockBreakLevel("shovel", 0)
                 //---moves---
-                .setMoveCategorySelector((creature, target) -> {
-                    if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
-                    double distance = creature.horizontalDistanceFromEntity(target);
-                    if (distance >= 12D) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.RANGED};
-                    return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE};
-                })
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];
+                            double distance = creature.horizontalDistanceFromEntity(target);
+                            if (distance >= 12D) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.RANGED};
+                            return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE};
+                        })
+                )
                 .setMaximumMoveSlots(3)
                 .setSpawnMoves("headbutt", "blow", "sonic_shriek")
                 .setLevelupMoves(Map.of(

@@ -49,10 +49,6 @@ public class TriceratopsBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("shovel", 0)
                 .setBlockBreakAnimations("headbutt")
                 //---moves---
-                .setMoveCategorySelector((creature, target) -> {
-                    if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
-                    return new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED};
-                })
                 .setMaximumMoveSlots(4)
                 .setSpawnMoves("headbutt", "shield_bash", "charge", "belch")
                 .setLevelupMoves(Map.of(
@@ -76,6 +72,10 @@ public class TriceratopsBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("sludge_wave", "sludge_wave")
                 .setMoveAnimations("hammerhead", "stomp")
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
+                            return new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED};
+                        })
                         .setCanSprintToAttack(2D, 16D)
                         .setCanLeapToAttack(6D, 12D)
                 )
