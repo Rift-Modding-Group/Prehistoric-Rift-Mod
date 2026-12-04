@@ -614,12 +614,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * attacks this, they will remember that player and always be hostile to them.
      * */
     public T setRememberPlayerAttacker() {
-        return this.setRememberPlayerAttacker(true);
-    }
-
-    public T setRememberPlayerAttacker(boolean value) {
         this.checkIfLocked();
-        this.rememberPlayerAttacker = value;
+        this.rememberPlayerAttacker = true;
         return this.getThis();
     }
 
@@ -632,13 +628,9 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * Make creature nocturnal
      * */
     public T setIsNocturnal() {
-        return this.setIsNocturnal(true);
-    }
-
-    public T setIsNocturnal(boolean value) {
         this.checkIfLocked();
 
-        this.isNocturnal = value;
+        this.isNocturnal = true;
         return this.getThis();
     }
 

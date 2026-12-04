@@ -148,12 +148,8 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     public void render(@NotNull GeoModel model, @NotNull RiftCreature animatable, float partialTicks, float red, float green, float blue, float alpha) {
         //-----hide saddle bones-----
         boolean saddled = animatable.isSaddled();
-        if (model.getAllBones().get("saddle") != null) model.getAllBones().get("saddle").setHidden(!saddled);
-        if (model.getAllBones().get("headSaddle") != null) model.getAllBones().get("headSaddle").setHidden(!saddled);
-        if (model.getAllBones().get("hiddenBySaddle") != null) model.getAllBones().get("hiddenBySaddle").setHidden(saddled);
-        if (model.getAllBones().get("hiddenBySaddle") != null) model.getAllBones().get("hiddenBySaddle").setHidden(saddled);
-        if (model.getAllBones().get("leftAppendageSaddle") != null) model.getAllBones().get("leftAppendageSaddle").setHidden(!saddled);
-        if (model.getAllBones().get("rightAppendageSaddle") != null) model.getAllBones().get("rightAppendageSaddle").setHidden(!saddled);
+        model.getBonesByTag("saddle").forEach(bone -> bone.setHidden(!saddled));
+        model.getBonesByTag("hiddenBySaddle").forEach(bone -> bone.setHidden(saddled));
 
         //-----manage opacity when the wide crosshair appears over the model-----
         float modelOpacity = 1f;

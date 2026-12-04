@@ -129,6 +129,7 @@
 				},
 				{
 					"name": "spikeSaddle",
+					"tags": ["saddle"],
 					"parent": "frontBody",
 					"pivot": [0, 0, -2],
 					"cubes": [
@@ -143,6 +144,7 @@
 				},
 				{
 					"name": "saddle",
+					"tags": ["saddle"],
 					"parent": "frontBody",
 					"pivot": [0, 0, -2],
 					"cubes": [

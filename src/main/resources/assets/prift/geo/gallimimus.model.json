@@ -113,6 +113,7 @@
 				},
 				{
 					"name": "headSaddle",
+					"tags": ["saddle"],
 					"parent": "head",
 					"pivot": [0, 0, 0],
 					"cubes": [
@@ -134,6 +135,7 @@
 				},
 				{
 					"name": "saddle",
+					"tags": ["saddle"],
 					"parent": "body",
 					"pivot": [-0.5, 0, 0],
 					"cubes": [

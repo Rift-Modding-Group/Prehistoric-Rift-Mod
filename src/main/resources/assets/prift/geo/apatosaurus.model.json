@@ -181,6 +181,7 @@
 				},
 				{
 					"name": "headSaddleStrap",
+					"tags": ["saddle"],
 					"parent": "head",
 					"pivot": [0, 17, -48],
 					"cubes": [
@@ -190,6 +191,7 @@
 				},
 				{
 					"name": "headSaddle",
+					"tags": ["saddle"],
 					"parent": "head",
 					"pivot": [0, 17, -48],
 					"cubes": [
@@ -211,6 +213,7 @@
 				},
 				{
 					"name": "neck2Saddle",
+					"tags": ["saddle"],
 					"parent": "neck2",
 					"pivot": [0, 17, -34],
 					"cubes": [
@@ -221,6 +224,7 @@
 				},
 				{
 					"name": "neck1Saddle",
+					"tags": ["saddle"],
 					"parent": "neck1",
 					"pivot": [0, 17, -20],
 					"cubes": [
@@ -231,6 +235,7 @@
 				},
 				{
 					"name": "neck0Saddle",
+					"tags": ["saddle"],
 					"parent": "neck0",
 					"pivot": [0, 17, -7],
 					"cubes": [
@@ -360,6 +365,7 @@
 				},
 				{
 					"name": "saddle",
+					"tags": ["saddle"],
 					"parent": "body",
 					"pivot": [0, 0, 0],
 					"cubes": [
