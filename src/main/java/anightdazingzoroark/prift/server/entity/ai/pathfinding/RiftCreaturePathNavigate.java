@@ -346,13 +346,17 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
     public boolean canStayAwakeBetween(@NotNull Vec3d start, @NotNull Vec3d destination) {
         if (!this.creature.getPhaseConfiguration().getIsNocturnal() || !this.world.isDaytime()) return true;
+        int seaLevel = this.world.getSeaLevel();
+        if (Math.max(start.y, destination.y) < seaLevel) return true;
         int samples = Math.max(1, (int) Math.ceil(start.distanceTo(destination) / DIRECT_SUPPORT_SCAN_STEP));
+        BlockPos.MutableBlockPos position = new BlockPos.MutableBlockPos(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
         for (int sample = 1; sample <= samples; sample++) {
-            BlockPos position = new BlockPos(
-                    MathUtil.slopeResult(sample, false, 0, samples, start.x, destination.x),
-                    MathUtil.slopeResult(sample, false, 0, samples, start.y, destination.y),
-                    MathUtil.slopeResult(sample, false, 0, samples, start.z, destination.z));
-            if (this.creature.isNocturnalSleepPosition(position)) return false;
+            int x = MathHelper.floor(MathUtil.slopeResult(sample, false, 0, samples, start.x, destination.x));
+            int y = MathHelper.floor(MathUtil.slopeResult(sample, false, 0, samples, start.y, destination.y));
+            int z = MathHelper.floor(MathUtil.slopeResult(sample, false, 0, samples, start.z, destination.z));
+            if (position.getX() == x && position.getY() == y && position.getZ() == z) continue;
+            position.setPos(x, y, z);
+            if (y >= seaLevel && this.world.canSeeSky(position)) return false;
         }
         return true;
     }
