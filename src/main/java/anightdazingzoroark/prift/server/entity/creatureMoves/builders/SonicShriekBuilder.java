@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
+import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.RiftLibRayHelper;
@@ -37,7 +38,7 @@ public class SonicShriekBuilder extends CreatureMoveBuilder {
                                         for (Entity hitEntity : rayHitResult.hitEntities()) {
                                             if (!(hitEntity instanceof EntityLivingBase hitLiving)) continue;
                                             if (creature.isRelatedToEntity(hitLiving)) continue;
-                                            hitLiving.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 100, 255));
+                                            hitLiving.addPotionEffect(new PotionEffect(RiftEffects.STUNNED, 100));
                                         }
                                     }),
                             "centerPoint"

@@ -75,6 +75,7 @@ itemGroup.prift_spawn_eggs=Prehistoric Rift Spawn Eggs
 
 effect.paralysis=Paralysis
 effect.defense_down=Defense Down
+effect.stunned=Stunned
 
 tile.smokenut_bush.name=Smokenut Bush
 tile.rifted_stone.name=Rifted Stone
@@ -465,6 +466,22 @@ move.creature.poison_jab=Poison Jab
 move.creature.poison_jab.description=Stabs the target to poison them.
 move.creature.night_slash=Night Slash
 move.creature.night_slash.description=A melee move with longer reach than usual.
+move.creature.light_blast=Light Blast
+move.creature.light_blast.description=Creates a blast of light that damages surrounding mobs and burns undead mobs.
+move.creature.flash=Flash
+move.creature.flash.description=Emits a bright flash that stuns surrounding mobs.
+move.creature.orb_bomb=Orb Bomb
+move.creature.orb_bomb.description=Launches a bright orb that explodes after a while.
+move.creature.sawblade_jaw=Sawblade Jaw
+move.creature.sawblade_jaw.description=Grinds its teeth akin to that of a saw to attack a target, causing them to bleed.
+move.creature.axe_head=Axe Head
+move.creature.axe_head.description=Hits the target with its head akin to an axe, heavily reducing the targets defense.
+move.creature.starshock=Starshock
+move.creature.starshock.description=Shoots a focused beam of light that can stun targets.
+move.creature.flash_cannon=Flash Cannon
+move.creature.flash_cannon.description=Shoots a sustained stream of light at a target.
+move.creature.star_of_doom=Star of Doom
+move.creature.star_of_doom.description=Creates a star that shoots 3 random targets.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s

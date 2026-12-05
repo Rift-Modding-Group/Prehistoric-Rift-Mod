@@ -2,16 +2,19 @@ package anightdazingzoroark.prift.server.properties;
 
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
+import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.entity.RiftDamage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.riftlib.RiftLibMod;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.AbstractEntityProperties;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.RiftLibProperty;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyValue;
+import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.DoublePropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import anightdazingzoroark.riftlib.util.MiscUtils;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundCategory;
@@ -41,11 +44,32 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         this.register(new IntegerPropertyValue("BleedingDuration", 0));
         this.register(new IntegerPropertyValue("SnowedDuration", 0));
         this.register(new IntegerPropertyValue("AquaRingDuration", 0));
+        this.register(new IntegerPropertyValue("FlashResistance", 0));
+        this.register(new DoublePropertyValue("FlashResistanceExpiresAt", 0D));
+        this.register(new IntegerPropertyValue("FlashDuration", 0), false);
+        this.register(new BooleanPropertyValue("StunDisabledAI", false));
+        this.register(new BooleanPropertyValue("Stunned", false));
     }
 
     @Override
     public void onTickProperty() {
+        int flashDuration = this.get("FlashDuration");
+        if (flashDuration > 0) this.set("FlashDuration", flashDuration - 1, flashDuration == 1);
+
         if (this.getEntityHolder().world.isRemote) {
+            if ((boolean) this.get("Stunned")) {
+                for (int star = 0; star < 3; star++) {
+                    double angle = this.getEntityHolder().ticksExisted * 0.2D + star * Math.TAU / 3D;
+                    double radius = Math.max(0.4D, this.getEntityHolder().width * 0.65D);
+                    RiftLibMod.PROXY.spawnParticle(
+                            "prift:stunned",
+                            this.getEntityHolder().posX + Math.cos(angle) * radius,
+                            this.getEntityHolder().posY + this.getEntityHolder().height + 0.3D,
+                            this.getEntityHolder().posZ + Math.sin(angle) * radius
+                    );
+                }
+            }
+
             //show bleeding particles
             if (this.isBleeding() && this.getEntityHolder().ticksExisted % 20 == 0) {
                 RiftLibMod.PROXY.spawnParticle(
@@ -80,6 +104,16 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
             }
         }
         else {
+            boolean stunned = this.getEntityHolder().isPotionActive(RiftEffects.STUNNED);
+            if ((boolean) this.get("Stunned") != stunned) this.set("Stunned", stunned);
+
+            // Also restore saved AI state if the effect was removed while the entity was unloaded.
+            if ((boolean) this.get("StunDisabledAI") && !stunned
+                    && this.getEntityHolder() instanceof EntityLiving mob) {
+                mob.setNoAI(false);
+                this.set("StunDisabledAI", false, false);
+            }
+
             //tick bleeding
             int bleedingDuration = this.get("BleedingDuration");
             if (this.isBleeding()) {

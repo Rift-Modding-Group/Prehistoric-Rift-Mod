@@ -5,6 +5,7 @@ import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
 import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.effect.RiftParalysisEffect;
+import anightdazingzoroark.prift.server.effect.RiftStunnedEffect;
 import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
 import anightdazingzoroark.prift.server.entity.RiftVineCage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
@@ -29,6 +30,7 @@ import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.GetCollisionBoxesEvent;
 import anightdazingzoroark.prift.server.block.CreatureBoxBlock;
@@ -47,6 +49,7 @@ import valkyrienwarfare.api.RiftedValkyriumAPI;
 public class ServerEvents {
     @SubscribeEvent
     public void onLivingUpdate(@NotNull LivingEvent.LivingUpdateEvent event) {
+        if (event.getEntityLiving().isPotionActive(RiftEffects.STUNNED)) RiftStunnedEffect.stopActions(event.getEntityLiving());
         if (event.getEntityLiving().world.isRemote) return;
 
         //cloaking clears targets
@@ -76,14 +79,15 @@ public class ServerEvents {
 
         //make snowed prevent breaking
         OtherEntityProperties otherEntityProperties = OtherEntityProperties.get(event.getEntityPlayer());
-        if (otherEntityProperties != null && otherEntityProperties.isSnowed()) event.setNewSpeed(0f);
+        if (event.getEntityPlayer().isPotionActive(RiftEffects.STUNNED)
+                || otherEntityProperties != null && otherEntityProperties.isSnowed()) event.setNewSpeed(0f);
     }
 
     @SubscribeEvent
     public void onLivingAttack(@NotNull LivingAttackEvent event) {
         if (!(event.getSource().getTrueSource() instanceof EntityLivingBase attacker)) return;
         OtherEntityProperties properties = OtherEntityProperties.get(attacker);
-        if (properties != null && properties.isSnowed()) event.setCanceled(true);
+        if (attacker.isPotionActive(RiftEffects.STUNNED) || properties != null && properties.isSnowed()) event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -119,7 +123,7 @@ public class ServerEvents {
     @SubscribeEvent
     public void blockBreakEvent(@NotNull BlockEvent.BreakEvent event) {
         OtherEntityProperties properties = OtherEntityProperties.get(event.getPlayer());
-        if (properties != null && properties.isSnowed()) {
+        if (event.getPlayer().isPotionActive(RiftEffects.STUNNED) || properties != null && properties.isSnowed()) {
             event.setCanceled(true);
             return;
         }
@@ -153,6 +157,10 @@ public class ServerEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void setAttackTargeting(LivingSetAttackTargetEvent event) {
         if (!(event.getEntityLiving() instanceof EntityLiving entityLiving) || event.getTarget() == null) return;
+        if (entityLiving.isPotionActive(RiftEffects.STUNNED)) {
+            event.setNewTarget(null);
+            return;
+        }
 
         //make sure that when a player is riding, entities that would attack it will
         //be redirected to the creature it is riding on
@@ -240,6 +248,10 @@ public class ServerEvents {
     //block certain blocks from being placable on platform entities
     @SubscribeEvent
     public void onPlaceBlock(BlockEvent.EntityPlaceEvent event) {
+        if (event.getEntity() instanceof EntityLivingBase living && living.isPotionActive(RiftEffects.STUNNED)) {
+            event.setCanceled(true);
+            return;
+        }
         if (!Loader.isModLoaded("valkyrienskies")) return;
 
         IShipData shipData = RiftedValkyriumAPI.getShipManagingBlock(event.getWorld(), event.getPos()).orElse(null);
@@ -255,6 +267,10 @@ public class ServerEvents {
     //block linker from being usable on platform entities
     @SubscribeEvent
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntityPlayer().isPotionActive(RiftEffects.STUNNED)) {
+            event.setCanceled(true);
+            return;
+        }
         if (!Loader.isModLoaded("valkyrienskies")) return;
 
         IShipData shipData = RiftedValkyriumAPI.getShipManagingBlock(event.getWorld(), event.getPos()).orElse(null);
@@ -267,5 +283,45 @@ public class ServerEvents {
         if (event.getEntityPlayer().getHeldItem(EnumHand.MAIN_HAND).getItem() != linkerStickItem) return;
 
         event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onPlayerAttack(@NotNull AttackEntityEvent event) {
+        if (event.getEntityPlayer().isPotionActive(RiftEffects.STUNNED)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onLeftClickBlock(@NotNull PlayerInteractEvent.LeftClickBlock event) {
+        if (event.getEntityPlayer().isPotionActive(RiftEffects.STUNNED)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onRightClickItem(@NotNull PlayerInteractEvent.RightClickItem event) {
+        if (event.getEntityPlayer().isPotionActive(RiftEffects.STUNNED)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onEntityInteract(@NotNull PlayerInteractEvent.EntityInteract event) {
+        if (event.getEntityPlayer().isPotionActive(RiftEffects.STUNNED)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onEntityInteractSpecific(@NotNull PlayerInteractEvent.EntityInteractSpecific event) {
+        if (event.getEntityPlayer().isPotionActive(RiftEffects.STUNNED)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onStartUsingItem(@NotNull LivingEntityUseItemEvent.Start event) {
+        if (event.getEntityLiving().isPotionActive(RiftEffects.STUNNED)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onLivingJump(@NotNull LivingEvent.LivingJumpEvent event) {
+        EntityLivingBase entity = event.getEntityLiving();
+        if (entity.isPotionActive(RiftEffects.STUNNED)
+                && !(entity instanceof RiftCreature creature && creature.isLeaping())) {
+            entity.motionY = Math.min(entity.motionY, 0D);
+            entity.setJumping(false);
+        }
     }
 }

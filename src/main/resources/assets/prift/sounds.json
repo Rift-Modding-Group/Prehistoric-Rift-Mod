@@ -418,6 +418,13 @@
     ],
     "subtitle": "sounds.subtitle.saurophaganax_warn"
   },
+  "prift.saurophaganax.flash": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/saurophaganax/saurophaganax_flash"
+    ],
+    "subtitle": "sounds.subtitle.saurophaganax_flash"
+  },
 
   "prift.direwolf.idle": {
     "category": "neutral",
@@ -1144,6 +1151,27 @@
       "prift:entities/generic_move/sonic_shriek_use"
     ],
     "subtitle": "sounds.subtitle.sonic_shriek_use"
+  },
+  "prift.flash.use": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/generic_move/flash_use"
+    ],
+    "subtitle": "sounds.subtitle.flash_use"
+  },
+  "prift.flash.after_noise": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/generic_move/flash_after_noise"
+    ],
+    "subtitle": "sounds.subtitle.flash_after_noise"
+  },
+  "prift.sawblade_jaw.use_loop": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/generic_move/sawblade_jaw_use_loop"
+    ],
+    "subtitle": "sounds.subtitle.sawblade_jaw_use_loop"
   },
   "prift.tranq_bomb.impact": {
     "category": "neutral",

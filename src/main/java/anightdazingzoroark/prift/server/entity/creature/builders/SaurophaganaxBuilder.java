@@ -41,18 +41,30 @@ public class SaurophaganaxBuilder extends RiftCreatureBuilder {
                 .setBlockBreakAnimations("bite")
                 //---moves---
                 .setSpawnMoves("bite", "headbutt", "light_blast")
-                /*
                 .setLevelupMoves(Map.of(
                         1, List.of("flash", "belch"),
-                        3, List.of("thunder_fang", "fire_fang", "orb_bomb"), //todo: orb bomb is to travel for a while, then regardless of if it landed or not, will stop, and explode
-                        6, List.of("crunch", "starshock", "night_daze"), //todo: starshock is to be like flame spit, but light element and applies paralysis
-                        9, List.of("flash_cannon", "star_of_doom", "umbral_ray") //todo: flash cannon is light element hydro pump, star of doom creates a star that hovers then deals massive damage to 3 random valid targets
+                        3, List.of("thunder_fang", "fire_fang", "orb_bomb"),
+                        5, List.of("sawblade_jaw", "axe_head"),
+                        6, List.of("crunch", "starshock", "night_daze"),
+                        9, List.of("flash_cannon", "star_of_doom", "umbral_ray")
                 ))
-                 */
                 .setMaximumMoveSlots(3)
                 .setMoveAnimations("bite", "bite")
                 .setMoveAnimations("headbutt", "headbutt")
                 .setMoveAnimations("light_blast", "light_blast")
+                .setMoveAnimations("flash", "flash")
+                .setMoveAnimations("belch", "spit")
+                .setMoveAnimations("thunder_fang", "bite")
+                .setMoveAnimations("fire_fang", "bite")
+                .setMoveAnimations("orb_bomb", "spit")
+                .setMoveAnimations("sawblade_jaw", "bite")
+                .setMoveAnimations("axe_head", "headbutt")
+                .setMoveAnimations("crunch", "bite")
+                .setMoveAnimations("starshock", "spit")
+                .setMoveAnimations("night_daze", "light_blast")
+                .setMoveAnimations("flash_cannon", "flash_cannon")
+                .setMoveAnimations("star_of_doom", "flash")
+                .setMoveAnimations("umbral_ray", "flash_cannon")
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
                         .setMoveCategorySelector((creature, target) -> new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED})
                 )

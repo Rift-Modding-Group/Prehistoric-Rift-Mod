@@ -35,5 +35,5 @@ dependencies {
     //compileOnly "curse.maven:serene-seasons-291874:2799213"
     //compileOnly "net.darkhax.gamestages:GameStages-1.12.2:2.0.123"
     implementation(deobf("com.cleanroommc:modularui:3.1.5")) { transitive = false }
-    implementation 'org.jetbrains:annotations:16.0.2'
+    implementation 'org.jetbrains:annotations:26.0.2'
 }

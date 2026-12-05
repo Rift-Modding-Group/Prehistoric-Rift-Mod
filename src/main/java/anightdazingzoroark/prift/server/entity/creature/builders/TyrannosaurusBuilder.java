@@ -57,7 +57,7 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                         1, List.of("fireball", "thunder_fang", "snarl"),
                         3, List.of("toxic_haze", "flame_spit"),
                         5, List.of("willowisp", "flame_charge"),
-                        6, List.of("tremor", "crunch"),
+                        6, List.of("tremor", "crunch", "sawblade_jaw"),
                         9, List.of("sonic_blast", "magma_storm", "heavy_slam")
                 ))
                 .setMoveAnimations("bite", "bite")
@@ -77,6 +77,7 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("sonic_blast", "flamethrower")
                 .setMoveAnimations("magma_storm", "power_roar")
                 .setMoveAnimations("heavy_slam", "heavy_slam")
+                .setMoveAnimations("sawblade_jaw", "bite")
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
                         .setMoveCategorySelector((creature, target) -> {
                             if (target == null || !target.isEntityAlive()) return new MoveCategory[0];

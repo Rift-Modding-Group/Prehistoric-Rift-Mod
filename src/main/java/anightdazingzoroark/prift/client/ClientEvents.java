@@ -1,5 +1,8 @@
 package anightdazingzoroark.prift.client;
 
+import anightdazingzoroark.prift.server.effect.RiftStunnedEffect;
+import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
+import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiddenLeapRequest;
 import anightdazingzoroark.prift.client.hud.PlayerPartyHUD;
 import anightdazingzoroark.prift.client.hud.RidingCreatureHUD;
@@ -23,6 +26,8 @@ import com.cleanroommc.client.input.mouse.MouseTurnEvent;
 import com.cleanroommc.modularui.factory.GuiManager;
 import com.cleanroommc.modularui.factory.ClientGUI;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.settings.KeyBinding;
@@ -32,6 +37,7 @@ import net.minecraft.init.SoundEvents;
 import net.minecraftforge.client.GuiIngameForge;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
+import net.minecraftforge.client.event.InputUpdateEvent;
 import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
@@ -76,6 +82,10 @@ public class ClientEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRidingMouseTurn(@NotNull MouseTurnEvent event) {
+        if (RiftStunnedEffect.isStunned(event.getPlayer())) {
+            event.setCanceled(true);
+            return;
+        }
         if (!(event.getPlayer().getRidingEntity() instanceof RiftCreature creature)
                 || creature.getControllingPassenger() != event.getPlayer()) return;
 
@@ -141,7 +151,7 @@ public class ClientEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL, receiveCanceled = true)
     public void onKeyInput(InputEvent.KeyInputEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft.player == null) return;
+        if (minecraft.player == null || RiftStunnedEffect.isStunned(minecraft.player)) return;
 
         if (minecraft.currentScreen == null && minecraft.player.getRidingEntity() instanceof RiftLargeWeapon
                 && Keyboard.getEventKeyState() && Keyboard.getEventKey() == minecraft.gameSettings.keyBindAttack.getKeyCode()) {
@@ -358,6 +368,10 @@ public class ClientEvents {
     public void onRidingMouseInput(MouseEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft.player == null || minecraft.currentScreen != null) return;
+        if (RiftStunnedEffect.isStunned(minecraft.player)) {
+            event.setCanceled(true);
+            return;
+        }
         if (minecraft.player.getRidingEntity() instanceof RiftLargeWeapon) {
             if (event.getButton() >= 0 && event.getButton() == minecraft.gameSettings.keyBindAttack.getKeyCode() + 100) {
                 if (event.isButtonstate()) {
@@ -638,6 +652,21 @@ public class ClientEvents {
         int screenWidth = event.getResolution().getScaledWidth();
         int screenHeight = event.getResolution().getScaledHeight();
 
+        OtherEntityProperties properties = OtherEntityProperties.get(minecraft.player);
+        if (minecraft.player != null && minecraft.player.isEntityAlive() && properties != null) {
+            int flashDuration = properties.get("FlashDuration");
+            if (flashDuration > 0) {
+                int alpha = (int) MathUtil.slopeResult(flashDuration - event.getPartialTicks(), true, 0D, 80D, 0D, 255D);
+                GlStateManager.disableDepth();
+                GlStateManager.depthMask(false);
+                Gui.drawRect(0, 0, screenWidth, screenHeight, alpha << 24 | 0xFFFFFF);
+                GlStateManager.depthMask(true);
+                GlStateManager.enableDepth();
+                GlStateManager.color(1f, 1f, 1f, 1f);
+                return;
+            }
+        }
+
         //renderWideCrosshair aim crosshair
         this.cameraHandler.renderRidingAimCrosshair(minecraft, riddenCreature, this.riddenLeapFullyCharged, screenWidth, screenHeight);
         if (minecraft.player == null || minecraft.gameSettings.hideGUI || minecraft.objectMouseOver == null) return;
@@ -647,6 +676,23 @@ public class ClientEvents {
     }
 
     //-----helpers-----
+    @SubscribeEvent
+    public void onMovementInput(@NotNull InputUpdateEvent event) {
+        if (!RiftStunnedEffect.isStunned(event.getEntityPlayer())) return;
+        event.getMovementInput().moveForward = 0f;
+        event.getMovementInput().moveStrafe = 0f;
+        event.getMovementInput().jump = false;
+        event.getMovementInput().sneak = false;
+        event.getMovementInput().forwardKeyDown = false;
+        event.getMovementInput().backKeyDown = false;
+        event.getMovementInput().leftKeyDown = false;
+        event.getMovementInput().rightKeyDown = false;
+        Minecraft minecraft = Minecraft.getMinecraft();
+        KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindAttack.getKeyCode(), false);
+        KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindUseItem.getKeyCode(), false);
+        KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindPickBlock.getKeyCode(), false);
+    }
+
     private void releaseSelectedRidingMove() {
         RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
                 RiftRidingActionMessage.Action.RELEASE_MOVE, this.selectedRidingMove, false
@@ -675,6 +721,7 @@ public class ClientEvents {
     private RiftCreature updateRidingState(Minecraft minecraft) {
         RiftCreature riddenCreature = minecraft.player != null
                 && minecraft.player.getRidingEntity() instanceof RiftCreature creature
+                && !RiftStunnedEffect.isStunned(minecraft.player) && !RiftStunnedEffect.isStunned(creature)
                 && creature.getControllingPassenger() == minecraft.player ? creature : null;
         int currentRiddenCreatureId = riddenCreature == null ? -1 : riddenCreature.getEntityId();
 

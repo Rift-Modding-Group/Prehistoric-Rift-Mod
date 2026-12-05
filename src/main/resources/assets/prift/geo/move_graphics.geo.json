@@ -3,6 +3,59 @@
 	"riftlibrary:geometry": [
 		{
 			"description": {
+				"identifier": "geometry.sawblade",
+				"texture_width": 32,
+				"texture_height": 32,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [0, 0, 0]
+			},
+			"bones": [
+				{
+					"name": "sawblade",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [0, -8, -8], "size": [0, 16, 16], "uv": [0, 0]}
+					]
+				}
+			]
+		},
+		{
+			"description": {
+				"identifier": "geometry.axe",
+				"texture_width": 64,
+				"texture_height": 32,
+				"visible_bounds_width": 6,
+				"visible_bounds_height": 8,
+				"visible_bounds_offset": [0, 2, 0]
+			},
+			"bones": [
+				{
+					"name": "travel",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "aim",
+					"parent": "travel",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "axe",
+					"parent": "aim",
+					"pivot": [0, 24, 0],
+					"cubes": [
+						{"origin": [-1, 4, -1], "size": [2, 20, 2], "uv": [0, 0]},
+						{"origin": [-1.5, 2, -4], "size": [3, 3, 6], "uv": [32, 0]},
+						{"origin": [-1.5, 1, 2], "size": [3, 5, 4], "uv": [32, 0]},
+						{"origin": [-1, 0, 6], "size": [2, 7, 2], "uv": [32, 0]},
+						{"origin": [-1, -2, 8], "size": [2, 11, 2], "uv": [32, 16]},
+						{"origin": [-1.5, 22, -1.5], "size": [3, 2, 3], "uv": [48, 16]}
+					]
+				}
+			]
+		},
+		{
+			"description": {
 				"identifier": "geometry.mallet",
 				"texture_width": 32,
 				"texture_height": 32,

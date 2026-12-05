@@ -13,42 +13,6 @@
 				}
 			}
 		},
-		"animation.saurophaganax.attack": {
-			"animation_length": 0.52,
-			"bones": {
-				"lowerJaw": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.12": [30, 0, 0],
-						"0.24": [0, 0, 0]
-					}
-				},
-				"body": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.12": [-7.5, 0, 0],
-						"0.24": [9, 0, 0],
-						"0.52": [0, 0, 0]
-					}
-				},
-				"neck": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.12": [2.5, 0, 0],
-						"0.24": [2.5, 0, 0],
-						"0.52": [0, 0, 0]
-					}
-				},
-				"head": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.12": [22.5, 0, 0],
-						"0.24": [22.5, 0, 0],
-						"0.52": [0, 0, 0]
-					}
-				}
-			}
-		},
 		"animation.saurophaganax.sitting": {
 			"loop": true,
 			"bones": {
@@ -471,121 +435,6 @@
 				"0.25": "function.send_message('moveHitEffect'); function.send_message('riddenTargetedMeleeHitEffect'); function.send_message('blockBreakEffect');"
 			}
 		},
-		"animation.saurophaganax.use_charged_gnash_type_move_start": {
-			"animation_length": 0.25,
-			"bones": {
-				"body": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.125": [-7.5, 0, 0],
-						"0.25": [9, 0, 0]
-					}
-				},
-				"neck": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.125": [2.5, 0, 0],
-						"0.25": [2.5, 0, 0]
-					}
-				},
-				"head": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.125": [22.5, 0, 0],
-						"0.25": [22.5, 0, 0]
-					}
-				},
-				"lowerJaw": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.125": [30, 0, 0],
-						"0.25": [0, 0, 0]
-					}
-				},
-				"leftShoulder": {
-					"rotation": {
-						"0.125": [0, 0, 0],
-						"0.25": [22.5, 0, 0]
-					}
-				},
-				"rightShoulder": {
-					"rotation": {
-						"0.125": [0, 0, 0],
-						"0.25": [22.5, 0, 0]
-					}
-				}
-			}
-		},
-		"animation.saurophaganax.use_charged_infinite_gnash_type_move_pt2": {
-			"loop": true,
-			"animation_length": 0.5,
-			"bones": {
-				"body": {
-					"rotation": {
-						"0.0": [9, 0, 0],
-						"0.125": [0, 30, 0],
-						"0.25": [9, 0, 0],
-						"0.375": [0, -30, 0],
-						"0.5": [9, 0, 0]
-					}
-				},
-				"neck": {
-					"rotation": {
-						"0.0": [2.5, 0, 0],
-						"0.25": [2.5, 0, 0],
-						"0.5": [2.5, 0, 0]
-					}
-				},
-				"head": {
-					"rotation": {
-						"0.0": [22.5, 0, 0],
-						"0.25": [22.5, 0, 0],
-						"0.5": [22.5, 0, 0]
-					}
-				},
-				"leftShoulder": {
-					"rotation": [22.5, 0, 0]
-				},
-				"rightShoulder": {
-					"rotation": [22.5, 0, 0]
-				}
-			}
-		},
-		"animation.saurophaganax.use_charged_infinite_gnash_type_move_pt3": {
-			"animation_length": 0.25,
-			"bones": {
-				"body": {
-					"rotation": {
-						"0.0": [9, 0, 0],
-						"0.25": [0, 0, 0]
-					}
-				},
-				"neck": {
-					"rotation": {
-						"0.0": [2.5, 0, 0],
-						"0.25": [0, 0, 0]
-					}
-				},
-				"head": {
-					"rotation": {
-						"0.0": [22.5, 0, 0],
-						"0.25": [0, 0, 0]
-					}
-				},
-				"leftShoulder": {
-					"rotation": {
-						"0.0": [22.5, 0, 0],
-						"0.25": [0, 0, 0]
-					}
-				},
-				"rightShoulder": {
-					"rotation": {
-						"0.0": [22.5, 0, 0],
-						"0.25": [0, 0, 0]
-					}
-				}
-			}
-		},
 		"animation.saurophaganax.warn": {
 			"animation_length": 1.25,
 			"bones": {
@@ -649,6 +498,310 @@
 			"bones": {
 				"neck": {
 					"rotation": ["math.clamp(query.head_x_rotation, -15, 15)", "math.clamp(query.head_y_rotation, -15, 15)", 0]
+				}
+			}
+		},
+		"animation.saurophaganax.spit": {
+			"animation_length": 0.75,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [-10, 0, 0],
+						"0.375": [7.5, 0, 0],
+						"0.5": [-5, 0, 0],
+						"0.75": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.25": [0, 0, 2],
+						"0.375": [0, 0, -2],
+						"0.5": [0, 0, 0.75],
+						"0.75": [0, 0, 0]
+					}
+				},
+				"neck": {
+					"rotation": {
+						"0.0": ["head_attack_pitch", "head_attack_yaw", 0],
+						"0.25": ["head_attack_pitch + 10", "head_attack_yaw", 0],
+						"0.375": ["head_attack_pitch - 7.5", "head_attack_yaw", 0],
+						"0.5": ["head_attack_pitch + 5", "head_attack_yaw", 0],
+						"0.75": ["head_attack_pitch", "head_attack_yaw", 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [0, 0, 0],
+						"0.375": [35, 0, 0],
+						"0.5": [10, 0, 0],
+						"0.625": [0, 0, 0],
+						"0.75": [0, 0, 0]
+					}
+				},
+				"tail0": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [10, 0, 0],
+						"0.375": [-7.5, 0, 0],
+						"0.5": [5, 0, 0],
+						"0.75": [0, 0, 0]
+					}
+				},
+				"leftShoulder": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [15, 0, 0],
+						"0.375": [-10, 0, 0],
+						"0.5": [5, 0, 0],
+						"0.75": [0, 0, 0]
+					}
+				},
+				"rightShoulder": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [15, 0, 0],
+						"0.375": [-10, 0, 0],
+						"0.5": [5, 0, 0],
+						"0.75": [0, 0, 0]
+					}
+				}
+			},
+			"timeline": {
+				"0.375": "function.send_message('moveHitEffect');"
+			}
+		},
+		"animation.saurophaganax.flash": {
+			"animation_length": 1,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [7.5, 0, 0],
+						"0.5": [-22.5, 0, 0],
+						"0.75": [-22.5, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"neck": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [-7.5, 0, 0],
+						"0.5": [22.5, 0, 0],
+						"0.75": [22.5, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.25": [0, 0, 0],
+						"0.5": [27.5, 0, 0],
+						"0.75": [0, 0, 0]
+					}
+				},
+				"leftShoulder": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [45, 0, 0],
+						"0.5": [45, 0, 0],
+						"0.75": [45, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"rightShoulder": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [45, 0, 0],
+						"0.5": [45, 0, 0],
+						"0.75": [45, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.5": {
+					"effect": "prift.saurophaganax.flash",
+					"locator": "centerPoint"
+				}
+			},
+			"timeline": {
+				"0.5": "function.send_message('moveHitEffect');"
+			}
+		},
+		"animation.saurophaganax.flash_cannon_prewindup": {
+			"animation_length": 0.05,
+			"loop": true,
+			"bones": {
+				"neck": {
+					"rotation": ["head_attack_pitch", "head_attack_yaw", 0]
+				}
+			},
+			"timeline": {
+				"0.0": "function.send_message('moveChargeupPrewindupFinished');"
+			}
+		},
+		"animation.saurophaganax.flash_cannon_windup": {
+			"animation_length": 0.5,
+			"loop": "hold_on_last_frame",
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.5": [-7.5, 0, 0]
+					}
+				},
+				"neck": {
+					"rotation": {
+						"0.0": ["head_attack_pitch", "head_attack_yaw", 0],
+						"0.5": ["head_attack_pitch + 7.5", "head_attack_yaw", 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.5": [20, 0, 0]
+					}
+				},
+				"tail0": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.5": [7.5, 0, 0]
+					}
+				},
+				"leftShoulder": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.5": [15, 0, 0]
+					}
+				},
+				"rightShoulder": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.5": [15, 0, 0]
+					}
+				}
+			},
+			"timeline": {
+				"0.5": "function.send_message('moveChargeupWindupFinished');"
+			}
+		},
+		"animation.saurophaganax.flash_cannon_prereleasing": {
+			"animation_length": 0.25,
+			"loop": "hold_on_last_frame",
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": [-7.5, 0, 0],
+						"0.25": [2.5, 0, 0]
+					}
+				},
+				"neck": {
+					"rotation": {
+						"0.0": ["head_attack_pitch + 7.5", "head_attack_yaw", 0],
+						"0.25": ["head_attack_pitch - 2.5", "head_attack_yaw", 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [20, 0, 0],
+						"0.25": [35, 0, 0]
+					}
+				},
+				"tail0": {
+					"rotation": {
+						"0.0": [7.5, 0, 0],
+						"0.25": [-2.5, 0, 0]
+					}
+				},
+				"leftShoulder": {
+					"rotation": {
+						"0.0": [15, 0, 0],
+						"0.25": [-10, 0, 0]
+					}
+				},
+				"rightShoulder": {
+					"rotation": {
+						"0.0": [15, 0, 0],
+						"0.25": [-10, 0, 0]
+					}
+				}
+			},
+			"timeline": {
+				"0.25": "function.send_message('moveChargeupPrereleasingFinished');"
+			}
+		},
+		"animation.saurophaganax.flash_cannon_releasing": {
+			"animation_length": 0.5,
+			"loop": true,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": [2.5, 0, 0],
+						"0.125": [3.5, 0, 0],
+						"0.375": [1.5, 0, 0],
+						"0.5": [2.5, 0, 0]
+					}
+				},
+				"neck": {
+					"rotation": {
+						"0.0": ["head_attack_pitch - 2.5", "head_attack_yaw", 0],
+						"0.125": ["head_attack_pitch - 3.5", "head_attack_yaw", 0],
+						"0.375": ["head_attack_pitch - 1.5", "head_attack_yaw", 0],
+						"0.5": ["head_attack_pitch - 2.5", "head_attack_yaw", 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": [35, 0, 0]
+				},
+				"tail0": {
+					"rotation": [-2.5, 0, 0]
+				},
+				"leftShoulder": {
+					"rotation": [-10, 0, 0]
+				},
+				"rightShoulder": {
+					"rotation": [-10, 0, 0]
+				}
+			}
+		},
+		"animation.saurophaganax.flash_cannon_finishing": {
+			"animation_length": 0.5,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": [2.5, 0, 0],
+						"0.5": [0, 0, 0]
+					}
+				},
+				"neck": {
+					"rotation": {
+						"0.0": ["head_attack_pitch - 2.5", "head_attack_yaw", 0],
+						"0.5": ["head_attack_pitch", "head_attack_yaw", 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [35, 0, 0],
+						"0.5": [0, 0, 0]
+					}
+				},
+				"tail0": {
+					"rotation": {
+						"0.0": [-2.5, 0, 0],
+						"0.5": [0, 0, 0]
+					}
+				},
+				"leftShoulder": {
+					"rotation": {
+						"0.0": [-10, 0, 0],
+						"0.5": [0, 0, 0]
+					}
+				},
+				"rightShoulder": {
+					"rotation": {
+						"0.0": [-10, 0, 0],
+						"0.5": [0, 0, 0]
+					}
 				}
 			}
 		}

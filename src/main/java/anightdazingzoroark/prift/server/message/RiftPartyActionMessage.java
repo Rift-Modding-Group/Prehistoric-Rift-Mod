@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.message;
 
+import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.properties.PlayerPartyProperties;
 import anightdazingzoroark.riftlib.message.RiftLibMessage;
 import io.netty.buffer.ByteBuf;
@@ -41,6 +42,7 @@ public class RiftPartyActionMessage extends RiftLibMessage<RiftPartyActionMessag
 
     @Override
     public void executeOnServer(MinecraftServer server, RiftPartyActionMessage message, EntityPlayer player, MessageContext messageContext) {
+        if (player.isPotionActive(RiftEffects.STUNNED)) return;
         if (message.action < 0 || message.action >= Action.values().length) return;
 
         PlayerPartyProperties playerParty = PlayerPartyProperties.get(player);

@@ -9,6 +9,8 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import org.jetbrains.annotations.NotNull;
 
 public class RiftProjectileRenderer extends GeoProjectileRenderer<RiftProjectile> {
+    private boolean renderingGlowingTexture;
+
     public RiftProjectileRenderer(RenderManager renderManager) {
         super(renderManager, new AnimatedGeoModel<RiftProjectile>() {
             @Override
@@ -37,5 +39,20 @@ public class RiftProjectileRenderer extends GeoProjectileRenderer<RiftProjectile
                 return "entities/projectiles/"+riftProjectile.getName()+".png";
             }
         });
+    }
+
+    @Override
+    public void renderEarly(@NotNull RiftProjectile projectile, float partialTicks, float red, float green, float blue, float alpha) {
+        this.renderingGlowingTexture = projectile.getTranslucencyGlow();
+    }
+
+    @Override
+    public void renderAfter(@NotNull RiftProjectile projectile, float partialTicks, float red, float green, float blue, float alpha) {
+        this.renderingGlowingTexture = false;
+    }
+
+    @Override
+    public boolean makeTranslucencyGlow() {
+        return this.renderingGlowingTexture;
     }
 }

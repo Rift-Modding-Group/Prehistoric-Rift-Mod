@@ -22,6 +22,7 @@ import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntitySelectors;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.RayTraceResult;
@@ -43,6 +44,9 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     private static final DataParameter<Boolean> DESTROY_ON_HIT = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> STRAIGHT_FLIGHT = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> IGNORE_WATER_DRAG = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> STOP_AFTER_IMPACT = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> STOPPED = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> TRANSLUCENCY_GLOW = EntityDataManager.createKey(RiftProjectile.class, DataSerializers.BOOLEAN);
 
     @Nullable
     private AnimationDataProjectile data;
@@ -90,9 +94,22 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
         super(shooter.world, shooter);
         this.projectileBuilder = builder;
         this.creatureMoveBuilder = creatureMoveBuilder;
-        this.setPosition(shooter.posX, shooter.posY + shooter.height / 2D, shooter.posZ);
+        Vec3d position;
+        if (builder.getSpawnPosition() != null) position = builder.getSpawnPosition().apply(shooter);
+        else position = shooter.getPositionVector().add(0D, shooter.height / 2D, 0D);
+        this.setPosition(position.x, position.y, position.z);
         this.setFromBuilder(builder);
         this.projectileSource = ProjectileSourceType.CREATURE;
+    }
+
+    public RiftProjectile(@NotNull RiftProjectile launcher, @NotNull ProjectileBuilder builder) {
+        super(launcher.world, launcher.posX, launcher.posY, launcher.posZ);
+        this.shootingEntity = launcher.shootingEntity;
+        this.projectileBuilder = builder;
+        this.creatureMoveBuilder = launcher.creatureMoveBuilder;
+        this.projectileSource = launcher.projectileSource;
+        this.damageByPlayer = launcher.damageByPlayer;
+        this.setFromBuilder(builder);
     }
 
     private void setFromBuilder(@NotNull ProjectileBuilder builder) {
@@ -103,6 +120,8 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
         this.dataManager.set(DESTROY_ON_HIT, !builder.getStayAfterImpact());
         this.dataManager.set(STRAIGHT_FLIGHT, builder.getStraightFlight());
         this.dataManager.set(IGNORE_WATER_DRAG, builder.getIgnoreWaterDrag());
+        this.dataManager.set(STOP_AFTER_IMPACT, builder.getStopAfterImpact());
+        this.dataManager.set(TRANSLUCENCY_GLOW, builder.getTranslucencyGlow());
         this.setNoGravity(builder.getStraightFlight());
         if (builder.getProjectileTrail() != null) this.dataManager.set(PARTICLE_TRAIL, ParticleBuilder.toNBT(builder.getProjectileTrail()));
         if (builder.getPropertyValueMap() != null) this.propertyValueMap = Map.copyOf(builder.getPropertyValueMap());
@@ -119,17 +138,22 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
         this.dataManager.register(DESTROY_ON_HIT, false);
         this.dataManager.register(STRAIGHT_FLIGHT, false);
         this.dataManager.register(IGNORE_WATER_DRAG, false);
+        this.dataManager.register(STOP_AFTER_IMPACT, false);
+        this.dataManager.register(STOPPED, false);
+        this.dataManager.register(TRANSLUCENCY_GLOW, false);
     }
 
     //should help out in being able to aim at target dummies
     @Override
     @Nullable
     protected Entity findEntityOnPath(@NotNull Vec3d start, @NotNull Vec3d end) {
+        if (this.dataManager.get(STOPPED)) return null;
         Entity closest = null;
         double closestDistance = start.squareDistanceTo(end);
         for (Entity candidate : this.world.getEntitiesInAABBexcluding(
                 this, this.getEntityBoundingBox().expand(this.motionX, this.motionY, this.motionZ).grow(1D), entity -> {
-                    if (entity == null || entity.isDead || !EntitySelectors.NOT_SPECTATING.apply(entity) || !entity.canBeCollidedWith()) return false;
+                    if (entity == null || entity.isDead || !EntitySelectors.NOT_SPECTATING.apply(entity)
+                            || !this.projectileBuilder.getEntityHitPredicate().test(this, entity)) return false;
                     Entity parent = entity instanceof MultiPartEntityPart part ? (Entity) part.parent : entity;
                     return this.shootingEntity == null || !this.shootingEntity.isRidingSameEntity(parent);
                 }
@@ -147,16 +171,38 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     }
 
     @Override
+    protected void onHit(@NotNull RayTraceResult result) {
+        if (!this.dataManager.get(STOP_AFTER_IMPACT)) {
+            super.onHit(result);
+            return;
+        }
+        if (this.world.isRemote || this.dataManager.get(STOPPED)) return;
+
+        Vec3d position = result.hitVec;
+        if (result.entityHit != null) {
+            RayTraceResult contact = result.entityHit.getEntityBoundingBox().grow(0.3D).calculateIntercept(
+                    this.getPositionVector(), this.getPositionVector().add(this.getMotionVector())
+            );
+            if (contact != null) position = contact.hitVec;
+        }
+        // Keep the blast origin just outside the contacted surface.
+        position = position.subtract(this.getMotionVector().normalize().scale(0.05D));
+        this.setPosition(position.x, position.y, position.z);
+        this.stop();
+    }
+
+    @Override
     public void onUpdate() {
+        if (this.dataManager.get(STOPPED)) this.setVelocity(0D, 0D, 0D);
         Vec3d launchMotion = this.getMotionVector();
         super.onUpdate();
 
-        if (this.dataManager.get(STRAIGHT_FLIGHT) && !this.inGround && !this.isDead) {
+        if (this.dataManager.get(STRAIGHT_FLIGHT) && !this.dataManager.get(STOPPED) && !this.inGround && !this.isDead) {
             this.motionX = launchMotion.x;
             this.motionY = launchMotion.y;
             this.motionZ = launchMotion.z;
         }
-        else if (this.dataManager.get(IGNORE_WATER_DRAG) && this.isInWater() && !this.inGround && !this.isDead) {
+        else if (this.dataManager.get(IGNORE_WATER_DRAG) && !this.dataManager.get(STOPPED) && this.isInWater() && !this.inGround && !this.isDead) {
             // Replace arrow water drag after RiftLibrary updates, preserving gravity and impact motion.
             double dragCorrection = (double) 0.99f / 0.6f;
             double gravity = this.hasNoGravity() ? 0D : 0.05f;
@@ -165,8 +211,32 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
             this.motionZ *= dragCorrection;
         }
 
-        if (this.world.isRemote) return;
+        if (this.world.isRemote || this.isDead) return;
         if (this.projectileBuilder.getUpdateEffect() != null) this.projectileBuilder.getUpdateEffect().accept(this);
+    }
+
+    @Override
+    public void stop() {
+        this.dataManager.set(STOPPED, true);
+        this.setNoGravity(true);
+        this.setVelocity(0D, 0D, 0D);
+        this.velocityChanged = true;
+    }
+
+    @Override
+    public void setDead() {
+        if (this.data != null) this.data.setVariable("variable.projectile_dead", 1D);
+        super.setDead();
+    }
+
+    @Override
+    public void launchProjectile(@NotNull ProjectileBuilder builder, @NotNull Entity target, float velocity, float inaccuracy) {
+        if (this.world.isRemote || !target.isEntityAlive()) return;
+        RiftProjectile projectile = new RiftProjectile(this, builder);
+        Vec3d direction = target.getEntityBoundingBox().getCenter().subtract(this.getPositionVector());
+        if (direction.lengthSquared() <= 1E-8D) return;
+        projectile.shoot(direction.x, direction.y, direction.z, velocity, inaccuracy);
+        this.world.spawnEntity(projectile);
     }
 
     //-----mostly to ensure that projectile disappears when reloading world-----
@@ -181,6 +251,10 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     }
 
     //-----special client-friendly getters-----
+    public boolean getTranslucencyGlow() {
+        return this.dataManager.get(TRANSLUCENCY_GLOW);
+    }
+
     @NotNull
     public String getName() {
         return this.dataManager.get(NAME);
@@ -274,6 +348,7 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     @Override
     public void initializeAnimationData(@NotNull AnimationDataProjectile animData) {
         animData.setScale(this.getProjectileScale());
+        animData.setVariable("variable.projectile_dead", this.isDead ? 1D : 0D);
 
         NBTTagCompound particleTrailNBT = this.getParticleTrailNBT();
         if (!particleTrailNBT.isEmpty()) {
@@ -294,6 +369,12 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     }
 
     //-----other IProjectile stuff-----
+    @Override
+    public void playSound(@Nullable SoundEvent sound, @NotNull SoundCategory category, float volume, float pitch) {
+        Vec3d position = this.getPositionVector();
+        this.getEntityWorld().playSound(null, position.x, position.y, position.z, sound, category, volume, pitch);
+    }
+
     @Override
     public Random getRNG() {
         return this.world.rand;

@@ -19,6 +19,7 @@ import anightdazingzoroark.prift.client.ui.RiftCreatureUI;
 import anightdazingzoroark.prift.client.rendering.block.CreatureBoxRangeRenderer;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
 import anightdazingzoroark.prift.server.effect.RiftParalysisEffect;
+import anightdazingzoroark.prift.server.effect.RiftStunnedEffect;
 import anightdazingzoroark.prift.server.creatureBox.CreatureBoxTileEntity;
 import anightdazingzoroark.prift.server.entity.RiftDamage;
 import anightdazingzoroark.prift.server.entity.projectile.RiftProjectile;
@@ -2015,12 +2016,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     protected boolean isMovementBlocked() {
-        return this.getIsSleeping() || this.isStaggered() || super.isMovementBlocked();
+        return this.getIsSleeping() || this.isStaggered() || RiftStunnedEffect.isStunned(this) || super.isMovementBlocked();
     }
 
     public boolean isMoveUseBlocked() {
         OtherEntityProperties properties = OtherEntityProperties.get(this);
-        return properties != null && properties.isSnowed();
+        return RiftStunnedEffect.isStunned(this) || properties != null && properties.isSnowed();
     }
 
     /**
@@ -2571,7 +2572,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             @NotNull EntityPlayer rider, int moveIndex, boolean targetlessRanged,
             @NotNull RiddenAimTarget aimTarget, @Nullable RiddenAimArea aimArea
     ) {
-        if (this.world.isRemote || this.getControllingPassenger() != rider) return;
+        if (this.world.isRemote || this.getControllingPassenger() != rider
+                || RiftStunnedEffect.isStunned(this) || RiftStunnedEffect.isStunned(rider)) return;
 
         boolean areaAttackActive = this.riddenAreaAttackActive && !this.riddenAimingMoveName.isEmpty()
                 && this.getCurrentMove().equals(this.riddenAimingMoveName);
@@ -2956,7 +2958,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
 
         //make sure staggering and ridden moves cannot retain walking input
-        if (this.isStaggered() || riddenMoveActive) {
+        if (this.isStaggered() || RiftStunnedEffect.isStunned(this) || riddenMoveActive) {
             strafe = 0;
             forward = 0;
             vertical = 0;
@@ -3040,6 +3042,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     public boolean riderCanControl() {
         return this.getControllingPassenger() != null && this.isSaddled() && !this.getIsSleeping() && !this.isStaggered()
+                && !RiftStunnedEffect.isStunned(this)
+                && !(this.getControllingPassenger() instanceof EntityLivingBase rider && RiftStunnedEffect.isStunned(rider))
                 && !this.isBreakingBlocks() && this.getCreatureMoves().getCurrentMove().isEmpty();
     }
 

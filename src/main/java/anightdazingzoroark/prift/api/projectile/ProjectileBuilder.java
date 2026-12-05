@@ -8,8 +8,10 @@ import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractProperty
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
@@ -18,6 +20,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 public class ProjectileBuilder {
     //important
@@ -33,11 +37,17 @@ public class ProjectileBuilder {
     private TriConsumer<IProjectile, EntityLivingBase, Vec3d> onImpactFromDispenserEffect;
     @Nullable
     private Consumer<IProjectile> updateEffect;
+    @Nullable
+    private Function<ICreature, Vec3d> spawnPosition;
+    @NotNull
+    private BiPredicate<IProjectile, Entity> entityHitPredicate = (projectile, entity) -> entity.canBeCollidedWith();
     private float scale = 1f;
     private boolean stayAfterImpact;
+    private boolean stopAfterImpact;
     private boolean rotateAlongPitch;
     private boolean straightFlight;
     private boolean ignoreWaterDrag;
+    private boolean translucencyGlow;
     @NotNull
     private ProjectileModel projectileModel = ProjectileModel.NONE;
     @Nullable
@@ -114,6 +124,30 @@ public class ProjectileBuilder {
         return this.updateEffect;
     }
 
+    /** Overrides the initial position of a projectile launched by a creature. */
+    @NotNull
+    public ProjectileBuilder setSpawnPosition(@NotNull Function<ICreature, Vec3d> value) {
+        this.spawnPosition = value;
+        return this;
+    }
+
+    @Nullable
+    public Function<ICreature, Vec3d> getSpawnPosition() {
+        return this.spawnPosition;
+    }
+
+    /** Selects hittable entities, including body parts. Defaults to collidable entities. */
+    @NotNull
+    public ProjectileBuilder setEntityHitPredicate(@NotNull BiPredicate<IProjectile, Entity> value) {
+        this.entityHitPredicate = value;
+        return this;
+    }
+
+    @NotNull
+    public BiPredicate<IProjectile, Entity> getEntityHitPredicate() {
+        return this.entityHitPredicate;
+    }
+
     /**
      * Get the scale of the model of the projectile
      * */
@@ -127,6 +161,19 @@ public class ProjectileBuilder {
     }
 
     /**
+     * Uses translucent texture pixels as RiftLibrary's emissive mask.
+     * */
+    @NotNull
+    public ProjectileBuilder setTranslucencyGlow() {
+        this.translucencyGlow = true;
+        return this;
+    }
+
+    public boolean getTranslucencyGlow() {
+        return this.translucencyGlow;
+    }
+
+    /**
      * By default, projectiles despawn after hitting, but this can be used to make them
      * linger for a while upon making contact
      * */
@@ -137,6 +184,19 @@ public class ProjectileBuilder {
 
     public boolean getStayAfterImpact() {
         return this.stayAfterImpact;
+    }
+
+    /**
+     * Stops at the first collision without contact damage, staying until explicitly removed.
+     * */
+    @NotNull
+    public ProjectileBuilder setStopAfterImpact() {
+        this.stopAfterImpact = true;
+        return this;
+    }
+
+    public boolean getStopAfterImpact() {
+        return this.stopAfterImpact;
     }
 
     /**

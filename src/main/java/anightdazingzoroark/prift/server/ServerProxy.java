@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server;
 
 import anightdazingzoroark.prift.RiftInitialize;
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 
 import anightdazingzoroark.prift.api.creature.RiftCreatureRegistrationEvent;
 import anightdazingzoroark.prift.api.creature.RiftMoveRegistrationEvent;
@@ -48,6 +49,7 @@ public class ServerProxy {
     public static RiftJsonConfigParser jsonConfigParser;
 
     public void preInit(FMLPreInitializationEvent e) {
+        PrehistoricRiftAPI.registerProvider(new PrehistoricRiftAPIProvider());
         registryPrimer = new InternalRegistryPrimer();
 
         //register properties
