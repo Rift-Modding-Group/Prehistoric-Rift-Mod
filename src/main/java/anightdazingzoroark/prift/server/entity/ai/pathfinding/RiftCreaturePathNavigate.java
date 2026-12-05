@@ -136,6 +136,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
     @Override
     public boolean canEntityStandOnPos(@NotNull BlockPos position) {
+        if (this.creature.isNocturnalSleepPosition(position)) return false;
         CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
         if (navigation.getCanSwim() && (!navigation.getCanWalk()
                 || RiftUtil.blockMatchesWhitelist(this.world.getBlockState(position), navigation.getSwimmingBlockWhitelist()))) {
@@ -155,6 +156,10 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
     @Override
     public void onUpdateNavigation() {
+        if (!this.noPath() && !this.creature.isLeaping()
+                && !this.canStayAwakeBetween(this.creature.getPositionVector(), this.currentPath.getPosition(this.creature))) {
+            this.clearPath();
+        }
         if (!this.creature.isInSwimmableBlock()) {
             super.onUpdateNavigation();
             return;
@@ -175,13 +180,17 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
             this.clearPath();
             return false;
         }
-        if (path != null && this.creature.getDeploymentBounds() != null) {
-            for (int index = 0; index < path.getCurrentPathLength(); index++) {
+        if (path != null && (this.creature.getDeploymentBounds() != null
+                || this.creature.getPhaseConfiguration().getIsNocturnal() && this.world.isDaytime())) {
+            Vec3d previous = this.creature.getPositionVector();
+            for (int index = path.getCurrentPathIndex(); index < path.getCurrentPathLength(); index++) {
                 Vec3d point = path.getVectorFromIndex(this.creature, index);
-                if (!this.creature.isWithinDeploymentRange(point.x, point.y, point.z)) {
+                if (!this.creature.isWithinDeploymentRange(point.x, point.y, point.z)
+                        || !this.canStayAwakeBetween(previous, point)) {
                     this.clearPath();
                     return false;
                 }
+                previous = point;
             }
         }
         return super.setPath(path, speed);
@@ -214,7 +223,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
                 for (int index = Math.min(this.currentPath.getCurrentPathIndex() + 6, this.currentPath.getCurrentPathLength() - 1);
                      index > this.currentPath.getCurrentPathIndex(); index--) {
                     Vec3d waypoint = this.currentPath.getVectorFromIndex(this.creature, index);
-                    if (canSwimDirectly(this.world, this.creature.getEntityBoundingBox(), waypoint,
+                    if (this.canStayAwakeBetween(this.creature.getPositionVector(), waypoint)
+                            && canSwimDirectly(this.world, this.creature.getEntityBoundingBox(), waypoint,
                             this.creature.getNavigationBuilder().getSwimmingBlockWhitelist())) {
                         this.currentPath.setCurrentPathIndex(index);
                         break;
@@ -327,6 +337,24 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         }
 
         this.checkForStuck(creaturePosition);
+    }
+
+    @Override
+    protected boolean isDirectPathBetweenPoints(@NotNull Vec3d start, @NotNull Vec3d destination, int sizeX, int sizeY, int sizeZ) {
+        return this.canStayAwakeBetween(start, destination) && super.isDirectPathBetweenPoints(start, destination, sizeX, sizeY, sizeZ);
+    }
+
+    public boolean canStayAwakeBetween(@NotNull Vec3d start, @NotNull Vec3d destination) {
+        if (!this.creature.getPhaseConfiguration().getIsNocturnal() || !this.world.isDaytime()) return true;
+        int samples = Math.max(1, (int) Math.ceil(start.distanceTo(destination) / DIRECT_SUPPORT_SCAN_STEP));
+        for (int sample = 1; sample <= samples; sample++) {
+            BlockPos position = new BlockPos(
+                    MathUtil.slopeResult(sample, false, 0, samples, start.x, destination.x),
+                    MathUtil.slopeResult(sample, false, 0, samples, start.y, destination.y),
+                    MathUtil.slopeResult(sample, false, 0, samples, start.z, destination.z));
+            if (this.creature.isNocturnalSleepPosition(position)) return false;
+        }
+        return true;
     }
 
     public static boolean canSwimDirectly(
@@ -1059,6 +1087,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
             double targetFeetY,
             RiftCreatureWalkNodeProcessor directNodeProcessor
     ) {
+        if (this.creature.isNocturnalSleepPosition(new BlockPos(
+                (bounds.minX + bounds.maxX) * 0.5D, bounds.minY, (bounds.minZ + bounds.maxZ) * 0.5D))) return null;
         boolean swimmableRoute = this.routeCrossesSwimmableBlock(bounds);
         if (!this.hasFullRouteSupport(bounds, startingFeetY, targetFeetY) && !swimmableRoute) {
             return null;

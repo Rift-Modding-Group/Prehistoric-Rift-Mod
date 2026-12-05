@@ -75,7 +75,7 @@ public record CreatureLeapPlan(
     @Nullable
     public static CreatureLeapPlan charged(@NotNull RiftCreature creature, float yaw, boolean movingForward, int chargeTicks) {
         CreatureNavigationBuilder navigation = creature.getNavigationBuilder();
-        if (navigation == null || !navigation.getCanLeap()) return null;
+        if (!navigation.getCanLeap()) return null;
         int charge = Math.clamp(chargeTicks, 1, RiftCreatureLeapHelper.MAXIMUM_RIDDEN_LEAP_CHARGE_TICKS);
         double height = MathUtil.slopeResult(
                 charge, true, 1, RiftCreatureLeapHelper.MAXIMUM_RIDDEN_LEAP_CHARGE_TICKS,
@@ -121,7 +121,7 @@ public record CreatureLeapPlan(
             @NotNull Vec3d destination, double obstacleHeight
     ) {
         CreatureNavigationBuilder navigation = creature.getNavigationBuilder();
-        if (navigation == null || !navigation.getCanLeap()) return null;
+        if (!navigation.getCanLeap()) return null;
         double height = navigation.getLeapHeight();
         if (obstacleHeight > height + 1E-3D) return null;
         double clearance = 0D;
@@ -129,13 +129,19 @@ public record CreatureLeapPlan(
         CreatureLeapPlan plan = create(creature, startingBounds, destination, height + NAVIGATION_APEX_CLEARANCE, clearance, true);
         // A navigation node describes an exact foothold; crosshair surfaces may instead lift a wide body over adjacent steps.
         if (plan != null && Math.abs(plan.landing.y - destination.y) > 1E-4D) return null;
+        if (plan != null && creature.getPhaseConfiguration().getIsNocturnal() && creature.world.isDaytime()) {
+            int samples = plan.durationTicks * SAMPLES_PER_TICK;
+            for (int sample = 1; sample <= samples; sample++) {
+                if (creature.isNocturnalSleepPosition(new BlockPos(plan.position((double) sample / samples)))) return null;
+            }
+        }
         return plan;
     }
 
     @Nullable
     public static CreatureLeapPlan create(@NotNull RiftCreature creature, @Nullable RiddenAimTarget target) {
         CreatureNavigationBuilder navigation = creature.getNavigationBuilder();
-        if (target == null || navigation == null || !navigation.getCanLeap()) return null;
+        if (target == null || !navigation.getCanLeap()) return null;
         Vec3d hit = target.position();
         // Bounded comparisons also reject malformed numeric packet values.
         boolean validCoordinates = hit.x >= -30000000D && hit.x <= 30000000D
@@ -206,7 +212,7 @@ public record CreatureLeapPlan(
             @NotNull Vec3d landing, double maximumHeight, double obstacleHeight, boolean supportedLanding
     ) {
         CreatureNavigationBuilder navigation = creature.getNavigationBuilder();
-        if (navigation == null || !navigation.getCanLeap()) return null;
+        if (!navigation.getCanLeap()) return null;
         Vec3d start = new Vec3d(
                 (startingBounds.minX + startingBounds.maxX) * 0.5D,
                 startingBounds.minY,

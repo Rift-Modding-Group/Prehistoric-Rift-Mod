@@ -161,6 +161,8 @@ public interface ICreature {
     @NotNull
     CreatureNavigationBuilder getNavigationBuilder();
 
+    boolean isNocturnalDaytime();
+
     <I extends AbstractPropertyValue<?>> I getProperty(String key);
 
     boolean hasProperty(String key);

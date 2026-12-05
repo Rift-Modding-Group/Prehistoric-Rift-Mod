@@ -24,6 +24,7 @@ import anightdazingzoroark.prift.server.creatureBox.CreatureBoxTileEntity;
 import anightdazingzoroark.prift.server.entity.RiftDamage;
 import anightdazingzoroark.prift.server.entity.projectile.RiftProjectile;
 import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
+import anightdazingzoroark.riftlib.particle.RiftLibParticleHelper;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.DoublePropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
@@ -191,7 +192,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<Boolean> BREAKING_BLOCKS = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> USE_BLOCK_BREAK = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> SLEEPING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
-    private static DataParameter<Boolean> NOCTURNAL_DAYTIME = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> NOCTURNAL_DAYTIME = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> TEMPORARY_ALLY = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Float> TAMING_PROGRESS = EntityDataManager.createKey(RiftCreature.class, DataSerializers.FLOAT);
     private static final DataParameter<Byte> TAME_TARGETING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BYTE);
@@ -746,16 +747,24 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 this.setIsSleeping(false);
             }
 
+            if (this.getIsSleeping() && this.sleepCause == RiftCreatureEnums.SleepCause.TRANQ_BOMB
+                    && this.isEntityAlive() && this.ticksExisted % 20 == 0) {
+                RiftLibParticleHelper.createParticle("prift:tranq_sleep_cloud",
+                        this.posX, this.posY + this.height * 0.5D, this.posZ,
+                        "variable.emission_half_width", Double.toString(this.width * 0.5D),
+                        "variable.emission_half_height", Double.toString(this.height * 0.25D)
+                );
+            }
+
             //nocturnalism ticking
-            this.dataManager.set(NOCTURNAL_DAYTIME, this.getPhaseConfiguration().getIsNocturnal() && this.world.isDaytime());
-            boolean nocturnalDay = this.dataManager.get(NOCTURNAL_DAYTIME)
-                    && this.posY >= this.world.getSeaLevel() && this.world.canSeeSky(this.getPosition());
-            if (!nocturnalDay) this.nocturnalWakeTicks = 0;
+            boolean nocturnalDaytime = this.isNocturnalSleepPosition(this.getPosition());
+            this.setNocturnalDaytime(nocturnalDaytime);
+            if (!nocturnalDaytime) this.nocturnalWakeTicks = 0;
             else if (this.nocturnalWakeTicks > 0 && (this.getAttackTarget() == null || !this.getAttackTarget().isEntityAlive())) {
                 this.nocturnalWakeTicks--;
             }
             if (this.sleepCause != RiftCreatureEnums.SleepCause.TRANQ_BOMB) {
-                if (nocturnalDay && this.nocturnalWakeTicks <= 0) {
+                if (nocturnalDaytime && this.nocturnalWakeTicks <= 0) {
                     this.sleepCause = RiftCreatureEnums.SleepCause.NOCTURNALISM;
                     this.setIsSleeping(true);
                 }
@@ -773,13 +782,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             for (IAttribute attribute : attributesToNerfNoct) {
                 IAttributeInstance attributeInstance = this.getEntityAttribute(attribute);
                 AttributeModifier modifier = attributeInstance.getModifier(NOCTURNAL_DAY_PENALTY);
-                if (nocturnalDay && modifier == null) {
+                if (nocturnalDaytime && modifier == null) {
                     attributeInstance.applyModifier(new AttributeModifier(
                             NOCTURNAL_DAY_PENALTY,
                             "Nocturnal daytime penalty", -0.5D, 2).setSaved(false)
                     );
                 }
-                else if (!nocturnalDay && modifier != null) attributeInstance.removeModifier(modifier);
+                else if (!nocturnalDaytime && modifier != null) attributeInstance.removeModifier(modifier);
             }
 
             //tick herding
@@ -1269,8 +1278,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         boolean attacked = super.attackEntityFrom(source, amount);
         if (attacked && !this.world.isRemote && source != null && source != RiftDamage.RIFT_RECOIL
                 && (source.getTrueSource() != null || source.getImmediateSource() != null)
-                && this.getPhaseConfiguration().getIsNocturnal() && this.world.isDaytime()
-                && this.posY >= this.world.getSeaLevel() && this.world.canSeeSky(this.getPosition())
+                && this.isNocturnalSleepPosition(this.getPosition())
         ) {
             this.nocturnalWakeTicks = 200;
             if (this.sleepCause == RiftCreatureEnums.SleepCause.NOCTURNALISM) {
@@ -2185,8 +2193,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             }
         }
-        if (CREATURE_MOVES.equals(key) && this.creatureType != null && this.animData != null
-                && !this.getPhase().equals(this.appliedPhase)) {
+        if (CREATURE_MOVES.equals(key) && !this.getPhase().equals(this.appliedPhase)) {
             this.applyCreatureTypeSettings();
             if (!this.world.isRemote) this.phaseAiUpdatePending = true;
         }
@@ -2319,8 +2326,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (this.world.isRemote) return;
 
         CreatureNavigationBuilder navigation = this.getNavigationBuilder();
-        if ((this.bodyTouchingLiquid() && (navigation == null || !navigation.getCanSwim()))
-                || !ForgeEventFactory.getMobGriefingEvent(this.world, this)) {
+        if (this.bodyTouchingLiquid() && !navigation.getCanSwim() || !ForgeEventFactory.getMobGriefingEvent(this.world, this)) {
             return;
         }
 
@@ -3118,6 +3124,20 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     //nonhitboxed creatures use their main body
     public boolean bodyTouchingLiquid() {
         return this.isInWater() || this.isInLava();
+    }
+
+    //-----nocturnalism management-----
+    public boolean isNocturnalDaytime() {
+        return this.dataManager.get(NOCTURNAL_DAYTIME);
+    }
+
+    public boolean isNocturnalSleepPosition(@NotNull BlockPos position) {
+        return this.getPhaseConfiguration().getIsNocturnal() && this.world.isDaytime()
+                && position.getY() >= this.world.getSeaLevel() && this.world.canSeeSky(position);
+    }
+
+    private void setNocturnalDaytime(boolean value) {
+        this.dataManager.set(NOCTURNAL_DAYTIME, value);
     }
 
     //-----IRiftCreature boilerplate stuff-----
@@ -3938,10 +3958,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             if (configuration.getIsNocturnal()) {
                 animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "tiredPosing" + phase, "default",
                         new AnimationControllerState<AnimationDataEntityLiving>("default", 0.2)
-                                .addStateTransition("tired", animData -> !this.getIsSleeping() && this.dataManager.get(NOCTURNAL_DAYTIME)),
+                                .addStateTransition("tired", animData -> !this.getIsSleeping() && this.isNocturnalDaytime()),
                         new AnimationControllerState<AnimationDataEntityLiving>("tired", 0.2)
                                 .addAnimation(animationPrefix + "tired_pose", animData -> this.getPhase().equals(phase))
-                                .addStateTransition("default", animData -> this.getIsSleeping() || !this.dataManager.get(NOCTURNAL_DAYTIME))
+                                .addStateTransition("default", animData -> this.getIsSleeping() || !this.isNocturnalDaytime())
                 ));
             }
             animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "sleeping" + phase, "default",

@@ -11,6 +11,7 @@ import net.minecraft.pathfinding.PathNodeType;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
     public static final double STANDARD_JUMP_HEIGHT = 1D;
@@ -88,6 +89,14 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
     private void updateMoveTo(CreatureAction requestedAction) {
         this.creatureAction = CreatureAction.WAIT;
 
+        if (requestedAction == CreatureAction.MOVE_TO
+                && !this.creature.getCreaturePathNavigate().canStayAwakeBetween(this.creature.getPositionVector(),
+                new Vec3d(this.posX, this.posY, this.posZ))) {
+            this.continuePathMovementThroughControlGap = false;
+            this.stopWalkingControls();
+            return;
+        }
+
         if (this.creature.isInSwimmableBlock()) {
             double x = this.posX - this.creature.posX;
             double y = this.posY - this.creature.posY;
@@ -113,7 +122,7 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
             return;
         }
         CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
-        if (navigation == null || !navigation.getCanWalk() && !navigation.getCanClimb()) {
+        if (!navigation.getCanWalk() && !navigation.getCanClimb()) {
             this.stopWalkingControls();
             return;
         }
@@ -124,6 +133,7 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
         if (requestedAction == CreatureAction.MOVE_TO && !this.creature.getUseBlockBreak()
                 && attackTarget != null && attackTarget.isEntityAlive()
                 && this.creature.isWithinDeploymentRange(attackTarget.posX, attackTarget.posY, attackTarget.posZ)
+                && this.creature.getCreaturePathNavigate().canStayAwakeBetween(this.creature.getPositionVector(), attackTarget.getPositionVector())
                 && !(this.creature.getCreaturePathNavigate().getPath() instanceof AttackApproachPath)
                 && !climbingTransition
         ) {

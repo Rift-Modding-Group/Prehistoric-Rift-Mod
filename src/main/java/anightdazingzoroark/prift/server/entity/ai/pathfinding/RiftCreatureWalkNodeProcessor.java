@@ -177,7 +177,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
                 candidate.costMalus = Math.max(0f, this.creature.getPathPriority(type));
                 pathOptions[count++] = candidate;
             }
-            return count;
+            return this.restrictPathOptions(pathOptions, count, currentPoint);
         }
         if (!this.creature.getNavigationBuilder().getCanWalk() && !this.creature.getNavigationBuilder().getCanClimb()) return 0;
 
@@ -267,7 +267,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
                 || currentPoint.nodeType == PathNodeType.WATER
                 || this.isWaterSurfaceNode(currentPoint.x, currentPoint.y, currentPoint.z)
         ) {
-            return this.restrictDeploymentOptions(pathOptions, count);
+            return this.restrictPathOptions(pathOptions, count, currentPoint);
         }
 
         int walkingOptionCount = count;
@@ -282,16 +282,23 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
             count = this.addLeapOption(pathOptions, count, currentPoint,
                     this.findLevelLeapLanding(currentPoint, facing, maxDistance), targetPoint, maxDistance);
         }
-        return this.restrictDeploymentOptions(pathOptions, count);
+        return this.restrictPathOptions(pathOptions, count, currentPoint);
     }
 
-    private int restrictDeploymentOptions(PathPoint[] options, int count) {
-        if (this.creature.getDeploymentBounds() == null) return count;
+    private int restrictPathOptions(PathPoint[] options, int count, @NotNull PathPoint currentPoint) {
+        if (this.creature.getDeploymentBounds() == null
+                && (!this.creature.getPhaseConfiguration().getIsNocturnal() || !this.creature.world.isDaytime())) return count;
+        Vec3d start = new Vec3d(currentPoint.x + this.entitySizeX * 0.5D, currentPoint.y,
+                currentPoint.z + this.entitySizeZ * 0.5D);
         int kept = 0;
         for (int index = 0; index < count; index++) {
             PathPoint point = options[index];
             if (this.creature.isWithinDeploymentRange(point.x + this.entitySizeX * 0.5D, point.y,
-                    point.z + this.entitySizeZ * 0.5D)) options[kept++] = point;
+                    point.z + this.entitySizeZ * 0.5D)
+                    && this.creature.getCreaturePathNavigate().canStayAwakeBetween(start,
+                    new Vec3d(point.x + this.entitySizeX * 0.5D, point.y, point.z + this.entitySizeZ * 0.5D))) {
+                options[kept++] = point;
+            }
         }
         return kept;
     }

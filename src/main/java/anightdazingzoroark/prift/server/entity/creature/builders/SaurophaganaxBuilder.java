@@ -66,7 +66,10 @@ public class SaurophaganaxBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("star_of_doom", "flash")
                 .setMoveAnimations("umbral_ray", "flash_cannon")
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
-                        .setMoveCategorySelector((creature, target) -> new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED})
+                        .setMoveCategorySelector((creature, target) -> {
+                            if (creature.isNocturnalDaytime()) return new MoveCategory[]{MoveCategory.MELEE};
+                            return new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED};
+                        })
                 )
                 //---food---
                 .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("minecraft:rotten_flesh")
