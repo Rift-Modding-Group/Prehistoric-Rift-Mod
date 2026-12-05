@@ -364,6 +364,13 @@ public class RiftJsonConfigParser {
                 return defaultValue;
             }
 
+            if (value instanceof RiftCreatureConfig config) {
+                config.foodItemWhitelist.replaceAll(food -> {
+                    if (food instanceof Map<?, ?>) return this.gson.fromJson(this.gson.toJsonTree(food), RiftCreatureFood.class);
+                    return food;
+                });
+            }
+
             return value;
         }
         catch (IOException | JsonParseException e) {
