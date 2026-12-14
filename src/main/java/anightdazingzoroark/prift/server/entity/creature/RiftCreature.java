@@ -117,6 +117,7 @@ import net.minecraft.entity.ai.attributes.RangedAttribute;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityFireball;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.init.MobEffects;
 import net.minecraft.init.SoundEvents;
@@ -605,14 +606,23 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return true;
     }
 
+    //mostly for block breathing stuff
     @Override
     public void onEntityUpdate() {
         int previousAir = this.getAir();
         super.onEntityUpdate();
         if (this.world.isRemote || !this.isEntityAlive()) return;
 
-        IBlockState breathingBlock = this.world.getBlockState(new BlockPos(this.posX, this.posY + this.getEyeHeight(), this.posZ));
-        if (RiftUtil.blockMatchesWhitelist(breathingBlock, this.getPhaseConfiguration().getBreathableBlocks())
+        Vec3d breathingPoint = new Vec3d(this.posX, this.posY + this.getEyeHeight(), this.posZ);
+        BlockPos breathingPos = new BlockPos(breathingPoint);
+        IBlockState breathingBlock = this.world.getBlockState(breathingPos);
+        String[] breathableBlocks = this.getPhaseConfiguration().getBreathableBlocks();
+        boolean breathingAir = false;
+        if (!breathingBlock.getMaterial().isLiquid() && RiftUtil.blockMatchesWhitelist(Blocks.AIR.getDefaultState(), breathableBlocks)) {
+            AxisAlignedBB collisionBox = breathingBlock.getCollisionBoundingBox(this.world, breathingPos);
+            breathingAir = collisionBox == null || !collisionBox.offset(breathingPos).contains(breathingPoint);
+        }
+        if (breathingAir || RiftUtil.blockMatchesWhitelist(breathingBlock, breathableBlocks)
                 || breathingBlock.getMaterial() == Material.WATER && this.isPotionActive(MobEffects.WATER_BREATHING)) {
             this.setAir(300);
         }
@@ -622,11 +632,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 this.setAir(0);
                 if (breathingBlock.getMaterial() == Material.WATER) {
                     for (int particle = 0; particle < 8; particle++) {
-                        this.world.spawnParticle(EnumParticleTypes.WATER_BUBBLE,
+                        this.world.spawnParticle(
+                                EnumParticleTypes.WATER_BUBBLE,
                                 this.posX + this.rand.nextFloat() - this.rand.nextFloat(),
                                 this.posY + this.rand.nextFloat() - this.rand.nextFloat(),
                                 this.posZ + this.rand.nextFloat() - this.rand.nextFloat(),
-                                this.motionX, this.motionY, this.motionZ);
+                                this.motionX, this.motionY, this.motionZ
+                        );
                     }
                 }
                 this.attackEntityFrom(DamageSource.DROWN, 2f);
