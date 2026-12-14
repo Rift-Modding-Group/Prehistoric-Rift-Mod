@@ -210,17 +210,24 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
                 PathNavigate creatureNavigation = this.creature.getCreaturePathNavigate();
 
                 boolean targetMoved = !this.hasLastTargetPos || target.getDistanceSq(this.lastTargetX, this.lastTargetY, this.lastTargetZ) > 1D;
-                boolean shouldRepath = this.repathCooldown <= 0 && (creatureNavigation.noPath() || targetMoved);
+                boolean staleAttackApproach = creatureNavigation.getPath() instanceof AttackApproachPath attackPath
+                        && !AttackApproachPath.isTargetPositionCurrent(attackPath, target.getPositionVector());
+                boolean shouldRepath = staleAttackApproach
+                        || this.repathCooldown <= 0 && (creatureNavigation.noPath() || targetMoved);
 
                 //---when target moved or path ended, try to repath---
                 if (shouldRepath) {
                     this.rememberTargetPos(target);
                     this.repathCooldown = 4 + this.creature.world.rand.nextInt(7);
                     Path approachPath = null;
-                    for (DetectionRule detection : this.moveRuleBuilder.getDetectionRules()) {
-                        if (!(detection instanceof AnimatedHitboxDetectionRule animated)) continue;
-                        approachPath = AttackApproachPath.findPath(this.creature, target, animated);
-                        if (approachPath != null) break;
+                    if (staleAttackApproach) creatureNavigation.clearPath();
+                    // Moving prey needs a chase route, rather than a fixed attack position left behind it.
+                    if (!staleAttackApproach && !targetMoved) {
+                        for (DetectionRule detection : this.moveRuleBuilder.getDetectionRules()) {
+                            if (!(detection instanceof AnimatedHitboxDetectionRule animated)) continue;
+                            approachPath = AttackApproachPath.findPath(this.creature, target, animated);
+                            if (approachPath != null) break;
+                        }
                     }
                     if (approachPath != null) {
                         // Ensure setPath retains the attack-position path even if its nodes match the old path.

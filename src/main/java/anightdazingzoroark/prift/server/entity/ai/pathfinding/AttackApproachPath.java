@@ -28,10 +28,17 @@ public class AttackApproachPath extends Path {
     private static final int MAX_PATH_ATTEMPTS = 4;
     @Nullable
     private BooleanSupplier targetWithinRange;
+    @Nullable
+    private final Vec3d plannedTargetPosition;
 
     public AttackApproachPath(@NotNull Path path) {
+        this(path, null);
+    }
+
+    public AttackApproachPath(@NotNull Path path, @Nullable Vec3d plannedTargetPosition) {
         super(IntStream.range(0, path.getCurrentPathLength()).mapToObj(path::getPathPointFromIndex).toArray(PathPoint[]::new));
         this.setCurrentPathIndex(path.getCurrentPathIndex());
+        this.plannedTargetPosition = plannedTargetPosition;
     }
 
     /**
@@ -61,6 +68,13 @@ public class AttackApproachPath extends Path {
 
     public static boolean canFinish(@NotNull AttackApproachPath path) {
         return path.targetWithinRange == null || path.targetWithinRange.getAsBoolean();
+    }
+
+    /**
+     * An attack position belongs to the target pose used when it was planned.
+     * */
+    public static boolean isTargetPositionCurrent(@NotNull AttackApproachPath path, @NotNull Vec3d targetPosition) {
+        return path.plannedTargetPosition == null || path.plannedTargetPosition.squareDistanceTo(targetPosition) <= 0.0625D;
     }
 
     /**
@@ -131,7 +145,7 @@ public class AttackApproachPath extends Path {
                 }
             }
             if (safePath) {
-                AttackApproachPath approachPath = new AttackApproachPath(path);
+                AttackApproachPath approachPath = new AttackApproachPath(path, target.getPositionVector());
                 approachPath.targetWithinRange = () -> {
                     if (!target.isEntityAlive()) return true;
                     List<AxisAlignedBB> liveTargetBounds = AnimatedHitboxDetectionRule.getTargetBounds(target);

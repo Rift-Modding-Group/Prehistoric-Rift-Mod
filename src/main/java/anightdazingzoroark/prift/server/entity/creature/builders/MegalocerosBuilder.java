@@ -32,7 +32,7 @@ public class MegalocerosBuilder extends RiftCreatureBuilder {
                         .setControllerRideLocator("controllerPos")
                 )
                 .setIsHerder(8)
-                .addBlockBreakLevel("shovel", 0)
+                .addBlockBreakLevel("shovel", 1)
                 .addBlockBreakLevel("axe", 1)
                 .setBlockBreakAnimations("headbutt")
                 //---moves---
