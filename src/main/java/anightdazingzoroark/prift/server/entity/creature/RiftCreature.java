@@ -1115,15 +1115,24 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     //open creature ui
                     else RiftCreatureGuiFactory.INSTANCE.open(player, this);
                 }
-                //feed tamed creatures for healing
+                //feed tamed creatures for healing and stamina
                 else if (!heldItem.isEmpty()) {
                     RiftCreatureFood creatureFood = this.getCreatureFood(heldItem);
-                    if (creatureFood != null && creatureFood.percentHealed != null && creatureFood.percentHealed > 0f
-                            && this.getHealth() < this.getMaxHealth()
-                    ) {
-                        this.consumeItemFromStack(player, heldItem);
-                        this.heal(this.getMaxHealth() * creatureFood.percentHealed);
-                        this.playSound(SoundEvents.ENTITY_GENERIC_EAT, this.getSoundVolume(), this.getSoundPitch());
+                    if (creatureFood != null) {
+                        boolean restoresHealth = creatureFood.percentHealed != null && creatureFood.percentHealed > 0f
+                                && this.getHealth() < this.getMaxHealth();
+                        boolean restoresStamina = creatureFood.percentReenergized != null && creatureFood.percentReenergized > 0f
+                                && this.getStamina() < this.getMaxStamina();
+                        if (restoresHealth || restoresStamina) {
+                            if (this.world.isRemote) return true;
+
+                            this.consumeItemFromStack(player, heldItem);
+                            if (restoresHealth) this.heal(this.getMaxHealth() * creatureFood.percentHealed);
+                            if (restoresStamina) {
+                                this.setStamina(this.getStamina() + this.getMaxStamina() * creatureFood.percentReenergized);
+                            }
+                            this.playSound(SoundEvents.ENTITY_GENERIC_EAT, this.getSoundVolume(), this.getSoundPitch());
+                        }
                     }
                 }
                 return true;

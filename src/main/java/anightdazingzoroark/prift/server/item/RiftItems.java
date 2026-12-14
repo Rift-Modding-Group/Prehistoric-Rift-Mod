@@ -44,6 +44,8 @@ public class RiftItems {
     public static Item CREATURE_SPAWN_EGG;
     public static Item RAW_EXOTIC_MEAT;
     public static Item COOKED_EXOTIC_MEAT;
+    public static Item RAW_FIBROUS_MEAT;
+    public static Item COOKED_FIBROUS_MEAT;
     public static Item CREATIVE_MEAL;
     public static Item SMOKENUT;
     public static Item SMOKENUT_SEEDS;
@@ -79,6 +81,12 @@ public class RiftItems {
         CREATURE_SPAWN_EGG = registerItem(new RiftCreatureSpawnEggItem(), "creature_spawn_egg", false);
         RAW_EXOTIC_MEAT = registerItem(new ItemFood(3, 0.3f, true), "raw_exotic_meat", true);
         COOKED_EXOTIC_MEAT = registerItem(new ItemFood(6, 0.3f, true), "cooked_exotic_meat", true);
+        RAW_FIBROUS_MEAT = registerItem(new ItemFood(1, 0.45f, true), "raw_fibrous_meat", true);
+        COOKED_FIBROUS_MEAT = registerItem(
+                new ItemFood(2, 0.45f, true)
+                    .setPotionEffect(new PotionEffect(MobEffects.SPEED, 300, 1), 1f),
+                "cooked_fibrous_meat", true
+        );
         CREATIVE_MEAL = registerItem(new Item() {
             @Override
             @SideOnly(Side.CLIENT)
@@ -151,9 +159,10 @@ public class RiftItems {
         if (recipesRegistered) throw new IllegalStateException("Recipes have already been registered");
 
         GameRegistry.addSmelting(RiftItems.RAW_EXOTIC_MEAT, new ItemStack(RiftItems.COOKED_EXOTIC_MEAT), 0.35f);
+        GameRegistry.addSmelting(RiftItems.RAW_FIBROUS_MEAT, new ItemStack(RiftItems.COOKED_FIBROUS_MEAT), 0.35f);
         GameRegistry.addSmelting(RiftItems.RAW_MEGAPIRANHA, new ItemStack(RiftItems.COOKED_MEGAPIRANHA), 0.35f);
         GameRegistry.addSmelting(RiftItems.RAW_HEMOLYMPH, new ItemStack(RiftItems.COOKED_HEMOLYMPH), 0.35f);
-        GameRegistry.addSmelting(RiftBlocks.RIFTED_COBBLESTONE, new ItemStack(RiftBlocks.RIFTED_STONE), 0.1f);
+        GameRegistry.addSmelting(getBlockItem(RiftBlocks.RIFTED_COBBLESTONE), new ItemStack(getBlockItem(RiftBlocks.RIFTED_STONE)), 0.1f);
         recipesRegistered = true;
     }
 

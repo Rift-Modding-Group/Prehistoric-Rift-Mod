@@ -177,6 +177,12 @@ public class RiftJsonConfigParser {
                         new RiftCreatureFood.Builder("prift:cooked_exotic_meat")
                                 .setPercentHealed(0.25f)
                                 .setTamingEffectiveness(0.15f, 0.2f)
+                                .build(),
+                        new RiftCreatureFood.Builder("prift:raw_fibrous_meat")
+                                .setPercentReenergized(0.08f)
+                                .build(),
+                        new RiftCreatureFood.Builder("prift:cooked_fibrous_meat")
+                                .setPercentReenergized(0.16f)
                                 .build()
                 )
         );
