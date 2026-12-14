@@ -3,6 +3,9 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.*;
+import net.minecraft.init.Items;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.item.ItemStack;
 
 import java.util.List;
 import java.util.Map;
@@ -35,6 +38,21 @@ public class MegalocerosBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("shovel", 1)
                 .addBlockBreakLevel("axe", 1)
                 .setBlockBreakAnimations("headbutt")
+                .addInteraction((creature, player, hand) -> {
+                    ItemStack heldItem = player.getHeldItem(hand);
+                    if (heldItem.getItem() != Items.BUCKET || creature.isBaby()) {
+                        return false;
+                    }
+                    if (creature.getEntityWorld().isRemote) return true;
+
+                    player.playSound(SoundEvents.ENTITY_COW_MILK, 1f, 1f);
+                    heldItem.shrink(1);
+                    if (heldItem.isEmpty()) player.setHeldItem(hand, new ItemStack(Items.MILK_BUCKET));
+                    else if (!player.inventory.addItemStackToInventory(new ItemStack(Items.MILK_BUCKET))) {
+                        player.dropItem(new ItemStack(Items.MILK_BUCKET), false);
+                    }
+                    return true;
+                })
                 //---moves---
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
                         .setMoveCategorySelector((creature, target) -> {

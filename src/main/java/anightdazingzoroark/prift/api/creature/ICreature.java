@@ -215,6 +215,8 @@ public interface ICreature {
 
     int getAgeInTicks();
 
+    boolean isBaby();
+
     float getHealth();
 
     float getMaxHealth();

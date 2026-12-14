@@ -25,6 +25,7 @@ import anightdazingzoroark.prift.server.entity.RiftDamage;
 import anightdazingzoroark.prift.server.entity.projectile.RiftProjectile;
 import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
 import anightdazingzoroark.riftlib.particle.RiftLibParticleHelper;
+import anightdazingzoroark.riftlib.util.TriFunction;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.DoublePropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
@@ -3324,6 +3325,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public int getAgeInTicks() {
         return this.dataManager.get(AGE_TICKS);
+    }
+
+    @Override
+    public boolean isBaby() {
+        return this.getAgeInTicks() < this.getPhaseConfiguration().getDaysUntilAdult() * 24000;
     }
 
     public int getAgeInDays() {

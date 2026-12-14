@@ -11,7 +11,10 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
+import anightdazingzoroark.riftlib.util.TriFunction;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.EnumHand;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -104,6 +107,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private List<String> defaultFleeBlacklist;
     private List<Object> defaultFoodItemWhitelist;
     private List<String> defaultFoodItemBlacklist;
+    @Nullable
+    private List<TriFunction<ICreature, EntityPlayer, EnumHand, Boolean>> interactions;
 
     @SuppressWarnings("unchecked")
     protected T getThis() {
@@ -617,6 +622,26 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     public int getSprintCooldown() {
         if (this.sprintCooldown == null && this.defaultPhase != null) return this.defaultPhase.getSprintCooldown();
         return this.sprintCooldown == null ? 300 : this.sprintCooldown;
+    }
+
+    /**
+     * Add an interaction checked before the standard creature interactions.
+     * Return true when handled, or false to continue to the next interaction.
+     * Called on both sides; callbacks must guard server-only changes.
+     * */
+    @NotNull
+    public T addInteraction(@NotNull TriFunction<ICreature, EntityPlayer, EnumHand, Boolean> interaction) {
+        this.checkIfLocked();
+        if (this.interactions == null) this.interactions = new ArrayList<>();
+        this.interactions.add(interaction);
+        return this.getThis();
+    }
+
+    @NotNull
+    public List<TriFunction<ICreature, EntityPlayer, EnumHand, Boolean>> getInteractions() {
+        if (this.interactions == null && this.defaultPhase != null) return this.defaultPhase.getInteractions();
+        if (this.interactions == null) return List.of();
+        return List.copyOf(this.interactions);
     }
 
     /**
