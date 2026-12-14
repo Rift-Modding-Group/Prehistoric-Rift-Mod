@@ -44,7 +44,10 @@ public class AeroblastBuilder extends CreatureMoveBuilder {
                     if (creature.getEntityWorld().isRainingAt(creature.getPosition())) return 1.5D;
                     return 1D;
                 })
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource"))
+                .setOnMoveBeginEffect((creature, target) -> {
+                    creature.getAnimationData().setVariable("aeroblast_charge", 0D);
+                    CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource");
+                })
                 .setOnMoveEndEffect(creature -> {
                     creature.getAnimationData().setVariable("aeroblast_windup", 0D);
                     RiftLibParticleHelper.killParticle(
@@ -88,9 +91,13 @@ public class AeroblastBuilder extends CreatureMoveBuilder {
                             );
                         })
                         .setWindupEffect((creature, charge) -> {
+                            creature.getAnimationData().setVariable("aeroblast_charge",
+                                    MathUtil.slopeResult(charge, true, 0, 100, 0D, 1D));
                             CreatureLookUtil.updateRayLook(creature, creature.getAttackTarget(), "straightCreatureRaySource");
                         })
                         .setWindupEndEffect((creature, charge) -> {
+                            creature.getAnimationData().setVariable("aeroblast_charge",
+                                    MathUtil.slopeResult(charge, true, 0, 100, 0D, 1D));
                             CreatureLookUtil.updateRayLook(creature, creature.getAttackTarget(), "straightCreatureRaySource");
                             creature.getAnimationData().setVariable("aeroblast_windup", 0D);
                             RiftLibParticleHelper.killParticle(

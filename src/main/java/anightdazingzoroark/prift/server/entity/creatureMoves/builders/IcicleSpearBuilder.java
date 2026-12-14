@@ -37,12 +37,10 @@ public class IcicleSpearBuilder extends CreatureMoveBuilder {
 
                     //when ridden, shoot forward
                     if (creature.getControllingPassenger() != null) {
-                        /*
                         creature.playSound(
                                 RiftSounds.getSound("generic_ice.hit"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );
-                         */
                         creature.launchProjectile(icicleSpearProjectile, 3f, 0f);
                     }
                     //otherwise, hit target
@@ -50,12 +48,10 @@ public class IcicleSpearBuilder extends CreatureMoveBuilder {
                         EntityLivingBase target = creature.getAttackTarget();
                         if (target == null || !target.isEntityAlive()) return;
 
-                        /*
                         creature.playSound(
                                 RiftSounds.getSound("generic_ice.hit"),
                                 SoundCategory.NEUTRAL, 1f, 1f
                         );
-                         */
                         creature.launchProjectile(icicleSpearProjectile, target, 3f, 0f);
                     }
                 })

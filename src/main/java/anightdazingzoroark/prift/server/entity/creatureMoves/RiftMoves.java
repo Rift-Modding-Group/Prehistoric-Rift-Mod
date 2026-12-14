@@ -89,6 +89,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("hyper_beam", new HyperBeamBuilder(), new HyperBeamBuilder.Rule());
         CreatureMoveRegistry.registerMove("icicle_spear", new IcicleSpearBuilder(), new IcicleSpearBuilder.Rule());
         CreatureMoveRegistry.registerMove("icy_wind", new IcyWindBuilder(), new IcyWindBuilder.Rule());
+        CreatureMoveRegistry.registerMove("glacial_shield", new GlacialShieldBuilder(), new GlacialShieldBuilder.Rule());
         CreatureMoveRegistry.registerMove("aqua_tail", new AquaTailBuilder(), new AquaTailBuilder.Rule());
         CreatureMoveRegistry.registerMove("aqua_ring", new AquaRingBuilder(), new AquaRingBuilder.Rule());
         CreatureMoveRegistry.registerMove("whirlpool", new WhirlpoolBuilder(), new WhirlpoolBuilder.Rule());

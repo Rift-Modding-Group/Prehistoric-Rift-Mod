@@ -18,14 +18,42 @@
 				{
 					"name": "direwolf",
 					"parent": "base",
-					"pivot": [0, 0, 0]
+					"pivot": [0, 0, 0],
+					"locators": {
+						"centerPoint": [0, 0, 0]
+					},
+					"bounding_boxes": {
+						"frontZone0": {
+							"origin": [-10, 0, -21],
+							"size": [20, 26],
+							"collision": false,
+							"tags": ["frontZone"]
+						},
+						"frontZone1": {
+							"origin": [-10, 0, -33],
+							"size": [20, 26],
+							"collision": false,
+							"tags": ["frontZone"]
+						},
+						"frontZone2": {
+							"origin": [-10, 0, -45],
+							"size": [20, 26],
+							"collision": false,
+							"tags": ["frontZone"]
+						}
+					}
 				},
 				{
 					"name": "frontBody",
 					"parent": "direwolf",
 					"pivot": [0, 17.5, 4.7],
-					"locators": {
-						"hitbox_body": [0, 13, 0]
+					"bounding_boxes": {
+						"body": {
+							"origin": [-6.4, 6.6, -6.4],
+							"size": [12.8, 12.8],
+							"collision": true,
+							"tags": ["body"]
+						}
 					}
 				},
 				{
@@ -35,8 +63,13 @@
 					"cubes": [
 						{"origin": [-4, 9.75, -12.5], "size": [8, 8, 8], "pivot": [0, 16.5, -5.5], "rotation": [-7.5, 0, 0], "uv": [42, 17]}
 					],
-					"locators": {
-						"hitbox_neck": [0, 14, -7]
+					"bounding_boxes": {
+						"neck": {
+							"origin": [-4.2, 9.6, -11.2],
+							"size": [8.4, 8.8],
+							"collision": true,
+							"tags": ["neck"]
+						}
 					}
 				},
 				{
@@ -50,9 +83,45 @@
 						{"origin": [2.925, 18.75, -11.875], "size": [2, 4, 1], "pivot": [4.125, 20, -11.375], "rotation": [0, 0, 30], "uv": [36, 5], "mirror": true}
 					],
 					"locators": {
-						"hitbox_head": [0, 15.25, -14],
-						"hitbox_jaws": [0, 13.625, -19.5],
-						"hitbox_jaws_0": [0, 13.625, -22]
+						"straightCreatureRaySource": [0, 12.2, -20]
+					},
+					"bounding_boxes": {
+						"head": {
+							"origin": [-4.4, 10.45, -18.4],
+							"size": [8.8, 9.6],
+							"collision": true,
+							"tags": ["head"]
+						},
+						"jaws": {
+							"origin": [-2.2, 11.025, -21.7],
+							"size": [4.4, 5.2],
+							"collision": true,
+							"tags": ["head"]
+						},
+						"jaws_0": {
+							"origin": [-2.2, 11.025, -24.2],
+							"size": [4.4, 5.2],
+							"collision": true,
+							"tags": ["head"]
+						},
+						"jawHitZone0": {
+							"origin": [-6, 9.35, -22],
+							"size": [12, 12],
+							"collision": false,
+							"tags": ["jawHitZone"]
+						},
+						"jawHitZone1": {
+							"origin": [-6, 9.35, -30],
+							"size": [12, 12],
+							"collision": false,
+							"tags": ["jawHitZone"]
+						},
+						"jawHitZone2": {
+							"origin": [-6, 9.35, -38],
+							"size": [12, 12],
+							"collision": false,
+							"tags": ["jawHitZone"]
+						}
 					}
 				},
 				{
@@ -65,7 +134,6 @@
 				},
 				{
 					"name": "headSaddle",
-					"tags": ["saddle"],
 					"parent": "head",
 					"pivot": [0, 18.35, -11],
 					"cubes": [
@@ -75,7 +143,8 @@
 						{"origin": [4.2, 11.8, -18.7], "size": [0, 3, 18], "pivot": [4.2, 12.3, -18.2], "rotation": [27.53829, 2.46243, 4.13203], "uv": [74, 22], "mirror": true},
 						{"origin": [3.5, 11.6, -19], "size": [1, 1, 1], "uv": [101, 0], "mirror": true},
 						{"origin": [-4, 11.6, -19], "size": [8, 1, 1], "inflate": -0.125, "uv": [101, 2]}
-					]
+					],
+					"tags": ["saddle"]
 				},
 				{
 					"name": "leftFrontLeg",
@@ -84,8 +153,13 @@
 					"cubes": [
 						{"origin": [-9, 0, -3.75], "size": [3, 10, 3], "uv": [0, 0]}
 					],
-					"locators": {
-						"hitbox_left_front_leg": [-7.4, 5.2, -2.25]
+					"bounding_boxes": {
+						"leftFrontLeg": {
+							"origin": [5.8, 0, -3.85],
+							"size": [3.2, 10.4],
+							"collision": true,
+							"tags": ["right_front_leg"]
+						}
 					}
 				},
 				{
@@ -95,8 +169,13 @@
 					"cubes": [
 						{"origin": [5.9, 0, -3.75], "size": [3, 10, 3], "uv": [36, 58], "mirror": true}
 					],
-					"locators": {
-						"hitbox_right_front_leg": [7.4, 5.2, -2.25]
+					"bounding_boxes": {
+						"rightFrontLeg": {
+							"origin": [-9, 0, -3.85],
+							"size": [3.2, 10.4],
+							"collision": true,
+							"tags": ["left_front_leg"]
+						}
 					}
 				},
 				{
@@ -107,17 +186,17 @@
 						{"origin": [-6, 7, -6], "size": [12, 12, 12], "uv": [0, 25]}
 					],
 					"locators": {
-						"rider_pos_0": [0, 19.25, 0]
+						"controllerPos": [0, 19.25, 0]
 					}
 				},
 				{
 					"name": "saddle",
-					"tags": ["saddle"],
 					"parent": "frontBodyCube",
 					"pivot": [0, 0, 0],
 					"cubes": [
 						{"origin": [-6, 7, -5.5], "size": [12, 12, 11], "inflate": 0.25, "uv": [66, 0]}
-					]
+					],
+					"tags": ["saddle"]
 				},
 				{
 					"name": "backBody",
@@ -126,8 +205,13 @@
 					"cubes": [
 						{"origin": [-5.5, 7.5, 5], "size": [11, 11, 14], "inflate": -0.125, "uv": [0, 0]}
 					],
-					"locators": {
-						"hitbox_body_0": [0, 13, 12.5]
+					"bounding_boxes": {
+						"body_0": {
+							"origin": [-6.4, 7.4, 6.1],
+							"size": [12.8, 11.2],
+							"collision": true,
+							"tags": ["body"]
+						}
 					}
 				},
 				{
@@ -137,8 +221,13 @@
 					"cubes": [
 						{"origin": [-8.3, 6, 10], "size": [3, 8, 6], "uv": [0, 58]}
 					],
-					"locators": {
-						"hitbox_left_back_leg": [-5.25, 10, 13]
+					"bounding_boxes": {
+						"leftBackLeg": {
+							"origin": [2.05, 5.8, 9.8],
+							"size": [6.4, 8.4],
+							"collision": true,
+							"tags": ["right_back_leg"]
+						}
 					}
 				},
 				{
@@ -148,8 +237,13 @@
 					"cubes": [
 						{"origin": [-8.3, -0.125, 15], "size": [3, 8, 3], "inflate": -0.125, "uv": [0, 25]}
 					],
-					"locators": {
-						"hitbox_right_back_shin": [-6.75, 4, 16.5]
+					"bounding_boxes": {
+						"leftBackShin": {
+							"origin": [5.15, 0, 14.9],
+							"size": [3.2, 8],
+							"collision": true,
+							"tags": ["right_back_shin"]
+						}
 					}
 				},
 				{
@@ -159,8 +253,13 @@
 					"cubes": [
 						{"origin": [5.3, 6, 10], "size": [3, 8, 6], "uv": [18, 52]}
 					],
-					"locators": {
-						"hitbox_right_back_leg": [5.25, 10, 13]
+					"bounding_boxes": {
+						"rightBackLeg": {
+							"origin": [-8.45, 5.8, 9.8],
+							"size": [6.4, 8.4],
+							"collision": true,
+							"tags": ["left_back_leg"]
+						}
 					}
 				},
 				{
@@ -170,8 +269,13 @@
 					"cubes": [
 						{"origin": [5.3, -0.125, 15], "size": [3, 8, 3], "inflate": -0.125, "uv": [0, 25], "mirror": true}
 					],
-					"locators": {
-						"hitbox_left_back_shin": [6.75, 4, 16.5]
+					"bounding_boxes": {
+						"rightBackShin": {
+							"origin": [-8.35, 0, 14.9],
+							"size": [3.2, 8],
+							"collision": true,
+							"tags": ["left_back_shin"]
+						}
 					}
 				},
 				{

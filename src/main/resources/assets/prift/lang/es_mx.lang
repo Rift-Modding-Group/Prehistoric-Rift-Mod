@@ -13,7 +13,7 @@ entity.dodo.spawn_description=Un ave pequeño incapaz de volar. Débil y frágil
 entity.triceratops.name=Triceratops
 entity.triceratops.spawn_description=Dedicado al pastoreo y va en manadas. Lleva una volante duro como un escudo, y es dispuesto a arrojarse contra amenazas potenciales en cualquiera forma posible.
 entity.utahraptor.name=Utahraptor
-entity.utahraptor.spawn_description=Un depredador que caza en grupo con plumas tan duras como acero. Frágil pero ataca rapidamente.
+entity.utahraptor.spawn_description=Un depredador que caza en grupo con plumas tan duras como acero. Frágil, pero ataca rapidamente.
 entity.apatosaurus.name=Apatosaurus
 entity.apatosaurus.spawn_description=Dedicado al pastoreo y va en manadas que consigue sus ataques acuaticos de las frutas que come. Pesado y lento, pero letal.
 entity.parasaurolophus.name=Parasaurolophus
@@ -32,6 +32,9 @@ entity.anomalocaris.name=Anomalocaris
 entity.anomalocaris.spawn_description=Un depredador de embosca acuatico que se reviste para evadir su presa.
 entity.saurophaganax.name=Saurophaganax
 entity.saurophaganax.spawn_description=Un depredador nocturno que especializa en cazar a los monstruos que salen de noche.
+entity.direwolf.name=Direwolf
+entity.direwolf.spawn_description=A pack hunter with a thick fur coat. Resilient, but has a weak bite.
+entity.direwolf.spawn_description=Un depredador que caza en grupo con una capa gruesa de pelaje. Resistente, pero tiene una mordida débil.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -68,6 +71,7 @@ item.coelacanth_scales.name=Escamas de Coelacanth
 item.megapiranha_scales.name=Escamas de Megapiraña
 item.sarcosuchus_snout.name=Hocico de Sarcosuchus
 item.anomalocaris_appendage.name=Apéndice de Anomalocaris
+item.direwolf_tail.name=Cola de Direwolf
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift
@@ -482,6 +486,8 @@ move.creature.flash_cannon=Cañon de luz
 move.creature.flash_cannon.description=Dispara una corriente continua de luz hacia un objetivo.
 move.creature.star_of_doom=Estrella de Perdición
 move.creature.star_of_doom.description=Lanza una estrella que dispara a 3 objetivos al azar.
+move.creature.glacial_shield=Escudo Glacial
+move.creature.glacial_shield.description=Envuele al usuario en un escudo de hielo que reduce el daño recibido menos del fuego.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

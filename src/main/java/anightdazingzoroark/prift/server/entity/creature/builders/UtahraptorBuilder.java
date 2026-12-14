@@ -43,8 +43,7 @@ public class UtahraptorBuilder extends RiftCreatureBuilder {
                         16f,
                         (creature, threat) -> {
                             return creature.getHealth() <= creature.getMaxHealth() * 0.15f && !creature.isInHerd()
-                                    && (creature.entityInTargetGroup(threat, "human")
-                                    || creature.entityInTargetGroup(threat, "carnivoreCreature"));
+                                    && creature.entityInTargetGroup(threat, "human");
                         }
                 )
                 .addBlockBreakLevel("shovel", 0)

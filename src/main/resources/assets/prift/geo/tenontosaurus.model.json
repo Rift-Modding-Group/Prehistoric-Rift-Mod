@@ -75,7 +75,6 @@
 				},
 				{
 					"name": "headSaddle",
-					"tags": ["saddle"],
 					"parent": "head",
 					"pivot": [0, 21.4, -24.4],
 					"cubes": [
@@ -87,7 +86,8 @@
 						{"origin": [-3.5, 16.8, -29.6], "size": [7, 1, 1], "inflate": -0.125, "uv": [100, 36]},
 						{"origin": [3, 16.8, -29.6], "size": [1, 1, 1], "uv": [104, 27], "mirror": true},
 						{"origin": [3, 16.8, -22.6], "size": [1, 1, 1], "uv": [104, 27], "mirror": true}
-					]
+					],
+					"tags": ["saddle"]
 				},
 				{
 					"name": "leftFrontLeg",
@@ -179,12 +179,12 @@
 				},
 				{
 					"name": "saddle",
-					"tags": ["saddle"],
 					"parent": "body",
 					"pivot": [0, 12.5, 0.5],
 					"cubes": [
 						{"origin": [-4, 8.6, -15.2], "size": [8, 12, 9], "pivot": [-0.5, 19.5, -6.7], "rotation": [10, 0, 0], "uv": [94, 0]}
-					]
+					],
+					"tags": ["saddle"]
 				},
 				{
 					"name": "leftBackLeg",

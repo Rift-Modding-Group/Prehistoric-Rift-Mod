@@ -44,6 +44,9 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         this.register(new IntegerPropertyValue("BleedingDuration", 0));
         this.register(new IntegerPropertyValue("SnowedDuration", 0));
         this.register(new IntegerPropertyValue("AquaRingDuration", 0));
+        this.register(new IntegerPropertyValue("GlacialShieldDuration", 0));
+        this.register(new IntegerPropertyValue("GlacialShieldHitFlashTicks", 0), false);
+        this.register(new IntegerPropertyValue("GlacialShieldShatterTicks", 0), false);
         this.register(new IntegerPropertyValue("FlashResistance", 0));
         this.register(new DoublePropertyValue("FlashResistanceExpiresAt", 0D));
         this.register(new IntegerPropertyValue("FlashDuration", 0), false);
@@ -56,7 +59,14 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         int flashDuration = this.get("FlashDuration");
         if (flashDuration > 0) this.set("FlashDuration", flashDuration - 1, flashDuration == 1);
 
+        int shieldHitFlashTicks = this.get("GlacialShieldHitFlashTicks");
+        if (shieldHitFlashTicks > 0) this.set("GlacialShieldHitFlashTicks", shieldHitFlashTicks - 1, false);
+        int shieldShatterTicks = this.get("GlacialShieldShatterTicks");
+        if (shieldShatterTicks > 0) this.set("GlacialShieldShatterTicks", shieldShatterTicks - 1, false);
+
         if (this.getEntityHolder().world.isRemote) {
+            int shieldDuration = this.get("GlacialShieldDuration");
+            if (shieldDuration > 0) this.set("GlacialShieldDuration", shieldDuration - 1, false);
             if ((boolean) this.get("Stunned")) {
                 for (int star = 0; star < 3; star++) {
                     double angle = this.getEntityHolder().ticksExisted * 0.2D + star * Math.TAU / 3D;
@@ -102,6 +112,7 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
                         "variable.emission_radius", Double.toString(this.getEntityHolder().width * 1.25D)
                 );
             }
+
         }
         else {
             boolean stunned = this.getEntityHolder().isPotionActive(RiftEffects.STUNNED);
@@ -130,6 +141,12 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
             //tick snowed
             int snowedDuration = this.get("SnowedDuration");
             if (this.isSnowed()) this.set("SnowedDuration", snowedDuration - 1);
+
+            int glacialShieldDuration = this.get("GlacialShieldDuration");
+            if (glacialShieldDuration > 0) {
+                if (this.getEntityHolder().isBurning() || !this.getEntityHolder().isEntityAlive()) this.setGlacialShield(0);
+                else this.set("GlacialShieldDuration", glacialShieldDuration - 1, glacialShieldDuration == 1);
+            }
 
             //tick aqua ring
             int aquaRingDuration = this.get("AquaRingDuration");
@@ -195,6 +212,41 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         if (duration > 0 && !this.getEntityHolder().world.isRemote) {
             if (this.getEntityHolder() instanceof RiftCreature creature) creature.interruptMoveUse();
         }
+    }
+
+    //-----glacial shield-----
+    public boolean hasGlacialShield() {
+        return (int) this.get("GlacialShieldDuration") > 0 && this.getEntityHolder().isEntityAlive();
+    }
+
+    public void setGlacialShield(int duration) {
+        EntityLivingBase entity = this.getEntityHolder();
+        if (entity.world.isRemote) return;
+
+        int shieldDuration = Math.max(0, duration);
+        if (entity.isBurning() || !entity.isEntityAlive()) shieldDuration = 0;
+        int previousDuration = this.get("GlacialShieldDuration");
+        this.set("GlacialShieldDuration", shieldDuration);
+        if (shieldDuration > 0 && previousDuration <= 0) {
+            this.set("GlacialShieldShatterTicks", 0);
+            this.set("GlacialShieldHitFlashTicks", 0);
+            entity.playSound(SoundEvents.BLOCK_GLASS_PLACE, 1f, 0.8f);
+        }
+        else if (shieldDuration <= 0 && previousDuration > 0) {
+            if (entity.isEntityAlive()) this.set("GlacialShieldShatterTicks", 10);
+            entity.playSound(SoundEvents.BLOCK_GLASS_BREAK, 1f, 1f);
+        }
+    }
+
+    public static float getGlacialShieldDamageMultiplier(@NotNull EntityLivingBase entity, @NotNull DamageSource source) {
+        OtherEntityProperties properties = get(entity);
+        if (properties == null || !properties.hasGlacialShield()) return 1f;
+        if (source.isFireDamage()) {
+            properties.setGlacialShield(0);
+            return 1f;
+        }
+        if (!entity.world.isRemote) properties.set("GlacialShieldHitFlashTicks", 6);
+        return 0.5f;
     }
 
     //-----aqua ring-----

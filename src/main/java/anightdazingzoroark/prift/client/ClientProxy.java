@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.client;
 
 import anightdazingzoroark.prift.client.rendering.ItemRenderer;
 import anightdazingzoroark.prift.client.rendering.CreatureMoveGraphicRenderer;
+import anightdazingzoroark.prift.client.rendering.GlacialShieldRenderer;
 import anightdazingzoroark.prift.client.rendering.block.SmokenutBushBlockRenderer;
 import anightdazingzoroark.prift.client.rendering.block.CreatureBoxRangeRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftCreatureRenderer;
@@ -48,6 +49,7 @@ public class ClientProxy extends ServerProxy {
         MinecraftForge.EVENT_BUS.register(new ClientEvents());
         MinecraftForge.EVENT_BUS.register(new CreatureBoxRangeRenderer());
         MinecraftForge.EVENT_BUS.register(new CreatureMoveGraphicRenderer());
+        MinecraftForge.EVENT_BUS.register(new GlacialShieldRenderer());
     }
 
     @SideOnly(Side.CLIENT)

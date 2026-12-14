@@ -85,6 +85,11 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onLivingAttack(@NotNull LivingAttackEvent event) {
+        // Fire shatters the shield even when hurt resistance prevents health damage.
+        if (!event.getEntityLiving().world.isRemote && event.getSource().isFireDamage()) {
+            OtherEntityProperties shieldProperties = OtherEntityProperties.get(event.getEntityLiving());
+            if (shieldProperties != null && shieldProperties.hasGlacialShield()) shieldProperties.setGlacialShield(0);
+        }
         if (!(event.getSource().getTrueSource() instanceof EntityLivingBase attacker)) return;
         OtherEntityProperties properties = OtherEntityProperties.get(attacker);
         if (attacker.isPotionActive(RiftEffects.STUNNED) || properties != null && properties.isSnowed()) event.setCanceled(true);
@@ -110,6 +115,7 @@ public class ServerEvents {
         }
 
         event.setAmount(event.getAmount() * OtherEntityProperties.getAquaRingDamageMultiplier(event.getEntityLiving(), event.getSource()));
+        event.setAmount(event.getAmount() * OtherEntityProperties.getGlacialShieldDamageMultiplier(event.getEntityLiving(), event.getSource()));
 
         //for increasing bide damage
         if (event.getEntityLiving() instanceof RiftCreature creature && creature.getCurrentMove().equals("bide")

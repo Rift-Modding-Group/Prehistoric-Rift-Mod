@@ -39,7 +39,7 @@ public class ApatosaurusBuilder extends RiftCreatureBuilder {
                         .setControllerRideLocator("controllerPos")
                         .setPlatformSaddle("platformCenter", 10, 7, 11, 4, 1, 5)
                 )
-                .setRetaliateWhenAttacked()
+                .setIsHerder(3)
                 .setFleeBehavior(
                         16f,
                         (creature, threat) -> {
