@@ -889,7 +889,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
                 //stamina consumption when moving normally only applies on tamed creatures
                 //that are being ridden controlled by a player
-                else if (this.isTamed() && this.getControllingPassenger() != null) {
+                else if (this.isTamed() && this.getControllingPassenger() != null && !this.isInSwimmableBlock()) {
                     staminaDrainPerSecond = 0.01f;
                     staminaConsumptionInterval = 60;
                 }
