@@ -34,7 +34,8 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("axe", 1)
                 .setBlockBreakAnimations("scratch")
                 //---moves---
-                .setSpawnMoves("scratch", "leech_life", "hydro_pump", "cloak")
+                .setSpawnMoves("scratch", "leech_life", "hydro_pump")
+                .setLockedMoves("cloak")
                 .setLevelupMoves(Map.of(
                         1, List.of("poison_jab", "snarl", "night_slash"),
                         4, List.of("ice_fang", "aqua_tail"),
@@ -55,7 +56,7 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("umbral_ray", "hydro_pump")
                 .setMoveAnimations("whirlpool", "snarl")
                 .setMoveAnimations("night_daze", "night_daze")
-                .setMaximumMoveSlots(4)
+                .setMaximumMoveSlots(3)
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
                         .setMoveCategorySelector((creature, target) -> {
                             if (creature.isCloaked()) return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE};

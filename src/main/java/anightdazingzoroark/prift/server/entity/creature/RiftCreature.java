@@ -2120,6 +2120,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return effectivenessForLevel;
     }
 
+    @Override
     @NotNull
     public RiftCreatureEnums.TameTargeting getTameTargeting() {
         return RiftCreatureEnums.TameTargeting.values()[this.dataManager.get(TAME_TARGETING)];

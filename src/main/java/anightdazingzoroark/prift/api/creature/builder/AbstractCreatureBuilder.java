@@ -57,6 +57,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     @Nullable
     private List<String> spawnMoves;
     @Nullable
+    private List<String> lockedMoves;
+    @Nullable
     private Map<Integer, List<String>> levelupMoves;
     private final Map<String, List<String>> moveAnimations = new LinkedHashMap<>();
     private final Map<String, Map<ChargeupPhase, List<String>>> chargeupMoveAnimations = new LinkedHashMap<>();
@@ -125,12 +127,19 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
             }
         }
         for (String name : this.getSpawnMoves()) {
+            if (this.getLockedMoves().contains(name)) throw new IllegalArgumentException("Locked moves must be separate from spawn moves: " + name);
             if (!this.getMoveDefinitions().containsKey(name) || this.getMoveAnimations(name).isEmpty()) {
                 throw new IllegalArgumentException("Spawn move has no definition or animation mapping: " + name);
             }
         }
+        for (String name : this.getLockedMoves()) {
+            if (!this.getMoveDefinitions().containsKey(name) || this.getMoveAnimations(name).isEmpty()) {
+                throw new IllegalArgumentException("Locked move has no definition or animation mapping: " + name);
+            }
+        }
         for (Map.Entry<Integer, List<String>> entry : this.getLevelupMoves().entrySet()) {
             for (String name : entry.getValue()) {
+                if (this.getLockedMoves().contains(name)) throw new IllegalArgumentException("Locked moves cannot be levelup moves: " + name);
                 if (!this.getMoveDefinitions().containsKey(name) || this.getMoveAnimations(name).isEmpty()) {
                     throw new IllegalArgumentException("Levelup move at level " + entry.getKey()
                             + " has no definition or animation mapping: " + name);
@@ -298,7 +307,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * */
     @NotNull
     public List<ImmutablePair<String, CreatureMoveBuilder>> getMoves() {
-        return this.getSpawnMoves().stream()
+        return java.util.stream.Stream.concat(this.getSpawnMoves().stream(), this.getLockedMoves().stream())
                 .map(name -> new ImmutablePair<>(name, this.getMoveDefinitions().get(name).moveBuilder())).toList();
     }
 
@@ -345,7 +354,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     /**
-     * The number of moves an individual may hold, independent of its starting moves.
+     * The number of interchangeable moves an individual may hold, excluding locked moves.
      * */
     public T setMaximumMoveSlots(int maximumMoveSlots) {
         this.checkIfLocked();
@@ -377,6 +386,26 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         if (this.spawnMoves != null) return this.spawnMoves;
         if (this.defaultPhase != null) return this.defaultPhase.getSpawnMoves();
         return this.orderedMoves.stream().map(ImmutablePair::getKey).toList();
+    }
+
+    /**
+     * Always-equipped moves outside the normal slot allowance.
+     * */
+    public T setLockedMoves(@NotNull String... moves) {
+        this.checkIfLocked();
+        List<String> names = List.of(moves);
+        if (names.stream().anyMatch(String::isBlank) || names.stream().distinct().count() != names.size()) {
+            throw new IllegalArgumentException("Locked move names must be nonblank and unique");
+        }
+        this.lockedMoves = names;
+        return this.getThis();
+    }
+
+    @NotNull
+    public List<String> getLockedMoves() {
+        if (this.lockedMoves != null) return this.lockedMoves;
+        if (this.defaultPhase != null) return this.defaultPhase.getLockedMoves();
+        return List.of();
     }
 
     /**

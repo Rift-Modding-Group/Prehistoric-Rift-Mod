@@ -713,9 +713,107 @@
 						"1.5": [0, 0, 0]
 					}
 				}
+			},
+			"sound_effects": {
+				"0.25": {
+					"effect": "prift.direwolf.sniff",
+					"locator": "centerPoint"
+				}
+			},
+			"timeline": {
+				"0.25": "function.send_message('moveHitEffect');"
 			}
 		},
 		"animation.direwolf.snarl": {
+			"animation_length": 1,
+			"bones": {
+				"frontBody": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [5, 0, 0],
+						"0.75": [5, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"neck": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [7.5, 0, 0],
+						"0.375": [5, 0, 0],
+						"0.75": [7.5, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"head": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [-5, 0, 0],
+						"0.375": [-10, 0, 0],
+						"0.75": [-5, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [0, 0, 0],
+						"0.375": [15, 0, 0],
+						"0.75": [0, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"leftFrontLeg": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [-12.5, 0, 7.5],
+						"0.75": [-12.5, 0, 7.5],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"rightFrontLeg": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [-12.5, 0, -7.5],
+						"0.75": [-12.5, 0, -7.5],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"leftBackLeg": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [-7.5, 0, 5],
+						"0.75": [-7.5, 0, 5],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"rightBackLeg": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [-7.5, 0, -5],
+						"0.75": [-7.5, 0, -5],
+						"1.0": [0, 0, 0]
+					}
+				},
+				"tail": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.25": [30, 0, 0],
+						"0.75": [30, 0, 0],
+						"1.0": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.375": {
+					"effect": "prift.direwolf.growl",
+					"locator": "centerPoint"
+				}
+			},
+			"timeline": {
+				"0.375": "function.send_message('moveHitEffect');"
+			}
+		},
+		"animation.direwolf.bark": {
 			"animation_length": 1.625,
 			"bones": {
 				"frontBody": {

@@ -73,6 +73,7 @@ public class ServerProxy {
         RiftMessages.WRAPPER.registerMessage(RiftRidingEndAimMessage.class, RiftLibMessageSide.SERVER);
         RiftMessages.WRAPPER.registerMessage(RiftRidingLeapMessage.class, RiftLibMessageSide.BOTH);
         RiftMessages.WRAPPER.registerMessage(RiftCreateMoveGraphicMessage.class, RiftLibMessageSide.CLIENT);
+        RiftMessages.WRAPPER.registerMessage(RiftSniffMarkersMessage.class, RiftLibMessageSide.CLIENT);
 
         //register events
         MinecraftForge.EVENT_BUS.register(new PrimerEventHandler(registryPrimer));

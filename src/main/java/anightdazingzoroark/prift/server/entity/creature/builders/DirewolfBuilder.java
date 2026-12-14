@@ -40,6 +40,7 @@ public class DirewolfBuilder extends RiftCreatureBuilder {
                 )
                 .setMaximumMoveSlots(3)
                 .setSpawnMoves("bite", "pack_call", "ice_fang")
+                .setLockedMoves("sniff")
                 .setLevelupMoves(Map.of(
                         1, List.of("snarl", "icicle_spear"),
                         4, List.of("icy_wind", "blow"),
@@ -57,6 +58,7 @@ public class DirewolfBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("ally_call", "howl")
                 .setMoveAnimations("aeroblast", "aeroblast")
                 .setMoveAnimations("glacial_shield", "snarl")
+                .setMoveAnimations("sniff", "sniff")
                 //---targeting---
                 .addDefaultTargetWhitelistEntry("animal")
                 .addDefaultTargetWhitelistEntry("human")

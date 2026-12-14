@@ -39,6 +39,7 @@ public class CreatureMoveButton extends ButtonWidget<CreatureMoveButton> impleme
     private final int index;
     private String displayedMove = "";
     private boolean displayedSwapping;
+    private boolean displayedLocked;
 
     public CreatureMoveButton(@NotNull CreatureMovesSyncHandler moves, @NotNull IRiftCreature creature, boolean bank, int index) {
         this.moves = moves;
@@ -54,6 +55,9 @@ public class CreatureMoveButton extends ButtonWidget<CreatureMoveButton> impleme
                 })
                 .tooltipDynamic(tooltip -> {
                     if (!this.displayedMove.isEmpty()) {
+                        if (this.moves.isLocked(this.bank, this.index)) {
+                            tooltip.addLine(IKey.lang("gui.prift.creature_moves.locked").color(0xFFFFD54F).asTextIcon());
+                        }
                         tooltip.addLine(IKey.lang("move.creature." + this.displayedMove + ".description"));
                     }
                 });
@@ -63,7 +67,7 @@ public class CreatureMoveButton extends ButtonWidget<CreatureMoveButton> impleme
     @Override
     @NotNull
     public Result onMousePressed(int mouseButton) {
-        if (!this.moves.isSwapping() || !this.moves.canSwap()) return Result.STOP;
+        if (!this.moves.isSwapping() || !this.moves.canSwap() || this.moves.isLocked(this.bank, this.index)) return Result.STOP;
         return super.onMousePressed(mouseButton);
     }
 
@@ -78,7 +82,8 @@ public class CreatureMoveButton extends ButtonWidget<CreatureMoveButton> impleme
         }
         else enabled = this.index < this.moves.getSnapshot().maximumSlots() && this.index <= names.size();
         this.setEnabled(enabled);
-        if (!this.displayedMove.equals(name) || name.isEmpty() && this.displayedSwapping != this.moves.isSwapping())
+        if (!this.displayedMove.equals(name) || this.displayedLocked != this.moves.isLocked(this.bank, this.index)
+                || name.isEmpty() && this.displayedSwapping != this.moves.isSwapping())
             this.refreshContents();
     }
 
@@ -86,6 +91,7 @@ public class CreatureMoveButton extends ButtonWidget<CreatureMoveButton> impleme
         List<String> names = this.bank ? this.moves.getSnapshot().bank() : this.moves.getSnapshot().equipped();
         this.displayedMove = this.index < names.size() ? names.get(this.index) : "";
         this.displayedSwapping = this.moves.isSwapping();
+        this.displayedLocked = this.moves.isLocked(this.bank, this.index);
         this.markTooltipDirty();
         CreatureMoveRegistry.MoveDefinition definition = CreatureMoveRegistry.getMove(this.displayedMove);
         if (definition == null) {
@@ -161,11 +167,16 @@ public class CreatureMoveButton extends ButtonWidget<CreatureMoveButton> impleme
         int borderColor = 0xFF000000;
         if (this.moves.getSnapshot().busy()) borderColor = 0xFF555555;
         else if (this.moves.isSelected(this.bank, this.index)) borderColor = 0xFFFFD54F;
-        else if (this.moves.isSwapping() && this.isHovering()) borderColor = 0xFFFFFFFF;
+        else if (this.moves.isSwapping() && this.isHovering() && !this.moves.isLocked(this.bank, this.index)) borderColor = 0xFFFFFFFF;
         new Rectangle().color(borderColor).cornerRadius(6)
                 .draw(context, 0, 0, this.getArea().width, this.getArea().height, theme);
         new Rectangle().color(this.moves.getSnapshot().busy() ? 0xFF999999 : 0xFFC6C6C6).cornerRadius(5)
                 .draw(context, 1, 1, this.getArea().width - 2, this.getArea().height - 2, theme);
+        if (this.moves.isLocked(this.bank, this.index)) {
+            new Rectangle().color(0xFFFFD54F).draw(context, this.getArea().width - 12, 6, 7, 6, theme);
+            new Rectangle().color(0xFFFFD54F).draw(context, this.getArea().width - 11, 3, 5, 4, theme);
+            new Rectangle().color(0xFFC6C6C6).draw(context, this.getArea().width - 10, 4, 3, 2, theme);
+        }
     }
 
     @Override

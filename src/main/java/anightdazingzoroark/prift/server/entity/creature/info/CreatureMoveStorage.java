@@ -210,7 +210,8 @@ public class CreatureMoveStorage {
         if (!this.isInitialized()) return Collections.emptyList();
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
         if (configuration == null) return List.of();
-        return this.learnedMoves.getOrDefault(phase, configuration.getSpawnMoves()).stream()
+        return java.util.stream.Stream.concat(this.learnedMoves.getOrDefault(phase, configuration.getSpawnMoves()).stream(),
+                        configuration.getLockedMoves().stream())
                 .filter(configuration.getMoveDefinitions()::containsKey)
                 .map(name -> new ImmutablePair<>(name, configuration.getMoveDefinitions().get(name).moveBuilder())).toList();
     }
@@ -242,7 +243,8 @@ public class CreatureMoveStorage {
             for (Map.Entry<Integer, List<String>> entry : configuration.getLevelupMoves().entrySet()) {
                 if (entry.getKey() > level) continue;
                 for (String name : entry.getValue()) {
-                    if (configuration.getMoveDefinitions().containsKey(name) && !equipped.contains(name) && !bank.contains(name)) {
+                    if (configuration.getMoveDefinitions().containsKey(name) && !configuration.getLockedMoves().contains(name)
+                            && !equipped.contains(name) && !bank.contains(name)) {
                         bank.add(name);
                         changed = true;
                     }
@@ -260,7 +262,8 @@ public class CreatureMoveStorage {
     }
 
     public boolean swapMoves(@NotNull String phase, boolean sourceBank, int sourceIndex, boolean destinationBank, int destinationIndex) {
-        if (this.getMoveConfiguration(phase) == null) return false;
+        AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
+        if (configuration == null) return false;
         if (!this.isInitialized() || !this.currentMove.isEmpty() || sourceIndex < 0 || destinationIndex < 0) return false;
         List<String> equipped = new ArrayList<>(this.getUsableMoves(phase).stream().map(ImmutablePair::getKey).toList());
         List<String> bank = new ArrayList<>(this.getMoveBank(phase));
@@ -270,6 +273,8 @@ public class CreatureMoveStorage {
         if (sourceIndex >= source.size() || destinationIndex >= destinationCapacity) return false;
         if (sourceBank == destinationBank && sourceIndex == destinationIndex) return false;
         String move = source.get(sourceIndex);
+        if (configuration.getLockedMoves().contains(move)
+                || destinationIndex < destination.size() && configuration.getLockedMoves().contains(destination.get(destinationIndex))) return false;
         if (destinationIndex < destination.size()) {
             source.set(sourceIndex, destination.get(destinationIndex));
             destination.set(destinationIndex, move);
@@ -287,7 +292,7 @@ public class CreatureMoveStorage {
     public List<CreatureMoveSelectorBuilder.MoveRule> getUsableMoveRules() {
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(this.creaturePhase);
         if (configuration == null) return List.of();
-        List<String> names = this.learnedMoves.getOrDefault(this.creaturePhase, configuration.getSpawnMoves());
+        List<String> names = this.getUsableMoves().stream().map(ImmutablePair::getKey).toList();
         return configuration.getMoveRules().stream()
                 .filter(rule -> rule.moveResult() != CreatureMoveResult.USE_MOVE
                         || names.contains(rule.moveRuleBuilder().getMoveName())).toList();
@@ -301,7 +306,8 @@ public class CreatureMoveStorage {
     public void setMoves(@NotNull String phase, @NotNull List<String> moves) {
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
         if (configuration == null) throw new IllegalArgumentException("Unknown creature phase: " + phase);
-        if (moves.size() > configuration.getMaximumMoveSlots()) {
+        List<String> interchangeableMoves = moves.stream().filter(name -> !configuration.getLockedMoves().contains(name)).toList();
+        if (interchangeableMoves.size() > configuration.getMaximumMoveSlots()) {
             throw new IllegalArgumentException("Moves exceed this creature's maximum slots");
         }
         if (moves.stream().distinct().count() != moves.size()) {
@@ -313,20 +319,21 @@ public class CreatureMoveStorage {
             }
         }
         List<String> previousMoves = this.learnedMoves.getOrDefault(phase, configuration.getSpawnMoves());
-        if (phase.equals(this.currentMovePhase) && !this.currentMove.isEmpty() && !moves.equals(previousMoves)) {
+        if (phase.equals(this.currentMovePhase) && !this.currentMove.isEmpty() && !interchangeableMoves.equals(previousMoves)) {
             throw new IllegalStateException("The active move must finish before equipped moves can change");
         }
-        if (phase.equals(this.creaturePhase) && !moves.equals(previousMoves)) this.resetAiMoveRepeats();
+        if (phase.equals(this.creaturePhase) && !interchangeableMoves.equals(previousMoves)) this.resetAiMoveRepeats();
         for (CreatureMoveSelectorBuilder.MoveRule rule : this.getUsableMoveRules()) {
             this.prioritizedUsableMoves.remove(rule);
         }
         List<String> bank = new ArrayList<>(this.moveBanks.getOrDefault(phase, List.of()));
         for (String name : previousMoves) {
-            if (!moves.contains(name) && !bank.contains(name)) bank.add(name);
+            if (!interchangeableMoves.contains(name) && !configuration.getLockedMoves().contains(name) && !bank.contains(name)) bank.add(name);
         }
-        bank.removeAll(moves);
+        bank.removeAll(interchangeableMoves);
+        bank.removeAll(configuration.getLockedMoves());
         this.moveBanks.put(phase, List.copyOf(bank));
-        this.learnedMoves.put(phase, List.copyOf(moves));
+        this.learnedMoves.put(phase, interchangeableMoves);
     }
 
     public int getMaximumMoveSlots() {
@@ -335,7 +342,7 @@ public class CreatureMoveStorage {
 
     public int getMaximumMoveSlots(@NotNull String phase) {
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
-        return configuration == null ? 0 : configuration.getMaximumMoveSlots();
+        return configuration == null ? 0 : configuration.getMaximumMoveSlots() + configuration.getLockedMoves().size();
     }
 
     public void setCreaturePhase(@NotNull String phase) {
@@ -367,7 +374,8 @@ public class CreatureMoveStorage {
     @Nullable
     public CreatureMoveBuilder getUsableMoveBuilder(@NotNull String phaseName, @NotNull String moveName) {
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phaseName);
-        if (configuration == null || !this.learnedMoves.getOrDefault(phaseName, configuration.getSpawnMoves()).contains(moveName)) return null;
+        if (configuration == null || !configuration.getLockedMoves().contains(moveName)
+                && !this.learnedMoves.getOrDefault(phaseName, configuration.getSpawnMoves()).contains(moveName)) return null;
         MoveDefinition definition = configuration.getMoveDefinitions().get(moveName);
         return definition == null ? null : definition.moveBuilder();
     }
@@ -766,7 +774,8 @@ public class CreatureMoveStorage {
                 List<String> moves = new ArrayList<>();
                 for (int index = 0; index < names.tagCount() && moves.size() < configuration.getMaximumMoveSlots(); index++) {
                     String name = names.getStringTagAt(index);
-                    if (configuration.getMoveDefinitions().containsKey(name) && !moves.contains(name)) moves.add(name);
+                    if (configuration.getMoveDefinitions().containsKey(name) && !configuration.getLockedMoves().contains(name)
+                            && !moves.contains(name)) moves.add(name);
                 }
                 this.learnedMoves.put(phase, List.copyOf(moves));
             }
@@ -779,7 +788,8 @@ public class CreatureMoveStorage {
                 NBTTagList names = banksNBT.getTagList(phase, 8);
                 for (int index = 0; index < names.tagCount(); index++) {
                     String name = names.getStringTagAt(index);
-                    if (configuration.getMoveDefinitions().containsKey(name) && !equipped.contains(name) && !bank.contains(name)) bank.add(name);
+                    if (configuration.getMoveDefinitions().containsKey(name) && !configuration.getLockedMoves().contains(name)
+                            && !equipped.contains(name) && !bank.contains(name)) bank.add(name);
                 }
                 this.moveBanks.put(phase, List.copyOf(bank));
             }

@@ -94,6 +94,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("aqua_ring", new AquaRingBuilder(), new AquaRingBuilder.Rule());
         CreatureMoveRegistry.registerMove("whirlpool", new WhirlpoolBuilder(), new WhirlpoolBuilder.Rule());
         CreatureMoveRegistry.registerMove("cloak", new CloakBuilder(), new CloakBuilder.Rule());
+        CreatureMoveRegistry.registerMove("sniff", new SniffBuilder(), new SniffBuilder.Rule());
         CreatureMoveRegistry.registerMove("flash", new FlashBuilder(), new FlashBuilder.Rule());
         CreatureMoveRegistry.registerMove("orb_bomb", new OrbBombBuilder(), new OrbBombBuilder.Rule());
         CreatureMoveRegistry.registerMove("sawblade_jaw", new SawbladeJawBuilder(), new SawbladeJawBuilder.Rule());

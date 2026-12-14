@@ -487,6 +487,8 @@ move.creature.star_of_doom=Star of Doom
 move.creature.star_of_doom.description=Creates a star that shoots 3 random targets.
 move.creature.glacial_shield=Glacial Shield
 move.creature.glacial_shield.description=Coats the user in a shield of ice that makes it take reduced damage except from fire.
+move.creature.sniff=Sniff
+move.creature.sniff.description=Sniffs out entities and chests.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s
@@ -524,3 +526,4 @@ gui.prift.command_console.empty=No linked weapons
 gui.prift.command_console.unavailable=Not available
 gui.prift.command_console.remove=Unlink weapon
 gui.prift.creature_moves.default_phase=Default
+gui.prift.creature_moves.locked=Locked move

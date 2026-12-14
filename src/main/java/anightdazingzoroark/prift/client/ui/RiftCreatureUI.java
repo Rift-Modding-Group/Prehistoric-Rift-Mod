@@ -174,9 +174,9 @@ public class RiftCreatureUI {
 
         CreatureMovesSyncHandler moveLists = new CreatureMovesSyncHandler(data);
         syncManager.syncValue("move_lists", moveLists);
-        int maximumMoveSlots = Math.max(creature.getCreatureType().getMaximumMoveSlots(),
+        int maximumMoveSlots = Math.max(creature.getCreatureType().getMaximumMoveSlots() + creature.getCreatureType().getLockedMoves().size(),
                 creature.getCreatureType().getPhaseBuilderMaps().values().stream()
-                        .mapToInt(AbstractCreatureBuilder::getMaximumMoveSlots).max().orElse(0));
+                        .mapToInt(phase -> phase.getMaximumMoveSlots() + phase.getLockedMoves().size()).max().orElse(0));
         int maximumBankSize = Math.max(creature.getCreatureType().getMoveDefinitions().size(),
                 creature.getCreatureType().getPhaseBuilderMaps().values().stream()
                         .mapToInt(phase -> phase.getMoveDefinitions().size()).max().orElse(0));

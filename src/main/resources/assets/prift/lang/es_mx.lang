@@ -488,6 +488,8 @@ move.creature.star_of_doom=Estrella de Perdición
 move.creature.star_of_doom.description=Lanza una estrella que dispara a 3 objetivos al azar.
 move.creature.glacial_shield=Escudo Glacial
 move.creature.glacial_shield.description=Envuele al usuario en un escudo de hielo que reduce el daño recibido menos del fuego.
+move.creature.sniff=Olfateo
+move.creature.sniff.description=Detecta por olfateo a las entidades y los cofres.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s
@@ -525,3 +527,4 @@ gui.prift.command_console.empty=No hay armas vinculadas
 gui.prift.command_console.unavailable=No disponible
 gui.prift.command_console.remove=Desvincular arma
 gui.prift.creature_moves.default_phase=Predeterminada
+gui.prift.creature_moves.locked=Movimiento bloqueado
