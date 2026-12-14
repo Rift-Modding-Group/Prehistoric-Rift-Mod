@@ -121,6 +121,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new AnomalocarisBuilder());
         registerCreatureType(new SaurophaganaxBuilder());
         registerCreatureType(new DirewolfBuilder());
+        registerCreatureType(new MegalocerosBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

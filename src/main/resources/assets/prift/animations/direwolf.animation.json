@@ -140,7 +140,7 @@
 				}
 			}
 		},
-		"animation.direwolf.incapacitated": {
+		"animation.direwolf.sleep": {
 			"loop": true,
 			"bones": {
 				"base": {

@@ -34,6 +34,8 @@ entity.saurophaganax.name=Saurophaganax
 entity.saurophaganax.spawn_description=A nocturnal predator that specializes in preying upon the monsters that come out at night.
 entity.direwolf.name=Direwolf
 entity.direwolf.spawn_description=A pack hunter with a thick fur coat. Resilient, but has a weak bite.
+entity.megaloceros.name=Megaloceros
+entity.megaloceros.spawn_description=A meek herding grazer with antlers and a slender build. It only fights with its rivals, and is prone to fleeing.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -71,6 +73,7 @@ item.megapiranha_scales.name=Megapiranha Scales
 item.sarcosuchus_snout.name=Sarcosuchus Snout
 item.anomalocaris_appendage.name=Anomalocaris Appendage
 item.direwolf_tail.name=Direwolf Tail
+item.megaloceros_antler.name=Megaloceros Antler
 item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items

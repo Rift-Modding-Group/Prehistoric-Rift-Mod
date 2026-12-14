@@ -26,7 +26,7 @@ public class DirewolfBuilder extends RiftCreatureBuilder {
                 .setDomestication(new CreatureDomesticationBuilder()
                         .setInventorySize(9)
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)
-                        .setLevelupRate(RiftCreatureEnums.LevelupRate.FAST)
+                        .setLevelupRate(RiftCreatureEnums.LevelupRate.SLOW)
                         .setControllerRideLocator("controllerPos")
                 )
                 .setIsHerder(4)

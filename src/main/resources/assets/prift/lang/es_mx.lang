@@ -33,8 +33,9 @@ entity.anomalocaris.spawn_description=Un depredador de embosca acuatico que se r
 entity.saurophaganax.name=Saurophaganax
 entity.saurophaganax.spawn_description=Un depredador nocturno que especializa en cazar a los monstruos que salen de noche.
 entity.direwolf.name=Direwolf
-entity.direwolf.spawn_description=A pack hunter with a thick fur coat. Resilient, but has a weak bite.
 entity.direwolf.spawn_description=Un depredador que caza en grupo con una capa gruesa de pelaje. Resistente, pero tiene una mordida débil.
+entity.megaloceros.name=Megaloceros
+entity.megaloceros.spawn_description=Dedicado al pastoreo y va en manadas, pero menso, y lleva cuernos y una complexión esbelta. Solo lucha con sus rivales, y es propenso a huirse.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -72,6 +73,7 @@ item.megapiranha_scales.name=Escamas de Megapiraña
 item.sarcosuchus_snout.name=Hocico de Sarcosuchus
 item.anomalocaris_appendage.name=Apéndice de Anomalocaris
 item.direwolf_tail.name=Cola de Direwolf
+item.megaloceros_antler.name=Cuerno de Megaloceros
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift

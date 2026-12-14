@@ -1,0 +1,68 @@
+package anightdazingzoroark.prift.server.entity.creature.builders;
+
+import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.api.creature.builder.*;
+
+import java.util.List;
+import java.util.Map;
+
+public class MegalocerosBuilder extends RiftCreatureBuilder {
+    public MegalocerosBuilder() {
+        this.setName("megaloceros")
+                .setCreatureCategory(RiftCreatureEnums.CreatureCategory.MAMMAL)
+                .setCreatureDiet(RiftCreatureEnums.CreatureDiet.HERBIVORE)
+                .setCreatureElement(Element.NEUTRAL)
+                .setTributeItemPartName("antler")
+                .setStats(1, 3, 1, 5, 4)
+                .setScaleRangeForAge(0.3f, 1f)
+                .setSpawnEggColors(6048296, 4666924)
+                .setMainHitboxSize(1f, 1.125f)
+                .setMaxFallHeight(8)
+                .setDaysUntilAdult(3)
+                .setHitboxInformation()
+                .setCanBeKnockedBack()
+                .setNavigation(new CreatureNavigationBuilder().setCanWalk().setCanSprint().setCanLeap(6, 0, 16))
+                .setSprintBasePower(50)
+                .setSprintCooldown(100)
+                .setDomestication(new CreatureDomesticationBuilder()
+                        .setInventorySize(9)
+                        .setTamingMethod(RiftCreatureEnums.TamingMethod.FEED)
+                        .setLevelupRate(RiftCreatureEnums.LevelupRate.FAST)
+                        .setControllerRideLocator("controllerPos")
+                )
+                .setIsHerder(8)
+                .addBlockBreakLevel("shovel", 0)
+                .addBlockBreakLevel("axe", 1)
+                .setBlockBreakAnimations("headbutt")
+                //---moves---
+                .setMoveSelector(new CreatureMoveSelectorBuilder()
+                        .setMoveCategorySelector((creature, target) -> {
+                            return new MoveRuleBuilder.MoveCategory[]{MoveRuleBuilder.MoveCategory.MELEE, MoveRuleBuilder.MoveCategory.RANGED};
+                        })
+                        .setCanSprintToAttack(4D, 16D)
+                )
+                .setMaximumMoveSlots(2)
+                .setSpawnMoves("kick", "headbutt")
+                .setLevelupMoves(Map.of(
+                        1, List.of("stomp"),
+                        5, List.of("charge"),
+                        9, List.of("slush_rush")
+                ))
+                .setMoveAnimations("kick", "kick")
+                .setMoveAnimations("headbutt", "headbutt")
+                .setMoveAnimations("stomp", "stomp")
+                .setMoveAnimations("charge", "charge")
+                .setMoveAnimations("slush_rush", "charge")
+                //---targeting---
+                .setRetaliateWhenAttacked()
+                .setFleeBehavior(
+                        16f,
+                        (creature, threat) -> !creature.isInHerd()
+                )
+                //---food---
+                .addDefaultFoodItemWhitelistEntry("fruit")
+                .addDefaultFoodItemWhitelistEntry("vegetable")
+                .addDefaultFoodItemWhitelistEntry("grass");
+    }
+}
