@@ -36,6 +36,8 @@ entity.direwolf.name=Direwolf
 entity.direwolf.spawn_description=Un depredador que caza en grupo con una capa gruesa de pelaje. Resistente, pero tiene una mordida débil.
 entity.megaloceros.name=Megaloceros
 entity.megaloceros.spawn_description=Dedicado al pastoreo y va en manadas, pero menso, y lleva cuernos y una complexión esbelta. Solo lucha con sus rivales, y es propenso a huirse.
+entity.baryonyx.name=Baryonyx
+entity.baryonyx.spawn_description=Un depredador amfibio cuyos piel y garras segregan veneno. Su piel venenoso es inerte en la tierra, pero esparce el veneno en el agua.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda

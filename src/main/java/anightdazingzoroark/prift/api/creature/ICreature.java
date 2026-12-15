@@ -44,7 +44,9 @@ public interface ICreature {
 
     void setMoves(@NotNull List<String> moves);
 
-    /** Total equipped capacity, including locked moves outside the normal slot allowance. */
+    /**
+     * Total equipped capacity, including locked moves outside the normal slot allowance.
+     * */
     int getMaximumMoveSlots();
 
     boolean entityInTargetGroup(@NotNull Entity entity, @NotNull String group);

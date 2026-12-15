@@ -156,6 +156,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * le heart and soul of this mod
@@ -3913,26 +3914,28 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         animationData.setScale(holder -> this.scale());
 
         //-----create animation controllers-----
-        for (String phase : java.util.stream.Stream.concat(java.util.stream.Stream.of(""),
-                this.creatureType.getPhaseBuilderMaps().keySet().stream()).toList()) {
+        for (String phase : Stream.concat(Stream.of(""), this.creatureType.getPhaseBuilderMaps().keySet().stream()).toList()) {
             AbstractCreatureBuilder<?> configuration = phase.isEmpty() ? this.creatureType : this.creatureType.getPhaseBuilderMaps().get(phase);
             Map<String, Object> particles = configuration.getParticles();
             if (particles != null && !particles.isEmpty()) {
-                AnimationControllerState<AnimationDataEntityLiving> activeParticles = new AnimationControllerState<AnimationDataEntityLiving>("active")
-                        .addStateTransition("inactive", animData -> !this.getPhase().equals(phase));
                 particles.forEach((locator, particle) -> {
+                    Function<ICreature, Boolean> condition = configuration.getParticleCondition(locator);
+                    AnimationControllerState<AnimationDataEntityLiving> activeParticles = new AnimationControllerState<AnimationDataEntityLiving>("active")
+                            .addStateTransition("inactive", animData -> !this.getPhase().equals(phase)
+                                    || !Boolean.TRUE.equals(condition.apply(this)));
                     switch (particle) {
                         case String identifier -> activeParticles.addParticleEffect(identifier, locator);
                         case ParticleBuilder builder -> activeParticles.addParticleEffect(builder, locator);
                         default -> throw new IllegalArgumentException("Unsupported creature particle: " + particle);
                     }
+                    animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(
+                            this, "particles" + phase + "_" + locator, "inactive",
+                            new AnimationControllerState<AnimationDataEntityLiving>("inactive")
+                                    .addStateTransition("active", animData -> this.getPhase().equals(phase)
+                                            && Boolean.TRUE.equals(condition.apply(this))),
+                            activeParticles
+                    ));
                 });
-                animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(
-                        this, "particles" + phase, this.getPhase().equals(phase) ? "active" : "inactive",
-                        new AnimationControllerState<AnimationDataEntityLiving>("inactive")
-                                .addStateTransition("active", animData -> this.getPhase().equals(phase)),
-                        activeParticles
-                ));
             }
             String animationSpecies = this.creatureType.getName();
             if (configuration instanceof CreaturePhaseBuilder phaseBuilder && phaseBuilder.getHasDifferentAnimations()) {

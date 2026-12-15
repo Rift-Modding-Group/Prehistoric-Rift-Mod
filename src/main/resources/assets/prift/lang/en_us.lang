@@ -36,6 +36,8 @@ entity.direwolf.name=Direwolf
 entity.direwolf.spawn_description=A pack hunter with a thick fur coat. Resilient, but has a weak bite.
 entity.megaloceros.name=Megaloceros
 entity.megaloceros.spawn_description=A meek herding grazer with antlers and a slender build. It only fights with its rivals, and is prone to fleeing.
+entity.baryonyx.name=Baryonyx
+entity.baryonyx.spawn_description=An amphibious predator whose skin and claws secrete poison. It's poisonous skin is inert on land, but spreads the poison in water.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat

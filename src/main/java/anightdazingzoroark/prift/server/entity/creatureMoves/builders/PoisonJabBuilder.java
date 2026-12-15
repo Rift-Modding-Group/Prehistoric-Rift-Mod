@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
 import anightdazingzoroark.prift.api.creature.AttackGeometry;
+import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeometry;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
@@ -29,10 +30,16 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class PoisonJabBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final AttackGeometry.HitboxTagAttackGeometry CLAW_ATTACK = new AttackGeometry.HitboxTagAttackGeometry(
             "clawHitZone", ScratchLookUtil::captureScratchLook
+    );
+    @NotNull
+    private static final LocatorAttackGeometry CLAW_LOCATORS = new LocatorAttackGeometry(
+            List.of("leftClawAim", "rightClawAim"), CLAW_ATTACK.preparePose()
     );
 
     public PoisonJabBuilder() {
@@ -44,30 +51,47 @@ public class PoisonJabBuilder extends CreatureMoveBuilder {
                 .setStaminaCost(0.1f)
                 .setCooldown(600)
                 .setOnMoveBeginEffect((creature, target) -> {
-                    CLAW_ATTACK.preparePose().accept(creature, target);
-                    if (!creature.getAnimationData().getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
+                    CLAW_LOCATORS.preparePose().accept(creature, target);
+                    if (!creature.hasAttackGeometry(CLAW_LOCATORS)
+                            && !creature.getAnimationData().getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
                     float scale = creature.getAnimationData().getScale();
-                    RiftLibParticleHelper.createParticleByTag(
-                            new ParticleBuilder().setIdentifier("prift:poison_jab_appendages")
-                                    .setTexture(new ResourceLocation("textures/particle/particles.png"))
-                                    .setMaterial(ParticleMaterial.ALPHA)
-                                    .addEmitterComponent(new EmitterLocalSpaceComponent.Builder().setPosition(true))
-                                    .addEmitterComponent(new EmitterSteadyComponent.Builder()
-                                            .setSpawnRate(64D).setMaxParticleCount(32D))
-                                    .addEmitterComponent(new EmitterLifetimeExpressionComponent.Builder()
-                                            .setActivationExpression(1D).setExpirationExpression(0D))
-                                    .addEmitterComponent(new EmitterShapeSphereComponent.Builder()
-                                            .setRadius(0.14D * scale).setSurfaceOnly(true).setDirection("outwards"))
-                                    .addParticleComponent(new ParticleInitialSpeedComponent.Builder().setInitialSpeed(0.15D * scale))
-                                    .addParticleComponent(new ParticleLifetimeExpressionComponent.Builder().setMaxLifetime(0.2D))
-                                    .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(MobEffects.POISON.getLiquidColor(), false))
-                                    .addParticleComponent(new AppearanceBillboardComponent.Builder()
-                                            .setSize(0.06D * scale, 0.06D * scale).setCameraMode(ParticleCameraMode.ROTATE_XYZ)
-                                            .setTextureWidth(128).setTextureHeight(128).setUv(56D, 0D).setUvSize(8D, 8D)),
-                            "appendageEffectLocator", (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
-                    );
+                    ParticleBuilder particles = new ParticleBuilder().setIdentifier("prift:poison_jab_appendages")
+                            .setTexture(new ResourceLocation("textures/particle/particles.png"))
+                            .setMaterial(ParticleMaterial.ALPHA)
+                            .addEmitterComponent(new EmitterLocalSpaceComponent.Builder().setPosition(true))
+                            .addEmitterComponent(new EmitterSteadyComponent.Builder()
+                                    .setSpawnRate(64D).setMaxParticleCount(32D))
+                            .addEmitterComponent(new EmitterLifetimeExpressionComponent.Builder()
+                                    .setActivationExpression(1D).setExpirationExpression(0D))
+                            .addEmitterComponent(new EmitterShapeSphereComponent.Builder()
+                                    .setRadius(0.14D * scale).setSurfaceOnly(true).setDirection("outwards"))
+                            .addParticleComponent(new ParticleInitialSpeedComponent.Builder().setInitialSpeed(0.15D * scale))
+                            .addParticleComponent(new ParticleLifetimeExpressionComponent.Builder().setMaxLifetime(0.2D))
+                            .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(MobEffects.POISON.getLiquidColor(), false))
+                            .addParticleComponent(new AppearanceBillboardComponent.Builder()
+                                    .setSize(0.06D * scale, 0.06D * scale).setCameraMode(ParticleCameraMode.ROTATE_XYZ)
+                                    .setTextureWidth(128).setTextureHeight(128).setUv(56D, 0D).setUvSize(8D, 8D));
+                    if (creature.hasAttackGeometry(CLAW_LOCATORS)) {
+                        RiftLibParticleHelper.createParticle(
+                                particles, LocatorAttackGeometry.getActiveLocator(CLAW_LOCATORS, creature),
+                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                        );
+                    }
+                    else {
+                        RiftLibParticleHelper.createParticleByTag(
+                                particles, "appendageEffectLocator",
+                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                        );
+                    }
                 })
                 .setOnMoveEndEffect(creature -> {
+                    if (creature.hasAttackGeometry(CLAW_LOCATORS)) {
+                        RiftLibParticleHelper.killParticle(
+                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                "prift:poison_jab_appendages", LocatorAttackGeometry.getActiveLocator(CLAW_LOCATORS, creature)
+                        );
+                        return;
+                    }
                     if (!creature.getAnimationData().getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
                     RiftLibParticleHelper.killParticleByTag(
                             (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(), "prift:poison_jab_appendages", "appendageEffectLocator"

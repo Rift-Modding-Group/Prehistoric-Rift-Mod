@@ -29,7 +29,7 @@ public class RiftCreatureEnums {
         PISCIVORE,
         INSECTIVORE,
         OMNIVORE,
-        SAXUMAVORE;
+        TERRAVORE;
 
         public String getTranslatedName() {
             return I18n.format("diet.creature."+this.name().toLowerCase());

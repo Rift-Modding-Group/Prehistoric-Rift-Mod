@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 //this class defines creature information
 public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<T>> {
@@ -95,6 +96,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private Map<String, Integer> blockBreakLevelMap;
     @Nullable
     private Map<String, Object> particles;
+    @NotNull
+    private Map<String, Function<ICreature, Boolean>> particleConditions = new HashMap<>();
     @Nullable
     private List<String> blockBreakAnimations;
     private List<String> defaultTargetWhitelist;
@@ -739,7 +742,7 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     public T setBreathableBlocks(@NotNull String... breathableBlocks) {
         this.checkIfLocked();
         for (String blockName : breathableBlocks) {
-            if (blockName == null || blockName.isBlank()) {
+            if (blockName.isBlank()) {
                 throw new IllegalArgumentException("A breathable block name cannot be null or blank!");
             }
         }
@@ -900,9 +903,16 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * Add a new particle using its identifier from a particle json that will always play on a creature
      * */
     public T addParticle(@NotNull String locator, @NotNull String particleIdentifier) {
+        return this.addParticle(locator, particleIdentifier, creature -> true);
+    }
+
+    /** Adds a particle identifier that emits while the condition is true. */
+    public T addParticle(@NotNull String locator, @NotNull String particleIdentifier,
+                         @NotNull Function<ICreature, Boolean> condition) {
         this.checkIfLocked();
         if (this.particles == null) this.particles = new HashMap<>();
         this.particles.put(locator, particleIdentifier);
+        this.particleConditions.put(locator, condition);
         return this.getThis();
     }
 
@@ -910,9 +920,16 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * Add a new particle using a particle builder that will always play on a creature
      * */
     public T addParticle(@NotNull String locator, @NotNull ParticleBuilder particleBuilder) {
+        return this.addParticle(locator, particleBuilder, creature -> true);
+    }
+
+    /** Adds a particle builder that emits while the condition is true. */
+    public T addParticle(@NotNull String locator, @NotNull ParticleBuilder particleBuilder,
+                         @NotNull Function<ICreature, Boolean> condition) {
         this.checkIfLocked();
         if (this.particles == null) this.particles = new HashMap<>();
         this.particles.put(locator, particleBuilder);
+        this.particleConditions.put(locator, condition);
         return this.getThis();
     }
 
@@ -921,6 +938,12 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         if (this.particles == null && this.defaultPhase != null) return this.defaultPhase.getParticles();
         if (this.particles == null) return null;
         return Map.copyOf(this.particles);
+    }
+
+    @NotNull
+    public Function<ICreature, Boolean> getParticleCondition(@NotNull String locator) {
+        if (this.particles == null && this.defaultPhase != null) return this.defaultPhase.getParticleCondition(locator);
+        return this.particleConditions.getOrDefault(locator, creature -> true);
     }
 
     /**
