@@ -41,7 +41,7 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
     private final BiConsumer<ICreature, EntityLivingBase> preparePose;
     private boolean useVanillaMeleeFallback;
 
-    /** Tagged attackers predict their animation; single-hitbox attackers use vanilla melee reach. */
+    /** Tagged attackers predict their animation; untagged single-hitbox attackers use vanilla melee reach. */
     public AnimatedHitboxDetectionRule(@NotNull HitboxTagAttackGeometry geometry) {
         this(geometry.hitboxTag(), geometry.preparePose());
         this.useVanillaMeleeFallback = true;
@@ -68,7 +68,7 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
     @Override
     public boolean targetWithinRange(@NotNull ICreature creature, @NotNull EntityLivingBase target) {
         if (!target.isEntityAlive()) return false;
-        if (this.useVanillaMeleeFallback && !creature.hasCollisionHitboxes()) {
+        if (this.usesVanillaMeleeFallback(creature)) {
             double reach = creature.getSize()[0] * 2D;
             return creature.getPositionVector().squareDistanceTo(target.getPositionVector()) <= reach * reach + target.width;
         }
@@ -84,7 +84,7 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
 
     @Nullable
     public AttackPreview createPreview(@NotNull ICreature user, @Nullable EntityLivingBase target) {
-        if (this.useVanillaMeleeFallback && !user.hasCollisionHitboxes()) return null;
+        if (this.usesVanillaMeleeFallback(user)) return null;
         AbstractCreatureBuilder<?> configuration = user.getCreatureType();
         if (!user.getPhase().isEmpty()) {
             configuration = user.getCreatureType().getPhaseBuilderMaps().get(user.getPhase());
@@ -121,6 +121,11 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
         }
         if (poses.isEmpty()) return null;
         return new AttackPreview(poses, data.getScale());
+    }
+
+    private boolean usesVanillaMeleeFallback(@NotNull ICreature creature) {
+        return this.useVanillaMeleeFallback && !creature.hasCollisionHitboxes()
+                && creature.getAnimationData().getAnimatedBoundingBoxesByTag().getOrDefault(this.hitboxTag, List.of()).isEmpty();
     }
 
     @NotNull

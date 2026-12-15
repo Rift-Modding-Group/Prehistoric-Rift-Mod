@@ -124,6 +124,23 @@ public class CreatureMoveSelectorBuilder {
         return List.copyOf(this.moveRules);
     }
 
+    @NotNull
+    public CreatureMoveSelectorBuilder setCanBurrowToAttack(double minDist, double maxDist) {
+        this.checkIfLocked();
+        if (minDist < 0D || minDist > maxDist || maxDist > 16D) {
+            throw new IllegalArgumentException("Burrow attack distances must satisfy 0 <= minimum <= maximum <= 16!");
+        }
+        MoveRuleBuilder rule = new MoveRuleBuilder("", MoveCategory.MELEE)
+                .setPriorityPredicate((creature, target) -> {
+                    if (target == null || !target.isEntityAlive() || !creature.getNavigationBuilder().getCanBurrow()) return false;
+                    double distance = creature.horizontalDistanceFromEntity(target);
+                    return distance >= minDist && distance <= maxDist && creature.canBurrowToAttack(target);
+                });
+        rule.lock();
+        this.moveRules.add(new MoveRule(CreatureMoveResult.BURROW, rule));
+        return this;
+    }
+
     /**
      * Put this on every setter in builder to protect from post-creation editing
      * */

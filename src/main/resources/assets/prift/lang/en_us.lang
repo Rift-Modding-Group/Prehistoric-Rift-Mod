@@ -38,6 +38,8 @@ entity.megaloceros.name=Megaloceros
 entity.megaloceros.spawn_description=A meek herding grazer with antlers and a slender build. It only fights with its rivals, and is prone to fleeing.
 entity.baryonyx.name=Baryonyx
 entity.baryonyx.spawn_description=An amphibious predator whose skin and claws secrete poison. It's poisonous skin is inert on land, but spreads the poison in water.
+entity.palaeocastor.name=Palaeocastor
+entity.palaeocastor.spawn_description=A burrowing terravore that likes hiding in dark caverns.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -78,6 +80,8 @@ item.sarcosuchus_snout.name=Sarcosuchus Snout
 item.anomalocaris_appendage.name=Anomalocaris Appendage
 item.direwolf_tail.name=Direwolf Tail
 item.megaloceros_antler.name=Megaloceros Antler
+item.baryonyx_claw.name=Baryonyx Claw
+item.palaeocastor_tail.name=Palaeocastor Tail
 item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items
@@ -496,6 +500,14 @@ move.creature.glacial_shield=Glacial Shield
 move.creature.glacial_shield.description=Coats the user in a shield of ice that makes it take reduced damage except from fire.
 move.creature.sniff=Sniff
 move.creature.sniff.description=Sniffs out entities and chests.
+move.creature.mudball=Mudball
+move.creature.mudball.description=Throws a ball of mud at the target. May blind the target.
+move.creature.rock_throw=Rock Throw
+move.creature.rock_throw.description=Throws a rock from the ground at the target. Element and effects change based on the terrain.
+move.creature.rollout=Rollout
+move.creature.rollout.description=Curls into a ball akin to a rock, then rushes toward the target.
+move.creature.boulder_dash=Boulder Dash
+move.creature.boulder_dash.description=Dashes while pushing terrain, curling it into a ball that will do massive damage. Element and effects change based on the terrain.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s

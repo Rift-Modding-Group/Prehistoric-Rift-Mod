@@ -8,14 +8,21 @@ import org.jetbrains.annotations.Nullable;
  * A graphic for moves to highlight their impact more.
  */
 public record CreatureMoveGraphic(
-        @NotNull String name, @NotNull String animation, @Nullable String locator, @NotNull Placement placement
+        @NotNull String name, @NotNull String animation, @Nullable String locator, @NotNull Placement placement,
+        @Nullable String texture
 ) {
     public CreatureMoveGraphic(@NotNull String name, @NotNull String animation) {
-        this(name, animation, null, Placement.USER);
+        this(name, animation, null, Placement.USER, null);
     }
 
     public CreatureMoveGraphic(@NotNull String name, @NotNull String animation, @Nullable String locator) {
-        this(name, animation, locator, Placement.USER);
+        this(name, animation, locator, Placement.USER, null);
+    }
+
+    public CreatureMoveGraphic(
+            @NotNull String name, @NotNull String animation, @Nullable String locator, @NotNull Placement placement
+    ) {
+        this(name, animation, locator, placement, null);
     }
 
     public CreatureMoveGraphic {

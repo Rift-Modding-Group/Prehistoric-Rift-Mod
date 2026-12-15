@@ -1,6 +1,8 @@
 package anightdazingzoroark.prift.server;
 
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
+import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import net.minecraft.entity.Entity;
@@ -53,5 +55,19 @@ public class PrehistoricRiftAPIProvider implements PrehistoricRiftAPI.Provider {
 
         target.addPotionEffect(new PotionEffect(RiftEffects.STUNNED, duration, 0, false, false));
         if (target instanceof EntityPlayer) properties.set("FlashDuration", duration);
+    }
+
+    @Override
+    public void applyTerrainRockHitEffect(@NotNull Element element, @Nullable ICreature source, @Nullable Entity target) {
+        if (!(target instanceof EntityLivingBase living) || source != null && source.isRelatedToEntity(target)) return;
+        switch (element) {
+            case ICE -> {
+                if (living.getRNG().nextInt(3) != 0) return;
+                OtherEntityProperties properties = OtherEntityProperties.get(living);
+                if (properties != null) properties.setSnowed(200);
+            }
+            case FIRE -> living.setFire(5);
+            default -> {}
+        }
     }
 }

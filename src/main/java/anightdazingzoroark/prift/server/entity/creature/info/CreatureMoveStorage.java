@@ -636,17 +636,20 @@ public class CreatureMoveStorage {
     public void resetCurrentMove(@NotNull RiftCreature creature) {
         //put on cooldown first
         CreatureMoveBuilder currentMoveBuilder = this.getMoveBuilderCurrentMove();
-        if (currentMoveBuilder != null && (!currentMoveBuilder.getMakesContact() || this.currentMoveHitTarget)) {
+        CreatureMoveChargeupBuilder chargeupBuilder = currentMoveBuilder == null ? null : currentMoveBuilder.getMoveChargeupBuilder();
+        if (currentMoveBuilder != null && (!currentMoveBuilder.getMakesContact() || this.currentMoveHitTarget
+                || chargeupBuilder != null && currentMoveBuilder.getMoveCooldown() != null)) {
             //calculate the cooldown first
-            CreatureMoveChargeupBuilder chargeupBuilder = currentMoveBuilder.getMoveChargeupBuilder();
             int cooldown;
-            if (chargeupBuilder != null) {
+            if (currentMoveBuilder.getMoveCooldown() != null) {
+                cooldown = Math.max(0, currentMoveBuilder.getMoveCooldown().apply(creature));
+            }
+            else if (chargeupBuilder != null) {
                 double cooldownMultiplier = Math.max(0D, chargeupBuilder.getCooldownMultiplier().apply(creature));
                 cooldown = (int) Math.ceil(this.currentMoveChargeUpTicks * cooldownMultiplier);
             }
             else {
-                cooldown = currentMoveBuilder.getMoveCooldown() != null ? currentMoveBuilder.getMoveCooldown().apply(creature) : 0;
-                cooldown = Math.max(0, cooldown);
+                cooldown = 0;
             }
             if (cooldown > 0) {
                 this.setMoveCooldown(this.currentMove, cooldown);

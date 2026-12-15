@@ -123,6 +123,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new DirewolfBuilder());
         registerCreatureType(new MegalocerosBuilder());
         registerCreatureType(new BaryonyxBuilder());
+        registerCreatureType(new PalaeocastorBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

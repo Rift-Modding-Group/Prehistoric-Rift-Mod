@@ -8,6 +8,7 @@ import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.server.entity.RiftDamage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
+import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.ProjectileAimUtil;
 import anightdazingzoroark.riftlib.core.manager.AnimationDataProjectile;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractPropertyValue;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
@@ -93,7 +94,12 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     public RiftProjectile(@NotNull RiftCreature shooter, @NotNull ProjectileBuilder builder, @NotNull CreatureMoveBuilder creatureMoveBuilder) {
         super(shooter.world, shooter);
         this.projectileBuilder = builder;
-        this.creatureMoveBuilder = creatureMoveBuilder;
+        if (creatureMoveBuilder.getElementProvider() != null) {
+            // Resolve terrain-dependent damage once, alongside the projectile's appearance and effects.
+            this.creatureMoveBuilder = creatureMoveBuilder.copy().setElement(creatureMoveBuilder.getElementProvider().apply(shooter));
+            this.creatureMoveBuilder.lock();
+        }
+        else this.creatureMoveBuilder = creatureMoveBuilder;
         Vec3d position;
         if (builder.getSpawnPosition() != null) position = builder.getSpawnPosition().apply(shooter);
         else position = shooter.getPositionVector().add(0D, shooter.height / 2D, 0D);
@@ -233,7 +239,10 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     public void launchProjectile(@NotNull ProjectileBuilder builder, @NotNull Entity target, float velocity, float inaccuracy) {
         if (this.world.isRemote || !target.isEntityAlive()) return;
         RiftProjectile projectile = new RiftProjectile(this, builder);
-        Vec3d direction = target.getEntityBoundingBox().getCenter().subtract(this.getPositionVector());
+        Vec3d direction = ProjectileAimUtil.getLaunchVelocity(
+                projectile.getPositionVector(), target.getEntityBoundingBox().getCenter(),
+                velocity, builder.getStraightFlight()
+        );
         if (direction.lengthSquared() <= 1E-8D) return;
         projectile.shoot(direction.x, direction.y, direction.z, velocity, inaccuracy);
         this.world.spawnEntity(projectile);

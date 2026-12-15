@@ -6,5 +6,6 @@ package anightdazingzoroark.prift.api.creature;
 public enum CreatureMoveResult {
     USE_MOVE,
     SPRINT,
-    LEAP
+    LEAP,
+    BURROW
 }

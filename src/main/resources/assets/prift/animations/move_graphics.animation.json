@@ -200,6 +200,53 @@
           }
         }
       }
+    },
+    "animation.move_graphic.rollout": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "travel": {
+          "scale": ["3 * variable.graphic_scale", "3 * variable.graphic_scale", "3 * variable.graphic_scale"]
+        },
+        "aim": {
+          "rotation": [0, "math.atan2(variable.graphic_target_x, variable.graphic_target_z) - 180", 0]
+        },
+        "boulder": {
+          "rotation": ["variable.graphic_travel_distance * 180 / (math.pi * 0.75 * math.max(variable.graphic_scale, 0.01))", 0, 0]
+        }
+      }
+    },
+    "animation.move_graphic.boulder_dash": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "travel": {
+          "position": [
+            "variable.graphic_target_x * (8 * variable.graphic_source_width + 4 * ((2 + math.min(variable.graphic_travel_distance / (6 * math.max(variable.graphic_scale, 0.01)), 4)) * variable.graphic_scale))",
+            0,
+            "variable.graphic_target_z * (8 * variable.graphic_source_width + 4 * ((2 + math.min(variable.graphic_travel_distance / (6 * math.max(variable.graphic_scale, 0.01)), 4)) * variable.graphic_scale))"
+          ],
+          "scale": [
+            "(2 + math.min(variable.graphic_travel_distance / (6 * math.max(variable.graphic_scale, 0.01)), 4)) * variable.graphic_scale",
+            "(2 + math.min(variable.graphic_travel_distance / (6 * math.max(variable.graphic_scale, 0.01)), 4)) * variable.graphic_scale",
+            "(2 + math.min(variable.graphic_travel_distance / (6 * math.max(variable.graphic_scale, 0.01)), 4)) * variable.graphic_scale"
+          ]
+        },
+        "aim": {
+          "rotation": [
+            0,
+            "math.atan2(variable.graphic_target_x, variable.graphic_target_z) - 180",
+            0
+          ]
+        },
+        "boulder": {
+          "rotation": [
+            "(25 * math.ln(1 + math.min(variable.graphic_travel_distance, 24 * math.max(variable.graphic_scale, 0.01)) / (12 * math.max(variable.graphic_scale, 0.01))) + math.max(variable.graphic_travel_distance - 24 * variable.graphic_scale, 0) / (1.5 * math.max(variable.graphic_scale, 0.01))) * 180 / math.pi",
+            0,
+            0
+          ]
+        }
+      }
     }
   }
 }

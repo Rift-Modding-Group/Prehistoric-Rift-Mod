@@ -38,6 +38,8 @@ entity.megaloceros.name=Megaloceros
 entity.megaloceros.spawn_description=Dedicado al pastoreo y va en manadas, pero menso, y lleva cuernos y una complexión esbelta. Solo lucha con sus rivales, y es propenso a huirse.
 entity.baryonyx.name=Baryonyx
 entity.baryonyx.spawn_description=Un depredador amfibio cuyos piel y garras segregan veneno. Su piel venenoso es inerte en la tierra, pero esparce el veneno en el agua.
+entity.palaeocastor.name=Palaeocastor
+entity.palaeocastor.spawn_description=Un terravoro excavador que prefiere esconderse en cavernas oscuras.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -78,6 +80,8 @@ item.sarcosuchus_snout.name=Hocico de Sarcosuchus
 item.anomalocaris_appendage.name=Apéndice de Anomalocaris
 item.direwolf_tail.name=Cola de Direwolf
 item.megaloceros_antler.name=Cuerno de Megaloceros
+item.baryonyx_claw.name=Garra de Baryonyx
+item.palaeocastor_tail.name=Cola de Palaeocastor
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift
@@ -496,6 +500,14 @@ move.creature.glacial_shield=Escudo Glacial
 move.creature.glacial_shield.description=Envuele al usuario en un escudo de hielo que reduce el daño recibido menos del fuego.
 move.creature.sniff=Olfateo
 move.creature.sniff.description=Detecta por olfateo a las entidades y los cofres.
+move.creature.mudball=Bola de lodo
+move.creature.mudball.description=Arroja una bola de lodo al objetivo, la cual lo podría cegar.
+move.creature.rock_throw=Lanzamiento de roca
+move.creature.rock_throw.description=Arroja una roca del suelo al objetivo. El elemento y los effectos cambian a base del terreno.
+move.creature.rollout=Rodada
+move.creature.rollout.description=Se enrosca formando una bola roca para arremeterse a un objetivo.
+move.creature.boulder_dash=Boulder Dash
+move.creature.boulder_dash.description=Se embiste mientras empujando el terreno, enroscándolo en una bola que hará daño masivo. El elemento y los effectos cambian a base del terreno.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

@@ -56,6 +56,7 @@ public class CreatureMoveGraphicRenderer implements IGeoRenderer<CreatureMoveGra
         @Override
         @NotNull
         public String getTextureLocation(@NotNull CreatureMoveGraphic graphic) {
+            if (graphic.texture() != null) return graphic.texture();
             return "entities/move_graphics/" + graphic.name() + ".png";
         }
     };
@@ -65,7 +66,29 @@ public class CreatureMoveGraphicRenderer implements IGeoRenderer<CreatureMoveGra
 
     public static void addGraphic(@NotNull World world, @NotNull CreatureMoveGraphic.Playback playback) {
         GeoModel model = modelProvider.getModel(modelProvider.getModelIdentifier(playback.graphic()));
-        if (model != null) activeGraphics.add(new MoveGraphicAnimation(world, playback, model));
+        if (model == null) return;
+        if (playback.graphic().locator() != null) {
+            ListIterator<MoveGraphicAnimation> graphics = activeGraphics.listIterator();
+            while (graphics.hasNext()) {
+                MoveGraphicAnimation previous = graphics.next();
+                CreatureMoveGraphic.Playback started = previous.playback;
+                if (previous.world != world || started.sourceEntityId() != playback.sourceEntityId()
+                        || started.moveUseId() != playback.moveUseId()
+                        || !playback.graphic().animation().equals(started.graphic().animation())
+                        || !playback.graphic().locator().equals(started.graphic().locator())) continue;
+
+                // Updating an attached graphic's appearance preserves its travel and animation progress.
+                CreatureMoveGraphic.Playback updated = new CreatureMoveGraphic.Playback(
+                        playback.graphic(), started.origin(), started.destination(), started.startTime(),
+                        started.sourceEntityId(), started.moveUseId()
+                );
+                MoveGraphicAnimation replacement = new MoveGraphicAnimation(world, updated, model);
+                replacement.attached = previous.attached;
+                graphics.set(replacement);
+                return;
+            }
+        }
+        activeGraphics.add(new MoveGraphicAnimation(world, playback, model));
     }
 
     @SubscribeEvent
@@ -153,6 +176,10 @@ public class CreatureMoveGraphicRenderer implements IGeoRenderer<CreatureMoveGra
                 visual.getAnimationData().setVariable("variable.graphic_target_y", 0D);
                 visual.getAnimationData().setVariable("variable.graphic_target_z", Math.cos(yaw));
                 visual.getAnimationData().setVariable("variable.graphic_scale", source.scale());
+                visual.getAnimationData().setVariable("variable.graphic_source_width", source.width);
+                visual.getAnimationData().setVariable("variable.graphic_travel_distance", Math.hypot(
+                        origin.x - playback.origin().x, origin.z - playback.origin().z
+                ));
             }
             visual.sample(animation, tick);
 

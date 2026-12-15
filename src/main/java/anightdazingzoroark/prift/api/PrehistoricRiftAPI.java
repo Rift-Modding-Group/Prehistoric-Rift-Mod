@@ -1,6 +1,13 @@
 package anightdazingzoroark.prift.api;
 
+import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.api.creature.ICreature;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +57,29 @@ public class PrehistoricRiftAPI {
         provider.applyFlashbang(source, hitEntity);
     }
 
+    /**
+     * Selects a rock move's element from the terrain at the creature's feet.
+     * */
+    @NotNull
+    public static Element getTerrainElement(@NotNull ICreature creature) {
+        AxisAlignedBB bounds = creature.getEntityBoundingBox();
+        double x = (bounds.minX + bounds.maxX) / 2D;
+        double z = (bounds.minZ + bounds.maxZ) / 2D;
+        World world = creature.getEntityWorld();
+        Block feet = world.getBlockState(new BlockPos(x, bounds.minY + 0.05D, z)).getBlock();
+        Block support = world.getBlockState(new BlockPos(x, bounds.minY - 0.05D, z)).getBlock();
+        if (feet == Blocks.SNOW_LAYER || feet == Blocks.SNOW || support == Blocks.SNOW_LAYER || support == Blocks.SNOW) return Element.ICE;
+        if (support == Blocks.NETHERRACK || support == Blocks.MAGMA) return Element.FIRE;
+        return Element.EARTH;
+    }
+
+    /**
+     * Applies terrain-based rock attacks' snow chance or burn effect to an unrelated living target.
+     * */
+    public static void applyTerrainRockHitEffect(@NotNull Element element, @Nullable ICreature source, @Nullable Entity target) {
+        provider.applyTerrainRockHitEffect(element, source, target);
+    }
+
     @ApiStatus.Internal
     public interface Provider {
         void applyBleed(@Nullable Entity entity, int duration, int amplifier);
@@ -57,6 +87,8 @@ public class PrehistoricRiftAPI {
         void applySnowed(@Nullable Entity entity, int duration);
 
         void applyFlashbang(@NotNull Entity source, @Nullable Entity hitEntity);
+
+        void applyTerrainRockHitEffect(@NotNull Element element, @Nullable ICreature source, @Nullable Entity target);
     }
 
     private static class UnavailableProvider implements Provider {
@@ -72,6 +104,11 @@ public class PrehistoricRiftAPI {
 
         @Override
         public void applyFlashbang(@NotNull Entity source, @Nullable Entity hitEntity) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        public void applyTerrainRockHitEffect(@NotNull Element element, @Nullable ICreature source, @Nullable Entity target) {
             throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
         }
     }

@@ -49,6 +49,7 @@ public class BaryonyxBuilder extends RiftCreatureBuilder {
                 .setSpawnMoves("bite", "poison_jab", "aqua_tail")
                 .setMoveAnimations("bite", "bite")
                 .setMoveAnimations("scratch", "scratch_1", "scratch_2")
+                .setMoveAnimations("metal_claw", "scratch_1", "scratch_2")
                 .setMoveAnimations("poison_jab", "scratch_1", "scratch_2")
                 .setMoveAnimations("aqua_tail", "tail_whip")
                 .setMoveAnimations("kick", "kick")
@@ -62,7 +63,7 @@ public class BaryonyxBuilder extends RiftCreatureBuilder {
                 .setMaximumMoveSlots(3)
                 .setLevelupMoves(Map.of(
                         1, List.of("scratch", "kick", "acid_water"),
-                        4, List.of("scale_shed", "thunder_fang"),
+                        4, List.of("scale_shed", "thunder_fang", "metal_claw"),
                         8, List.of("crunch", "aqua_ring"),
                         10, List.of("hydro_pump", "sludge_wave")
                 ))

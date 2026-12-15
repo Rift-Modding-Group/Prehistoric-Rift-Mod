@@ -112,6 +112,7 @@ public class DimetrodonBuilder extends RiftCreatureBuilder {
                                     && creature.entityInTargetGroup(threat, "human");
                         }
                 )
+                //---targeting---
                 .setRememberPlayerAttacker();
     }
 }

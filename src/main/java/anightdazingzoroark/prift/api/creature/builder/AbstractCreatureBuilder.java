@@ -87,6 +87,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private Integer leapBasePower;
     private Integer leapCooldown;
     private Integer sprintBasePower;
+    private Integer burrowBasePower;
+    private Integer burrowCooldown;
     private Integer sprintCooldown;
     @Nullable
     private CreatureDomesticationBuilder domestication;
@@ -610,6 +612,33 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     public int getSprintBasePower() {
         if (this.sprintBasePower == null && this.defaultPhase != null) return this.defaultPhase.getSprintBasePower();
         return this.sprintBasePower == null ? 10 : this.sprintBasePower;
+    }
+
+    /** Set the power of the Neutral burrow emergence attack. Defaults to 10. */
+    @NotNull
+    public T setBurrowBasePower(int basePower) {
+        this.checkIfLocked();
+        if (basePower < 0) throw new IllegalArgumentException("Burrow base power cannot be negative!");
+        this.burrowBasePower = basePower;
+        return this.getThis();
+    }
+
+    public int getBurrowBasePower() {
+        if (this.burrowBasePower == null && this.defaultPhase != null) return this.defaultPhase.getBurrowBasePower();
+        return this.burrowBasePower == null ? 10 : this.burrowBasePower;
+    }
+
+    @NotNull
+    public T setBurrowCooldown(int ticks) {
+        this.checkIfLocked();
+        if (ticks < 0) throw new IllegalArgumentException("Burrow cooldown cannot be negative!");
+        this.burrowCooldown = ticks;
+        return this.getThis();
+    }
+
+    public int getBurrowCooldown() {
+        if (this.burrowCooldown == null && this.defaultPhase != null) return this.defaultPhase.getBurrowCooldown();
+        return this.burrowCooldown == null ? 300 : this.burrowCooldown;
     }
 
     /**

@@ -13,7 +13,32 @@
 			"bones": [
 				{
 					"name": "base",
-					"pivot": [0, 0, 0]
+					"pivot": [0, 0, 0],
+					"locators": {
+						"rolloutOrigin": [0, 0, 0],
+						"boulderDash": [0, 0, 0],
+						"stompOrigin": [0, 0, -4]
+					},
+					"bounding_boxes": {
+						"frontZone": {
+							"origin": [-8, 0, -24],
+							"size": [16, 16],
+							"collision": false,
+							"tags": ["frontZone"]
+						},
+						"clawHitZone": {
+							"origin": [-8, 0, -24],
+							"size": [16, 16],
+							"collision": false,
+							"tags": ["clawHitZone"]
+						},
+						"clawHitZone1": {
+							"origin": [-8, 0, -34],
+							"size": [16, 16],
+							"collision": false,
+							"tags": ["clawHitZone"]
+						}
+					}
 				},
 				{
 					"name": "body",
@@ -23,10 +48,7 @@
 						{"origin": [-4, 2, -6], "size": [8, 8, 12], "uv": [0, 0]}
 					],
 					"locators": {
-						"bleedlocator": [0, 2, 0],
-						"hitbox_body": [0, 6, 0],
-						"hitbox_body_0": [0, 6, -2],
-						"hitbox_body_1": [0, 6, 2]
+						"bleedlocator": [0, 2, 0]
 					}
 				},
 				{
@@ -35,10 +57,7 @@
 					"pivot": [0, 5, -3],
 					"cubes": [
 						{"origin": [-3, 3, -10], "size": [6, 6, 6], "pivot": [0, 5, -4], "rotation": [-7.5, 0, 0], "uv": [24, 20]}
-					],
-					"locators": {
-						"hitbox_neck": [0, 6.6, -7]
-					}
+					]
 				},
 				{
 					"name": "head",
@@ -51,7 +70,7 @@
 						{"origin": [-2, 5.8, -17.5], "size": [4, 2, 2], "inflate": 0.25, "uv": [18, 20]}
 					],
 					"locators": {
-						"hitbox_head": [0, 7, -12]
+						"drillRush": [0, 10, -19.5]
 					}
 				},
 				{
@@ -69,10 +88,7 @@
 					"rotation": [-2.5, 0, 0],
 					"cubes": [
 						{"origin": [-2.5, 4, 5], "size": [5, 5, 6], "uv": [28, 0]}
-					],
-					"locators": {
-						"hitbox_tail_0": [0, 6.5, 8.2]
-					}
+					]
 				},
 				{
 					"name": "tail1",
@@ -81,10 +97,7 @@
 					"rotation": [-2.5, 0, 0],
 					"cubes": [
 						{"origin": [-2, 4.5, 10], "size": [4, 4, 6], "uv": [0, 32]}
-					],
-					"locators": {
-						"hitbox_tail_1": [0, 6.5, 13]
-					}
+					]
 				},
 				{
 					"name": "leftFrontLeg",
@@ -92,7 +105,13 @@
 					"pivot": [-5.125, 3.125, -3.75],
 					"cubes": [
 						{"origin": [-6.625, -0.375, -5.25], "size": [3, 5, 3], "inflate": -0.375, "uv": [40, 11]}
-					]
+					],
+					"locators": {
+						"leftClawAim": {
+							"offset": [-5.1, 1, 0],
+							"tags": ["appendageEffectLocator"]
+						}
+					}
 				},
 				{
 					"name": "rightFrontLeg",
@@ -100,7 +119,13 @@
 					"pivot": [5.125, 3.125, -3.75],
 					"cubes": [
 						{"origin": [3.625, -0.375, -5.25], "size": [3, 5, 3], "inflate": -0.375, "uv": [32, 32]}
-					]
+					],
+					"locators": {
+						"rightClawAim": {
+							"offset": [5.1, 1, 0],
+							"tags": ["appendageEffectLocator"]
+						}
+					}
 				},
 				{
 					"name": "leftBackLeg",

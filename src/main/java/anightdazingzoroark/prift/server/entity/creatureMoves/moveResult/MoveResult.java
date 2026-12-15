@@ -24,6 +24,11 @@ public enum MoveResult {
             (moveBuilder, interval) -> 0.1f,
             5
     ),
+    BURROW(
+            (creature, rule) -> new BurrowMoveResultTicker(asConcreteCreature(creature), rule),
+            (moveBuilder, interval) -> 0.1f,
+            1
+    ),
     LEAP(
             (creature, rule) -> new LeapMoveResultTicker(asConcreteCreature(creature), rule),
             (moveBuilder, interval) -> 0.1f,

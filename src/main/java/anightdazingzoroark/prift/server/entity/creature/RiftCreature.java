@@ -95,6 +95,7 @@ import anightdazingzoroark.riftlib.core.controller.AnimationController;
 import anightdazingzoroark.riftlib.core.controller.AnimationControllerState;
 import anightdazingzoroark.riftlib.core.easing.EasingType;
 import anightdazingzoroark.riftlib.inventory.RiftLibInventoryHandler;
+import anightdazingzoroark.riftlib.hitbox.RiftLibOffenseHitbox;
 import anightdazingzoroark.riftlib.model.AnimatedBoundingBox;
 import anightdazingzoroark.riftlib.model.AnimatedLocator;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractPropertyValue;
@@ -176,6 +177,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private AnimationDataEntityLiving animData;
     @NotNull
     private DynamicRidePosList dynamicRidePosList;
+    @NotNull
+    private List<RiftLibOffenseHitbox<RiftCreature>> offenseHitboxes = new ArrayList<>();
 
     public static final IAttribute ELEMENTAL_DAMAGE_ATTRIBUTE = new RangedAttribute(null, "rift.elementalDamage", 2.0, 0.0, 2048.0).setShouldWatch(true);
     public static final IAttribute STAMINA_ATTRIBUTE = new RangedAttribute(null, "rift.stamina", 2.0, 0.0, 2048.0).setShouldWatch(true);
@@ -192,6 +195,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<CreatureMoveStorage> CREATURE_MOVES = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.CREATURE_MOVE_STORAGE);
     private static final DataParameter<CreatureStatsStorage> CREATURE_STATS = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.CREATURE_STATS_STORAGE);
     private static final DataParameter<Boolean> LEAPING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> BURROWING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> BREAKING_BLOCKS = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> USE_BLOCK_BREAK = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> SLEEPING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
@@ -223,6 +227,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private final RiftCreatureSprintHelper sprintHelper;
     @NotNull
     private final RiftCreatureChargeHelper chargeHelper;
+    @NotNull
+    private final RiftCreatureBurrowHelper burrowHelper = new RiftCreatureBurrowHelper(this);
     private int staminaDrainTicks;
     private float pendingStaminaDrain;
     @Nullable
@@ -366,6 +372,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private void changeCreatureType(RiftCreatureBuilder builder) {
         if (this.creatureType == builder) return;
 
+        this.offenseHitboxes.forEach(RiftLibOffenseHitbox::kill);
+        this.offenseHitboxes.clear();
+
         this.leaveHerd();
         this.creatureType = builder;
         this.getCreatureMoves().setCreatureUser(builder);
@@ -403,6 +412,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(CREATURE_MOVES, new CreatureMoveStorage());
         this.dataManager.register(CREATURE_STATS, new CreatureStatsStorage());
         this.dataManager.register(LEAPING, false);
+        this.dataManager.register(BURROWING, false);
         this.dataManager.register(USE_BLOCK_BREAK, false);
         this.dataManager.register(BREAKING_BLOCKS, false);
         this.dataManager.register(SLEEPING, false);
@@ -662,6 +672,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         //server only operations
         if (!this.world.isRemote) {
+            for (RiftLibOffenseHitbox<RiftCreature> hitbox : List.copyOf(this.offenseHitboxes)) hitbox.onUpdate();
+            this.offenseHitboxes.removeIf(RiftLibOffenseHitbox::isDead);
+            this.burrowHelper.tick();
+
             if (this.isCloaked()) {
                 CreatureMoveBuilder move = this.getCreatureMoves().getMoveBuilderCurrentMove();
                 if (this.getWasRecentlyHit() || move != null && move.getMoveType() != CreatureMoveBuilder.MoveType.STATUS) {
@@ -1314,6 +1328,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void onDeath(DamageSource cause) {
+        if (!this.world.isRemote && this.isBurrowing()) {
+            Vec3d origin = this.burrowHelper.getOrigin();
+            if (origin != null && this.world.getCollisionBoxes(this, this.getEntityBoundingBox()
+                    .offset(origin.x - this.posX, origin.y - this.posY, origin.z - this.posZ)).isEmpty()) {
+                this.setPositionAndUpdate(origin.x, origin.y, origin.z);
+                this.burrowHelper.cancel();
+                this.burrowHelper.tick();
+            }
+        }
         if (!this.world.isRemote && this.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.BASE && this.creatureBoxHome != null) {
             this.setDeploymentType(RiftCreatureEnums.CreatureDeployment.BASE_INACTIVE);
             if (this.world.getTileEntity(this.creatureBoxHome) instanceof CreatureBoxTileEntity tile) {
@@ -1856,7 +1879,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         RiftProjectile projectile = new RiftProjectile(this, projectileBuilder, moveBuilder);
         Vec3d shootVector = ProjectileAimUtil.applyOffsets(
-                target.getPositionVector().add(0D, target.height / 2D, 0D).subtract(projectile.getPositionVector()),
+                ProjectileAimUtil.getLaunchVelocity(projectile.getPositionVector(), target.getEntityBoundingBox().getCenter(),
+                        velocity, projectileBuilder.getStraightFlight()),
                 pitchOffset, yawOffset);
         projectile.shoot(shootVector.x, shootVector.y, shootVector.z, velocity, inaccuracy);
         this.world.spawnEntity(projectile);
@@ -2069,6 +2093,36 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public boolean isMoveUseBlocked() {
         OtherEntityProperties properties = OtherEntityProperties.get(this);
         return RiftStunnedEffect.isStunned(this) || properties != null && properties.isSnowed();
+    }
+
+    @NotNull
+    public RiftCreatureBurrowHelper getBurrowHelper() {
+        return this.burrowHelper;
+    }
+
+    public void setBurrowing(boolean value) {
+        this.dataManager.set(BURROWING, value);
+    }
+
+    @Override
+    public boolean isBurrowing() {
+        return this.dataManager.get(BURROWING);
+    }
+
+    @Override
+    public boolean canBurrowToAttack(@NotNull EntityLivingBase target) {
+        return !this.world.isRemote && this.getNavigationBuilder().getCanBurrow()
+                && !this.isBurrowing() && !this.isBeingRidden() && !this.isLeaping() && !this.isSprinting()
+                && this.onGround && target.onGround && !this.bodyTouchingLiquid() && !target.isInWater()
+                && !this.getIsSleeping() && !this.isStaggered() && !this.isMoveUseBlocked() && !this.isAIDisabled()
+                && this.getCurrentMove().isEmpty() && this.getStamina() > 0f && this.burrowHelper.getCooldown() == 0
+                && target.world == this.world && target.isEntityAlive() && !this.isRelatedToEntity(target)
+                && !this.isBreakingBlocks() && this.burrowHelper.findPath(target) != null;
+    }
+
+    @Override
+    public boolean isEntityInsideOpaqueBlock() {
+        return !this.isBurrowing() && super.isEntityInsideOpaqueBlock();
     }
 
     /**
@@ -2382,7 +2436,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public void setCurrentMove(@NotNull String name) {
-        if ((this.isLeaping() || this.isMoveUseBlocked() || this.isBreakingBlocks()) && !name.isEmpty()) return;
+        if ((this.isLeaping() || this.isBurrowing() || this.isMoveUseBlocked() || this.isBreakingBlocks()) && !name.isEmpty()) return;
         CreatureMoveStorage creatureMoveStorage = this.getCreatureMoves();
         if (!this.world.isRemote && !name.isEmpty()) {
             CreatureMoveBuilder moveBuilder = creatureMoveStorage.getUsableMoveBuilder(name);
@@ -2945,6 +2999,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void move(MoverType type, double x, double y, double z) {
+        if (this.isBurrowing()) return;
         if (this.isBoxSitting() || this.isBreakingBlocks()) {
             x = 0D;
             z = 0D;
@@ -2968,6 +3023,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void travel(float strafe, float vertical, float forward) {
+        if (this.isBurrowing()) {
+            this.motionX = 0D;
+            this.motionY = 0D;
+            this.motionZ = 0D;
+            this.fallDistance = 0f;
+            return;
+        }
         this.getCreatureMoveHelper().getClimbHelper().updateClimbing(0f, 0f);
         if (this.isBoxSitting() || this.isBreakingBlocks()) {
             this.getNavigator().clearPath();
@@ -3247,10 +3309,26 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @Override
-    public void createOffenseHitboxesByTag(@NotNull String tagName, int lifetime) {}
+    public void createOffenseHitboxesByTag(@NotNull String tagName, int lifetime) {
+        this.createOffenseHitboxesByTag(tagName, lifetime, null);
+    }
 
     @Override
-    public void createOffenseHitboxesByTag(@NotNull String tagName, int lifetime, @Nullable Consumer<Entity> entityHitEffect) {}
+    public void createOffenseHitboxesByTag(@NotNull String tagName, int lifetime, @Nullable Consumer<Entity> entityHitEffect) {
+        if (this.world.isRemote) return;
+        Set<Integer> hitEntities = new HashSet<>();
+        for (AnimatedBoundingBox box : this.animData.getAnimatedBoundingBoxesByTag().getOrDefault(tagName, List.of())) {
+            this.offenseHitboxes.removeIf(active -> {
+                if (!active.getBoundingBox().getName().equals(box.getName())) return false;
+                active.kill();
+                return true;
+            });
+            RiftLibOffenseHitbox<RiftCreature> hitbox = new RiftLibOffenseHitbox<>(this, box, hitEntities, lifetime,
+                    this::attackEntityWithMove, entityHitEffect);
+            this.offenseHitboxes.add(hitbox);
+            hitbox.onUpdate();
+        }
+    }
 
     @Override
     public int getLevel() {
@@ -3655,6 +3733,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void writeEntityToNBT(NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
+        // Interrupted saves resume safely at the entrance rather than inside terrain.
+        Vec3d burrowOrigin = this.burrowHelper.getOrigin();
+        if (burrowOrigin != null) compound.setTag("Pos", this.newDoubleNBTList(burrowOrigin.x, burrowOrigin.y, burrowOrigin.z));
         compound.setBoolean("TemporaryAlly", this.isTemporaryAlly());
         compound.setLong("TemporaryAllyExpiration", this.temporaryAllyExpiration);
         if (this.creatureBoxHome != null) compound.setLong(CreatureBoxTileEntity.HOME_TAG, this.creatureBoxHome.toLong());
@@ -3950,7 +4031,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                                     && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks() && this.isFlopping())
                             .addStateTransition("moving", animData -> {
                                 return !this.getIsSleeping() && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks()
-                                        && !this.isLeaping() && !this.isInSwimmableBlock() && !this.isFlopping() && animData.isMoving();
+                                        && !this.isLeaping() && !this.isBurrowing() && !this.isInSwimmableBlock() && !this.isFlopping() && animData.isMoving();
                             })
                             .addStateTransition("falling", data -> {
                                 return !this.getIsSleeping() && this.getPhaseConfiguration().getFallSlowly() && !this.onGround;
@@ -3959,7 +4040,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                             .addAnimation(animationPrefix + "walk", animData -> this.getPhase().equals(phase))
                             .addStateTransition("default", animData -> {
                                 return this.getIsSleeping() || !this.getCurrentMove().isEmpty() || this.isBreakingBlocks()
-                                        || this.isLeaping() || this.isInSwimmableBlock() || this.isFlopping() || !animData.isMoving();
+                                        || this.isLeaping() || this.isBurrowing() || this.isInSwimmableBlock() || this.isFlopping() || !animData.isMoving();
                             })
                             .addStateTransition("falling", data -> {
                                 return !this.getIsSleeping() && this.getPhaseConfiguration().getFallSlowly() && !this.onGround;
@@ -3984,6 +4065,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                             .addStateTransition("default", animData -> this.getIsSleeping() || !this.getCurrentMove().isEmpty()
                                     || this.isBreakingBlocks() || this.isLeaping() || !this.isSprinting())
             ));
+            if (configuration.getNavigation().getCanBurrow()) {
+                animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "burrowPosing" + phase, "default",
+                        new AnimationControllerState<AnimationDataEntityLiving>("default", 0.1)
+                                .addStateTransition("burrowing", data -> this.isBurrowing()),
+                        new AnimationControllerState<AnimationDataEntityLiving>("burrowing", 0.1)
+                                .addAnimation(animationPrefix + "burrow_pose", data -> this.getPhase().equals(phase))
+                                .addStateTransition("default", data -> !this.isBurrowing())
+                ));
+            }
             if (configuration.getIsNocturnal()) {
                 animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "tiredPosing" + phase, "default",
                         new AnimationControllerState<AnimationDataEntityLiving>("default", 0.2)

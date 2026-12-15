@@ -42,12 +42,11 @@ public class CreatureMoveUtil {
             @NotNull ICreature creature, @NotNull HitboxTagAttackGeometry geometry,
             int lifetime
     ) {
-        if (creature.hasCollisionHitboxes()) {
-            if (creature.hasAttackGeometry(geometry)) {
-                creature.createOffenseHitboxesByTag(geometry.hitboxTag(), lifetime);
-            }
+        if (creature.hasAttackGeometry(geometry)) {
+            creature.createOffenseHitboxesByTag(geometry.hitboxTag(), lifetime);
             return;
         }
+        if (creature.hasCollisionHitboxes()) return;
 
         Entity target = creature.getAttackTarget();
         if (creature.getControllingPassenger() != null) {

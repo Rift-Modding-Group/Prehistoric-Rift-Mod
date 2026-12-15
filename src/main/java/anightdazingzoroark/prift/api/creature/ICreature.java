@@ -127,6 +127,10 @@ public interface ICreature {
 
     boolean canLeapToAttack();
 
+    boolean canBurrowToAttack(@NotNull EntityLivingBase target);
+
+    boolean isBurrowing();
+
     boolean atFrustrationThreshold();
 
     boolean atRageThreshold();

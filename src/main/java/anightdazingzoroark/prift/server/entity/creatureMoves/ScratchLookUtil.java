@@ -29,14 +29,19 @@ public class ScratchLookUtil {
         if (data.getBoneSnapshotCollection().isEmpty()) return;
         AnimatedGeoModel<?> model = ServerModelRegistry.getServerModel(data.getAnimatable());
         if (model == null) return;
-        List<String> names = CreatureMoveUtil.getPreviewAnimationNames(creature, "scratch");
+        List<String> names = CreatureMoveUtil.getPreviewAnimationNames(creature, creature.getCurrentMove());
+        boolean currentMoveAnimation = !names.isEmpty();
+        if (names.isEmpty()) names = CreatureMoveUtil.getPreviewAnimationNames(creature, "scratch");
         if (names.isEmpty()) return;
         Animation animation = model.getAnimations(names.getFirst(), data.getAnimatable());
         if (animation == null) return;
 
         // Fit the chosen arm's visual pose independently of the fixed forward attack zone.
-        boolean usesLeftArm = animation.boneAnimations.stream().anyMatch(channel -> channel.boneName.equals("leftArm"));
-        String locatorName = usesLeftArm ? "leftClawAim" : "rightClawAim";
+        boolean usesLeftClaw = animation.boneAnimations.stream().anyMatch(channel -> channel.boneName.equals("leftArm"));
+        if (animation.boneAnimations.stream().anyMatch(channel -> channel.boneName.equals("leftFrontLeg"))) {
+            usesLeftClaw = !currentMoveAnimation || creature.getCurrentMoveAnimationIndex() == 0;
+        }
+        String locatorName = usesLeftClaw ? "leftClawAim" : "rightClawAim";
         AnimatedLocator locator = data.getAnimatedLocator(locatorName);
         AnimatedBoundingBox hitbox = data.getAnimatedBoundingBoxes().get("clawHitZone");
         if (locator == null || hitbox == null) return;

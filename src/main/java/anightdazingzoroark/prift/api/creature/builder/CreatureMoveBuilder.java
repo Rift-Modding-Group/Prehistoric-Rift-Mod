@@ -30,7 +30,7 @@ public class CreatureMoveBuilder {
     private String unusableMessage;
     private int movePower;
     private BiFunction<ICreature, Entity, Double> movePowerMultiplier;
-    private Function<ICreature, Integer> moveCooldown; //will be overriden by chargeup builder cooldown
+    private Function<ICreature, Integer> moveCooldown; //An explicit cooldown takes precedence over charge-based timing.
     private float staminaCost;
     private float staminaDrainPerSecond;
     private CreatureMoveChargeupBuilder moveChargeupBuilder;
@@ -128,7 +128,7 @@ public class CreatureMoveBuilder {
     }
 
     /**
-     * Set the cooldown in ticks for a move.
+     * Set a fixed cooldown in ticks, overriding charge-based cooldown timing when present.
      * */
     public CreatureMoveBuilder setCooldown(int value) {
         this.checkIfLocked();

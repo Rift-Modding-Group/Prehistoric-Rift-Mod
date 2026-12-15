@@ -38,6 +38,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("peck", new PeckBuilder(), new PeckBuilder.Rule());
         CreatureMoveRegistry.registerMove("headbutt", new HeadbuttBuilder(), new HeadbuttBuilder.Rule());
         CreatureMoveRegistry.registerMove("charge", new ChargeBuilder(), new ChargeBuilder.Rule());
+        CreatureMoveRegistry.registerMove("rollout", new RolloutBuilder(), new RolloutBuilder.Rule());
         CreatureMoveRegistry.registerMove("flame_charge", new FlameChargeBuilder(), new FlameChargeBuilder.Rule());
         CreatureMoveRegistry.registerMove("volt_tackle", new VoltTackleBuilder(), new VoltTackleBuilder.Rule());
         CreatureMoveRegistry.registerMove("slush_rush", new SlushRushBuilder(), new SlushRushBuilder.Rule());
@@ -53,11 +54,14 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("shield_bash", new ShieldBashBuilder(), new ShieldBashBuilder.Rule());
         CreatureMoveRegistry.registerMove("heavy_slam", new HeavySlamBuilder(), new HeavySlamBuilder.Rule());
         CreatureMoveRegistry.registerMove("drill_rush", new DrillRushBuilder(), new DrillRushBuilder.Rule());
+        CreatureMoveRegistry.registerMove("boulder_dash", new BoulderDashBuilder(), new BoulderDashBuilder.Rule());
         CreatureMoveRegistry.registerMove("aqua_jet", new AquaJetBuilder(), new AquaJetBuilder.Rule());
         CreatureMoveRegistry.registerMove("death_roll", new DeathRollBuilder(), new DeathRollBuilder.Rule());
         CreatureMoveRegistry.registerMove("leech_life", new LeechLifeBuilder(), new LeechLifeBuilder.Rule());
         CreatureMoveRegistry.registerMove("sludge_wave", new SludgeWaveBuilder(), new SludgeWaveBuilder.Rule());
         CreatureMoveRegistry.registerMove("scratch", new ScratchBuilder(), new ScratchBuilder.Rule());
+        CreatureMoveRegistry.registerMove("mudball", new MudballBuilder(), new MudballBuilder.Rule());
+        CreatureMoveRegistry.registerMove("rock_throw", new RockThrowBuilder(), new RockThrowBuilder.Rule());
         CreatureMoveRegistry.registerMove("night_slash", new NightSlashBuilder(), new NightSlashBuilder.Rule());
         CreatureMoveRegistry.registerMove("poison_jab", new PoisonJabBuilder(), new PoisonJabBuilder.Rule());
         CreatureMoveRegistry.registerMove("pack_call", new PackCallBuilder(), new PackCallBuilder.Rule());

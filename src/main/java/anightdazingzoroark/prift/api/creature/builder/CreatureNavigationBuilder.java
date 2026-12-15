@@ -22,6 +22,9 @@ public class CreatureNavigationBuilder {
 
     private boolean canFly;
 
+    private boolean canBurrow;
+    private String[] burrowingBlockWhitelist = new String[0];
+
     private boolean canLeap;
     private double leapHeight;
     private int leapDelay;
@@ -147,6 +150,32 @@ public class CreatureNavigationBuilder {
         return this.canFly;
     }
 
+    /** Allow burrowing through every block state of the listed registry names. */
+    @NotNull
+    public CreatureNavigationBuilder setCanBurrow(@NotNull String... burrowingBlockWhitelist) {
+        this.checkIfLocked();
+        if (burrowingBlockWhitelist == null || burrowingBlockWhitelist.length == 0) {
+            throw new IllegalArgumentException("Burrowing requires at least one block registry name!");
+        }
+        for (String blockName : burrowingBlockWhitelist) {
+            if (blockName == null || blockName.isBlank()) {
+                throw new IllegalArgumentException("A burrowing block whitelist cannot contain a null or blank name!");
+            }
+        }
+        this.canBurrow = true;
+        this.burrowingBlockWhitelist = burrowingBlockWhitelist.clone();
+        return this;
+    }
+
+    public boolean getCanBurrow() {
+        return this.canBurrow;
+    }
+
+    @NotNull
+    public String[] getBurrowingBlockWhitelist() {
+        return this.burrowingBlockWhitelist.clone();
+    }
+
     /**
      * Allow walking pathfinding to cross obstacles and gaps which require a full leap
      * This also allows the player to make the creature jump when riding them.
@@ -188,7 +217,7 @@ public class CreatureNavigationBuilder {
      * A creature needs at least one primary way to navigate.
      * */
     public boolean isValid() {
-        return (this.canWalk || this.canClimb || this.canSwim || this.canFly) && (!this.canLeap || this.canWalk);
+        return (this.canWalk || this.canClimb || this.canSwim || this.canFly || this.canBurrow) && (!this.canLeap || this.canWalk);
     }
 
     /**

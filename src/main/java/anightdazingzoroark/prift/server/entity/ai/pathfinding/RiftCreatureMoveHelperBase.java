@@ -90,6 +90,11 @@ public abstract class RiftCreatureMoveHelperBase extends EntityMoveHelper {
 
     @Override
     public final void onUpdateMoveHelper() {
+        if (this.creature.isBurrowing()) {
+            this.creatureAction = CreatureAction.WAIT;
+            this.stopMovement();
+            return;
+        }
         if (this.creature.isBoxSitting()) {
             this.creatureAction = CreatureAction.WAIT;
             this.stopMovement();

@@ -42,7 +42,7 @@ public class RiftUnmountedUseMove extends EntityAIBase {
         if (!this.creature.getCurrentMove().isEmpty()) return false;
 
         //cannot use moves when leaping
-        if (this.creature.isLeaping()) return false;
+        if (this.creature.isLeaping() || this.creature.isBurrowing()) return false;
 
         //-----find and use a move from current list-----
         this.moveRulePair = this.createMoveRule();
@@ -82,7 +82,7 @@ public class RiftUnmountedUseMove extends EntityAIBase {
         if (this.creature.isLeaping() && !this.isUsingLeapAttack()) return;
 
         //switch before the current ticker can request a pathfinding leap
-        if (!this.creature.isLeaping()) this.trySwitchToBestMove();
+        if (!this.creature.isLeaping() && !this.creature.isBurrowing()) this.trySwitchToBestMove();
 
         if (this.moveResultTicker != null) this.moveResultTicker.onUpdate();
     }
