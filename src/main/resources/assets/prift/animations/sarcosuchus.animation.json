@@ -787,16 +787,16 @@
 					"rotation": ["head_attack_pitch", "head_attack_yaw", 0]
 				},
 				"leftFrontLeg": {
-					"rotation": [90, 0, 0]
+					"rotation": ["query.is_in_water ? 0 : 90", 0, 0]
 				},
 				"rightFrontLeg": {
-					"rotation": [90, 0, 0]
+					"rotation": ["query.is_in_water ? 0 : 90", 0, 0]
 				},
 				"leftBackLeg": {
-					"rotation": [90, 0, 0]
+					"rotation": ["query.is_in_water ? 0 : 90", 0, 0]
 				},
 				"rightBackLeg": {
-					"rotation": [90, 0, 0]
+					"rotation": ["query.is_in_water ? 0 : 90", 0, 0]
 				}
 			}
 		},
@@ -814,25 +814,25 @@
 				},
 				"leftFrontLeg": {
 					"rotation": {
-						"0.0": [90, 0, 0],
+						"0.0": ["query.is_in_water ? 0 : death_roll_finish_leg_pitch", 0, 0],
 						"0.2": [0, 0, 0]
 					}
 				},
 				"rightFrontLeg": {
 					"rotation": {
-						"0.0": [90, 0, 0],
+						"0.0": ["query.is_in_water ? 0 : death_roll_finish_leg_pitch", 0, 0],
 						"0.2": [0, 0, 0]
 					}
 				},
 				"leftBackLeg": {
 					"rotation": {
-						"0.0": [90, 0, 0],
+						"0.0": ["query.is_in_water ? 0 : death_roll_finish_leg_pitch", 0, 0],
 						"0.2": [0, 0, 0]
 					}
 				},
 				"rightBackLeg": {
 					"rotation": {
-						"0.0": [90, 0, 0],
+						"0.0": ["query.is_in_water ? 0 : death_roll_finish_leg_pitch", 0, 0],
 						"0.2": [0, 0, 0]
 					}
 				}

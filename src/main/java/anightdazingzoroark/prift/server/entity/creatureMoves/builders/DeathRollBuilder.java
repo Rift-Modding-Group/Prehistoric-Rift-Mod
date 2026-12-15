@@ -43,6 +43,7 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
                     creature.setProperty("DeathRollCaptureEndTick", -1);
                     creature.setProperty("DeathRollDamageTicks", 0);
                     creature.getAnimationData().setVariable("death_roll_finish_roll", 0D);
+                    creature.getAnimationData().setVariable("death_roll_finish_leg_pitch", 0D);
                 })
                 .setOnMoveHitEffect(creature -> {
                     creature.setProperty("DeathRollCaptureEndTick", creature.getTicksExisted() + 4);
@@ -132,6 +133,7 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
         double roll = ticks % 10 * 36D;
         if (roll > 180D) roll -= 360D;
         creature.getAnimationData().setVariable("death_roll_finish_roll", roll);
+        creature.getAnimationData().setVariable("death_roll_finish_leg_pitch", ticks > 0 ? 90D : 0D);
         creature.setProperty("DeathRollTarget", -1);
         creature.setProperty("DeathRollCaptureEndTick", -1);
         RiftLibSoundHelper.stopLoopingSound(creature.getAnimationData().getHolder(),

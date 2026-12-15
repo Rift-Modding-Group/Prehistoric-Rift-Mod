@@ -180,7 +180,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public static final IAttribute ELEMENTAL_DAMAGE_ATTRIBUTE = new RangedAttribute(null, "rift.elementalDamage", 2.0, 0.0, 2048.0).setShouldWatch(true);
     public static final IAttribute STAMINA_ATTRIBUTE = new RangedAttribute(null, "rift.stamina", 2.0, 0.0, 2048.0).setShouldWatch(true);
 
-    private static UUID NOCTURNAL_DAY_PENALTY = UUID.fromString("833cbb48-a778-4d37-8e84-c1036409b486");
+    private static final UUID NOCTURNAL_DAY_PENALTY = UUID.fromString("833cbb48-a778-4d37-8e84-c1036409b486");
 
     private static final DataParameter<Integer> LEVEL = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Integer> XP = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
@@ -3945,8 +3945,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             //---for normal stuff---
             animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "movement" + phase, "default",
                     new AnimationControllerState<AnimationDataEntityLiving>("default")
-                            .addStateTransition("swimming", animData -> !this.getIsSleeping() && !this.isStaggered()
-                                    && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks() && this.isInSwimmableBlock())
+                            .addStateTransition("swimming", animData -> !this.getIsSleeping() && !this.isStaggered() && this.isInSwimmableBlock())
                             .addStateTransition("flopping", animData -> !this.getIsSleeping() && !this.isStaggered()
                                     && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks() && this.isFlopping())
                             .addStateTransition("moving", animData -> {
@@ -3967,8 +3966,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                             }),
                     new AnimationControllerState<AnimationDataEntityLiving>("swimming", 0.1)
                             .addAnimation(animationPrefix + "swim", animData -> this.getPhase().equals(phase))
-                            .addStateTransition("default", animData -> !this.isInSwimmableBlock() || this.getIsSleeping()
-                                    || this.isStaggered() || !this.getCurrentMove().isEmpty() || this.isBreakingBlocks()),
+                            .addStateTransition("default", animData -> !this.isInSwimmableBlock() || this.getIsSleeping() || this.isStaggered()),
                     new AnimationControllerState<AnimationDataEntityLiving>("flopping", 0.1)
                             .addAnimation(animationPrefix + "flop", animData -> this.getPhase().equals(phase))
                             .addStateTransition("default", animData -> !this.isFlopping() || this.getIsSleeping()
