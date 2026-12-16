@@ -22,6 +22,15 @@ import org.jetbrains.annotations.Nullable;
 
 /** Shared look capture and strike fitting for tail attacks. */
 public class TailAttackLookUtil {
+    /** Keep the neck's visible pose while capturing separate pitch input for the club swing. */
+    public static void captureTailClubLook(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
+        AnimationDataEntityLiving data = creature.getAnimationData();
+        CreatureLookUtil.LookPose neck = CreatureLookUtil.getLookPose(creature);
+        data.setVariable("tail_attack_pitch", neck.pitch());
+        data.setVariable("tail_attack_yaw", neck.yaw());
+        data.setVariable("tail_club_pitch", CreatureLookUtil.getAttackLookPose(creature).pitch());
+    }
+
     /**
      * Preserve the last visible neck pose and fit tail stab's downward strike to its target.
      *

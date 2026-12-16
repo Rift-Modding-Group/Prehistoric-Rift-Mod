@@ -1,4 +1,5 @@
 death.attack.prift_recoil=%1$s was defeated by recoil
+death.attack.prift_self_destruct=%1$s self destructed
 
 entity.unknown.spawn_description=???
 entity.magma_storm.name=Magma Storm
@@ -40,6 +41,9 @@ entity.baryonyx.name=Baryonyx
 entity.baryonyx.spawn_description=An amphibious predator whose skin and claws secrete poison. It's poisonous skin is inert on land, but spreads the poison in water.
 entity.palaeocastor.name=Palaeocastor
 entity.palaeocastor.spawn_description=A burrowing terravore that likes hiding in dark caverns.
+entity.ankylosaurus.name=Ankylosaurus
+entity.ankylosaurus.phase.shell=Shell Form
+entity.ankylosaurus.spawn_description=A herding grazer with a large protective shell that serves as it's home.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -508,6 +512,18 @@ move.creature.rollout=Rollout
 move.creature.rollout.description=Curls into a ball akin to a rock, then rushes toward the target.
 move.creature.boulder_dash=Boulder Dash
 move.creature.boulder_dash.description=Dashes while pushing terrain, curling it into a ball that will do massive damage. Element and effects change based on the terrain.
+move.creature.tail_club=Tail Club
+move.creature.tail_club.description=Hits the target with the club on it's tail. Can stun targets.
+move.creature.sparks=Sparks
+move.creature.sparks.description=Scratches a bone-hard surface over the floor, creating fiery sparks to damage the target.
+move.creature.shellter=Shellter
+move.creature.shellter.description=Allows the user to hide or come out of its shell.
+move.creature.shell_spin=Shell Spin
+move.creature.shell_spin.description=The user spins around rapidly while in its shell, dealing damage to surrounding targets.
+move.creature.self_destruct=Self-Destruct
+move.creature.self_destruct.description=The user explodes, destroying the surrounding terrain and dealing massive damage and kills itself in the process.
+move.creature.sonic_bang=Sonic Bang
+move.creature.sonic_bang.description=The user creates a loud banging noise that damages surrounding mobs.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s

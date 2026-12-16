@@ -37,10 +37,10 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                         }
                 )
                 .setHitboxInformation(Map.of(
-                        "leg", creature -> 0.25D,
-                        "body", creature -> 0.75D,
-                        "head", creature -> 1.25D,
-                        "tail", creature -> 0.5D
+                        "leg", (creature, source) -> 0.25D,
+                        "body", (creature, source) -> 0.75D,
+                        "head", (creature, source) -> 1.25D,
+                        "tail", (creature, source) -> 0.5D
                 ))
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk()
                         .setCanSprint()

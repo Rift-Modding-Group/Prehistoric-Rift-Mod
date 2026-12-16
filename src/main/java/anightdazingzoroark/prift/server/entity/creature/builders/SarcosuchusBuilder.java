@@ -19,8 +19,8 @@ public class SarcosuchusBuilder extends RiftCreatureBuilder {
                 .setSpawnEggColors(2302246, 2627379)
                 .setMainHitboxSize(1f, 1f)
                 .setHitboxInformation(Map.of(
-                        "body", creature -> 0.5D,
-                        "tail", creature -> 0.5D
+                        "body", (creature, source) -> 0.5D,
+                        "tail", (creature, source) -> 0.5D
                 ))
                 .setMaxFallHeight(4)
                 .setDaysUntilAdult(3)

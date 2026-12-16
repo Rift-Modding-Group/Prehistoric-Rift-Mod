@@ -68,6 +68,10 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private final Map<String, Map<ChargeupPhase, List<String>>> chargeupMoveAnimations = new LinkedHashMap<>();
     @Nullable
     private CreatureNavigationBuilder navigation;
+    @Nullable
+    private Boolean preventMovement;
+    @Nullable
+    private String idleAnimation;
 
     //the following can be left alone
     private float[] mainHitboxSize;
@@ -450,6 +454,36 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     public Map<Integer, List<String>> getLevelupMoves() {
         if (this.levelupMoves == null && this.defaultPhase != null) return this.defaultPhase.getLevelupMoves();
         return this.levelupMoves == null ? Map.of() : this.levelupMoves;
+    }
+
+    /**
+     * Select the resting animation suffix for this phase.
+     * */
+    public T setIdleAnimation(@NotNull String animation) {
+        this.checkIfLocked();
+        if (animation.isBlank()) throw new IllegalArgumentException("An idle animation cannot be blank");
+        this.idleAnimation = animation;
+        return this.getThis();
+    }
+
+    @NotNull
+    public String getIdleAnimation() {
+        if (this.idleAnimation == null && this.defaultPhase != null) return this.defaultPhase.getIdleAnimation();
+        return this.idleAnimation == null ? "look" : this.idleAnimation;
+    }
+
+    /**
+     * Stop all movement while this phase is active, including movement from rider input.
+     * */
+    public T setPreventMovement() {
+        this.checkIfLocked();
+        this.preventMovement = true;
+        return this.getThis();
+    }
+
+    public boolean getPreventMovement() {
+        if (this.preventMovement == null && this.defaultPhase != null) return this.defaultPhase.getPreventMovement();
+        return Boolean.TRUE.equals(this.preventMovement);
     }
 
     /**

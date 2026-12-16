@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * Any creature that has hitboxes must extend this class
@@ -89,11 +89,11 @@ public class RiftCreatureHitboxed extends RiftCreature implements IMultiHitboxUs
 
     @Override
     public float hitboxDamageMultiplier(RiftLibCollisionHitbox<RiftCreatureHitboxed> collisionHitbox, DamageSource source) {
-        Map<String, Function<ICreature, Double>> hitboxHitInfo = this.getCreatureType().getHitboxInformation();
+        Map<String, BiFunction<ICreature, DamageSource, Double>> hitboxHitInfo = this.getCreatureType().getHitboxInformation();
         if (hitboxHitInfo == null) return 1f;
-        for (Map.Entry<String, Function<ICreature, Double>> hitEntry : hitboxHitInfo.entrySet()) {
+        for (Map.Entry<String, BiFunction<ICreature, DamageSource, Double>> hitEntry : hitboxHitInfo.entrySet()) {
             if (!collisionHitbox.hasHitboxTag(hitEntry.getKey())) continue;
-            return hitEntry.getValue().apply(this).floatValue();
+            return hitEntry.getValue().apply(this, source).floatValue();
         }
         return 1f;
     }

@@ -30,10 +30,10 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                         .setControllerRideLocator("controllerPos")
                 )
                 .setHitboxInformation(Map.of(
-                        "leg", creature -> 0.25D,
-                        "body", creature -> 0.75D,
-                        "head", creature -> 1.25D,
-                        "tail", creature -> 0.25D
+                        "leg", (creature, source) -> 0.25D,
+                        "body", (creature, source) -> 0.75D,
+                        "head", (creature, source) -> 1.25D,
+                        "tail", (creature, source) -> 0.25D
                 ))
                 .setIsHerder(8)
                 .setFleeBehavior(

@@ -30,11 +30,20 @@ public class RolloutBuilder extends CreatureMoveBuilder {
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
                         .setCanRotateWhileCharging()
                         .setMaxChargeUp(60)
+                        .setReleaseEndEffect(creature -> {
+                            if (creature.getAnimationData().getBoneSnapshotCollection().containsKey("shellRollPivot")) {
+                                double pitch = -Math.toDegrees(creature.getAnimationData().getBoneSnapshotCollection()
+                                        .get("shellRollPivot").getRight().getRotation().x);
+                                creature.getAnimationData().setVariable("rollout_finish_pitch", net.minecraft.util.math.MathHelper.wrapDegrees(pitch));
+                            }
+                        })
                         .setPrereleaseEndEffect(creature -> {
                             creature.prepareRush(4D, 60, true, true, null);
-                            creature.createMoveGraphic(new CreatureMoveGraphic(
-                                    "boulder", "animation.move_graphic.rollout", "rolloutOrigin"
-                            ), null);
+                            if (creature.getAnimationData().getAnimatedLocator("rolloutOrigin") != null) {
+                                creature.createMoveGraphic(new CreatureMoveGraphic(
+                                        "boulder", "animation.move_graphic.rollout", "rolloutOrigin"
+                                ), null);
+                            }
                         })
                         .setReleaseDuringUseEffect((creature, charge, target) -> {
                             if (creature.bodyTouchingLiquid()) {

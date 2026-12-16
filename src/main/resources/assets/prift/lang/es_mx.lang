@@ -1,4 +1,5 @@
 death.attack.prift_recoil=%1$s fue derrotado por el daño de retroceso
+death.attack.prift_self_destruct=%1$s se autodestruyó
 
 entity.unknown.spawn_description=???
 entity.magma_storm.name=Tormenta de magma
@@ -40,6 +41,9 @@ entity.baryonyx.name=Baryonyx
 entity.baryonyx.spawn_description=Un depredador amfibio cuyos piel y garras segregan veneno. Su piel venenoso es inerte en la tierra, pero esparce el veneno en el agua.
 entity.palaeocastor.name=Palaeocastor
 entity.palaeocastor.spawn_description=Un terravoro excavador que prefiere esconderse en cavernas oscuras.
+entity.ankylosaurus.name=Ankylosaurus
+entity.ankylosaurus.phase.shell=Forma Caparazón
+entity.ankylosaurus.spawn_description=Dedicado al pastoreo y va en manadas. Lleva un caparazón grande y protectivo que sirve como su hogar.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -508,6 +512,19 @@ move.creature.rollout=Rodada
 move.creature.rollout.description=Se enrosca formando una bola roca para arremeterse a un objetivo.
 move.creature.boulder_dash=Boulder Dash
 move.creature.boulder_dash.description=Se embiste mientras empujando el terreno, enroscándolo en una bola que hará daño masivo. El elemento y los effectos cambian a base del terreno.
+move.creature.tail_club=Maza Caudal
+move.creature.tail_club.description=Golpea al objetivo con la maza en su cola. Podría aturdir a los objetivos.
+move.creature.sparks=Chispas
+move.creature.sparks.description=Se rasguña una superficie dura de hueso contra el suelo, generando chispas ardientes que hacen daño al objetivo.
+move.creature.shellter=Caparrefugio
+move.creature.shellter.description=Permite que el usuario se esconde en o sale de su caparazón.
+move.creature.shell_spin=Giro Caparazón
+move.creature.shell_spin.description=Se gira rapidamente para hacer daño a los mobs en su alrededor.
+move.creature.self_destruct=Autodestrucción
+move.creature.self_destruct.description=The user explodes, destroying the surrounding terrain and dealing massive damage and kills itself in the process.
+move.creature.self_destruct.description=El usuario se explota, destruyendo en terreno en su alrededor, haciendo daño masivo, y se mata en el proceso.
+move.creature.sonic_bang=Choque sónico
+move.creature.sonic_bang.description=El usuario hace un choque ruido que hace daño a lobs mobs en su alrededor.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

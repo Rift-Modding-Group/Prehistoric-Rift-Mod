@@ -23,10 +23,10 @@ public class ApatosaurusBuilder extends RiftCreatureBuilder {
                 .setSpawnEggColors(3160621, 16748800)
                 .setMainHitboxSize(4f, 3f)
                 .setHitboxInformation(Map.of(
-                        "neck", creature -> 2D,
-                        "body", creature -> 0.5D,
-                        "leg", creature -> 0.5D,
-                        "tail", creature -> 0.5D
+                        "neck", (creature, source) -> 2D,
+                        "body", (creature, source) -> 0.5D,
+                        "leg", (creature, source) -> 0.5D,
+                        "tail", (creature, source) -> 0.5D
                 ))
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk())
                 .setMaxFallHeight(4)

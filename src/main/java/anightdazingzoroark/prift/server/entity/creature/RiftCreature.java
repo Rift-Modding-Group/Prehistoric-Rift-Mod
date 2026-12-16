@@ -178,7 +178,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @NotNull
     private DynamicRidePosList dynamicRidePosList;
     @NotNull
-    private List<RiftLibOffenseHitbox<RiftCreature>> offenseHitboxes = new ArrayList<>();
+    private final List<RiftLibOffenseHitbox<RiftCreature>> offenseHitboxes = new ArrayList<>();
 
     public static final IAttribute ELEMENTAL_DAMAGE_ATTRIBUTE = new RangedAttribute(null, "rift.elementalDamage", 2.0, 0.0, 2048.0).setShouldWatch(true);
     public static final IAttribute STAMINA_ATTRIBUTE = new RangedAttribute(null, "rift.stamina", 2.0, 0.0, 2048.0).setShouldWatch(true);
@@ -687,7 +687,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 this.setRiddenSwimDirection(0);
             }
             if (this.isFlopping() && this.onGround && this.isEntityAlive() && !this.isAIDisabled()
-                    && !this.getIsSleeping() && !this.isStaggered() && !this.isMovementLockedByMove()) {
+                    && !this.getIsSleeping() && !this.isStaggered() && !this.isMovementLocked()) {
                 this.motionX += (this.rand.nextDouble() * 2D - 1D) * 0.05D;
                 this.motionY = 0.4D;
                 this.motionZ += (this.rand.nextDouble() * 2D - 1D) * 0.05D;
@@ -2087,7 +2087,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     protected boolean isMovementBlocked() {
-        return this.getIsSleeping() || this.isStaggered() || RiftStunnedEffect.isStunned(this) || super.isMovementBlocked();
+        return this.getPhaseConfiguration().getPreventMovement() || this.getIsSleeping()
+                || this.isStaggered() || RiftStunnedEffect.isStunned(this) || super.isMovementBlocked();
     }
 
     public boolean isMoveUseBlocked() {
@@ -2457,7 +2458,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public void useMoveFromRider(@NotNull EntityPlayer rider, int moveIndex) {
-        if (this.world.isRemote || this.getControllingPassenger() != rider || !this.riderCanControl()
+        if (this.world.isRemote || this.getControllingPassenger() != rider || !this.canReceiveRiderCommands()
                 || this.isLeaping() || this.isMoveUseBlocked()
         ) {
             return;
@@ -2992,7 +2993,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 || moves.currentMoveMatches(this.getCurrentMove(), ChargeupPhase.WINDUP));
     }
 
-    public boolean isMovementLockedByMove() {
+    public boolean isMovementLocked() {
+        if (this.getPhaseConfiguration().getPreventMovement()
+                && !(this.getRushState().move().equals(this.getCurrentMove())
+                && this.getCreatureMoves().currentMoveMatches(this.getCurrentMove(), ChargeupPhase.RELEASING))) return true;
         CreatureMoveBuilder move = this.getCreatureMoves().getMoveBuilderCurrentMove();
         return !this.isMoveUseBlocked() && move != null && move.getPreventMovement();
     }
@@ -3006,10 +3010,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             this.motionX = 0D;
             this.motionZ = 0D;
         }
-        if (this.isMovementLockedByMove()) {
-            this.motionX = 0D;
-            this.motionY = 0D;
-            this.motionZ = 0D;
+        if (this.isMovementLocked()) {
+            this.stopLockedMovement();
             return;
         }
         super.move(type, x, y, z);
@@ -3043,12 +3045,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             super.travel(0f, 0f, 0f);
             return;
         }
-        if (this.isMovementLockedByMove()) {
+        if (this.isMovementLocked()) {
             this.getNavigator().clearPath();
             this.getCreatureMoveHelper().stopMovement();
-            this.motionX = 0D;
-            this.motionY = 0D;
-            this.motionZ = 0D;
+            this.stopLockedMovement();
             return;
         }
         boolean riddenMoveActive = this.isBeingRidden() && !this.getCurrentMove().isEmpty();
@@ -3149,6 +3149,25 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean riderCanControl() {
+        return this.canReceiveRiderCommands() && !this.getPhaseConfiguration().getPreventMovement();
+    }
+
+    private void stopLockedMovement() {
+        this.motionX = 0D;
+        this.motionY = 0D;
+        this.motionZ = 0D;
+        AxisAlignedBB bounds = this.getEntityBoundingBox();
+        AxisAlignedBB probe = new AxisAlignedBB(bounds.minX + 1E-5D, bounds.minY - 0.001D, bounds.minZ + 1E-5D,
+                bounds.maxX - 1E-5D, bounds.minY + 1E-5D, bounds.maxZ - 1E-5D);
+        this.onGround = this.world.getCollisionBoxes(this, probe).stream()
+                .anyMatch(collision -> collision.maxY <= bounds.minY + 1E-5D && collision.intersects(probe));
+        this.collidedHorizontally = false;
+        this.collidedVertically = this.onGround;
+        this.collided = this.onGround;
+    }
+
+    /** Stationary phases still accept move commands, including moves that leave that phase. */
+    public boolean canReceiveRiderCommands() {
         return this.getControllingPassenger() != null && this.isSaddled() && !this.getIsSleeping() && !this.isStaggered()
                 && !RiftStunnedEffect.isStunned(this)
                 && !(this.getControllingPassenger() instanceof EntityLivingBase rider && RiftStunnedEffect.isStunned(rider))
@@ -3859,6 +3878,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public boolean canRotateMounted() {
+        if (this.getPhaseConfiguration().getPreventMovement() && !this.isRiddenAiming()) return false;
         CreatureMoveBuilder move = this.getCreatureMoves().getMoveBuilderCurrentMove();
         CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
         if (CreatureLookUtil.isMeleeMove(move) && this.getRiddenAimPosition() == null) return false;
@@ -4218,7 +4238,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         //add the initial state
         AnimationControllerState<AnimationDataEntityLiving> initialState = new AnimationControllerState<AnimationDataEntityLiving>("default")
-                .addAnimation(animationPrefix + "look", animData -> this.getPhase().equals(phase) && !this.isBreakingBlocks() && this.getCurrentMove().isEmpty());
+                .addAnimation(animationPrefix + configuration.getIdleAnimation(), animData -> this.getPhase().equals(phase)
+                        && !this.isBreakingBlocks() && this.getCurrentMove().isEmpty());
         creatureMovesStates.add(initialState);
 
         //define anim controller name

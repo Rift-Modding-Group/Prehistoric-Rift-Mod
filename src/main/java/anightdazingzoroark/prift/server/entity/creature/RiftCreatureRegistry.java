@@ -124,6 +124,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new MegalocerosBuilder());
         registerCreatureType(new BaryonyxBuilder());
         registerCreatureType(new PalaeocastorBuilder());
+        registerCreatureType(new AnkylosaurusBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

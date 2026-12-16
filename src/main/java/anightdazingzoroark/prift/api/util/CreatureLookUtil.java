@@ -120,8 +120,16 @@ public class CreatureLookUtil {
         double yaw = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationYaw, rider.prevRotationYaw + yawChange);
         data.setVariable("head_attack_pitch", Math.clamp(pitch, bounds[0], bounds[1]));
         data.setVariable("head_attack_yaw", MathHelper.wrapDegrees(yaw - data.getModelYaw(partialTicks)));
-        // Predict the release locator from current input without changing the move's captured aim.
-        Map<String, BoneSnapshot> pose = AnimationPoseSampler.sample(animation, data, 0D);
+        // Uncharged rays can fire after a windup that moves the source, as with tail scrapes.
+        double sourceTick = 0D;
+        if (phase == null) {
+            sourceTick = animation.customInstructionKeyFrames.stream()
+                    .filter(event -> event.getStartTick() >= 0D && event.getStartTick() <= animation.animationLength
+                            && event.instruction.contains("moveHitEffect"))
+                    .mapToDouble(event -> event.getStartTick()).min().orElse(0D);
+        }
+        // Predict the firing locator from current input without changing the move's captured aim.
+        Map<String, BoneSnapshot> pose = AnimationPoseSampler.sample(animation, data, sourceTick);
         data.setVariable("head_attack_pitch", previousPitch);
         data.setVariable("head_attack_yaw", previousYaw);
         Map<IBone, BoneSnapshot> previousPose = new HashMap<>();
@@ -166,7 +174,12 @@ public class CreatureLookUtil {
         Entity rider = creature.getControllingPassenger();
         double pitch;
         double yaw;
-        if (rider != null) {
+        if (rider != null && isMeleeMove(getRiddenAimMove(creature, creature.getCurrentMove()))
+                && creature.getRiddenAimPosition() == null) {
+            pitch = 0D;
+            yaw = 0D;
+        }
+        else if (rider != null) {
             // Living entities' getLook() uses head yaw on the server, which can lag steering packets.
             // The crosshair and mounted model both follow the rider's actual input angles.
             pitch = rider.rotationPitch;

@@ -1,6 +1,10 @@
 package anightdazingzoroark.prift.server.entity;
 
 import anightdazingzoroark.prift.api.projectile.IProjectile;
+import anightdazingzoroark.prift.api.creature.ICreature;
+import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.entity.projectile.RiftProjectile;
 import net.minecraft.block.material.Material;
@@ -29,13 +33,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * An explosion powered by the move retained by its projectile.
+ * An explosion powered by a creature move or the move retained by its projectile.
  * */
 public class RiftMoveExplosion extends Explosion {
     @NotNull
     private final World world;
-    @NotNull
+    @Nullable
     private final RiftProjectile projectile;
+    @Nullable
+    private Entity owner;
     @Nullable
     private final EntityLivingBase directHit;
     @NotNull
@@ -54,6 +60,7 @@ public class RiftMoveExplosion extends Explosion {
         super(projectile.world, projectile.shootingEntity, origin.x, origin.y, origin.z, strength, false, damagesTerrain);
         this.world = projectile.world;
         this.projectile = projectile;
+        this.owner = projectile.shootingEntity;
         this.directHit = directHit;
         this.origin = origin;
         this.strength = strength;
@@ -66,6 +73,25 @@ public class RiftMoveExplosion extends Explosion {
             ).setExplosion();
         }
         else this.damageSource = DamageSource.causeExplosionDamage(this);
+    }
+
+    public RiftMoveExplosion(@NotNull RiftCreature creature, @NotNull Vec3d origin, float strength, boolean damagesTerrain) {
+        super(creature.world, creature, origin.x, origin.y, origin.z, strength, false, damagesTerrain);
+        this.world = creature.world;
+        this.projectile = null;
+        this.owner = creature;
+        this.directHit = null;
+        this.origin = origin;
+        this.strength = strength;
+        this.damagesTerrain = damagesTerrain;
+        this.moveDamage = CreatureMoveHelper.calculateDamage(creature, null);
+        this.damageSource = RiftDamage.getElementDamageSource("explosion.mob", creature, creature, Element.NEUTRAL).setExplosion();
+    }
+
+    public static boolean create(@NotNull ICreature user, @NotNull Vec3d origin, float strength) {
+        if (!(user instanceof RiftCreature creature) || !(creature.world instanceof WorldServer world) || strength <= 0f) return false;
+        boolean damagesTerrain = ForgeEventFactory.getMobGriefingEvent(world, creature);
+        return detonate(world, new RiftMoveExplosion(creature, origin, strength, damagesTerrain));
     }
 
     public static void create(
@@ -82,18 +108,24 @@ public class RiftMoveExplosion extends Explosion {
         if (contact != null) origin = contact.hitVec;
         boolean damagesTerrain = ForgeEventFactory.getMobGriefingEvent(world, source.shootingEntity);
         RiftMoveExplosion explosion = new RiftMoveExplosion(source, directHit, origin, strength, damagesTerrain, ignoreWaterResistance);
-        if (ForgeEventFactory.onExplosionStart(world, explosion)) return;
+        detonate(world, explosion);
+    }
+
+    private static boolean detonate(@NotNull WorldServer world, @NotNull RiftMoveExplosion explosion) {
+        if (ForgeEventFactory.onExplosionStart(world, explosion)) return false;
         explosion.doExplosionA();
         explosion.doExplosionB(false);
-        if (!damagesTerrain) explosion.clearAffectedBlockPositions();
+        if (!explosion.damagesTerrain) explosion.clearAffectedBlockPositions();
         for (EntityPlayer player : world.playerEntities) {
-            if (player instanceof EntityPlayerMP serverPlayer && player.getDistanceSq(origin.x, origin.y, origin.z) < 4096D) {
+            if (player instanceof EntityPlayerMP serverPlayer
+                    && player.getDistanceSq(explosion.origin.x, explosion.origin.y, explosion.origin.z) < 4096D) {
                 serverPlayer.connection.sendPacket(new SPacketExplosion(
-                        origin.x, origin.y, origin.z, strength,
+                        explosion.origin.x, explosion.origin.y, explosion.origin.z, explosion.strength,
                         explosion.getAffectedBlockPositions(), explosion.getPlayerKnockbackMap().get(player)
                 ));
             }
         }
+        return true;
     }
 
     @Override
@@ -118,14 +150,14 @@ public class RiftMoveExplosion extends Explosion {
                             boolean ignoresWater = this.ignoreWaterResistance && state.getMaterial() == Material.WATER;
                             if (state.getMaterial() != Material.AIR && !ignoresWater) {
                                 float resistance;
-                                if (this.projectile.shootingEntity != null) {
-                                    resistance = this.projectile.shootingEntity.getExplosionResistance(this, this.world, position, state);
+                                if (this.owner != null) {
+                                    resistance = this.owner.getExplosionResistance(this, this.world, position, state);
                                 }
                                 else resistance = state.getBlock().getExplosionResistance(this.world, position, null, this);
                                 energy -= (resistance + 0.3f) * 0.3f;
                             }
-                            if (energy > 0f && !ignoresWater && (this.projectile.shootingEntity == null
-                                    || this.projectile.shootingEntity.canExplosionDestroyBlock(this, this.world, position, state, energy))) {
+                            if (energy > 0f && !ignoresWater && (this.owner == null
+                                    || this.owner.canExplosionDestroyBlock(this, this.world, position, state, energy))) {
                                 affectedBlocks.add(position);
                             }
                             point = point.add(direction.scale(0.3D));
@@ -139,23 +171,23 @@ public class RiftMoveExplosion extends Explosion {
 
         double radius = this.strength * 2D;
         List<Entity> entities = this.world.getEntitiesWithinAABBExcludingEntity(
-                this.projectile.shootingEntity,
+                this.owner,
                 new AxisAlignedBB(this.origin, this.origin).grow(radius + 1D)
         );
         ForgeEventFactory.onExplosionDetonate(this.world, this, entities, radius);
         Set<Entity> affectedEntities = new HashSet<>();
         for (Entity candidate : entities) {
             Entity entity = candidate instanceof MultiPartEntityPart part ? (Entity) part.parent : candidate;
-            if (entity == this.projectile || entity == this.projectile.shootingEntity || entity.isImmuneToExplosions()
+            if (entity == this.projectile || entity == this.owner || entity.isImmuneToExplosions()
                     || !affectedEntities.add(entity)) continue;
-            if (this.projectile.shootingEntity != null && this.projectile.shootingEntity.isPassenger(entity)) continue;
+            if (this.owner != null && this.owner.isPassenger(entity)) continue;
             double distance = entity.getDistance(this.origin.x, this.origin.y, this.origin.z) / radius;
             if (distance >= 1D) continue;
             double exposure = this.world.getBlockDensity(this.origin, entity.getEntityBoundingBox());
             double impact = MathUtil.slopeResult(distance, true, 0D, 1D, 1D, 0D) * exposure;
             if (impact <= 0D) continue;
 
-            // RiftLibProjectile applies the direct target's normal move damage after this callback.
+            // Projectiles apply their direct target's normal move damage after this callback.
             if (entity != this.directHit) entity.attackEntityFrom(this.damageSource, (float) (this.moveDamage * impact));
             Vec3d direction = entity.getPositionVector().add(0D, entity.getEyeHeight(), 0D).subtract(this.origin).normalize();
             double knockback = impact;

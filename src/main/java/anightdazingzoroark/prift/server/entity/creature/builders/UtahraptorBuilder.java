@@ -23,8 +23,8 @@ public class UtahraptorBuilder extends RiftCreatureBuilder {
                 .setLeapCooldown(60)
                 .setDaysUntilAdult(3)
                 .setHitboxInformation(Map.of(
-                        "head", creature -> 1.5D,
-                        "tail", creature -> 0.5D
+                        "head", (creature, source) -> 1.5D,
+                        "tail", (creature, source) -> 0.5D
                 ))
                 .setCanBeKnockedBack()
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk()

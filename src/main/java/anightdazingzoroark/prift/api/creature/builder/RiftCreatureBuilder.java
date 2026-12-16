@@ -6,6 +6,7 @@ import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyV
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.DamageSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,7 +16,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBuilder> {
     private String creatureName;
@@ -24,7 +25,7 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
     private Map<String, AbstractPropertyValue<?>> propertyValueMap;
     @Nullable
     private Consumer<ICreature> updateEffect;
-    private Map<String, Function<ICreature, Double>> hitboxTagDamageInfo;
+    private Map<String, BiFunction<ICreature, DamageSource, Double>> hitboxTagDamageInfo;
     private float fleeSearchDistance = 16f;
     @Nullable
     private BiPredicate<ICreature, EntityLivingBase> fleePredicate;
@@ -153,7 +154,7 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
         return this;
     }
 
-    public RiftCreatureBuilder setHitboxInformation(@NotNull Map<String, Function<ICreature, Double>> hitboxTagDamageInfo) {
+    public RiftCreatureBuilder setHitboxInformation(@NotNull Map<String, BiFunction<ICreature, DamageSource, Double>> hitboxTagDamageInfo) {
         this.checkIfLocked();
 
         this.hitboxTagDamageInfo = hitboxTagDamageInfo;
@@ -161,7 +162,7 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
     }
 
     @Nullable
-    public Map<String, Function<ICreature, Double>> getHitboxInformation() {
+    public Map<String, BiFunction<ICreature, DamageSource, Double>> getHitboxInformation() {
         return this.hitboxTagDamageInfo;
     }
 }

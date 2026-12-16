@@ -32,6 +32,12 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("toxic_haze", new ToxicHazeBuilder(), new ToxicHazeBuilder.Rule());
         CreatureMoveRegistry.registerMove("tail_stab", new TailStabBuilder(), new TailStabBuilder.Rule());
         CreatureMoveRegistry.registerMove("tail_slam", new TailSlamBuilder(), new TailSlamBuilder.Rule());
+        CreatureMoveRegistry.registerMove("sonic_bang", new SonicBangBuilder(), new SonicBangBuilder.Rule());
+        CreatureMoveRegistry.registerMove("tail_club", new TailClubBuilder(), new TailClubBuilder.Rule());
+        CreatureMoveRegistry.registerMove("sparks", new SparksBuilder(), new SparksBuilder.Rule());
+        CreatureMoveRegistry.registerMove("shellter", new ShellterBuilder(), new ShellterBuilder.Rule());
+        CreatureMoveRegistry.registerMove("shell_spin", new ShellSpinBuilder(), new ShellSpinBuilder.Rule());
+        CreatureMoveRegistry.registerMove("self_destruct", new SelfDestructBuilder(), new SelfDestructBuilder.Rule());
         CreatureMoveRegistry.registerMove("tail_whip", new TailWhipBuilder(), new TailWhipBuilder.Rule());
         CreatureMoveRegistry.registerMove("thagomize", new ThagomizeBuilder(), new ThagomizeBuilder.Rule());
         CreatureMoveRegistry.registerMove("plate_fling", new PlateFlingBuilder(), new PlateFlingBuilder.Rule());
