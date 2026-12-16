@@ -4313,12 +4313,19 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                         && this.getCreatureMoves().getCurrentMoveUseId() != this.lastStartedMoveUseId
                         && this.getCurrentMove().equals(moveName));
 
-                //create state for move
-                AnimationControllerState<AnimationDataEntityLiving> moveState = new AnimationControllerState<AnimationDataEntityLiving>(moveName, 0.15D, EasingType.EaseInOutSine)
+                // Phase idles run on a separate controller. Hold the last pose until the server
+                // clears the move, then hand it off without adding a fading copy to the new idle.
+                boolean phaseTransition = moveBuilder.getPhaseTransition();
+                double transitionLength = phaseTransition ? 0D : 0.15D;
+                AnimationControllerState<AnimationDataEntityLiving> moveState = new AnimationControllerState<AnimationDataEntityLiving>(moveName, transitionLength, EasingType.EaseInOutSine)
                         .addEntryEffect(animData -> this.lastStartedMoveUseId = this.getCreatureMoves().getCurrentMoveUseId())
-                        .addStateTransition("default", animData -> this.getIsSleeping() || this.isMoveUseBlocked()
-                                || this.getCurrentMove().isEmpty()
-                                || animData.allAnimationsFinished(controllerName))
+                        .addStateTransition("default", animData -> {
+                            if (this.getIsSleeping() || this.isMoveUseBlocked() || this.getCurrentMove().isEmpty()) return true;
+                            if (phaseTransition && this.world.isRemote) {
+                                return !this.getCurrentMove().equals(moveName) || !this.getCurrentMovePhase().equals(phase);
+                            }
+                            return animData.allAnimationsFinished(controllerName);
+                        })
                         .addExitEffect(animData -> this.onMoveFinish(moveName));
 
                 // The variant was chosen at move start, before its aim was captured.

@@ -53,6 +53,7 @@ public class CreatureMoveBuilder {
     private Consumer<ICreature> onMoveEndEffect;
     private boolean useCanStopMovement;
     private boolean preventMovement;
+    private boolean phaseTransition;
     @Nullable
     private RiddenAimingType riddenAimingType;
     @NotNull
@@ -239,6 +240,20 @@ public class CreatureMoveBuilder {
 
     public boolean getPreventMovement() {
         return this.preventMovement;
+    }
+
+    /**
+     * The move ends in the idle pose of the destination phase.
+     * */
+    @NotNull
+    public CreatureMoveBuilder setPhaseTransition() {
+        this.checkIfLocked();
+        this.phaseTransition = true;
+        return this;
+    }
+
+    public boolean getPhaseTransition() {
+        return this.phaseTransition;
     }
 
     /**
@@ -495,6 +510,7 @@ public class CreatureMoveBuilder {
         toReturn.onMoveEndEffect = this.onMoveEndEffect;
         toReturn.useCanStopMovement = this.useCanStopMovement;
         toReturn.preventMovement = this.preventMovement;
+        toReturn.phaseTransition = this.phaseTransition;
         toReturn.riddenAimingType = this.riddenAimingType;
         toReturn.riddenCrosshairType = this.riddenCrosshairType;
         toReturn.riddenAimLocator = this.riddenAimLocator;

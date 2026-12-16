@@ -11,6 +11,7 @@ public class ShellterBuilder extends CreatureMoveBuilder {
         this.setElement(Element.GUARD)
                 .setMoveType(MoveType.STATUS)
                 .setPreventMovement()
+                .setPhaseTransition()
                 .setCooldown(20)
                 .setCanUse(creature -> creature.getCreatureType().getPhaseBuilderMaps().containsKey("shell"))
                 .setOnMoveBeginEffect((creature, target) -> {
