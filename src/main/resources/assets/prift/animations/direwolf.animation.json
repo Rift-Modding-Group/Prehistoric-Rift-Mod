@@ -884,6 +884,36 @@
 			"timeline": {
 				"0.375": "function.send_message('moveHitEffect');"
 			}
+		},
+		"animation.direwolf.staggered": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"neck": {
+					"rotation": {
+						"0.0": [27.5, -10, 0],
+						"1.0": [22.5, -5, 0],
+						"2.0": [27.5, -10, 0]
+					}
+				},
+				"head": {
+					"rotation": [10, 0, -10]
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [17.5, 0, 0],
+						"1.0": [7.5, 0, 0],
+						"2.0": [17.5, 0, 0]
+					}
+				},
+				"tail": {
+					"rotation": {
+						"0.0": [-45, 5, 0],
+						"1.0": [-37.5, -5, 0],
+						"2.0": [-45, 5, 0]
+					}
+				}
+			}
 		}
 	}
 }

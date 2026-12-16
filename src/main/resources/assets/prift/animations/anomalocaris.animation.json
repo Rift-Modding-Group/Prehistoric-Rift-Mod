@@ -1907,6 +1907,63 @@
 			"timeline": {
 				"0.5": "function.send_message('moveHitEffect');"
 			}
+		},
+		"animation.anomalocaris.staggered": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"bodyFront": {
+					"position": [0, 2.25, 0],
+					"rotation": {
+						"0.0": [2.5, 0, 10],
+						"1.0": [0, 0, 5],
+						"2.0": [2.5, 0, 10]
+					}
+				},
+				"head": {
+					"rotation": {
+						"0.0": [10, 0, 0],
+						"1.0": [5, 0, 0],
+						"2.0": [10, 0, 0]
+					}
+				},
+				"leftAppendage0": {
+					"rotation": [-12.5, 0, 0]
+				},
+				"rightAppendage0": {
+					"rotation": [-12.5, 0, 0]
+				},
+				"leftFrontFins": {
+					"rotation": {
+						"0.0": [0, 0, 22.5],
+						"1.0": [0, 0, 10],
+						"2.0": [0, 0, 22.5]
+					}
+				},
+				"rightFrontFins": {
+					"rotation": {
+						"0.0": [0, 0, -22.5],
+						"1.0": [0, 0, -10],
+						"2.0": [0, 0, -22.5]
+					}
+				},
+				"bodyBack": {
+					"rotation": [-7.5, 5, 0]
+				},
+				"leftBackFins": {
+					"rotation": [0, 0, 15]
+				},
+				"rightBackFins": {
+					"rotation": [0, 0, -15]
+				},
+				"tail": {
+					"rotation": {
+						"0.0": [0, 5, 0],
+						"1.0": [-7.5, 10, 0],
+						"2.0": [0, 5, 0]
+					}
+				}
+			}
 		}
 	}
 }

@@ -696,6 +696,42 @@
 					"rotation": [22.5, 0, 0]
 				}
 			}
+		},
+		"animation.parasaurolophus.staggered": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"neck": {
+					"rotation": {
+						"0.0": [40, -10, 0],
+						"1.0": [30, -5, 0],
+						"2.0": [40, -10, 0]
+					}
+				},
+				"head": {
+					"rotation": [12.5, 0, -7.5]
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [15, 0, 0],
+						"1.0": [5, 0, 0],
+						"2.0": [15, 0, 0]
+					}
+				},
+				"tail0": {
+					"rotation": [-7.5, 0, 0]
+				},
+				"tail1": {
+					"rotation": [-10, 0, 0]
+				},
+				"tail2": {
+					"rotation": {
+						"0.0": [-7.5, 5, 0],
+						"1.0": [-5, -5, 0],
+						"2.0": [-7.5, 5, 0]
+					}
+				}
+			}
 		}
 	}
 }

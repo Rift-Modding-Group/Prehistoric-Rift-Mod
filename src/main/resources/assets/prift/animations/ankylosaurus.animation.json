@@ -1690,6 +1690,35 @@
 					"rotation": ["math.clamp(query.target_x_rotation, -10, 10)", "math.clamp(query.target_y_rotation, -5, 5)", 0]
 				}
 			}
+		},
+		"animation.ankylosaurus.staggered": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"neck": {
+					"rotation": {
+						"0.0": [17.5, -12.5, 0],
+						"1.0": [12.5, -7.5, 0],
+						"2.0": [17.5, -12.5, 0]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [10, 0, 0],
+						"1.0": [5, 0, 0],
+						"2.0": [10, 0, 0]
+					}
+				},
+				"tail0": {
+					"rotation": [-5, 0, 0]
+				},
+				"tail1": {
+					"rotation": [-5, 0, 0]
+				},
+				"tail2": {
+					"rotation": [-5, 0, 0]
+				}
+			}
 		}
 	}
 }
