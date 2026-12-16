@@ -153,7 +153,7 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
     @Override
     @Nullable
     protected Entity findEntityOnPath(@NotNull Vec3d start, @NotNull Vec3d end) {
-        if (this.dataManager.get(STOPPED)) return null;
+        if (this.isStopped()) return null;
         Entity closest = null;
         double closestDistance = start.squareDistanceTo(end);
         for (Entity candidate : this.world.getEntitiesInAABBexcluding(
@@ -219,6 +219,11 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
 
         if (this.world.isRemote || this.isDead) return;
         if (this.projectileBuilder.getUpdateEffect() != null) this.projectileBuilder.getUpdateEffect().accept(this);
+    }
+
+    @Override
+    public boolean isStopped() {
+        return this.dataManager.get(STOPPED);
     }
 
     @Override

@@ -35,6 +35,8 @@ public interface IProjectile {
 
     void stop();
 
+    boolean isStopped();
+
     /** Launches from this projectile's position, retaining its shooter and original move. */
     void launchProjectile(@NotNull ProjectileBuilder builder, @NotNull Entity target, float velocity, float inaccuracy);
 

@@ -44,6 +44,8 @@ entity.palaeocastor.spawn_description=Un terravoro excavador que prefiere escond
 entity.ankylosaurus.name=Ankylosaurus
 entity.ankylosaurus.phase.shell=Forma Caparazón
 entity.ankylosaurus.spawn_description=Dedicado al pastoreo y va en manadas. Lleva un caparazón grande y protectivo que sirve como su hogar.
+entity.dilophosaurus.name=Dilophosaurus
+entity.dilophosaurus.spawn_description=Un depredador frágil que se esconde en los bosques. Prefiere escupir su veneno cegador a sus objetivos.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -526,6 +528,14 @@ move.creature.self_destruct.description=The user explodes, destroying the surrou
 move.creature.self_destruct.description=El usuario se explota, destruyendo en terreno en su alrededor, haciendo daño masivo, y se mata en el proceso.
 move.creature.sonic_bang=Choque sónico
 move.creature.sonic_bang.description=El usuario hace un choque ruido que hace daño a lobs mobs en su alrededor.
+move.creature.sticky_goo=Baba pegajosa
+move.creature.sticky_goo.description=Escupe una baba pegajosa que envenena, ciega, y ralentiza al objetivo.
+move.creature.venom_fang=Colmillo venenoso
+move.creature.venom_fang.description=El usuario usa sus colmillos para inyectar al objetivo con un veneno paralizante.
+move.creature.poison_trap=Trampa de veneno
+move.creature.poison_trap.description=El usuario pone un charco de baba venenosa que se explota y suelta un veneno cuando es pisado.
+move.creature.venom_bomb=Bomba de veneno
+move.creature.venom_bomb.description=El usuario escupe una bola pegajosa y venenosa de baba que se explota despues de un rato.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

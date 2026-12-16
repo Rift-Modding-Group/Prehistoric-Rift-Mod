@@ -29,7 +29,7 @@ public class AnkylosaurusBuilder extends RiftCreatureBuilder {
                 ))
                 .setIsHerder(4)
                 .setDomestication(new CreatureDomesticationBuilder()
-                        .setInventorySize(18)
+                        .setInventorySize(27)
                         .setControllerRideLocator("controllerPos")
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.SLOW)
@@ -41,7 +41,10 @@ public class AnkylosaurusBuilder extends RiftCreatureBuilder {
                 //---phase stuff---
                 .addPhase("shell", new CreaturePhaseBuilder()
                         .setPreventMovement()
-                        .setIdleAnimation("shell_mode")
+                        .setPreventLookingAround()
+                        .setSetupAnimations(Map.of(
+                                "shell_mode", creature -> creature.getCurrentMove().isEmpty()
+                        ))
                         .setMaximumMoveSlots(3)
                         .setSpawnMoves("shell_spin", "rollout", "self_destruct")
                         .setLockedMoves("shellter")

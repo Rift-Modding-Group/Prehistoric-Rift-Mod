@@ -19,6 +19,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("thunder_fang", new ThunderFangBuilder(), new ThunderFangBuilder.Rule());
         CreatureMoveRegistry.registerMove("ice_fang", new IceFangBuilder(), new IceFangBuilder.Rule());
         CreatureMoveRegistry.registerMove("aqua_fang", new AquaFangBuilder(), new AquaFangBuilder.Rule());
+        CreatureMoveRegistry.registerMove("venom_fang", new VenomFangBuilder(), new VenomFangBuilder.Rule());
         CreatureMoveRegistry.registerMove("stomp", new StompBuilder(), new StompBuilder.Rule());
         CreatureMoveRegistry.registerMove("climate_blast", new ClimateBlastBuilder(), new ClimateBlastBuilder.Rule());
         CreatureMoveRegistry.registerMove("tremor", new TremorBuilder(), new TremorBuilder.Rule());
@@ -67,6 +68,9 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("sludge_wave", new SludgeWaveBuilder(), new SludgeWaveBuilder.Rule());
         CreatureMoveRegistry.registerMove("scratch", new ScratchBuilder(), new ScratchBuilder.Rule());
         CreatureMoveRegistry.registerMove("mudball", new MudballBuilder(), new MudballBuilder.Rule());
+        CreatureMoveRegistry.registerMove("sticky_goo", new StickyGooBuilder(), new StickyGooBuilder.Rule());
+        CreatureMoveRegistry.registerMove("poison_trap", new PoisonTrapBuilder());
+        CreatureMoveRegistry.registerMove("venom_bomb", new VenomBombBuilder(), new VenomBombBuilder.Rule());
         CreatureMoveRegistry.registerMove("rock_throw", new RockThrowBuilder(), new RockThrowBuilder.Rule());
         CreatureMoveRegistry.registerMove("night_slash", new NightSlashBuilder(), new NightSlashBuilder.Rule());
         CreatureMoveRegistry.registerMove("poison_jab", new PoisonJabBuilder(), new PoisonJabBuilder.Rule());

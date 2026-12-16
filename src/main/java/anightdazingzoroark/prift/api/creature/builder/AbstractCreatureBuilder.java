@@ -64,14 +64,16 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private List<String> lockedMoves;
     @Nullable
     private Map<Integer, List<String>> levelupMoves;
-    private final Map<String, List<String>> moveAnimations = new LinkedHashMap<>();
+    private final Map<String, MoveAnimations> moveAnimations = new LinkedHashMap<>();
     private final Map<String, Map<ChargeupPhase, List<String>>> chargeupMoveAnimations = new LinkedHashMap<>();
     @Nullable
     private CreatureNavigationBuilder navigation;
     @Nullable
     private Boolean preventMovement;
     @Nullable
-    private String idleAnimation;
+    private Boolean preventLookingAround;
+    @Nullable
+    private Map<String, Function<ICreature, Boolean>> setupAnimations;
 
     //the following can be left alone
     private float[] mainHitboxSize;
@@ -457,19 +459,35 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     /**
-     * Select the resting animation suffix for this phase.
-     * */
-    public T setIdleAnimation(@NotNull String animation) {
+     * Each setup animation loops while its own condition holds in the active phase.
+     */
+    public T setSetupAnimations(@NotNull Map<String, Function<ICreature, Boolean>> animations) {
         this.checkIfLocked();
-        if (animation.isBlank()) throw new IllegalArgumentException("An idle animation cannot be blank");
-        this.idleAnimation = animation;
+        if (animations.keySet().stream().anyMatch(String::isBlank)) {
+            throw new IllegalArgumentException("Setup animation names cannot be blank");
+        }
+        this.setupAnimations = Map.copyOf(animations);
         return this.getThis();
     }
 
     @NotNull
-    public String getIdleAnimation() {
-        if (this.idleAnimation == null && this.defaultPhase != null) return this.defaultPhase.getIdleAnimation();
-        return this.idleAnimation == null ? "look" : this.idleAnimation;
+    public Map<String, Function<ICreature, Boolean>> getSetupAnimations() {
+        if (this.setupAnimations == null && this.defaultPhase != null) return this.defaultPhase.getSetupAnimations();
+        return this.setupAnimations == null ? Map.of() : this.setupAnimations;
+    }
+
+    /**
+     * Disable idle head turns and the look animation while preserving move aiming.
+     */
+    public T setPreventLookingAround() {
+        this.checkIfLocked();
+        this.preventLookingAround = true;
+        return this.getThis();
+    }
+
+    public boolean getPreventLookingAround() {
+        if (this.preventLookingAround == null && this.defaultPhase != null) return this.defaultPhase.getPreventLookingAround();
+        return Boolean.TRUE.equals(this.preventLookingAround);
     }
 
     /**
@@ -490,19 +508,36 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * Map a shared move to this creature's animation suffixes (or complete animation names).
      * */
     public T setMoveAnimations(@NotNull String moveName, @NotNull String... animations) {
+        return this.setMoveAnimations(moveName, 0.15D, animations);
+    }
+
+    /**
+     * Set the fade after a non-charge move, in seconds. Use zero when setup resumes the final pose.
+     */
+    public T setMoveAnimations(@NotNull String moveName, double fadeOutSeconds, @NotNull String... animations) {
         this.checkIfLocked();
         if (animations.length == 0 || java.util.Arrays.stream(animations).anyMatch(String::isBlank)) {
             throw new IllegalArgumentException("A move requires at least one animation");
         }
-        this.moveAnimations.put(moveName, List.of(animations));
+        if (fadeOutSeconds < 0D) throw new IllegalArgumentException("Move fade duration cannot be negative");
+        this.moveAnimations.put(moveName, new MoveAnimations(List.of(animations), fadeOutSeconds));
         return this.getThis();
     }
 
     @NotNull
     public List<String> getMoveAnimations(@NotNull String moveName) {
-        List<String> animations = this.moveAnimations.get(moveName);
+        MoveAnimations animations = this.moveAnimations.get(moveName);
         if (animations == null && this.defaultPhase != null) return this.defaultPhase.getMoveAnimations(moveName);
-        return animations == null ? List.of() : animations;
+        return animations == null ? List.of() : animations.names();
+    }
+
+    public double getMoveFadeOutSeconds(@NotNull String moveName) {
+        MoveAnimations animations = this.moveAnimations.get(moveName);
+        if (animations == null && this.defaultPhase != null) return this.defaultPhase.getMoveFadeOutSeconds(moveName);
+        return animations == null ? 0.15D : animations.fadeOutSeconds();
+    }
+
+    private record MoveAnimations(@NotNull List<String> names, double fadeOutSeconds) {
     }
 
     @NotNull

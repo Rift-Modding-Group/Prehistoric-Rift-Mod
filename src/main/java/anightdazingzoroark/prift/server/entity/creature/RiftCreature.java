@@ -592,7 +592,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.tasks.addTask(5, new EntityAILookIdle(this) {
             @Override
             public boolean shouldExecute() {
-                return RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.getIsSleeping()
+                return !RiftCreature.this.getPhaseConfiguration().getPreventLookingAround()
+                        && RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.getIsSleeping()
                         && !RiftCreature.this.isBeingRidden() && !RiftCreature.this.isStaggered()
                         && RiftCreature.this.getRNG().nextFloat() < 0.15f
                         && !RiftCreature.this.isPlatformEquipped();
@@ -600,7 +601,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
             @Override
             public boolean shouldContinueExecuting() {
-                return RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.getIsSleeping()
+                return !RiftCreature.this.getPhaseConfiguration().getPreventLookingAround()
+                        && RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.getIsSleeping()
                         && !RiftCreature.this.isBeingRidden() && !RiftCreature.this.isStaggered()
                         && !RiftCreature.this.isPlatformEquipped()
                         && super.shouldContinueExecuting();
@@ -1244,7 +1246,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public boolean isOnGround() {
-        return this.onGround;
+        // Vehicle movement packets can leave vanilla onGround stale.
+        Material below = this.world.getBlockState(this.getPosition().down()).getMaterial();
+        return below != Material.AIR && below != Material.WATER;
     }
 
     @Override
@@ -4043,6 +4047,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 animationSpecies += "_" + phase;
             }
             String animationPrefix = "animation." + animationSpecies + ".";
+            if (!configuration.getSetupAnimations().isEmpty()) {
+                AnimationControllerState<AnimationDataEntityLiving> setup = new AnimationControllerState<>("default");
+                configuration.getSetupAnimations().forEach((animation, condition) ->
+                        setup.addAnimation(animationPrefix + animation, data -> this.getPhase().equals(phase)
+                                && Boolean.TRUE.equals(condition.apply(this))));
+                animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(
+                        this, "setup" + phase, "default", setup
+                ));
+            }
             //---for normal stuff---
             animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "movement" + phase, "default",
                     new AnimationControllerState<AnimationDataEntityLiving>("default")
@@ -4237,9 +4250,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
 
         //add the initial state
-        AnimationControllerState<AnimationDataEntityLiving> initialState = new AnimationControllerState<AnimationDataEntityLiving>("default")
-                .addAnimation(animationPrefix + configuration.getIdleAnimation(), animData -> this.getPhase().equals(phase)
-                        && !this.isBreakingBlocks() && this.getCurrentMove().isEmpty());
+        AnimationControllerState<AnimationDataEntityLiving> initialState = new AnimationControllerState<>("default");
+        if (!configuration.getPreventLookingAround()) {
+            initialState.addAnimation(animationPrefix + "look", animData -> this.getPhase().equals(phase)
+                    && !this.isBreakingBlocks() && this.getCurrentMove().isEmpty());
+        }
         creatureMovesStates.add(initialState);
 
         //define anim controller name
@@ -4313,10 +4328,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                         && this.getCreatureMoves().getCurrentMoveUseId() != this.lastStartedMoveUseId
                         && this.getCurrentMove().equals(moveName));
 
-                // Phase idles run on a separate controller. Hold the last pose until the server
-                // clears the move, then hand it off without adding a fading copy to the new idle.
+                // Phase setup runs on a separate controller. Hold the last pose until the server
+                // clears the move, then hand it off without adding a fading copy to the new phase.
                 boolean phaseTransition = moveBuilder.getPhaseTransition();
-                double transitionLength = phaseTransition ? 0D : 0.15D;
+                double transitionLength = phaseTransition ? 0D : configuration.getMoveFadeOutSeconds(moveName);
                 AnimationControllerState<AnimationDataEntityLiving> moveState = new AnimationControllerState<AnimationDataEntityLiving>(moveName, transitionLength, EasingType.EaseInOutSine)
                         .addEntryEffect(animData -> this.lastStartedMoveUseId = this.getCreatureMoves().getCurrentMoveUseId())
                         .addStateTransition("default", animData -> {

@@ -44,6 +44,8 @@ entity.palaeocastor.spawn_description=A burrowing terravore that likes hiding in
 entity.ankylosaurus.name=Ankylosaurus
 entity.ankylosaurus.phase.shell=Shell Form
 entity.ankylosaurus.spawn_description=A herding grazer with a large protective shell that serves as it's home.
+entity.dilophosaurus.name=Dilophosaurus
+entity.dilophosaurus.spawn_description=A fragile predator that hides in forests. It prefers to spit it's blinding venom at its targets.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -525,6 +527,14 @@ move.creature.self_destruct=Self-Destruct
 move.creature.self_destruct.description=The user explodes, destroying the surrounding terrain and dealing massive damage and kills itself in the process.
 move.creature.sonic_bang=Sonic Bang
 move.creature.sonic_bang.description=The user creates a loud banging noise that damages surrounding mobs.
+move.creature.sticky_goo=Sticky Goo
+move.creature.sticky_goo.description=The user spits goo at the target, which poisons, blinds, and slows them down.
+move.creature.venom_fang=Venom Fang
+move.creature.venom_fang.description=The user uses its fangs to inject its target with a paralyzing venom.
+move.creature.poison_trap=Poison Trap
+move.creature.poison_trap.description=The user lays down a puddle of poisonous goo that explodes and releases a nasty poison when stepped on.
+move.creature.venom_bomb=Venom Bomb
+move.creature.venom_bomb.description=The user spits out a sticky poisonous ball of goo that explodes after a while.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s

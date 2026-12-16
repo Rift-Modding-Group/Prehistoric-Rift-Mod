@@ -119,11 +119,11 @@ public class RiftJsonConfigParser {
         );
         defaultList.targetGroups.put(
                 "herbivoreCreature",
-                List.of("prift:stegosaurus", "prift:dodo", "prift:triceratops", "prift:apatosaurus", "prift:parasaurolophus", "prift:megaloceros")
+                List.of("prift:stegosaurus", "prift:dodo", "prift:triceratops", "prift:apatosaurus", "prift:parasaurolophus", "prift:megaloceros", "prift:ankylosaurus")
         );
         defaultList.targetGroups.put(
                 "carnivoreCreature",
-                List.of("prift:tyrannosaurus", "prift:utahraptor", "prift:dimetrodon", "prift:megapiranha", "prift:sarcosuchus", "prift:anomalocaris", "prift:direwolf", "prift:baryonyx")
+                List.of("prift:tyrannosaurus", "prift:utahraptor", "prift:dimetrodon", "prift:megapiranha", "prift:sarcosuchus", "prift:anomalocaris", "prift:direwolf", "prift:baryonyx", "prift:dilophosaurus")
         );
 
         //---now food groups---

@@ -31,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * An explosion powered by a creature move or the move retained by its projectile.
@@ -41,7 +42,7 @@ public class RiftMoveExplosion extends Explosion {
     @Nullable
     private final RiftProjectile projectile;
     @Nullable
-    private Entity owner;
+    private final Entity owner;
     @Nullable
     private final EntityLivingBase directHit;
     @NotNull
@@ -52,6 +53,8 @@ public class RiftMoveExplosion extends Explosion {
     private final double moveDamage;
     @NotNull
     private final DamageSource damageSource;
+    @Nullable
+    private Consumer<EntityLivingBase> burstEffect;
 
     public RiftMoveExplosion(
             @NotNull RiftProjectile projectile, @Nullable EntityLivingBase directHit,
@@ -108,6 +111,21 @@ public class RiftMoveExplosion extends Explosion {
         if (contact != null) origin = contact.hitVec;
         boolean damagesTerrain = ForgeEventFactory.getMobGriefingEvent(world, source.shootingEntity);
         RiftMoveExplosion explosion = new RiftMoveExplosion(source, directHit, origin, strength, damagesTerrain, ignoreWaterResistance);
+        detonate(world, explosion);
+    }
+
+    public static boolean isBurstTarget(@NotNull ICreature source, @Nullable EntityLivingBase target) {
+        if (target == null || !target.isEntityAlive() || target == source || source.isRelatedToEntity(target)) return false;
+        if (target instanceof EntityPlayer player && (player.isCreative() || player.isSpectator())) return false;
+        return source instanceof Entity owner && !target.isRidingSameEntity(owner) && !target.isImmuneToExplosions();
+    }
+
+    /** Apply a stationary projectile's move and status effect without damaging terrain. */
+    public static void burst(@NotNull IProjectile projectile, float strength, @NotNull Consumer<EntityLivingBase> effect) {
+        if (!(projectile instanceof RiftProjectile source) || !(source.world instanceof WorldServer world)
+                || source.getCreatureShooter() == null || strength <= 0f) return;
+        RiftMoveExplosion explosion = new RiftMoveExplosion(source, null, source.getPositionVector(), strength, false, false);
+        explosion.burstEffect = effect;
         detonate(world, explosion);
     }
 
@@ -181,6 +199,8 @@ public class RiftMoveExplosion extends Explosion {
             if (entity == this.projectile || entity == this.owner || entity.isImmuneToExplosions()
                     || !affectedEntities.add(entity)) continue;
             if (this.owner != null && this.owner.isPassenger(entity)) continue;
+            if (this.burstEffect != null && (!(entity instanceof EntityLivingBase living)
+                    || !(this.owner instanceof ICreature source) || !isBurstTarget(source, living))) continue;
             double distance = entity.getDistance(this.origin.x, this.origin.y, this.origin.z) / radius;
             if (distance >= 1D) continue;
             double exposure = this.world.getBlockDensity(this.origin, entity.getEntityBoundingBox());
@@ -188,7 +208,10 @@ public class RiftMoveExplosion extends Explosion {
             if (impact <= 0D) continue;
 
             // Projectiles apply their direct target's normal move damage after this callback.
-            if (entity != this.directHit) entity.attackEntityFrom(this.damageSource, (float) (this.moveDamage * impact));
+            if (entity != this.directHit && (this.burstEffect == null || this.moveDamage > 0D)) {
+                entity.attackEntityFrom(this.damageSource, (float) (this.moveDamage * impact));
+            }
+            if (this.burstEffect != null && entity instanceof EntityLivingBase living) this.burstEffect.accept(living);
             Vec3d direction = entity.getPositionVector().add(0D, entity.getEyeHeight(), 0D).subtract(this.origin).normalize();
             double knockback = impact;
             if (entity instanceof EntityLivingBase living) knockback = EnchantmentProtection.getBlastDamageReduction(living, impact);
