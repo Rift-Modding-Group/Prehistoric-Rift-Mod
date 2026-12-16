@@ -794,6 +794,15 @@
     ],
     "subtitle": "sounds.subtitle.generic_tail_move_strong"
   },
+  "prift.generic_move.sparks": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/generic_move/generic_sparks_move_1",
+      "prift:entities/generic_move/generic_sparks_move_2",
+      "prift:entities/generic_move/generic_sparks_move_3"
+    ],
+    "subtitle": "sounds.subtitle.sparks_crackle"
+  },
   "prift.generic_move.drill": {
     "category": "neutral",
     "sounds": [

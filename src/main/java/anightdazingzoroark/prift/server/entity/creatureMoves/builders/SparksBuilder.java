@@ -46,7 +46,7 @@ public class SparksBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "sparksSource"))
                 .setWhileMoveUseEffect((creature, target) -> CreatureLookUtil.updateRayLook(creature, target, "sparksSource"))
                 .setOnMoveHitEffect(creature -> {
-                    creature.playSound(RiftSounds.getSound("generic_move.tail"), SoundCategory.NEUTRAL, 1f, 1f);
+                    creature.playSound(RiftSounds.getSound("generic_move.sparks"), SoundCategory.NEUTRAL, 1f, 1f);
                     creature.createRay(
                             createRay(() -> {
                                 if (creature.getControllingPassenger() != null) return creature.getRiddenAimPosition();
@@ -119,7 +119,7 @@ public class SparksBuilder extends CreatureMoveBuilder {
 
     public static class Rule extends MoveRuleBuilder {
         public Rule() {
-            super("sparks", MoveCategory.RANGED);
+            super("sparks", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
                     .addDetectionRule(new HitboxDistanceFromUserDetectionRule(0D, 6D));
         }

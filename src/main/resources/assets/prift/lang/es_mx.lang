@@ -124,6 +124,7 @@ sounds.subtitle.triceratops_death=Triceratops muere
 sounds.subtitle.generic_bite_move=Una criatura muerde
 sounds.subtitle.generic_stomp_move=Una criatura pisa fuerte
 sounds.subtitle.generic_tail_move=Una criatura balancea la cola
+sounds.subtitle.sparks_crackle=Crepitan las chispas
 sounds.subtitle.generic_chargeup_weak=Una criatura se carga (débil)
 sounds.subtitle.generic_chargeup_medium=Una criatura se carga (medio)
 sounds.subtitle.generic_chargeup_strong=Una criatura se carga (fuerte)

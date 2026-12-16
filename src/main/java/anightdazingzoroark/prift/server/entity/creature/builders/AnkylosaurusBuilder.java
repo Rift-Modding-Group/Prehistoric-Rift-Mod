@@ -92,7 +92,7 @@ public class AnkylosaurusBuilder extends RiftCreatureBuilder {
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
                         .setMoveCategorySelector((creature, target) -> {
                             if (target == null || !target.isEntityAlive()) return new MoveCategory[0];
-                            return new MoveCategory[]{MoveCategory.MELEE};
+                            return new MoveCategory[]{MoveCategory.MELEE, MoveCategory.RANGED};
                         })
                 )
                 .setLockedMoves("shellter")
