@@ -547,8 +547,8 @@ move.creature.venom_bomb=Bomba de veneno
 move.creature.venom_bomb.description=El usuario escupe una bola pegajosa y venenosa de baba que se explota despues de un rato.
 move.creature.hypnosis_powder=Polvo hipnótico
 move.creature.hypnosis_powder.description=El usuario suelta un polvo que hipnotiza a los mobs en su alrededor para que sigan a su mando.
-move.creature.hypnosis_powder=Polvo venenoso
-move.creature.hypnosis_powder.description=El usuario suelta un polvo que envenona a los mobs en su alrededor.
+move.creature.poison_powder=Polvo venenoso
+move.creature.poison_powder.description=El usuario suelta un polvo que envenona a los mobs en su alrededor.
 move.creature.paralysis_powder=Polvo paralizante
 move.creature.paralysis_powder.description=El usuario suelta un polvo que paraliza a los mobs en su alrededor.
 

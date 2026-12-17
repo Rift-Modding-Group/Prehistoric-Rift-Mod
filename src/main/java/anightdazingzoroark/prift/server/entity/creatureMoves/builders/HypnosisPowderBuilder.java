@@ -78,7 +78,8 @@ public class HypnosisPowderBuilder extends CreatureMoveBuilder {
     public static class Rule extends MoveRuleBuilder {
         public Rule() {
             super("hypnosis_powder", MoveCategory.STATUS);
-            this.setPriorityPredicate((user, target) -> target != null && target.isEntityAlive() && !nearbyTargets(user).isEmpty())
+            this.setPriorityPredicate((user, target) -> target != null && target.isEntityAlive()
+                            && !PrehistoricRiftAPI.hasHypnotizedMobs(user) && !nearbyTargets(user).isEmpty())
                     .setDontPathToTarget();
         }
     }

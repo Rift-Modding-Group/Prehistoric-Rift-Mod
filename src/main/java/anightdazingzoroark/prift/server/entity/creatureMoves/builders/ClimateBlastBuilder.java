@@ -77,14 +77,14 @@ public class ClimateBlastBuilder extends CreatureMoveBuilder {
     }
 
     @NotNull
-    public static Element getClimateElement(float temperature) {
+    private static Element getClimateElement(float temperature) {
         if (temperature < 0.5f) return Element.FIRE;
         if (temperature >= 1f) return Element.ICE;
         return Element.NEUTRAL;
     }
 
     @NotNull
-    public static Element getClimateElement(@NotNull ICreature creature) {
+    private static Element getClimateElement(@NotNull ICreature creature) {
         Element element = getClimateElement(creature.getEntityWorld().getBiome(creature.getPosition())
                 .getTemperature(creature.getPosition()));
         String phase = switch (element) {
@@ -97,7 +97,7 @@ public class ClimateBlastBuilder extends CreatureMoveBuilder {
     }
 
     @NotNull
-    public static ParticleBuilder getBlastParticles(@NotNull Element element) {
+    private static ParticleBuilder getBlastParticles(@NotNull Element element) {
         double u;
         double v;
         int color;

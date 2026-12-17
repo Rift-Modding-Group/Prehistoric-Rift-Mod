@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
-import anightdazingzoroark.prift.server.entity.creatureMoves.builders.VineCageBuilder;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.core.controller.AnimationController;
@@ -21,7 +20,6 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EntitySelectors;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
@@ -64,17 +62,10 @@ public class RiftVineCage extends Entity implements IAnimatable<AnimationDataEnt
         this.setPosition(floor.x, floor.y, floor.z);
     }
 
-    public static void spawn(@NotNull ICreature creature) {
+    public static void spawn(@NotNull ICreature creature, @NotNull Vec3d floor, @Nullable EntityLivingBase target) {
         if (!(creature.getAnimationData().getHolder() instanceof RiftCreature creator) || creator.world.isRemote) return;
         CreatureMoveBuilder move = creator.getCreatureMoves().getMoveBuilderCurrentMove();
         if (move == null) return;
-
-        RayTraceResult hit = creature.getCrosshairTargets();
-        EntityLivingBase target = null;
-        if (creature.getControllingPassenger() == null) target = creature.getAttackTarget();
-        else if (hit != null && hit.entityHit instanceof EntityLivingBase living) target = living;
-        Vec3d floor = VineCageBuilder.getStrikeFloor(creature, target);
-        if (floor == null || !VineCageBuilder.isWithinRange(creature, floor)) return;
 
         if (creator.world.spawnEntity(new RiftVineCage(creator, move, floor, target))) {
             creator.world.playSound(null, floor.x, floor.y, floor.z,

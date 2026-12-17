@@ -27,12 +27,18 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 public class OtherEntityProperties extends AbstractEntityProperties<EntityLivingBase> {
     public static final String PROPERTY_NAME = "OtherProperties";
+    public static final String HYPNOTIZED_SUMMON = "prift:hypnotized_summon";
     public static final String ALLY_EXPIRATION = "prift:ally_call_expiration";
     private boolean hasAquaRing;
+    @Nullable
+    private Set<EntityLiving> hypnotizedMobs;
 
     public OtherEntityProperties(@NotNull String propertyName, @NonNull EntityLivingBase entityHolder) {
         super(propertyName, entityHolder);
@@ -134,21 +140,22 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
 
         }
         else {
+            //stun ai disabling flag
             boolean stunned = this.getEntityHolder().isPotionActive(RiftEffects.STUNNED);
             if ((boolean) this.get("Stunned") != stunned) this.set("Stunned", stunned);
-
-            // Also restore saved AI state if the effect was removed while the entity was unloaded.
-            if ((boolean) this.get("StunDisabledAI") && !stunned
-                    && this.getEntityHolder() instanceof EntityLiving mob) {
+            if ((boolean) this.get("StunDisabledAI") && !stunned && this.getEntityHolder() instanceof EntityLiving mob) {
                 mob.setNoAI(false);
                 this.set("StunDisabledAI", false, false);
             }
 
+            //tick hypnosis
             if (this.getEntityHolder() instanceof EntityLiving mob && this.isHypnotized() && mob.isEntityAlive()) {
-                long expiresAt = mob.getEntityData().getLong(ALLY_EXPIRATION);
-                if (expiresAt > 0 && mob.world.getTotalWorldTime() >= expiresAt) {
-                    mob.setDead();
-                    return;
+                if (!(mob instanceof ICreature)) {
+                    long expiresAt = mob.getEntityData().getLong(ALLY_EXPIRATION);
+                    if (expiresAt > 0 && mob.world.getTotalWorldTime() >= expiresAt) {
+                        mob.setDead();
+                        return;
+                    }
                 }
                 RiftCreature hypnotizer = this.getHypnotizer();
                 if (hypnotizer == null || !hypnotizer.isEntityAlive()) {
@@ -156,8 +163,9 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
                     return;
                 }
 
-                EntityLivingBase target = hypnotizer.getAttackTarget();
-                if (target == mob || (target != null && !target.isEntityAlive())) target = null;
+                // Restore the hypnotizer's tracking when either entity reloads.
+                trackHypnotizedMob(hypnotizer, mob);
+                EntityLivingBase target = hypnotizer.getHypnosisTarget(mob);
                 if (mob.getAttackTarget() != target) {
                     mob.getNavigator().clearPath();
                     mob.setAttackTarget(target);
@@ -215,6 +223,20 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         return !RiftUtil.nilUUID.equals(this.get("HypnotizerUUID"));
     }
 
+    private static void trackHypnotizedMob(@NotNull RiftCreature source, @NotNull EntityLiving mob) {
+        OtherEntityProperties properties = get(source);
+        if (properties == null) return;
+        if (properties.hypnotizedMobs == null) properties.hypnotizedMobs = Collections.newSetFromMap(new WeakHashMap<>());
+        properties.hypnotizedMobs.add(mob);
+    }
+
+    public static boolean hasHypnotizedMobs(@NotNull RiftCreature source) {
+        OtherEntityProperties properties = get(source);
+        if (properties == null || properties.hypnotizedMobs == null) return false;
+        properties.hypnotizedMobs.removeIf(mob -> !mob.isEntityAlive() || !mob.isAddedToWorld() || mob.world != source.world);
+        return !properties.hypnotizedMobs.isEmpty();
+    }
+
     @Nullable
     public RiftCreature getHypnotizer() {
         UUID id = this.get("HypnotizerUUID");
@@ -231,8 +253,9 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         if (!(this.getEntityHolder() instanceof EntityLiving mob) || mob.world.isRemote || this.isHypnotized()) return;
         if (source == mob || source.world != mob.world || !source.isEntityAlive() || !mob.isEntityAlive()) return;
         this.set("HypnotizerUUID", source.getUniqueID());
+        trackHypnotizedMob(source, mob);
         mob.getNavigator().clearPath();
-        mob.setAttackTarget(null);
+        mob.setAttackTarget(source.getHypnosisTarget(mob));
     }
 
     //-----stink bombing-----

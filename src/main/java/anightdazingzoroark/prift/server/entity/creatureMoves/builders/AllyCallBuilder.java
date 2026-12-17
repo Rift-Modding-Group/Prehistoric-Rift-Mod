@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
-import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.particle.ParticleCameraMode;
@@ -22,9 +21,11 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.P
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
@@ -53,8 +54,7 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
                 .setOnMoveHitEffect(user -> {
                     if (user.getEntityWorld().isRemote) return;
 
-                    boolean tenontosaurus = "tenontosaurus".equals(user.getCreatureType().getName());
-                    if (tenontosaurus) {
+                    if ("tenontosaurus".equals(user.getCreatureType().getName())) {
                         float scale = user.getAnimationData().getScale();
                         RiftLibParticleHelper.createParticleByTag(
                                 new ParticleBuilder().setIdentifier("prift:ally_call")
@@ -73,8 +73,6 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
                                                 .setAlpha("1 - variable.particle_age / variable.particle_lifetime")),
                                 "tailEffectLocator", (Entity & IAnimatable<?>) user.getAnimationData().getHolder()
                         );
-                    }
-                    if (tenontosaurus && user.getEntityWorld().provider.getDimensionType() == DimensionType.OVERWORLD) {
                         callTenontosaurusAllies(user);
                     }
                     else callSameSpeciesAllies(user);
@@ -84,17 +82,14 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
     private static void callTenontosaurusAllies(@NotNull ICreature user) {
         World world = user.getEntityWorld();
         BlockPos position = user.getPosition();
-        List<String> pool;
-        // Ignore leaf cover when distinguishing a cave from the forest floor.
-        if (!world.canSeeSky(position) && world.getTopSolidOrLiquidBlock(position).getY() > position.getY()) {
+        boolean overworld = world.provider.getDimensionType() == DimensionType.OVERWORLD;
+        List<String> pool = List.of("prift:utahraptor", "prift:dilophosaurus", "prift:direwolf");
+        if (overworld && !world.canSeeSky(position) && world.getTopSolidOrLiquidBlock(position).getY() > position.getY()) {
             pool = List.of(
                     "minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:silverfish"
             );
         }
-        else if (world.isDaytime()) pool = List.of(
-                "prift:utahraptor", "prift:dilophosaurus", "prift:direwolf"
-        );
-        else {
+        else if (overworld && !world.isDaytime()) {
             Biome biome = world.getBiome(position);
             boolean desert = BiomeDictionary.hasType(biome, BiomeDictionary.Type.SANDY);
             boolean cold = BiomeDictionary.hasType(biome, BiomeDictionary.Type.COLD);
@@ -106,35 +101,42 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
             );
         }
 
-        for (int index = 0; index < 3; index++) {
+        for (int index = 0; index < 6; index++) {
             String allyId = pool.get(user.getRNG().nextInt(pool.size()));
-            EntityCreature ally = spawnAlly(user, allyId, true);
-            if (ally == null) continue;
+            EntityCreature ally = createAlly(user, allyId);
+            if (ally == null || !world.spawnEntity(ally)) continue;
             PrehistoricRiftAPI.applyHypnosis(user, ally);
-            if (!PrehistoricRiftAPI.isHypnotized(ally)) {
-                ally.setDead();
-                continue;
-            }
-            ally.setAttackTarget(user.getAttackTarget());
+            if (!PrehistoricRiftAPI.isHypnotized(ally)) ally.setDead();
         }
     }
 
     private static void callSameSpeciesAllies(@NotNull ICreature user) {
+        if (!(user instanceof EntityTameable caller) || caller.isTamed() && caller.getOwnerId() == null) return;
         String allyId = PrehistoricRiftAPI.MODID + ":" + user.getCreatureType().getName();
         int maximumAllies = 3;
         if (!user.isTamed()) maximumAllies = Math.min(3, user.getPhaseConfiguration().getMaxHerdSize() - 1);
 
         for (int index = 0; index < maximumAllies; index++) {
-            EntityCreature ally = spawnAlly(user, allyId, user.isTamed());
-            if (ally == null) continue;
-            if (!user.isTamed() && ally instanceof ICreature creature) user.mergeHerdWith(creature);
+            EntityCreature ally = createAlly(user, allyId);
+            if (!(ally instanceof ICreature creature) || !(ally instanceof EntityTameable tameable)) continue;
+            creature.setLevel(Math.max(1, user.getLevel() - user.getRNG().nextInt(1, 3)));
+            creature.applyCreatureStats();
+            ally.setHealth(ally.getMaxHealth());
+            if (caller.isTamed()) {
+                tameable.setTamed(true);
+                tameable.setOwnerId(caller.getOwnerId());
+                creature.setTameTargeting(RiftCreatureEnums.TameTargeting.ASSIST);
+                creature.setTemporaryAllyLifetime(ALLY_LIFETIME);
+            }
+            if (!caller.world.spawnEntity(ally)) continue;
+            if (!caller.isTamed()) user.mergeHerdWith(creature);
             ally.setAttackTarget(user.getAttackTarget());
         }
     }
 
     @Nullable
-    private static EntityCreature spawnAlly(@NotNull ICreature user, @NotNull String allyId, boolean temporary) {
-        if (!(user instanceof EntityTameable caller) || caller.isTamed() && caller.getOwnerId() == null) return null;
+    private static EntityCreature createAlly(@NotNull ICreature user, @NotNull String allyId) {
+        Entity caller = user.getAnimationData().getHolder();
         World world = caller.world;
         EntityEntry entry = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(allyId));
         if (entry == null || !(entry.newInstance(world) instanceof EntityCreature ally)) return null;
@@ -159,33 +161,38 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
         }
         if (!foundPosition) return null;
 
-        // Natural spider and zombie spawns can create an extra, unbound jockey or mount.
         if (!allyId.equals("minecraft:spider") && !allyId.equals("minecraft:zombie") && !allyId.equals("minecraft:husk")) {
             ally.onInitialSpawn(world.getDifficultyForLocation(ally.getPosition()), null);
         }
-        if (ally instanceof ICreature creature && ally instanceof EntityTameable tameable) {
-            creature.setLevel(Math.max(1, user.getLevel() - user.getRNG().nextInt(1, 3)));
-            creature.applyCreatureStats();
-            ally.setHealth(ally.getMaxHealth());
-            if (caller.isTamed()) {
-                tameable.setTamed(true);
-                tameable.setOwnerId(caller.getOwnerId());
-                creature.setTameTargeting(RiftCreatureEnums.TameTargeting.ASSIST);
-            }
-            if (temporary) creature.setTemporaryAllyLifetime(ALLY_LIFETIME);
-        }
-        else {
-            ally.getEntityData().setLong(OtherEntityProperties.ALLY_EXPIRATION, world.getTotalWorldTime() + ALLY_LIFETIME);
-        }
         ally.enablePersistence();
-        return world.spawnEntity(ally) ? ally : null;
+        return ally;
+    }
+
+    @NotNull
+    private static List<EntityLiving> nearbyTargets(@NotNull ICreature user) {
+        AxisAlignedBB bounds = user.getEntityBoundingBox();
+        double volume = hitboxVolume(bounds);
+        return user.getEntityWorld().getEntitiesWithinAABB(EntityLiving.class, bounds.grow(3D), mob ->
+                mob != null && mob != user && mob.isEntityAlive() && mob.isNonBoss()
+                        && hitboxVolume(mob.getEntityBoundingBox()) <= volume
+                        && !(mob instanceof ICreature creature && "tyrannosaurus".equals(creature.getCreatureType().getName()))
+                        && !PrehistoricRiftAPI.entityInTargetGroup(mob, "human")
+                        && !user.isRelatedToEntity(mob) && !PrehistoricRiftAPI.isHypnotized(mob));
+    }
+
+    private static double hitboxVolume(@NotNull AxisAlignedBB bounds) {
+        return (bounds.maxX - bounds.minX) * (bounds.maxY - bounds.minY) * (bounds.maxZ - bounds.minZ);
     }
 
     public static class Rule extends MoveRuleBuilder {
         public Rule() {
             super("ally_call", MoveCategory.STATUS);
-            this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .setDontPathToTarget();
+            this.setPriorityPredicate((creature, target) -> {
+                if (target == null || !target.isEntityAlive()) return false;
+                if (!"tenontosaurus".equals(creature.getCreatureType().getName())) return true;
+                return !PrehistoricRiftAPI.hasHypnotizedMobs(creature)
+                        && nearbyTargets(creature).isEmpty();
+            }).setDontPathToTarget();
         }
     }
 }

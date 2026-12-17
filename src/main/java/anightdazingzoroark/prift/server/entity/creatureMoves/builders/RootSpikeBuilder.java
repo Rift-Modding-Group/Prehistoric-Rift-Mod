@@ -70,14 +70,14 @@ public class RootSpikeBuilder extends CreatureMoveBuilder {
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.POINT);
     }
 
-    public static boolean isWithinRange(@NotNull ICreature creature, @NotNull Vec3d destination) {
+    private static boolean isWithinRange(@NotNull ICreature creature, @NotNull Vec3d destination) {
         Vec3d position = creature.getPositionVector();
         double reach = creature.getSize()[0] * 0.5D + 8D;
         return Math.pow(destination.x - position.x, 2D) + Math.pow(destination.z - position.z, 2D) <= reach * reach + 1E-6D;
     }
 
     @Nullable
-    public static Vec3d getStrikeFloor(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
+    private static Vec3d getStrikeFloor(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
         if (target != null && target.isEntityAlive()) {
             Vec3d feet = new Vec3d(target.posX, target.getEntityBoundingBox().minY, target.posZ);
             return findFloor(creature, feet, feet.y - 1D, feet.y);
@@ -136,7 +136,7 @@ public class RootSpikeBuilder extends CreatureMoveBuilder {
         ).stream().min(Comparator.comparingDouble(living -> living.getDistanceSq(floor.x, floor.y, floor.z))).orElse(null);
     }
 
-    public static boolean canTarget(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
+    private static boolean canTarget(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
         if (target == null || !target.isEntityAlive() || !isWithinRange(creature, target.getPositionVector())) return false;
         Vec3d feet = new Vec3d(target.posX, target.getEntityBoundingBox().minY, target.posZ);
         return findFloor(creature, feet, feet.y - 1D, feet.y) != null;

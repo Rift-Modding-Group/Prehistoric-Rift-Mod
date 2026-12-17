@@ -76,6 +76,11 @@ public class PrehistoricRiftAPIProvider implements PrehistoricRiftAPI.Provider {
     }
 
     @Override
+    public boolean hasHypnotizedMobs(@NotNull ICreature hypnotizer) {
+        return hypnotizer instanceof RiftCreature source && OtherEntityProperties.hasHypnotizedMobs(source);
+    }
+
+    @Override
     @Nullable
     public ICreature getHypnotizer(@Nullable Entity entity) {
         if (!(entity instanceof EntityLiving mob)) return null;

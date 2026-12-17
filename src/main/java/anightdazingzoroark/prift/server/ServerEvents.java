@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
@@ -186,8 +187,7 @@ public class ServerEvents {
         if (properties.isStinkBombed()) event.setNewTarget(null);
         else if (properties.isHypnotized()) {
             RiftCreature hypnotizer = properties.getHypnotizer();
-            if (hypnotizer == null || !hypnotizer.isEntityAlive() || event.getTarget() == entityLiving
-                    || event.getTarget() != hypnotizer.getAttackTarget() || !event.getTarget().isEntityAlive()) {
+            if (hypnotizer == null || event.getTarget() != hypnotizer.getHypnosisTarget(entityLiving)) {
                 event.setNewTarget(null);
             }
         }
@@ -204,9 +204,13 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
-    public void livingDropsEvent(LivingDropsEvent event) {
+    public void livingDropsEvent(@NotNull LivingDropsEvent event) {
+        //prevent loot exploits by making hypnotized mobs not drop anything
+        if (PrehistoricRiftAPI.isHypnotized(event.getEntityLiving())) {
+            event.setCanceled(true);
+        }
         //to reduce potential lag, mobs killed by wild creatures will not drop items
-        if (event.getSource().getTrueSource() instanceof RiftCreature creature
+        else if (event.getSource().getTrueSource() instanceof RiftCreature creature
                 && !creature.isTamed() && RiftGeneralConfig.creatures.creatureKillNoLoot
         ) {
             Entity attacked = event.getEntity();

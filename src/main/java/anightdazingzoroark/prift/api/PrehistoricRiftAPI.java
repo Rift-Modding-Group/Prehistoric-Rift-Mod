@@ -98,6 +98,13 @@ public class PrehistoricRiftAPI {
     }
 
     /**
+     * Checks for living mobs hypnotized by this creature anywhere in its loaded world on the server.
+     */
+    public static boolean hasHypnotizedMobs(@NotNull ICreature hypnotizer) {
+        return provider.hasHypnotizedMobs(hypnotizer);
+    }
+
+    /**
      * Returns the hypnotizer if it is loaded in the entity's world.
      * */
     @Nullable
@@ -154,6 +161,8 @@ public class PrehistoricRiftAPI {
 
         boolean isHypnotized(@Nullable Entity entity);
 
+        boolean hasHypnotizedMobs(@NotNull ICreature hypnotizer);
+
         @Nullable
         ICreature getHypnotizer(@Nullable Entity entity);
 
@@ -200,6 +209,11 @@ public class PrehistoricRiftAPI {
 
         @Override
         public boolean isHypnotized(@Nullable Entity entity) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        public boolean hasHypnotizedMobs(@NotNull ICreature hypnotizer) {
             throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
         }
 

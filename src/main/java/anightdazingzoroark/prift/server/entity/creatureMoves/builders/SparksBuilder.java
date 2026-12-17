@@ -86,7 +86,6 @@ public class SparksBuilder extends CreatureMoveBuilder {
                 .setRiddenCrosshairType(RiddenCrosshairType.POINT);
     }
 
-    /** The endpoint is the crosshair intersection for a rider, or the AI target's position. */
     @NotNull
     public static RiftLibRayBuilder createRay(@NotNull Supplier<Vec3d> aimPosition) {
         return new RiftLibRayBuilder("prift:sparks")

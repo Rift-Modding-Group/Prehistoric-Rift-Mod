@@ -30,21 +30,31 @@ public class VineCageBuilder extends CreatureMoveBuilder {
                     return hit != null && hit.typeOfHit != RayTraceResult.Type.MISS && isWithinRange(creature, hit.hitVec);
                 })
                 .setCooldown(400)
-                .setOnMoveHitEffect(RiftVineCage::spawn)
+                .setOnMoveHitEffect(creature -> {
+                    if (creature.getEntityWorld().isRemote) return;
+                    RayTraceResult hit = creature.getCrosshairTargets();
+                    EntityLivingBase target = null;
+                    if (creature.getControllingPassenger() == null) target = creature.getAttackTarget();
+                    else if (hit != null && hit.entityHit instanceof EntityLivingBase living) target = living;
+
+                    Vec3d floor = getStrikeFloor(creature, target);
+                    if (floor == null || !isWithinRange(creature, floor)) return;
+                    RiftVineCage.spawn(creature, floor, target);
+                })
                 .setRiddenAimingType(RiddenAimingType.TARGETED_MELEE)
                 .setRiddenHorizontalRange(8D)
                 .setRiddenPitchBounds(-75f, 35f)
                 .setRiddenCrosshairType(RiddenCrosshairType.POINT);
     }
 
-    public static boolean isWithinRange(@NotNull ICreature creature, @NotNull Vec3d destination) {
+    private static boolean isWithinRange(@NotNull ICreature creature, @NotNull Vec3d destination) {
         Vec3d position = creature.getPositionVector();
         double reach = creature.getSize()[0] * 0.5D + 8D;
         return Math.pow(destination.x - position.x, 2D) + Math.pow(destination.z - position.z, 2D) <= reach * reach + 1E-6D;
     }
 
     @Nullable
-    public static Vec3d getStrikeFloor(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
+    private static Vec3d getStrikeFloor(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
         if (target != null && target.isEntityAlive()) {
             Vec3d feet = new Vec3d(target.posX, target.getEntityBoundingBox().minY, target.posZ);
             return findFloor(creature, feet, feet.y - 1D, feet.y);
@@ -90,7 +100,7 @@ public class VineCageBuilder extends CreatureMoveBuilder {
         return floor;
     }
 
-    public static boolean canTarget(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
+    private static boolean canTarget(@NotNull ICreature creature, @Nullable EntityLivingBase target) {
         if (target == null || !target.isEntityAlive() || !isWithinRange(creature, target.getPositionVector())) return false;
         Vec3d feet = new Vec3d(target.posX, target.getEntityBoundingBox().minY, target.posZ);
         return findFloor(creature, feet, feet.y - 1D, feet.y) != null;

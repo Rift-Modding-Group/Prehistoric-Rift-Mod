@@ -102,7 +102,11 @@ public interface ICreature {
     @NotNull
     AnimationDataEntityLiving getAnimationData();
 
-    void createSwirler(@NotNull RiftSwirlerBuilder builder);
+    default void createSwirler(@NotNull RiftSwirlerBuilder builder) {
+        this.createSwirler(builder, null);
+    }
+
+    void createSwirler(@NotNull RiftSwirlerBuilder builder, @Nullable Vec3d targetPosition);
 
     void createRay(@NotNull RiftLibRayBuilder rayBuilder, @NotNull String locatorName);
 

@@ -14,7 +14,6 @@ import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.swirler.RiftSwirlerBuilder;
 import anightdazingzoroark.prift.server.entity.RiftSwirler;
-import anightdazingzoroark.prift.server.entity.creatureMoves.builders.RootSpikeBuilder;
 import anightdazingzoroark.prift.client.ui.RiftCreatureUI;
 import anightdazingzoroark.prift.client.rendering.block.CreatureBoxRangeRenderer;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
@@ -238,6 +237,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private String riddenAimingMoveName = "";
     @Nullable
     private RiddenAimTarget riddenAimTarget;
+    private int lastAttackTimeBeforeRide;
     private double riddenMeleeAimReach;
     @Nullable
     private RiddenAimArea riddenAimArea;
@@ -822,7 +822,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
 
             //tick herding
-            if (this.herdHelper != null) this.herdHelper.onUpdate();
+            if (this.herdHelper != null && this.canDoHerding()) this.herdHelper.onUpdate();
 
             //tick recently hit timer
             if (this.recentlyHitTimer >= 0) this.recentlyHitTimer--;
@@ -1096,7 +1096,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public boolean processInteract(EntityPlayer player, @NotNull EnumHand hand) {
-        if (this.isTemporaryAlly()) return true;
+        if (this.isTemporaryAlly() || this.getEntityData().getBoolean(OtherEntityProperties.HYPNOTIZED_SUMMON)) return true;
 
         CreatureDomesticationBuilder domestication = this.getPhaseConfiguration().getDomestication();
         ItemStack heldItem = player.getHeldItem(hand);
@@ -1489,6 +1489,24 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return target != null && !this.isRelatedToEntity(target) && !this.isEntityOnPlatform(target);
     }
 
+    /** Ridden commands use the same attack record as assisting tames, even before a move hits. */
+    @Nullable
+    public EntityLivingBase getHypnosisTarget(@NotNull EntityLiving mob) {
+        if (!this.isEntityAlive()) return null;
+        Entity controller = this.getControllingPassenger();
+        EntityLivingBase target;
+        if (controller != null) {
+            if (this.getLastAttackedEntityTime() == this.lastAttackTimeBeforeRide) return null;
+            target = this.getLastAttackedEntity();
+        }
+        else target = this.getAttackTarget();
+
+        if (target instanceof EntityPlayer player && player.getRidingEntity() instanceof RiftCreature mount) target = mount;
+        if (target == null || target == this || target == mob || target.world != this.world || !target.isEntityAlive()) return null;
+        if (controller instanceof EntityPlayer rider && (target == rider || !this.shouldAttackEntity(target, rider))) return null;
+        return target;
+    }
+
     public boolean shouldFleeFrom(@Nullable EntityLivingBase entity) {
         if (this.isTamed() || entity == null || entity == this) return false;
         if (this.creatureType.getFleePredicate() != null && this.creatureType.getFleePredicate().test(this, entity)) return true;
@@ -1720,8 +1738,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     //-----herding management-----
+    @Override
     public boolean canDoHerding() {
-        return !this.isTamed() && this.getPhaseConfiguration().isHerder() && this.getPhaseConfiguration().getMaxHerdSize() >= 2;
+        return !this.isTamed() && this.getPhaseConfiguration().isHerder() && this.getPhaseConfiguration().getMaxHerdSize() >= 2
+                && !this.getEntityData().getBoolean(OtherEntityProperties.HYPNOTIZED_SUMMON);
     }
 
     @Override
@@ -1813,20 +1833,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @Override
-    public void createSwirler(@NotNull RiftSwirlerBuilder builder) {
+    public void createSwirler(@NotNull RiftSwirlerBuilder builder, @Nullable Vec3d targetPosition) {
         if (this.world.isRemote) return;
         CreatureMoveBuilder move = this.getCreatureMoves().getMoveBuilderCurrentMove();
         if (move == null) return;
 
         if (builder.getSpawnAtTarget()) {
-            RayTraceResult hit = this.getCrosshairTargets();
-            EntityLivingBase target = null;
-            if (this.getControllingPassenger() == null) target = this.getAttackTarget();
-            else if (hit != null && hit.entityHit instanceof EntityLivingBase living) target = living;
-            Vec3d floor = RootSpikeBuilder.getStrikeFloor(this, target);
-            if (floor == null || !RootSpikeBuilder.isWithinRange(this, floor)) return;
+            if (targetPosition == null) return;
             for (int index = 0; index < builder.getCount(); index++) {
-                this.world.spawnEntity(new RiftSwirler(this, builder, move, floor, Vec3d.ZERO));
+                this.world.spawnEntity(new RiftSwirler(this, builder, move, targetPosition, Vec3d.ZERO));
             }
             return;
         }
@@ -3975,6 +3990,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         super.addPassenger(passenger);
         if (!this.world.isRemote) this.getCreatureMoves().resetAiMoveRepeats();
         if (!this.world.isRemote && passenger == this.getControllingPassenger()) {
+            this.lastAttackTimeBeforeRide = this.getLastAttackedEntity() == null ? -1 : this.getLastAttackedEntityTime();
             this.setAttackTarget(null);
             this.getNavigator().clearPath();
             this.getCreatureMoveHelper().stopMovement();
