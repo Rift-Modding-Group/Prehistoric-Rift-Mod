@@ -127,6 +127,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new AnkylosaurusBuilder());
         registerCreatureType(new DilophosaurusBuilder());
         registerCreatureType(new GallimimusBuilder());
+        registerCreatureType(new TenontosaurusBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

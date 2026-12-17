@@ -5,25 +5,33 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.entity.RiftDamage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.util.RiftUtil;
 import anightdazingzoroark.riftlib.RiftLibMod;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.AbstractEntityProperties;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.RiftLibProperty;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.DoublePropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
+import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.UUIDPropertyValue;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import anightdazingzoroark.riftlib.util.MiscUtils;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.world.WorldServer;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.UUID;
+
 public class OtherEntityProperties extends AbstractEntityProperties<EntityLivingBase> {
     public static final String PROPERTY_NAME = "OtherProperties";
+    public static final String ALLY_EXPIRATION = "prift:ally_call_expiration";
     private boolean hasAquaRing;
 
     public OtherEntityProperties(@NotNull String propertyName, @NonNull EntityLivingBase entityHolder) {
@@ -52,6 +60,7 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         this.register(new IntegerPropertyValue("FlashDuration", 0), false);
         this.register(new BooleanPropertyValue("StunDisabledAI", false));
         this.register(new BooleanPropertyValue("Stunned", false));
+        this.register(new UUIDPropertyValue("HypnotizerUUID", RiftUtil.nilUUID));
     }
 
     @Override
@@ -77,6 +86,16 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
                             this.getEntityHolder().posY + this.getEntityHolder().height + 0.3D,
                             this.getEntityHolder().posZ + Math.sin(angle) * radius
                     );
+                }
+            }
+
+            if (this.getEntityHolder() instanceof EntityLiving mob && this.isHypnotized() && mob.ticksExisted % 20 == 0) {
+                for (int heart = 0; heart < 5; heart++) {
+                    mob.world.spawnParticle(EnumParticleTypes.HEART,
+                            mob.posX + (mob.getRNG().nextDouble() - 0.5D) * mob.width,
+                            mob.getEntityBoundingBox().maxY + 0.15D + mob.getRNG().nextDouble() * 0.35D,
+                            mob.posZ + (mob.getRNG().nextDouble() - 0.5D) * mob.width,
+                            0D, 0D, 0D);
                 }
             }
 
@@ -125,6 +144,30 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
                 this.set("StunDisabledAI", false, false);
             }
 
+            if (this.getEntityHolder() instanceof EntityLiving mob && this.isHypnotized() && mob.isEntityAlive()) {
+                long expiresAt = mob.getEntityData().getLong(ALLY_EXPIRATION);
+                if (expiresAt > 0 && mob.world.getTotalWorldTime() >= expiresAt) {
+                    mob.setDead();
+                    return;
+                }
+                RiftCreature hypnotizer = this.getHypnotizer();
+                if (hypnotizer == null || !hypnotizer.isEntityAlive()) {
+                    mob.onKillCommand();
+                    return;
+                }
+
+                EntityLivingBase target = hypnotizer.getAttackTarget();
+                if (target == mob || (target != null && !target.isEntityAlive())) target = null;
+                if (mob.getAttackTarget() != target) {
+                    mob.getNavigator().clearPath();
+                    mob.setAttackTarget(target);
+                }
+                if (target == null && !stunned) {
+                    if (mob.getDistanceSq(hypnotizer) <= 16D) mob.getNavigator().clearPath();
+                    else if (mob.getNavigator().noPath()) mob.getNavigator().tryMoveToEntityLiving(hypnotizer, 1D);
+                }
+            }
+
             //tick bleeding
             int bleedingDuration = this.get("BleedingDuration");
             if (this.isBleeding()) {
@@ -165,6 +208,31 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
                 }
             }
         }
+    }
+
+    //-----hypnosis-----
+    public boolean isHypnotized() {
+        return !RiftUtil.nilUUID.equals(this.get("HypnotizerUUID"));
+    }
+
+    @Nullable
+    public RiftCreature getHypnotizer() {
+        UUID id = this.get("HypnotizerUUID");
+        if (RiftUtil.nilUUID.equals(id)) return null;
+
+        EntityLivingBase holder = this.getEntityHolder();
+        Entity source;
+        if (holder.world instanceof WorldServer server) source = server.getEntityFromUuid(id);
+        else source = RiftUtil.getEntityWithUUID(holder.world, id);
+        return source instanceof RiftCreature creature ? creature : null;
+    }
+
+    public void setHypnotizer(@NotNull RiftCreature source) {
+        if (!(this.getEntityHolder() instanceof EntityLiving mob) || mob.world.isRemote || this.isHypnotized()) return;
+        if (source == mob || source.world != mob.world || !source.isEntityAlive() || !mob.isEntityAlive()) return;
+        this.set("HypnotizerUUID", source.getUniqueID());
+        mob.getNavigator().clearPath();
+        mob.setAttackTarget(null);
     }
 
     //-----stink bombing-----

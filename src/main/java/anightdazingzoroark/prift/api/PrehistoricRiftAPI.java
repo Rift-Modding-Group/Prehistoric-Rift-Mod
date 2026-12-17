@@ -50,6 +50,54 @@ public class PrehistoricRiftAPI {
     }
 
     /**
+     * Applies level I paralysis for the given number of ticks.
+     * */
+    public static void applyParalysis(@Nullable Entity entity, int duration) {
+        applyParalysis(entity, duration, 0);
+    }
+
+    /**
+     * Applies paralysis for the given number of ticks with a zero-based amplifier.
+     * */
+    public static void applyParalysis(@Nullable Entity entity, int duration, int amplifier) {
+        provider.applyParalysis(entity, duration, amplifier);
+    }
+
+    /**
+     * Applies defense down for the given number of ticks with a zero-based amplifier.
+     * */
+    public static void applyDefenseDown(@Nullable Entity entity, int duration, int amplifier) {
+        provider.applyDefenseDown(entity, duration, amplifier);
+    }
+
+    /**
+     * Stuns a living entity for the given number of ticks.
+     * */
+    public static void applyStun(@Nullable Entity entity, int duration) {
+        provider.applyStun(entity, duration);
+    }
+
+    /**
+     * Binds a mob to a creature on the server. Callers select eligible mobs.
+     * The mob follows the creature, shares its target and dies if the creature disappears.
+     */
+    public static void applyHypnosis(@NotNull ICreature hypnotizer, @Nullable Entity entity) {
+        provider.applyHypnosis(hypnotizer, entity);
+    }
+
+    public static boolean isHypnotized(@Nullable Entity entity) {
+        return provider.isHypnotized(entity);
+    }
+
+    /**
+     * Returns the hypnotizer if it is loaded in the entity's world.
+     * */
+    @Nullable
+    public static ICreature getHypnotizer(@Nullable Entity entity) {
+        return provider.getHypnotizer(entity);
+    }
+
+    /**
      * Flashes the given living entity if it faces the source and has line of sight.
      * Callers select targets and enforce any move range. Call on the server thread.
      */
@@ -86,6 +134,19 @@ public class PrehistoricRiftAPI {
 
         void applySnowed(@Nullable Entity entity, int duration);
 
+        void applyParalysis(@Nullable Entity entity, int duration, int amplifier);
+
+        void applyDefenseDown(@Nullable Entity entity, int duration, int amplifier);
+
+        void applyStun(@Nullable Entity entity, int duration);
+
+        void applyHypnosis(@NotNull ICreature hypnotizer, @Nullable Entity entity);
+
+        boolean isHypnotized(@Nullable Entity entity);
+
+        @Nullable
+        ICreature getHypnotizer(@Nullable Entity entity);
+
         void applyFlashbang(@NotNull Entity source, @Nullable Entity hitEntity);
 
         void applyTerrainRockHitEffect(@NotNull Element element, @Nullable ICreature source, @Nullable Entity target);
@@ -99,6 +160,37 @@ public class PrehistoricRiftAPI {
 
         @Override
         public void applySnowed(@Nullable Entity entity, int duration) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        public void applyParalysis(@Nullable Entity entity, int duration, int amplifier) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        public void applyDefenseDown(@Nullable Entity entity, int duration, int amplifier) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        public void applyStun(@Nullable Entity entity, int duration) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        public void applyHypnosis(@NotNull ICreature hypnotizer, @Nullable Entity entity) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        public boolean isHypnotized(@Nullable Entity entity) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        @Nullable
+        public ICreature getHypnotizer(@Nullable Entity entity) {
             throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
         }
 

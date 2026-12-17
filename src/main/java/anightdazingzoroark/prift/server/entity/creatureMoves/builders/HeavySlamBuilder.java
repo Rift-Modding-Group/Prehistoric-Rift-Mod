@@ -1,17 +1,16 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.BoundingBoxDetectionRule;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.rayShape.impact.RiftLibRayEllipsoidImpactShape;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -41,7 +40,7 @@ public class HeavySlamBuilder extends CreatureMoveBuilder {
 
                                             int paralysisChance = creature.getEntityWorld().rand.nextInt(3);
                                             if (paralysisChance != 0) continue;
-                                            hitLiving.addPotionEffect(new PotionEffect(RiftEffects.PARALYSIS, 300, 1));
+                                            PrehistoricRiftAPI.applyParalysis(hitLiving, 300, 1);
                                         }
                                     }),
                             "stompOrigin"

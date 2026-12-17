@@ -1,10 +1,10 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
 import net.minecraft.potion.PotionEffect;
@@ -30,7 +30,7 @@ public class CrunchBuilder extends StandardMeleeBuilder {
                 .setOnHitTargetEffect((creature, target, damage) -> {
                     if (!(target instanceof EntityLivingBase entityLivingBase)) return;
                     entityLivingBase.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 600, 2));
-                    entityLivingBase.addPotionEffect(new PotionEffect(RiftEffects.DEFENSE_DOWN, 600, 2));
+                    PrehistoricRiftAPI.applyDefenseDown(entityLivingBase, 600, 2);
                 })
                 .setRiddenAimingType(RiddenAimingType.TARGETED_MELEE)
                 .setRiddenCrosshairType(RiddenCrosshairType.WIDE)

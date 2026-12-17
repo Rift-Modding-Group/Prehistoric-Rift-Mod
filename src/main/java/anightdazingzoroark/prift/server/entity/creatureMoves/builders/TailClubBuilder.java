@@ -1,14 +1,13 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.entity.creatureMoves.TailAttackLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.SoundCategory;
 
 public class TailClubBuilder extends CreatureMoveBuilder {
@@ -28,7 +27,7 @@ public class TailClubBuilder extends CreatureMoveBuilder {
                 })
                 .setOnHitTargetEffect((creature, target, damage) -> {
                     if (target instanceof EntityLivingBase living && creature.getRNG().nextInt(5) == 0) {
-                        living.addPotionEffect(new PotionEffect(RiftEffects.STUNNED, 100));
+                        PrehistoricRiftAPI.applyStun(living, 100);
                     }
                 })
                 .setRiddenAimingType(RiddenAimingType.TARGETED_MELEE)

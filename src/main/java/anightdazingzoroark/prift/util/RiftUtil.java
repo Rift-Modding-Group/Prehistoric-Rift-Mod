@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.UUID;
 
 public class RiftUtil {
+    public static final UUID nilUUID = new UUID(0L, 0L);
+
     public static boolean blockMatchesWhitelist(@NotNull IBlockState state, @NotNull String[] whitelist) {
         ResourceLocation registryName = state.getBlock().getRegistryName();
         for (String name : whitelist) {

@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
 import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.Element;
@@ -8,10 +9,7 @@ import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.SoundCategory;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,11 +36,7 @@ public class AxeHeadBuilder extends CreatureMoveBuilder {
                     creature.playSound(RiftSounds.getSound("generic_move.head"), SoundCategory.NEUTRAL, 1f, 1f);
                     CreatureMoveUtil.attackWithGeometry(creature, HEAD_ATTACK, 4);
                 })
-                .setOnHitTargetEffect((creature, target, damage) -> {
-                    if (target instanceof EntityLivingBase living) {
-                        living.addPotionEffect(new PotionEffect(RiftEffects.DEFENSE_DOWN, 300, 2));
-                    }
-                })
+                .setOnHitTargetEffect((creature, target, damage) -> PrehistoricRiftAPI.applyDefenseDown(target, 300, 2))
                 .setRiddenAimingType(RiddenAimingType.TARGETED_MELEE)
                 .setRiddenCrosshairType(RiddenCrosshairType.WIDE);
     }

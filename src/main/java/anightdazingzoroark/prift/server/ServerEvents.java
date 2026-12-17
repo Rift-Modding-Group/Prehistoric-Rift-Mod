@@ -177,14 +177,19 @@ public class ServerEvents {
         for (Entity target = event.getTarget(); target != null; target = target.getRidingEntity()) {
             if (target instanceof RiftCreature creature && creature.isCloaked()) {
                 event.setNewTarget(null);
-                break;
+                return;
             }
         }
 
-        //make sure stink bombing clears targets
-        OtherEntityProperties otherEntityProperties = OtherEntityProperties.get(entityLiving);
-        if (otherEntityProperties != null && otherEntityProperties.isStinkBombed()) {
-            event.setNewTarget(null);
+        OtherEntityProperties properties = OtherEntityProperties.get(entityLiving);
+        if (properties == null) return;
+        if (properties.isStinkBombed()) event.setNewTarget(null);
+        else if (properties.isHypnotized()) {
+            RiftCreature hypnotizer = properties.getHypnotizer();
+            if (hypnotizer == null || !hypnotizer.isEntityAlive() || event.getTarget() == entityLiving
+                    || event.getTarget() != hypnotizer.getAttackTarget() || !event.getTarget().isEntityAlive()) {
+                event.setNewTarget(null);
+            }
         }
     }
 

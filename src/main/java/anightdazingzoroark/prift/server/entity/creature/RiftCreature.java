@@ -1089,7 +1089,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
         this.previousAquaticBodyPitch = this.aquaticBodyPitch;
         this.aquaticBodyPitch = (float) MathUtil.slopeResult(
-                0.35D, true, 0D, 1D, this.aquaticBodyPitch, targetBodyPitch);
+                0.35D, true, 0D, 1D, this.aquaticBodyPitch, targetBodyPitch
+        );
         if (Math.abs(this.aquaticBodyPitch - targetBodyPitch) < 0.01f) this.aquaticBodyPitch = targetBodyPitch;
     }
 
@@ -1708,6 +1709,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return this.dataManager.get(TEMPORARY_ALLY);
     }
 
+    @Override
     public void setTemporaryAllyLifetime(int ticks) {
         this.dataManager.set(TEMPORARY_ALLY, ticks > 0);
         this.temporaryAllyExpiration = this.world.getTotalWorldTime() + Math.max(0, ticks);
@@ -1722,6 +1724,14 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return !this.isTamed() && this.getPhaseConfiguration().isHerder() && this.getPhaseConfiguration().getMaxHerdSize() >= 2;
     }
 
+    @Override
+    public void mergeHerdWith(@NotNull ICreature other) {
+        if (this.herdHelper != null && other instanceof RiftCreature creature && creature.herdHelper != null) {
+            this.herdHelper.mergeWith(creature.herdHelper);
+        }
+    }
+
+    @Override
     public boolean isInHerd() {
         return this.herdHelper != null && this.herdHelper.getSize() > 1;
     }
@@ -3161,8 +3171,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.motionY = 0D;
         this.motionZ = 0D;
         AxisAlignedBB bounds = this.getEntityBoundingBox();
-        AxisAlignedBB probe = new AxisAlignedBB(bounds.minX + 1E-5D, bounds.minY - 0.001D, bounds.minZ + 1E-5D,
-                bounds.maxX - 1E-5D, bounds.minY + 1E-5D, bounds.maxZ - 1E-5D);
+        AxisAlignedBB probe = new AxisAlignedBB(
+                bounds.minX + 1E-5D, bounds.minY - 0.001D, bounds.minZ + 1E-5D,
+                bounds.maxX - 1E-5D, bounds.minY + 1E-5D, bounds.maxZ - 1E-5D
+        );
         this.onGround = this.world.getCollisionBoxes(this, probe).stream()
                 .anyMatch(collision -> collision.maxY <= bounds.minY + 1E-5D && collision.intersects(probe));
         this.collidedHorizontally = false;
@@ -3170,7 +3182,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.collided = this.onGround;
     }
 
-    /** Stationary phases still accept move commands, including moves that leave that phase. */
+    /**
+     * Stationary phases still accept move commands, including moves that leave that phase.
+     * */
     public boolean canReceiveRiderCommands() {
         return this.getControllingPassenger() != null && this.isSaddled() && !this.getIsSleeping() && !this.isStaggered()
                 && !RiftStunnedEffect.isStunned(this)
@@ -3364,6 +3378,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @Override
+    public void applyCreatureStats() {
+        this.getCreatureStats().applyStatsToCreature(this);
+    }
+
+    @Override
     public int getXP() {
         return this.dataManager.get(XP);
     }
@@ -3394,7 +3413,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (leveledUp) {
             float healthFraction = this.getHealth() / this.getMaxHealth();
             float staminaFraction = this.getStamina() / this.getMaxStamina();
-            this.getCreatureStats().applyStatsToCreature(this);
+            this.applyCreatureStats();
             this.setHealth(this.getMaxHealth() * healthFraction);
             this.setStamina(this.getMaxStamina() * staminaFraction);
 

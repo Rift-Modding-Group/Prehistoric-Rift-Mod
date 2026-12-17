@@ -1,9 +1,9 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.init.MobEffects;
@@ -29,7 +29,7 @@ public class ScaleShedBuilder extends CreatureMoveBuilder {
                             RiftSounds.getSound("generic_move.scale_shed"),
                             SoundCategory.NEUTRAL
                     );
-                    creature.addPotionEffect(new PotionEffect(RiftEffects.DEFENSE_DOWN, 600, 2));
+                    PrehistoricRiftAPI.applyDefenseDown(creature.getAnimationData().getHolder(), 600, 2);
                     creature.addPotionEffect(new PotionEffect(MobEffects.SPEED, 600, 2));
                 })
                 .setUseLookBasedFacing()

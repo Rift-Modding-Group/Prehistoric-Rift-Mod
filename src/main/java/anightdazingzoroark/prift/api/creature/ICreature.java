@@ -143,6 +143,8 @@ public interface ICreature {
 
     boolean isInHerd();
 
+    public void mergeHerdWith(@NotNull ICreature other);
+
     ICreature getHerdLeader();
 
     boolean getUseBlockBreak();
@@ -158,10 +160,14 @@ public interface ICreature {
     @NotNull
     RiftCreatureEnums.TameTargeting getTameTargeting();
 
+    public void setTameTargeting(@NotNull RiftCreatureEnums.TameTargeting value);
+
     @Nullable
     RiftCreatureEnums.CreatureDeployment getDeploymentType();
 
     boolean isTemporaryAlly();
+
+    public void setTemporaryAllyLifetime(int ticks);
 
     int getTicksExisted();
 
@@ -216,6 +222,10 @@ public interface ICreature {
     void affectEntitiesWithinBounds(double size, @NotNull Consumer<EntityLivingBase> effect);
 
     int getLevel();
+
+    public void setLevel(int value);
+
+    public void applyCreatureStats();
 
     RiftCreatureEnums.Nature getNature();
 

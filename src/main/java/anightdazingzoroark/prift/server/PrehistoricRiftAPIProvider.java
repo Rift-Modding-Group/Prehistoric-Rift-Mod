@@ -4,10 +4,13 @@ import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.server.effect.RiftEffects;
+import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.ApiStatus;
@@ -33,6 +36,48 @@ public class PrehistoricRiftAPIProvider implements PrehistoricRiftAPI.Provider {
     }
 
     @Override
+    public void applyParalysis(@Nullable Entity entity, int duration, int amplifier) {
+        applyPotionEffect(entity, RiftEffects.PARALYSIS, duration, amplifier, true);
+    }
+
+    @Override
+    public void applyDefenseDown(@Nullable Entity entity, int duration, int amplifier) {
+        applyPotionEffect(entity, RiftEffects.DEFENSE_DOWN, duration, amplifier, true);
+    }
+
+    @Override
+    public void applyStun(@Nullable Entity entity, int duration) {
+        applyPotionEffect(entity, RiftEffects.STUNNED, duration, 0, true);
+    }
+
+    private static void applyPotionEffect(@Nullable Entity entity, @NotNull Potion potion, int duration, int amplifier, boolean showParticles) {
+        if (!(entity instanceof EntityLivingBase living) || living.world.isRemote || duration <= 0) return;
+        living.addPotionEffect(new PotionEffect(potion, duration, Math.max(0, amplifier), false, showParticles));
+    }
+
+    @Override
+    public void applyHypnosis(@NotNull ICreature hypnotizer, @Nullable Entity entity) {
+        if (!(hypnotizer instanceof RiftCreature source) || !(entity instanceof EntityLiving mob)) return;
+        OtherEntityProperties properties = OtherEntityProperties.get(mob);
+        if (properties != null) properties.setHypnotizer(source);
+    }
+
+    @Override
+    public boolean isHypnotized(@Nullable Entity entity) {
+        if (!(entity instanceof EntityLiving mob)) return false;
+        OtherEntityProperties properties = OtherEntityProperties.get(mob);
+        return properties != null && properties.isHypnotized();
+    }
+
+    @Override
+    @Nullable
+    public ICreature getHypnotizer(@Nullable Entity entity) {
+        if (!(entity instanceof EntityLiving mob)) return null;
+        OtherEntityProperties properties = OtherEntityProperties.get(mob);
+        return properties == null ? null : properties.getHypnotizer();
+    }
+
+    @Override
     public void applyFlashbang(@NotNull Entity source, @Nullable Entity hitEntity) {
         if (source.world.isRemote || !(hitEntity instanceof EntityLivingBase target)) return;
         if (target == source || target.world != source.world || !target.isEntityAlive()) return;
@@ -53,7 +98,7 @@ public class PrehistoricRiftAPIProvider implements PrehistoricRiftAPI.Provider {
         properties.set("FlashResistanceExpiresAt", now + 6000D, false);
         if (duration == 0) return;
 
-        target.addPotionEffect(new PotionEffect(RiftEffects.STUNNED, duration, 0, false, false));
+        applyPotionEffect(target, RiftEffects.STUNNED, duration, 0, false);
         if (target instanceof EntityPlayer) properties.set("FlashDuration", duration);
     }
 

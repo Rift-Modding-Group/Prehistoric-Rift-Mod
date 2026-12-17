@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
 import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeometry;
@@ -8,7 +9,6 @@ import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -25,8 +25,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialSta
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 
@@ -86,8 +84,8 @@ public class ThunderFangBuilder extends CreatureMoveBuilder {
                 .setUseLookBasedFacing()
                 .setOnMoveHitEffect(creature -> CreatureMoveUtil.attackWithGeometry(creature, JAW_ATTACK, 4))
                 .setOnHitTargetEffect((creature, target, damage) -> {
-                    if (creature.getEntityWorld().rand.nextInt(4) == 0 && target instanceof EntityLivingBase living) {
-                        living.addPotionEffect(new PotionEffect(RiftEffects.PARALYSIS, 300));
+                    if (creature.getEntityWorld().rand.nextInt(4) == 0) {
+                        PrehistoricRiftAPI.applyParalysis(target, 300);
                     }
                 })
                 .setCooldown(100)

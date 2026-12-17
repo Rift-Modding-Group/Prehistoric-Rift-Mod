@@ -48,6 +48,8 @@ entity.dilophosaurus.name=Dilophosaurus
 entity.dilophosaurus.spawn_description=Un depredador frágil que se esconde en los bosques. Prefiere escupir su veneno cegador a sus objetivos.
 entity.gallimimus.name=Gallimimus
 entity.gallimimus.spawn_description=Un omnívoro veloz que viaja en manadas y huye de los depredadores.
+entity.tenontosaurus.name=Tenontosaurus
+entity.tenontosaurus.spawn_description=Un herbívoro de cola larga y emplumada al que le encantan los hongos. Sus plumas emiten feromonas que alteran la mente de mobs de mente debil para que sigan su mando.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -94,6 +96,7 @@ item.palaeocastor_tail.name=Cola de Palaeocastor
 item.ankylosaurus_club.name=Maza Caudal de Ankylosaurus
 item.dilophosaurus_frill.name=Capucha de Dilophosaurus
 item.gallimimus_foot.name=Pie de Gallimimus
+item.tenontosaurus_feather.name=Pluma de Tenontosaurus
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift
@@ -542,6 +545,12 @@ move.creature.poison_trap=Trampa de veneno
 move.creature.poison_trap.description=El usuario pone un charco de baba venenosa que se explota y suelta un veneno cuando es pisado.
 move.creature.venom_bomb=Bomba de veneno
 move.creature.venom_bomb.description=El usuario escupe una bola pegajosa y venenosa de baba que se explota despues de un rato.
+move.creature.hypnosis_powder=Polvo hipnótico
+move.creature.hypnosis_powder.description=El usuario suelta un polvo que hipnotiza a los mobs en su alrededor para que sigan a su mando.
+move.creature.hypnosis_powder=Polvo venenoso
+move.creature.hypnosis_powder.description=El usuario suelta un polvo que envenona a los mobs en su alrededor.
+move.creature.paralysis_powder=Polvo paralizante
+move.creature.paralysis_powder.description=El usuario suelta un polvo que paraliza a los mobs en su alrededor.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s

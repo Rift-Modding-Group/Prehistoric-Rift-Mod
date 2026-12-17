@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
@@ -8,7 +9,6 @@ import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitb
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.particle.ParticleMaterial;
@@ -21,8 +21,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialSta
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
@@ -63,11 +61,7 @@ public class VenomFangBuilder extends CreatureMoveBuilder {
                     );
                 })
                 .setOnMoveHitEffect(creature -> CreatureMoveUtil.attackWithGeometry(creature, JAW_ATTACK, 4))
-                .setOnHitTargetEffect((creature, target, damage) -> {
-                    if (target instanceof EntityLivingBase living) {
-                        living.addPotionEffect(new PotionEffect(RiftEffects.PARALYSIS, 100));
-                    }
-                })
+                .setOnHitTargetEffect((creature, target, damage) -> PrehistoricRiftAPI.applyParalysis(target, 100))
                 .setOnMoveEndEffect(creature -> RiftLibParticleHelper.killParticle(
                         (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
                         "prift:venom_fang", "mouth"

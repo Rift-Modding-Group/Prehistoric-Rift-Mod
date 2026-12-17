@@ -76,6 +76,9 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("poison_jab", new PoisonJabBuilder(), new PoisonJabBuilder.Rule());
         CreatureMoveRegistry.registerMove("pack_call", new PackCallBuilder(), new PackCallBuilder.Rule());
         CreatureMoveRegistry.registerMove("ally_call", new AllyCallBuilder(), new AllyCallBuilder.Rule());
+        CreatureMoveRegistry.registerMove("hypnosis_powder", new HypnosisPowderBuilder(), new HypnosisPowderBuilder.Rule());
+        CreatureMoveRegistry.registerMove("poison_powder", new PoisonPowderBuilder(), new PoisonPowderBuilder.Rule());
+        CreatureMoveRegistry.registerMove("paralysis_powder", new ParalysisPowderBuilder(), new ParalysisPowderBuilder.Rule());
         CreatureMoveRegistry.registerMove("feather_dart", new FeatherDartBuilder(), new FeatherDartBuilder.Rule());
         CreatureMoveRegistry.registerMove("metal_claw", new MetalClawBuilder(), new MetalClawBuilder.Rule());
         CreatureMoveRegistry.registerMove("kick", new KickBuilder(), new KickBuilder.Rule());

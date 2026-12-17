@@ -95,11 +95,7 @@ public class RiftCreatureHerdHelper {
                 RiftCreature member = discoveryMembers.get(memberIndex);
                 List<RiftCreature> nearbyCreatures = nearbyCreaturesByMember.get(memberIndex);
                 for (RiftCreature nearbyCreature : nearbyCreatures) {
-                    RiftCreatureHerdHelper currentHerd = member.getHerd();
-                    RiftCreatureHerdHelper nearbyHerd = nearbyCreature.getHerd();
-                    if (currentHerd == null || nearbyHerd == null || currentHerd.state == nearbyHerd.state) continue;
-
-                    currentHerd.mergeWith(nearbyHerd);
+                    member.mergeHerdWith(nearbyCreature);
                 }
             }
         }

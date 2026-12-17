@@ -1,12 +1,12 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.util.MathUtil;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -28,8 +28,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.P
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.Vec3d;
@@ -153,10 +151,7 @@ public class VoltTackleBuilder extends CreatureMoveBuilder {
                                     (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
                             );
                         })
-                        .setOnHitEntityDuringRelease((creature, chargeUp, target) -> {
-                            if (!(target instanceof EntityLivingBase targetLiving)) return;
-                            targetLiving.addPotionEffect(new PotionEffect(RiftEffects.PARALYSIS, 300));
-                        })
+                        .setOnHitEntityDuringRelease((creature, chargeUp, target) -> PrehistoricRiftAPI.applyParalysis(target, 300))
                 )
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(

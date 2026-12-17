@@ -48,6 +48,8 @@ entity.dilophosaurus.name=Dilophosaurus
 entity.dilophosaurus.spawn_description=A fragile predator that hides in forests. It prefers to spit it's blinding venom at its targets.
 entity.gallimimus.name=Gallimimus
 entity.gallimimus.spawn_description=A swift omnivore that travels in herds and flees from predators.
+entity.tenontosaurus.name=Tenontosaurus
+entity.tenontosaurus.spawn_description=A mushroom-loving herbivore with a long, feathered tail. It's feathers emit pheromones that warp the minds of weak-minded mobs into following its commands.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -94,6 +96,7 @@ item.palaeocastor_tail.name=Palaeocastor Tail
 item.ankylosaurus_club.name=Ankylosaurus Club
 item.dilophosaurus_frill.name=Dilophosaurus Frill
 item.gallimimus_foot.name=Gallimimus Foot
+item.tenontosaurus_feather.name=Tenontosaurus Feather
 item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items
@@ -541,6 +544,12 @@ move.creature.poison_trap=Poison Trap
 move.creature.poison_trap.description=The user lays down a puddle of poisonous goo that explodes and releases a nasty poison when stepped on.
 move.creature.venom_bomb=Venom Bomb
 move.creature.venom_bomb.description=The user spits out a sticky poisonous ball of goo that explodes after a while.
+move.creature.hypnosis_powder=Hypnosis Powder
+move.creature.hypnosis_powder.description=The user releases a powder that hypnotizes surrounding mobs into following the user.
+move.creature.hypnosis_powder=Poison Powder
+move.creature.hypnosis_powder.description=The user releases a powder that poisons surrounding mobs.
+move.creature.paralysis_powder=Paralysis Powder
+move.creature.paralysis_powder.description=The user releases a powder that paralyzes surrounding mobs.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s

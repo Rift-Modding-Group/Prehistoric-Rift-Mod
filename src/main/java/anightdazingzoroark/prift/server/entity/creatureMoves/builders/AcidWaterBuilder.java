@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
@@ -7,7 +8,6 @@ import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistan
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
 import anightdazingzoroark.prift.api.util.CreatureLookUtil;
-import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.particle.ParticleCameraMode;
@@ -22,7 +22,6 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialSta
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 
@@ -45,7 +44,7 @@ public class AcidWaterBuilder extends CreatureMoveBuilder {
                             )
                             .setImpactSoundEvent(RiftSounds.getSound("generic_water.hit"))
                             .setOnImpactFromCreatureEffect((iCreature, projectile, hitEntity, hitPos) -> {
-                                hitEntity.addPotionEffect(new PotionEffect(RiftEffects.DEFENSE_DOWN, 400, 2));
+                                PrehistoricRiftAPI.applyDefenseDown(hitEntity, 400, 2);
 
                                 //make particle
                                 RiftLibParticleHelper.createParticle(
