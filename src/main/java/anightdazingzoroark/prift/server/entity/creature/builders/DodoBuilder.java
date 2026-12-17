@@ -22,7 +22,7 @@ public class DodoBuilder extends RiftCreatureBuilder {
                 .setScaleRangeForAge(0.5f, 0.75f)
                 .setSpawnEggColors(0x777575, 0x5E5C5C)
                 .setMainHitboxSize(0.75f, 0.75f)
-                .setDaysUntilAdult(3)
+                .setDaysUntilAdult(1)
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk().setCanSprint())
                 .setDomestication(new CreatureDomesticationBuilder()
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.FEED)
@@ -33,7 +33,6 @@ public class DodoBuilder extends RiftCreatureBuilder {
                 .setCanBeKnockedBack()
                 .setIsHerder(8)
                 .setPanicOnHit()
-                .setBlockBreakAnimations("peck")
                 //---moves---
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
                         .setMoveCategorySelector((creature, target) -> {

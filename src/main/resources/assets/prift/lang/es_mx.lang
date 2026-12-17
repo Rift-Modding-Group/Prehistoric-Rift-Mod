@@ -50,6 +50,8 @@ entity.gallimimus.name=Gallimimus
 entity.gallimimus.spawn_description=Un omnívoro veloz que viaja en manadas y huye de los depredadores.
 entity.tenontosaurus.name=Tenontosaurus
 entity.tenontosaurus.spawn_description=Un herbívoro de cola larga y emplumada al que le encantan los hongos. Sus plumas emiten feromonas que alteran la mente de mobs de mente debil para que sigan su mando.
+entity.coelophysis.name=Coelophysis
+entity.coelophysis.spawn_description=Un pequeño insectívoro que es inmune a veneno.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda

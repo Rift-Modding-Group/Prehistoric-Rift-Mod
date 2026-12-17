@@ -50,6 +50,8 @@ entity.gallimimus.name=Gallimimus
 entity.gallimimus.spawn_description=A swift omnivore that travels in herds and flees from predators.
 entity.tenontosaurus.name=Tenontosaurus
 entity.tenontosaurus.spawn_description=A mushroom-loving herbivore with a long, feathered tail. It's feathers emit pheromones that warp the minds of weak-minded mobs into following its commands.
+entity.coelophysis.name=Coelophysis
+entity.coelophysis.spawn_description=A small insectivore with a poison immunity.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat

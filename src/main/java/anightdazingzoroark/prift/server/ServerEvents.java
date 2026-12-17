@@ -253,8 +253,15 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onAddPotion(PotionEvent.PotionApplicableEvent event) {
+        //poison and steel creatures immune to poison effect
         if (event.getPotionEffect().getPotion() == MobEffects.POISON && event.getEntityLiving() instanceof RiftCreature creature
                 && (creature.hasElement(Element.POISON) || creature.hasElement(Element.STEEL))
+        ) {
+            event.setResult(Event.Result.DENY);
+        }
+        //coelophysis natural poison immunity
+        if (event.getPotionEffect().getPotion() == MobEffects.POISON && event.getEntityLiving() instanceof RiftCreature creature
+                && creature.getCreatureType().getName().equals("coelophysis")
         ) {
             event.setResult(Event.Result.DENY);
         }
@@ -333,8 +340,7 @@ public class ServerEvents {
     @SubscribeEvent
     public void onLivingJump(@NotNull LivingEvent.LivingJumpEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
-        if (entity.isPotionActive(RiftEffects.STUNNED)
-                && !(entity instanceof RiftCreature creature && creature.isLeaping())) {
+        if (entity.isPotionActive(RiftEffects.STUNNED) && !(entity instanceof RiftCreature creature && creature.isLeaping())) {
             entity.motionY = Math.min(entity.motionY, 0D);
             entity.setJumping(false);
         }

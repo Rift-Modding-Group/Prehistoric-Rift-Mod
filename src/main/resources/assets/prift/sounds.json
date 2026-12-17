@@ -755,6 +755,28 @@
     "subtitle": "sounds.subtitle.tenontosaurus_death"
   },
 
+  "prift.coelophysis.idle": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/coelophysis/coelophysis_idle"
+    ],
+    "subtitle": "sounds.subtitle.coelophysis_idle"
+  },
+  "prift.coelophysis.hurt": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/coelophysis/coelophysis_hurt"
+    ],
+    "subtitle": "sounds.subtitle.coelophysis_hurt"
+  },
+  "prift.coelophysis.death": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/coelophysis/coelophysis_death"
+    ],
+    "subtitle": "sounds.subtitle.coelophysis_death"
+  },
+
   "prift.creature.flop": {
     "category": "neutral",
     "sounds": [
