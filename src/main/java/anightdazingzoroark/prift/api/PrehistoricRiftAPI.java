@@ -36,6 +36,14 @@ public class PrehistoricRiftAPI {
     }
 
     /**
+     * Checks whether the entity belongs to a configured target group.
+     * Unknown groups return false.
+     */
+    public static boolean entityInTargetGroup(@NotNull Entity entity, @NotNull String group) {
+        return provider.entityInTargetGroup(entity, group);
+    }
+
+    /**
      * Applies bleeding for a duration in ticks.
      * */
     public static void applyBleed(@Nullable Entity entity, int duration, int amplifier) {
@@ -130,6 +138,8 @@ public class PrehistoricRiftAPI {
 
     @ApiStatus.Internal
     public interface Provider {
+        boolean entityInTargetGroup(@NotNull Entity entity, @NotNull String group);
+
         void applyBleed(@Nullable Entity entity, int duration, int amplifier);
 
         void applySnowed(@Nullable Entity entity, int duration);
@@ -153,6 +163,11 @@ public class PrehistoricRiftAPI {
     }
 
     private static class UnavailableProvider implements Provider {
+        @Override
+        public boolean entityInTargetGroup(@NotNull Entity entity, @NotNull String group) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
         @Override
         public void applyBleed(@Nullable Entity entity, int duration, int amplifier) {
             throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");

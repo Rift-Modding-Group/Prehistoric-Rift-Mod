@@ -3667,11 +3667,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @Override
-    public boolean entityInTargetGroup(@NotNull Entity entity, @NotNull String group) {
-        return RiftUtil.entityInTargetGroup(entity, group);
-    }
-
-    @Override
     public void setCreatureMoves(CreatureMoveStorage value) {
         this.dataManager.set(CREATURE_MOVES, value);
     }

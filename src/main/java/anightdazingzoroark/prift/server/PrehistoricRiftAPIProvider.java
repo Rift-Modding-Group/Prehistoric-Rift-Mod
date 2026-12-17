@@ -6,6 +6,7 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.server.effect.RiftEffects;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
+import anightdazingzoroark.prift.util.RiftUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
@@ -19,6 +20,11 @@ import org.jetbrains.annotations.Nullable;
 
 @ApiStatus.Internal
 public class PrehistoricRiftAPIProvider implements PrehistoricRiftAPI.Provider {
+    @Override
+    public boolean entityInTargetGroup(@NotNull Entity entity, @NotNull String group) {
+        return RiftUtil.entityInTargetGroup(entity, group);
+    }
+
     @Override
     public void applyBleed(@Nullable Entity entity, int duration, int amplifier) {
         if (entity == null || entity.world.isRemote) return;

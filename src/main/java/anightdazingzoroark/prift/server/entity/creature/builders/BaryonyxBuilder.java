@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.*;
@@ -83,7 +84,8 @@ public class BaryonyxBuilder extends RiftCreatureBuilder {
                 .setFleeBehavior(
                         16f,
                         (creature, threat) -> {
-                            return creature.getHealth() <= creature.getMaxHealth() * 0.15f && creature.entityInTargetGroup(threat, "human");
+                            return creature.getHealth() <= creature.getMaxHealth() * 0.15f
+                                    && PrehistoricRiftAPI.entityInTargetGroup(threat, "human");
                         }
                 )
                 .setRememberPlayerAttacker();

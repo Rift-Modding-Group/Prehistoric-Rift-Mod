@@ -49,8 +49,6 @@ public interface ICreature {
      * */
     int getMaximumMoveSlots();
 
-    boolean entityInTargetGroup(@NotNull Entity entity, @NotNull String group);
-
     AxisAlignedBB getEntityBoundingBox();
 
     @NotNull

@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCategory;
@@ -40,8 +41,8 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                         16f,
                         (creature, threat) -> {
                             return creature.getHealth() <= creature.getMaxHealth() * 0.15f && !creature.isInHerd()
-                                    && (creature.entityInTargetGroup(threat, "human")
-                                    || creature.entityInTargetGroup(threat, "carnivoreCreature"));
+                                    && (PrehistoricRiftAPI.entityInTargetGroup(threat, "human")
+                                    || PrehistoricRiftAPI.entityInTargetGroup(threat, "carnivoreCreature"));
                         }
                 )
                 .addBlockBreakLevel("axe", 2)

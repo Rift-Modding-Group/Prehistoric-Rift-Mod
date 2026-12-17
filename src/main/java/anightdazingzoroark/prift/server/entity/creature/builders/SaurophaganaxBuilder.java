@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
@@ -137,7 +138,7 @@ public class SaurophaganaxBuilder extends RiftCreatureBuilder {
                         16f,
                         (creature, threat) -> {
                             return creature.getHealth() <= creature.getMaxHealth() * 0.15f
-                                    && creature.entityInTargetGroup(threat, "human");
+                                    && PrehistoricRiftAPI.entityInTargetGroup(threat, "human");
                         }
                 )
                 .setRememberPlayerAttacker();

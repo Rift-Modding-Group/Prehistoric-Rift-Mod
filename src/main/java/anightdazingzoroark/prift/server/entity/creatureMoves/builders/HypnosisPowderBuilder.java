@@ -67,7 +67,7 @@ public class HypnosisPowderBuilder extends CreatureMoveBuilder {
                 mob != null && mob != user && mob.isEntityAlive() && mob.isNonBoss()
                         && hitboxVolume(mob.getEntityBoundingBox()) <= volume
                         && !(mob instanceof ICreature creature && "tyrannosaurus".equals(creature.getCreatureType().getName()))
-                        && !user.entityInTargetGroup(mob, "human")
+                        && !PrehistoricRiftAPI.entityInTargetGroup(mob, "human")
                         && !user.isRelatedToEntity(mob) && !PrehistoricRiftAPI.isHypnotized(mob));
     }
 
