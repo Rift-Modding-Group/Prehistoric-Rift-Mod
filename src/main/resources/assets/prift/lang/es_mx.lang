@@ -46,6 +46,8 @@ entity.ankylosaurus.phase.shell=Forma Caparazón
 entity.ankylosaurus.spawn_description=Dedicado al pastoreo y va en manadas. Lleva un caparazón grande y protectivo que sirve como su hogar.
 entity.dilophosaurus.name=Dilophosaurus
 entity.dilophosaurus.spawn_description=Un depredador frágil que se esconde en los bosques. Prefiere escupir su veneno cegador a sus objetivos.
+entity.gallimimus.name=Gallimimus
+entity.gallimimus.spawn_description=Un omnívoro veloz que viaja en manadas y huye de los depredadores.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -84,10 +86,14 @@ item.coelacanth_scales.name=Escamas de Coelacanth
 item.megapiranha_scales.name=Escamas de Megapiraña
 item.sarcosuchus_snout.name=Hocico de Sarcosuchus
 item.anomalocaris_appendage.name=Apéndice de Anomalocaris
+item.saurophaganax_eye.name=Ojo de Saurophaganax
 item.direwolf_tail.name=Cola de Direwolf
 item.megaloceros_antler.name=Cuerno de Megaloceros
 item.baryonyx_claw.name=Garra de Baryonyx
 item.palaeocastor_tail.name=Cola de Palaeocastor
+item.ankylosaurus_club.name=Maza Caudal de Ankylosaurus
+item.dilophosaurus_frill.name=Capucha de Dilophosaurus
+item.gallimimus_foot.name=Pie de Gallimimus
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift

@@ -638,7 +638,9 @@ public class CreatureMoveStorage {
         CreatureMoveBuilder currentMoveBuilder = this.getMoveBuilderCurrentMove();
         CreatureMoveChargeupBuilder chargeupBuilder = currentMoveBuilder == null ? null : currentMoveBuilder.getMoveChargeupBuilder();
         if (currentMoveBuilder != null && (!currentMoveBuilder.getMakesContact() || this.currentMoveHitTarget
-                || chargeupBuilder != null && currentMoveBuilder.getMoveCooldown() != null)) {
+                || currentMoveBuilder.getRiddenAimingType() == CreatureMoveBuilder.RiddenAimingType.CHARGE
+                || chargeupBuilder != null && currentMoveBuilder.getMoveCooldown() != null)
+        ) {
             //calculate the cooldown first
             int cooldown;
             if (currentMoveBuilder.getMoveCooldown() != null) {

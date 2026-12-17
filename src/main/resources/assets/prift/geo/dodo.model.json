@@ -42,7 +42,15 @@
 					"pivot": [0, 12.5, -5.5],
 					"cubes": [
 						{"origin": [-1.5, 12, -7.5], "size": [3, 4, 4], "inflate": 0.25, "uv": [20, 0]}
-					]
+					],
+					"bounding_boxes": {
+						"peckHitZone": {
+							"origin": [-8, 5, -20],
+							"size": [16, 16],
+							"collision": false,
+							"tags": ["peckHitZone"]
+						}
+					}
 				},
 				{
 					"name": "lowerBeak",
