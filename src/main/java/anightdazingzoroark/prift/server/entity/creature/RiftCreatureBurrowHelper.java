@@ -203,7 +203,7 @@ public class RiftCreatureBurrowHelper {
                 && Math.abs(this.target.posY - this.creature.posY) <= 2D) {
             double damage = this.creature.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue()
                     * this.creature.getPhaseConfiguration().getBurrowBasePower() * 0.005D;
-            this.target.attackEntityFrom(RiftDamage.getElementDamageSource("mob", this.creature, this.creature, Element.NEUTRAL), (float) damage);
+            this.target.attackEntityFrom(RiftDamage.getElementDamageSource("mob", this.creature, this.creature, Element.NEUTRAL, true), (float) damage);
             this.creature.setLastAttackedEntity(this.target);
         }
         this.spawnSurfaceParticles(this.creature.getPositionVector());

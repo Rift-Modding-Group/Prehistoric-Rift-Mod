@@ -253,7 +253,11 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);
         }
-        this.renderingGlowingTexture = animatable.getCreatureType().getName().equals("saurophaganax");
+        this.renderingGlowingTexture = switch (animatable.getCreatureType().getName()) {
+            case "saurophaganax" -> true;
+            case "direbear" -> animatable.getPhase().equals("rage");
+            default -> false;
+        };
         super.render(model, animatable, partialTicks, red, green, blue, alpha * modelOpacity);
         this.renderingGlowingTexture = false;
         this.renderingTranslucentAim = false;

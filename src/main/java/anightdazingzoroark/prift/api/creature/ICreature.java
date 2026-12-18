@@ -135,8 +135,6 @@ public interface ICreature {
 
     boolean atFrustrationThreshold();
 
-    boolean atRageThreshold();
-
     boolean isUnableToPathToTarget();
 
     boolean hasStraightWalkingPathTo(@NotNull EntityLivingBase target);
@@ -180,6 +178,8 @@ public interface ICreature {
     CreatureNavigationBuilder getNavigationBuilder();
 
     boolean isNocturnalDaytime();
+
+    boolean getIsSleeping();
 
     <I extends AbstractPropertyValue<?>> I getProperty(String key);
 

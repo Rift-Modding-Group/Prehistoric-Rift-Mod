@@ -43,13 +43,14 @@ public class DilophosaurusBuilder extends RiftCreatureBuilder {
                 ))
                 //---moves---
                 .setMoveAnimations("scratch", "scratch_1", "scratch_2")
-                .setMoveAnimations("sticky_goo", 0D, "spit")
+                .setMoveFadeOutSeconds(0D, "sticky_goo", "venom_bomb")
+                .setMoveAnimations("sticky_goo", "spit")
                 .setMoveAnimations("bite", "bite")
                 .setMoveAnimations("venom_fang", "bite")
                 .setMoveAnimations("bullet_seed", "spray")
                 .setMoveAnimations("sludge_wave", "spray")
                 .setMoveAnimations("poison_trap", "place_trap")
-                .setMoveAnimations("venom_bomb", 0D, "spit")
+                .setMoveAnimations("venom_bomb", "spit")
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
                         .setMoveCategorySelector((creature, target) -> {
                             if (target == null || !target.isEntityAlive()) return new MoveRuleBuilder.MoveCategory[0];

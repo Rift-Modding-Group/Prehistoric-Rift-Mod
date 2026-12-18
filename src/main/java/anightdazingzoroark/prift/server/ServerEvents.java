@@ -2,6 +2,9 @@ package anightdazingzoroark.prift.server;
 
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.api.creature.ICreature;
+import anightdazingzoroark.prift.api.util.QuadConsumer;
+import anightdazingzoroark.prift.server.entity.RiftDamage;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
 import anightdazingzoroark.prift.server.effect.RiftEffects;
@@ -21,6 +24,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.MobEffects;
 import net.minecraft.item.Item;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -125,6 +129,23 @@ public class ServerEvents {
             double newDamage = (double) creature.getProperty("BideReceivedDamage").getValue() + Math.max(event.getAmount(), 0);
             creature.setProperty("BideReceivedDamage", newDamage);
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onCreatureDamageDealt(@NotNull LivingDamageEvent event) {
+        EntityLivingBase target = event.getEntityLiving();
+        DamageSource source = event.getSource();
+        if (target.world.isRemote || event.getAmount() <= 0f
+                || !(source.getTrueSource() instanceof RiftCreature attacker) || attacker == target) return;
+
+        QuadConsumer<ICreature, EntityLivingBase, Float, Boolean> effect = attacker.getPhaseConfiguration().getOnDamageDealt();
+        if (effect == null) return;
+
+        // Projectiles and lingering effects can land after the attacker has changed moves.
+        boolean madeContact;
+        if (source instanceof RiftDamage.RiftElementDamageSource elemental) madeContact = elemental.makesContact;
+        else madeContact = source.getImmediateSource() == attacker && source.getDamageType().equals("mob");
+        effect.accept(attacker, target, event.getAmount(), madeContact);
     }
 
     @SubscribeEvent

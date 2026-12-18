@@ -20,19 +20,28 @@ public class RiftDamage {
             @NotNull String damageType, @NotNull Entity immediateSource,
             @Nullable Entity trueSource, @NotNull Element element
     ) {
-        return new RiftElementDamageSource(damageType, immediateSource, trueSource, element);
+        return getElementDamageSource(damageType, immediateSource, trueSource, element, false);
+    }
+
+    public static RiftElementDamageSource getElementDamageSource(
+            @NotNull String damageType, @NotNull Entity immediateSource,
+            @Nullable Entity trueSource, @NotNull Element element, boolean makesContact
+    ) {
+        return new RiftElementDamageSource(damageType, immediateSource, trueSource, element, makesContact);
     }
 
     public static class RiftElementDamageSource extends EntityDamageSourceIndirect {
         @NotNull
         public final Element element;
+        public final boolean makesContact;
 
         private RiftElementDamageSource(
                 @NotNull String damageType, @NotNull Entity immediateSource,
-                @Nullable Entity trueSource, @NotNull Element element
+                @Nullable Entity trueSource, @NotNull Element element, boolean makesContact
         ) {
             super(damageType, immediateSource, trueSource);
             this.element = element;
+            this.makesContact = makesContact;
             if (element == Element.FIRE) this.setFireDamage();
         }
     }

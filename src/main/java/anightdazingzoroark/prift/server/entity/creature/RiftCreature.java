@@ -253,10 +253,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private long lastRecoilMoveUseId = -1L;
     @Nullable
     private Consumer<ICreature> rushImpactEffect;
-    //when a creature is targeting this counts up, which can then be used in priority predicate
-    private int rage;
-    private int currentRageThreshold;
-    private int rageEndCountdown;
     //tiredness of creature from tranq bombs. counts down every 0.5 seconds
     private int tiredness;
     private int tirednessCountdown;
@@ -280,6 +276,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private boolean phaseAiUpdatePending;
     @NotNull
     private String appliedPhase = "";
+    private static final String PHASE_ENTRY = "PhaseEntry";
     private final Map<BlockPos, BlockBreakPlanEntry> activeBlockBreakPlan = new HashMap<>();
 
     //fall impact state
@@ -1047,24 +1044,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             }
 
-            //tick creature rage
-            if (this.getAttackTarget() != null) {
-                //set rage threshold to between 1 - 1.5 minutes
-                if (this.currentRageThreshold <= 0) this.currentRageThreshold = this.world.rand.nextInt(1200, 1801);
-                this.rage = Math.min(this.currentRageThreshold, this.rage + 1);
-
-                //set rage end countdown to max, which is 3 minutes
-                this.rageEndCountdown = 3600;
-            }
-            //when target is gone, it will take a while for that rage to subside
-            else {
-                this.rageEndCountdown = Math.max(0, this.rageEndCountdown - 1);
-                if (this.rageEndCountdown == 0) {
-                    this.rage = 0;
-                    this.currentRageThreshold = 0;
-                }
-            }
-
             //tick the creature on tick lambda
             if (this.creatureType.getUpdateEffect() != null) this.creatureType.getUpdateEffect().accept(this);
 
@@ -1379,7 +1358,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             element = creatureMoveBuilder.getElementProvider().apply(this);
         }
         else element = creatureMoveBuilder.getElement();
-        DamageSource damageSource = RiftDamage.getElementDamageSource("mob", this, this, element);
+        DamageSource damageSource = RiftDamage.getElementDamageSource("mob", this, this, element, creatureMoveBuilder.getMakesContact());
 
         //apply damage
         double damage = CreatureMoveHelper.calculateDamage(this, entityIn);
@@ -2082,11 +2061,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return this.attackTargetHitCount;
     }
 
-    //-----rage management-----
-    public boolean atRageThreshold() {
-        return this.rage > this.currentRageThreshold;
-    }
-
     //-----tiredness management-----
     public void addTiredness(int value) {
         if (this.world.isRemote || value <= 0) return; //server only
@@ -2095,6 +2069,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     //-----sleep management-----
+    @Override
     public boolean getIsSleeping() {
         return this.dataManager.get(SLEEPING);
     }
@@ -2104,6 +2079,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.set(SLEEPING, value);
         if (!enteringSleep || this.world.isRemote) return;
 
+        if (this.isEnteringPhase()) this.setProperty(PHASE_ENTRY, false, true);
         this.getNavigator().clearPath();
         this.getCreatureMoveHelper().stopMovement();
         this.setCurrentMove("");
@@ -2120,7 +2096,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 || this.isStaggered() || RiftStunnedEffect.isStunned(this) || super.isMovementBlocked();
     }
 
+    private boolean isEnteringPhase() {
+        return this.hasProperty(PHASE_ENTRY) && Boolean.TRUE.equals(this.getProperty(PHASE_ENTRY).getValue());
+    }
+
     public boolean isMoveUseBlocked() {
+        if (this.isEnteringPhase()) return true;
         OtherEntityProperties properties = OtherEntityProperties.get(this);
         return RiftStunnedEffect.isStunned(this) || properties != null && properties.isSnowed();
     }
@@ -2269,8 +2250,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public void setPhase(@NotNull String value) {
         CreatureMoveStorage moves = this.getCreatureMoves();
         moves.setCreatureUser(this.creatureType);
-        if (moves.getMoveConfiguration(value) == null) throw new IllegalArgumentException("Unknown creature phase: " + value);
+        AbstractCreatureBuilder<?> destination = moves.getMoveConfiguration(value);
+        if (destination == null) throw new IllegalArgumentException("Unknown creature phase: " + value);
         if (value.equals(this.getPhase())) return;
+        boolean playEntry = !this.getIsSleeping() && destination.getPhaseEntryAnimation() != null;
+        if (playEntry && !this.world.isRemote && !this.getCurrentMove().isEmpty()) this.interruptMoveUse();
         this.setBreakingBlocks(false);
         moves.setCreaturePhase(value);
         this.applyCreatureTypeSettings();
@@ -2283,6 +2267,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             this.setHealth(Math.min(health, this.getMaxHealth()));
             this.setStamina(Math.min(stamina, this.getMaxStamina()));
             this.setCreatureStats(stats);
+            if (playEntry || this.isEnteringPhase()) this.setProperty(PHASE_ENTRY, playEntry, true);
             this.dataManager.setDirty(CREATURE_MOVES);
             this.phaseAiUpdatePending = true;
         }
@@ -3023,6 +3008,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean isMovementLocked() {
+        if (this.isEnteringPhase()) return true;
         if (this.getPhaseConfiguration().getPreventMovement()
                 && !(this.getRushState().move().equals(this.getCurrentMove())
                 && this.getCreatureMoves().currentMoveMatches(this.getCurrentMove(), ChargeupPhase.RELEASING))) return true;
@@ -4080,7 +4066,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             if (!configuration.getSetupAnimations().isEmpty()) {
                 AnimationControllerState<AnimationDataEntityLiving> setup = new AnimationControllerState<>("default");
                 configuration.getSetupAnimations().forEach((animation, condition) ->
-                        setup.addAnimation(animationPrefix + animation, data -> this.getPhase().equals(phase)
+                        setup.addAnimation(animationPrefix + animation, data -> this.getPhase().equals(phase) && !this.isEnteringPhase()
                                 && Boolean.TRUE.equals(condition.apply(this))));
                 animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(
                         this, "setup" + phase, "default", setup
@@ -4100,7 +4086,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                                 return !this.getIsSleeping() && this.getPhaseConfiguration().getFallSlowly() && !this.onGround;
                             }),
                     new AnimationControllerState<AnimationDataEntityLiving>("moving", 0.1)
-                            .addAnimation(animationPrefix + "walk", animData -> this.getPhase().equals(phase))
+                            .addAnimation(animationPrefix + "walk", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
                             .addStateTransition("default", animData -> {
                                 return this.getIsSleeping() || !this.getCurrentMove().isEmpty() || this.isBreakingBlocks()
                                         || this.isLeaping() || this.isBurrowing() || this.isInSwimmableBlock() || this.isFlopping() || !animData.isMoving();
@@ -4109,14 +4095,14 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                                 return !this.getIsSleeping() && this.getPhaseConfiguration().getFallSlowly() && !this.onGround;
                             }),
                     new AnimationControllerState<AnimationDataEntityLiving>("swimming", 0.1)
-                            .addAnimation(animationPrefix + "swim", animData -> this.getPhase().equals(phase))
+                            .addAnimation(animationPrefix + "swim", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
                             .addStateTransition("default", animData -> !this.isInSwimmableBlock() || this.getIsSleeping() || this.isStaggered()),
                     new AnimationControllerState<AnimationDataEntityLiving>("flopping", 0.1)
-                            .addAnimation(animationPrefix + "flop", animData -> this.getPhase().equals(phase))
+                            .addAnimation(animationPrefix + "flop", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
                             .addStateTransition("default", animData -> !this.isFlopping() || this.getIsSleeping()
                                     || this.isStaggered() || !this.getCurrentMove().isEmpty() || this.isBreakingBlocks()),
                     new AnimationControllerState<AnimationDataEntityLiving>("falling")
-                            .addAnimation(animationPrefix + "fall", animData -> this.getPhase().equals(phase))
+                            .addAnimation(animationPrefix + "fall", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
                             .addStateTransition("default", data -> this.onGround)
             ));
             animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "sprintPosing" + phase, "default",
@@ -4124,7 +4110,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                             .addStateTransition("sprint", animData -> !this.getIsSleeping() && this.getCurrentMove().isEmpty()
                                     && !this.isBreakingBlocks() && !this.isLeaping() && this.isSprinting()),
                     new AnimationControllerState<AnimationDataEntityLiving>("sprint", 0.2)
-                            .addAnimation(animationPrefix + "sprint_pose", animData -> this.getPhase().equals(phase))
+                            .addAnimation(animationPrefix + "sprint_pose", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
                             .addStateTransition("default", animData -> this.getIsSleeping() || !this.getCurrentMove().isEmpty()
                                     || this.isBreakingBlocks() || this.isLeaping() || !this.isSprinting())
             ));
@@ -4283,18 +4269,40 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         AnimationControllerState<AnimationDataEntityLiving> initialState = new AnimationControllerState<>("default");
         if (!configuration.getPreventLookingAround()) {
             initialState.addAnimation(animationPrefix + "look", animData -> this.getPhase().equals(phase)
-                    && !this.isBreakingBlocks() && this.getCurrentMove().isEmpty());
+                    && !this.getIsSleeping() && !this.isBreakingBlocks() && this.getCurrentMove().isEmpty());
         }
         creatureMovesStates.add(initialState);
 
         //define anim controller name
         String controllerName = "moveUse" + phase;
 
+        String entryAnimation = configuration.getPhaseEntryAnimation();
+        if (entryAnimation != null) {
+            initialState.addStateTransition("phaseEntry", data -> this.getPhase().equals(phase) && this.isEnteringPhase());
+            creatureMovesStates.add(new AnimationControllerState<AnimationDataEntityLiving>("phaseEntry")
+                    .addAnimation(animationPrefix + entryAnimation)
+                    .addStateTransition("default", data -> !this.getPhase().equals(phase) || !this.isEnteringPhase()
+                            || !this.world.isRemote && data.allAnimationsFinished(controllerName))
+                    .addExitEffect(data -> {
+                        if (!this.world.isRemote && this.getPhase().equals(phase)) this.setProperty(PHASE_ENTRY, false, true);
+                    }));
+        }
+
         //iterate over each move
         for (ImmutablePair<String, CreatureMoveBuilder> moveEntry : moveBuilderMap) {
             String moveName = moveEntry.getKey();
             CreatureMoveBuilder moveBuilder = moveEntry.getValue();
             CreatureMoveChargeupBuilder chargeupBuilder = moveBuilder.getMoveChargeupBuilder();
+            double fadeOutSeconds = moveBuilder.getPhaseTransition() ? 0D : configuration.getMoveFadeOutSeconds(moveName);
+            Function<AnimationDataEntityLiving, Boolean> returnToDefault = animData -> {
+                if (this.getIsSleeping() || this.isMoveUseBlocked() || this.getCurrentMove().isEmpty()) return true;
+                // With no fade, keep the final pose until the server clears or replaces this move.
+                if (fadeOutSeconds == 0D && this.world.isRemote) {
+                    return this.getCreatureMoves().getCurrentMoveUseId() != this.lastStartedMoveUseId
+                            || !this.getCurrentMove().equals(moveName) || !this.getCurrentMovePhase().equals(phase);
+                }
+                return animData.allAnimationsFinished(controllerName);
+            };
 
             //for chargeup moves, create states for each phase
             if (chargeupBuilder != null) {
@@ -4309,7 +4317,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                             && this.getCreatureMoves().currentMoveMatches(moveName, currentChargeupPhase));
 
                     //---define corresponding state---
-                    double transitionLength = currentChargeupPhase == ChargeupPhase.FINISHING ? 0.15D : 0D;
+                    double transitionLength = currentChargeupPhase == ChargeupPhase.FINISHING ? fadeOutSeconds : 0D;
                     AnimationControllerState<AnimationDataEntityLiving> stateToAdd = new AnimationControllerState<AnimationDataEntityLiving>(controllerStateName, transitionLength, EasingType.EaseInOutSine)
                             .addEntryEffect(animData -> this.lastStartedMoveUseId = this.getCreatureMoves().getCurrentMoveUseId());
                     List<String> phaseAnimations = CreatureMoveUtil.getAnimationNames(this, phase, moveName, currentChargeupPhase);
@@ -4337,9 +4345,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
                     //exclusive for finish, to transition back to default
                     if (currentChargeupPhase == ChargeupPhase.FINISHING) {
-                        stateToAdd.addStateTransition("default", animData -> this.getIsSleeping() || this.isMoveUseBlocked()
-                                        || this.getCurrentMove().isEmpty()
-                                        || animData.allAnimationsFinished(controllerName))
+                        stateToAdd.addStateTransition("default", returnToDefault)
                                 .addExitEffect(animData -> this.onMoveFinish(moveName));
                     }
                     //emergency exit condition for other phases, mostly for client
@@ -4358,19 +4364,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                         && this.getCreatureMoves().getCurrentMoveUseId() != this.lastStartedMoveUseId
                         && this.getCurrentMove().equals(moveName));
 
-                // Phase setup runs on a separate controller. Hold the last pose until the server
-                // clears the move, then hand it off without adding a fading copy to the new phase.
-                boolean phaseTransition = moveBuilder.getPhaseTransition();
-                double transitionLength = phaseTransition ? 0D : configuration.getMoveFadeOutSeconds(moveName);
-                AnimationControllerState<AnimationDataEntityLiving> moveState = new AnimationControllerState<AnimationDataEntityLiving>(moveName, transitionLength, EasingType.EaseInOutSine)
+                AnimationControllerState<AnimationDataEntityLiving> moveState = new AnimationControllerState<AnimationDataEntityLiving>(moveName, fadeOutSeconds, EasingType.EaseInOutSine)
                         .addEntryEffect(animData -> this.lastStartedMoveUseId = this.getCreatureMoves().getCurrentMoveUseId())
-                        .addStateTransition("default", animData -> {
-                            if (this.getIsSleeping() || this.isMoveUseBlocked() || this.getCurrentMove().isEmpty()) return true;
-                            if (phaseTransition && this.world.isRemote) {
-                                return !this.getCurrentMove().equals(moveName) || !this.getCurrentMovePhase().equals(phase);
-                            }
-                            return animData.allAnimationsFinished(controllerName);
-                        })
+                        .addStateTransition("default", returnToDefault)
                         .addExitEffect(animData -> this.onMoveFinish(moveName));
 
                 // The variant was chosen at move start, before its aim was captured.

@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.client.hud;
 
 import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder.MoveHotbarMeter;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.client.RiftControls;
@@ -33,6 +34,10 @@ public class RidingCreatureHUD {
     private static final ResourceLocation HUD_TEXTURE = new ResourceLocation(RiftInitialize.MODID, "textures/ui/hud_icons.png");
     private static final int SLOT_SIZE = 20;
     private static final int SLOT_SPACING = 2;
+    private static final int SEPARATOR_WIDTH = 182;
+    private static final int JUMP_BAR_HEIGHT = 5;
+    private static final int EMPTY_JUMP_BAR_TEXTURE_Y = 84;
+    private static final int FULL_JUMP_BAR_TEXTURE_Y = 89;
     private static final int CONTROL_ICON_COLUMN_WIDTH = 24;
     private static final int STATUS_ICON_SIZE = 9;
     private static final int STATUS_ICON_SPACING = 8;
@@ -241,8 +246,46 @@ public class RidingCreatureHUD {
             MoveIconTextures.drawElementIcon(element, slotLeft + SLOT_SIZE - 9, top + 1, 8);
         }
 
+        boolean hasSelectedMove = selectedMove >= 0 && selectedMove < moves.size();
+        int separatorLeft = (width - SEPARATOR_WIDTH) / 2;
+        MoveHotbarMeter meter = creature.getPhaseConfiguration().getMoveHotbarMeter();
+        if (meter != null) {
+            int value = meter.minimum();
+            if (creature.hasProperty(meter.property())
+                    && creature.getProperty(meter.property()).getValue() instanceof Integer amount) {
+                value = amount;
+            }
+            int meterTop = top - JUMP_BAR_HEIGHT - 1;
+            int fillWidth = (int) Math.round(MathUtil.slopeResult(
+                    value, true, meter.minimum(), meter.maximum(), 0D, SEPARATOR_WIDTH
+            ));
+            minecraft.getTextureManager().bindTexture(Gui.ICONS);
+            GlStateManager.color(1f, 1f, 1f, 1f);
+            GlStateManager.enableAlpha();
+            GlStateManager.enableBlend();
+            Gui.drawModalRectWithCustomSizedTexture(
+                    separatorLeft, meterTop, 0, EMPTY_JUMP_BAR_TEXTURE_Y, SEPARATOR_WIDTH, JUMP_BAR_HEIGHT, 256, 256
+            );
+            if (fillWidth > 0) {
+                Gui.drawModalRectWithCustomSizedTexture(
+                        separatorLeft, meterTop, 0, FULL_JUMP_BAR_TEXTURE_Y, fillWidth, JUMP_BAR_HEIGHT, 256, 256
+                );
+                // Tint the interior while preserving the jump bar's shading and outline.
+                Gui.drawRect(
+                        separatorLeft + 1, meterTop + 1,
+                        separatorLeft + Math.min(fillWidth, SEPARATOR_WIDTH - 1), meterTop + JUMP_BAR_HEIGHT - 1,
+                        0xA6000000 | (meter.color() & 0xFFFFFF)
+                );
+                GlStateManager.color(1f, 1f, 1f, 1f);
+            }
+            GlStateManager.disableBlend();
+        }
+        else if (hasSelectedMove) {
+            Gui.drawRect(separatorLeft, top - 5, separatorLeft + SEPARATOR_WIDTH, top - 4, 0xFF808080);
+        }
+
         //show currently selected move above move hotbar
-        if (selectedMove < 0 || selectedMove >= moves.size()) return;
+        if (!hasSelectedMove) return;
         CreatureMoveBuilder selectedMoveBuilder = moves.get(selectedMove).getValue();
         Element selectedElement;
         if (selectedMoveBuilder.getElementProvider() != null) {
@@ -259,15 +302,6 @@ public class RidingCreatureHUD {
                 selectedMoveLabelLeft + 16,
                 selectedMoveLabelTop,
                 0xFFFFFF
-        );
-
-        //separator line between moves and creature health and stamina
-        int separatorLeft = width / 2 - 91;
-        int separatorTop = top - 5;
-        Gui.drawRect(
-                separatorLeft, separatorTop,
-                separatorLeft + 182, separatorTop + 1,
-                0xFF808080
         );
     }
 

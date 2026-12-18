@@ -10,6 +10,7 @@ import anightdazingzoroark.prift.api.creature.builder.detectionRule.DetectionRul
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
+import anightdazingzoroark.prift.api.util.QuadConsumer;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.util.TriFunction;
 import net.minecraft.entity.EntityLivingBase;
@@ -59,12 +60,17 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     @Nullable
     private Integer maximumMoveSlots;
     @Nullable
+    private MoveHotbarMeter moveHotbarMeter;
+    @Nullable
     private List<String> spawnMoves;
     @Nullable
     private List<String> lockedMoves;
     @Nullable
     private Map<Integer, List<String>> levelupMoves;
-    private final Map<String, MoveAnimations> moveAnimations = new LinkedHashMap<>();
+    private final Map<String, List<String>> moveAnimations = new LinkedHashMap<>();
+    @Nullable
+    private Double defaultMoveFadeOutSeconds;
+    private final Map<String, Double> moveFadeOutSeconds = new HashMap<>();
     private final Map<String, Map<ChargeupPhase, List<String>>> chargeupMoveAnimations = new LinkedHashMap<>();
     @Nullable
     private CreatureNavigationBuilder navigation;
@@ -74,6 +80,10 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private Boolean preventLookingAround;
     @Nullable
     private Map<String, Function<ICreature, Boolean>> setupAnimations;
+    @Nullable
+    private String phaseEntryAnimation;
+    @Nullable
+    private QuadConsumer<ICreature, EntityLivingBase, Float, Boolean> onDamageDealt;
 
     //the following can be left alone
     private float[] mainHitboxSize;
@@ -191,6 +201,38 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
                 .setMoveRules(this.resolvedMoveRules);
         this.moveSelector.lock();
         this.locked = true;
+    }
+
+    /**
+     * Called on the server for positive damage after mitigation.
+     * Receives the attacker, target, damage amount, and whether the attack made contact.
+     * */
+    @NotNull
+    public T setOnDamageDealt(@NotNull QuadConsumer<ICreature, EntityLivingBase, Float, Boolean> effect) {
+        this.checkIfLocked();
+        this.onDamageDealt = effect;
+        return this.getThis();
+    }
+
+    @Nullable
+    public QuadConsumer<ICreature, EntityLivingBase, Float, Boolean> getOnDamageDealt() {
+        if (this.onDamageDealt == null && this.defaultPhase != null) return this.defaultPhase.getOnDamageDealt();
+        return this.onDamageDealt;
+    }
+
+    /**
+     * One-shot animation played when switching into this phase, including returning to default.
+     * */
+    @NotNull
+    public T setPhaseEntryAnimation(@NotNull String animation) {
+        this.checkIfLocked();
+        this.phaseEntryAnimation = animation;
+        return this.getThis();
+    }
+
+    @Nullable
+    public String getPhaseEntryAnimation() {
+        return this.phaseEntryAnimation;
     }
 
     /**
@@ -385,6 +427,26 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     }
 
     /**
+     * Replace the move hotbar separator with a meter for a client-synced integer property.
+     * The color is RGB (0xRRGGBB).
+     */
+    public T setMoveHotbarMeter(@NotNull String property, int minimum, int maximum, int color) {
+        this.checkIfLocked();
+        if (property.isBlank()) throw new IllegalArgumentException("A move hotbar meter requires a property name");
+        if (minimum >= maximum) throw new IllegalArgumentException("Meter maximum must exceed its minimum");
+        this.moveHotbarMeter = new MoveHotbarMeter(property, minimum, maximum, color);
+        return this.getThis();
+    }
+
+    @Nullable
+    public MoveHotbarMeter getMoveHotbarMeter() {
+        if (this.moveHotbarMeter == null && this.defaultPhase != null) return this.defaultPhase.getMoveHotbarMeter();
+        return this.moveHotbarMeter;
+    }
+
+    public record MoveHotbarMeter(@NotNull String property, int minimum, int maximum, int color) {}
+
+    /**
      * Assign moves to the creature that it will always spawn with
      * */
     public T setSpawnMoves(@NotNull String... moves) {
@@ -508,36 +570,36 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
      * Map a shared move to this creature's animation suffixes (or complete animation names).
      * */
     public T setMoveAnimations(@NotNull String moveName, @NotNull String... animations) {
-        return this.setMoveAnimations(moveName, 0.15D, animations);
-    }
-
-    /**
-     * Set the fade after a non-charge move, in seconds. Use zero when setup resumes the final pose.
-     */
-    public T setMoveAnimations(@NotNull String moveName, double fadeOutSeconds, @NotNull String... animations) {
         this.checkIfLocked();
         if (animations.length == 0 || java.util.Arrays.stream(animations).anyMatch(String::isBlank)) {
             throw new IllegalArgumentException("A move requires at least one animation");
         }
-        if (fadeOutSeconds < 0D) throw new IllegalArgumentException("Move fade duration cannot be negative");
-        this.moveAnimations.put(moveName, new MoveAnimations(List.of(animations), fadeOutSeconds));
+        this.moveAnimations.put(moveName, List.of(animations));
         return this.getThis();
     }
 
     @NotNull
     public List<String> getMoveAnimations(@NotNull String moveName) {
-        MoveAnimations animations = this.moveAnimations.get(moveName);
+        List<String> animations = this.moveAnimations.get(moveName);
         if (animations == null && this.defaultPhase != null) return this.defaultPhase.getMoveAnimations(moveName);
-        return animations == null ? List.of() : animations.names();
+        return animations == null ? List.of() : animations;
+    }
+
+    /**
+     * Set the fade after the named moves. Omit the names to set the default for this phase.
+     */
+    public T setMoveFadeOutSeconds(double seconds, @NotNull String... moveNames) {
+        this.checkIfLocked();
+        if (seconds < 0D) throw new IllegalArgumentException("Move fade duration cannot be negative");
+        if (moveNames.length == 0) this.defaultMoveFadeOutSeconds = seconds;
+        for (String moveName : moveNames) this.moveFadeOutSeconds.put(moveName, seconds);
+        return this.getThis();
     }
 
     public double getMoveFadeOutSeconds(@NotNull String moveName) {
-        MoveAnimations animations = this.moveAnimations.get(moveName);
-        if (animations == null && this.defaultPhase != null) return this.defaultPhase.getMoveFadeOutSeconds(moveName);
-        return animations == null ? 0.15D : animations.fadeOutSeconds();
-    }
-
-    private record MoveAnimations(@NotNull List<String> names, double fadeOutSeconds) {
+        Double seconds = this.moveFadeOutSeconds.getOrDefault(moveName, this.defaultMoveFadeOutSeconds);
+        if (seconds != null) return seconds;
+        return this.defaultPhase == null ? 0.15D : this.defaultPhase.getMoveFadeOutSeconds(moveName);
     }
 
     @NotNull
