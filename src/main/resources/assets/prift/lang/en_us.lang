@@ -165,6 +165,7 @@ sounds.subtitle.stink_bomb_impact=Stink bomb bursts
 sounds.subtitle.poison_bomb_impact=Poison bomb bursts
 sounds.subtitle.generic_spray_breathe=Creature sprays
 sounds.subtitle.creature_flop=Creature flops
+sounds.subtitle.whirlpool_use_loop=Water swirls
 
 info.level=Level %s
 info.owner_name=Owner: %s

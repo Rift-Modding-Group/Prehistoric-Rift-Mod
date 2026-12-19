@@ -165,6 +165,7 @@ sounds.subtitle.stink_bomb_impact=La bomba fétida estalla
 sounds.subtitle.poison_bomb_impact=La bomba venenosa estalla
 sounds.subtitle.generic_spray_breathe=Una criatura fulmiga
 sounds.subtitle.creature_flop=Una criatura se sacude
+sounds.subtitle.whirlpool_use_loop=El agua se arremolina
 
 info.level=Nivel %s
 info.owner_name=Dueño: %s

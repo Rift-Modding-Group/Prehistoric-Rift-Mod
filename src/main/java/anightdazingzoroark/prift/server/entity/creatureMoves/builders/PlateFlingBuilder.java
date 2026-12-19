@@ -1,6 +1,5 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
-import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
@@ -18,12 +17,8 @@ public class PlateFlingBuilder extends CreatureMoveBuilder {
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.RANGED)
                 .setRiddenPitchBounds(-75f, 35f)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.POINT)
-                .setOnMoveBeginEffect((creature, target) -> creature.setAnimationVariable("plate_fling_shot", 0D))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
-                    creature.setAnimationVariable("plate_fling_pitch", Math.clamp(creature.getAnimationHeadPitch(1f), -15f, 15f));
-                    creature.setAnimationVariable("plate_fling_yaw", Math.clamp(creature.getAnimationHeadYaw(1f), -15f, 15f));
-                    creature.setAnimationVariable("plate_fling_shot", 1D);
-
                     //when ridden, shoot forward
                     ProjectileBuilder projectileBuilder = new ProjectileBuilder().setName("thrown_stegosaurus_plate")
                             .setRotateAlongPitch().setProjectileModel(ProjectileBuilder.ProjectileModel.CUSTOM);

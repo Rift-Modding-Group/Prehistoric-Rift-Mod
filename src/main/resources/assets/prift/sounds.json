@@ -1177,6 +1177,13 @@
     ],
     "subtitle": "sounds.subtitle.petal_storm_use"
   },
+  "prift.whirlpool.spin": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/generic_move/whirlpool_spin"
+    ],
+    "subtitle": "sounds.subtitle.whirlpool_use_loop"
+  },
   "prift.whirlpool.use_loop": {
     "category": "neutral",
     "sounds": [

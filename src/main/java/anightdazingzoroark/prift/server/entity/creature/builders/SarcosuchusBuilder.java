@@ -62,7 +62,7 @@ public class SarcosuchusBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("scale_shed", "scale_shed")
                 .setMoveAnimations("aqua_ring", "aqua_ring")
                 .setMoveAnimations("crunch", "bite")
-                .setMoveAnimations("whirlpool", "aqua_ring")
+                .setMoveAnimations("whirlpool", "whirlpool")
                 .setMoveAnimations("superpower", "tail_whip")
                 .setMaximumMoveSlots(3)
                 //---food---

@@ -55,7 +55,7 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("aqua_ring", "cloak")
                 .setMoveAnimations("backstab", "scratch")
                 .setMoveAnimations("umbral_ray", "hydro_pump")
-                .setMoveAnimations("whirlpool", "snarl")
+                .setMoveAnimations("whirlpool", "whirlpool")
                 .setMoveAnimations("night_daze", "night_daze")
                 .setMaximumMoveSlots(3)
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
