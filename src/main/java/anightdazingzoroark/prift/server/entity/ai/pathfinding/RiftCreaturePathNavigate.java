@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.init.Blocks;
 import net.minecraft.pathfinding.Path;
 import net.minecraft.pathfinding.PathFinder;
 import net.minecraft.pathfinding.PathNavigateGround;
@@ -48,6 +49,9 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     private static final int BLOCK_BREAK_DENIAL_TICKS = 100;
 
     private RiftCreatureWalkNodeProcessor riftNodeProcessor;
+    private PathFinder riftPathFinder;
+    @Nullable
+    private BlockPos flyingTargetPos;
     private final RiftCreature creature;
     @Nullable
     private Path blockedAttackApproachPath;
@@ -84,7 +88,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         this.riftNodeProcessor = new RiftCreatureWalkNodeProcessor((RiftCreature) this.entity, true);
         this.nodeProcessor = this.riftNodeProcessor;
         this.nodeProcessor.setCanEnterDoors(true);
-        return new PathFinder(this.nodeProcessor);
+        this.riftPathFinder = new PathFinder(this.nodeProcessor);
+        return this.riftPathFinder;
     }
 
     @Override
@@ -111,6 +116,19 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     @Nullable
     public Path getPathToEntityLiving(Entity target) {
         if (this.creature.isBoxSitting() || !this.creature.isWithinDeploymentRange(target.posX, target.posY, target.posZ)) return null;
+        if (this.creature.isFlying()) {
+            if (!this.canNavigate()) return null;
+            BlockPos entityPos = new BlockPos(target);
+            if (this.currentPath != null && !this.currentPath.isFinished() && entityPos.equals(this.flyingTargetPos)) {
+                return this.currentPath;
+            }
+            this.flyingTargetPos = entityPos;
+            float searchRange = this.getPathSearchRange();
+            this.world.profiler.startSection("pathfind");
+            Path path = this.riftPathFinder.findPath(this.createFlyingChunkCache(searchRange), this.creature, target, searchRange);
+            this.world.profiler.endSection();
+            return path;
+        }
         this.riftNodeProcessor.setWaterPathingAllowed(true);
         Path path = super.getPathToEntityLiving(target);
         this.riftNodeProcessor.setWaterPathingAllowed(false);
@@ -130,13 +148,58 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     public Path getPathToPos(@NotNull BlockPos target) {
         if (this.creature.isBoxSitting() || !this.creature.isWithinDeploymentRange(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D)) return null;
         CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
-        if (navigation.getCanSwim() && !navigation.getCanWalk() && !this.canEntityStandOnPos(target)) return null;
+        if (!this.creature.isFlying() && navigation.getCanSwim() && !navigation.getCanWalk() && !this.canEntityStandOnPos(target)) return null;
+        if (this.creature.isFlying()) {
+            if (!this.canNavigate()) return null;
+            if (this.currentPath != null && !this.currentPath.isFinished() && target.equals(this.flyingTargetPos)) {
+                return this.currentPath;
+            }
+            this.flyingTargetPos = target;
+            float searchRange = this.getPathSearchRange();
+            this.world.profiler.startSection("pathfind");
+            Path path = this.riftPathFinder.findPath(this.createFlyingChunkCache(searchRange), this.creature, target, searchRange);
+            this.world.profiler.endSection();
+            return path;
+        }
         return super.getPathToPos(target);
+    }
+
+    @NotNull
+    private ChunkCache createFlyingChunkCache(float searchRange) {
+        BlockPos center = new BlockPos(this.creature).up();
+        int radius = (int) (searchRange + 16f);
+        return new ChunkCache(
+                this.world,
+                center.add(-radius, -radius, -radius),
+                center.add(radius, radius, radius),
+                0
+        );
+    }
+
+    @Override
+    public void clearPath() {
+        this.flyingTargetPos = null;
+        super.clearPath();
     }
 
     @Override
     public boolean canEntityStandOnPos(@NotNull BlockPos position) {
         if (this.creature.isNocturnalSleepPosition(position)) return false;
+        if (this.creature.isFlying()) {
+            if (this.creature.isAiLandingRequested()) {
+                return !this.world.getBlockState(position).getMaterial().isLiquid() && super.canEntityStandOnPos(position);
+            }
+            int nodeSize = MathHelper.floor(this.creature.width + 1f);
+            BlockPos nodePosition = new BlockPos(
+                    position.getX() + 0.5D - nodeSize * 0.5D,
+                    position.getY(),
+                    position.getZ() + 0.5D - nodeSize * 0.5D
+            );
+            return RiftCreatureWalkNodeProcessor.getFlyingNodeType(
+                    this.world, nodePosition,
+                    nodeSize, MathHelper.ceil(this.creature.height), nodeSize
+            ) == PathNodeType.OPEN;
+        }
         CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
         if (navigation.getCanSwim() && (!navigation.getCanWalk()
                 || RiftUtil.blockMatchesWhitelist(this.world.getBlockState(position), navigation.getSwimmingBlockWhitelist()))) {
@@ -160,7 +223,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
                 && !this.canStayAwakeBetween(this.creature.getPositionVector(), this.currentPath.getPosition(this.creature))) {
             this.clearPath();
         }
-        if (!this.creature.isInSwimmableBlock()) {
+        if (!this.creature.isInSwimmableBlock() && !this.creature.isFlying()) {
             super.onUpdateNavigation();
             return;
         }
@@ -199,12 +262,15 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     @Override
     protected boolean canNavigate() {
         CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
-        return this.creature.isInSwimmableBlock() || (navigation.getCanWalk() || navigation.getCanClimb()) && (super.canNavigate() || this.creature.bodyTouchingLiquid() || this.creature.isOnLadder());
+        return this.creature.isInSwimmableBlock() || this.creature.isFlying()
+                || (navigation.getCanWalk() || navigation.getCanClimb())
+                && (super.canNavigate() || this.creature.bodyTouchingLiquid() || this.creature.isOnLadder());
     }
 
     @Override
     protected Vec3d getEntityPosition() {
-        if (this.creature.isInSwimmableBlock() || this.creature.bodyTouchingLiquid() || this.riftNodeProcessor.isFollowingClimbPath(this.currentPath)) {
+        if (this.creature.isInSwimmableBlock() || this.creature.isFlying()
+                || this.creature.bodyTouchingLiquid() || this.riftNodeProcessor.isFollowingClimbPath(this.currentPath)) {
             return new Vec3d(this.creature.posX, this.creature.posY, this.creature.posZ);
         }
         return super.getEntityPosition();
@@ -212,20 +278,33 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
     @Override
     protected void pathFollow() {
-        if (this.creature.isInSwimmableBlock()) {
+        if (this.creature.isInSwimmableBlock() || this.creature.isFlying()) {
             Vec3d position = this.getEntityPosition();
             double radius = Math.max(0.35D, this.creature.width * 0.5D);
+            boolean holdFinalLandingPoint = this.creature.isFlying() && !this.creature.isInSwimmableBlock()
+                    && this.creature.isAiLandingRequested() && !this.creature.onGround;
             while (this.currentPath != null && !this.currentPath.isFinished()
                     && position.squareDistanceTo(this.currentPath.getPosition(this.creature)) <= radius * radius) {
+                if (holdFinalLandingPoint && this.currentPath.getCurrentPathIndex() >= this.currentPath.getCurrentPathLength() - 1) {
+                    break;
+                }
                 this.currentPath.incrementPathIndex();
             }
             if (this.currentPath != null && !this.currentPath.isFinished()) {
                 for (int index = Math.min(this.currentPath.getCurrentPathIndex() + 6, this.currentPath.getCurrentPathLength() - 1);
                      index > this.currentPath.getCurrentPathIndex(); index--) {
                     Vec3d waypoint = this.currentPath.getVectorFromIndex(this.creature, index);
-                    if (this.canStayAwakeBetween(this.creature.getPositionVector(), waypoint)
-                            && canSwimDirectly(this.world, this.creature.getEntityBoundingBox(), waypoint,
-                            this.creature.getNavigationBuilder().getSwimmingBlockWhitelist())) {
+                    boolean directShortcut;
+                    if (this.creature.isInSwimmableBlock()) {
+                        directShortcut = canSwimDirectly(
+                                this.world, this.creature.getEntityBoundingBox(), waypoint,
+                                this.creature.getNavigationBuilder().getSwimmingBlockWhitelist()
+                        );
+                    }
+                    else {
+                        directShortcut = canFlyDirectly(this.world, this.creature.getEntityBoundingBox(), waypoint);
+                    }
+                    if (this.canStayAwakeBetween(this.creature.getPositionVector(), waypoint) && directShortcut) {
                         this.currentPath.setCurrentPathIndex(index);
                         break;
                     }
@@ -388,6 +467,38 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         return true;
     }
 
+    public static boolean canFlyDirectly(
+            @NotNull World world, @NotNull AxisAlignedBB body, @NotNull Vec3d destination
+    ) {
+        Vec3d center = body.getCenter();
+        double x = destination.x - center.x;
+        double y = destination.y - body.minY;
+        double z = destination.z - center.z;
+        int samples = Math.max(1, (int) Math.ceil(Math.sqrt(x * x + y * y + z * z) / 0.25D));
+        AxisAlignedBB previousBody = body;
+        for (int sample = 0; sample <= samples; sample++) {
+            AxisAlignedBB nextBody = body.offset(
+                    MathUtil.slopeResult(sample, false, 0, samples, 0D, x),
+                    MathUtil.slopeResult(sample, false, 0, samples, 0D, y),
+                    MathUtil.slopeResult(sample, false, 0, samples, 0D, z)
+            );
+            AxisAlignedBB sweptBody = previousBody.union(nextBody);
+            if (sweptBody.minY < 0D || sweptBody.maxY >= 256D
+                    || world.collidesWithAnyBlock(sweptBody)
+                    || world.containsAnyLiquid(sweptBody)) {
+                return false;
+            }
+            BlockPos minimum = new BlockPos(sweptBody.minX + 1E-6D, sweptBody.minY + 1E-6D, sweptBody.minZ + 1E-6D);
+            BlockPos maximum = new BlockPos(sweptBody.maxX - 1E-6D, sweptBody.maxY - 1E-6D, sweptBody.maxZ - 1E-6D);
+            for (BlockPos block : BlockPos.getAllInBoxMutable(minimum, maximum)) {
+                Block blockType = world.getBlockState(block).getBlock();
+                if (blockType == Blocks.FIRE || blockType == Blocks.WEB || blockType == Blocks.CACTUS) return false;
+            }
+            previousBody = nextBody;
+        }
+        return true;
+    }
+
     public boolean isFollowingWaterPath() {
         if (this.currentPath == null || this.currentPath.isFinished()) return false;
         PathPoint currentPoint = this.currentPath.getPathPointFromIndex(this.currentPath.getCurrentPathIndex());
@@ -397,12 +508,12 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     @Override
     @SuppressWarnings("SuspiciousNameCombination")
     public boolean tryMoveToEntityLiving(Entity target, double speed) {
-        if (target.isInWater()) return this.tryMoveToEntityLivingUsingWater(target, speed);
+        if (target.isInWater() && !this.creature.isFlying()) return this.tryMoveToEntityLivingUsingWater(target, speed);
         if (!this.canNavigate()) return false;
 
         Path path = this.getPathToEntityLiving(target);
         boolean blockedAttackRoute = false;
-        if (target == this.creature.getAttackTarget() && path != null) {
+        if (!this.creature.isFlying() && target == this.creature.getAttackTarget() && path != null) {
             for (int index = Math.max(1, path.getCurrentPathIndex()); index < path.getCurrentPathLength(); index++) {
                 PathPoint from = path.getPathPointFromIndex(index - 1);
                 PathPoint to = path.getPathPointFromIndex(index);
@@ -493,7 +604,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
             this.creature.setUnableToPathToTarget(!startedPath
                     || !blockedAttackRoute && path.getCurrentPathLength() <= 1
                     // A partial route to the wall does not reach a target standing above it.
-                    || !blockedAttackRoute && path.getFinalPathPoint().y < MathHelper.floor(target.getEntityBoundingBox().minY)
+                    || !blockedAttackRoute && path.getFinalPathPoint().y < MathHelper.floor(target.getEntityBoundingBox().minY) - (this.creature.isFlying() ? 1 : 0)
                     || !this.pathIsSafe(path));
         }
         return startedPath;
@@ -569,12 +680,17 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
     public boolean hasStraightWalkingPathTo(Entity target) {
         if (this.creature.isBoxSitting()) return false;
+        if (this.creature.isFlying()) {
+            Vec3d targetPos = new Vec3d(target.posX, target.getEntityBoundingBox().minY, target.posZ);
+            return this.canStayAwakeBetween(this.creature.getPositionVector(), targetPos)
+                    && canFlyDirectly(this.world, this.creature.getEntityBoundingBox(), targetPos);
+        }
         this.updateWalkingPathCache(target);
         return this.cachedWalkingPathResult;
     }
 
     public boolean hasSafeDownwardWalkingPathTo(Entity target) {
-        if (this.creature.isBoxSitting()) return false;
+        if (this.creature.isBoxSitting() || this.creature.isFlying()) return false;
         double creatureY = this.creature.getEntityBoundingBox().minY;
         double targetY = target.getEntityBoundingBox().minY;
         if (MathHelper.floor(creatureY + 1E-3D) <= MathHelper.floor(targetY + 1E-3D)
@@ -591,7 +707,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
      * shorter route than the creature's normal path, including any available leap path.
      */
     public boolean shouldUseBlockBreakPath(@NotNull Entity target) {
-        if (this.creature.isBoxSitting()) return false;
+        if (this.creature.isBoxSitting() || this.creature.isFlying()) return false;
         this.clearExpiredBlockBreakDenials();
 
         int creatureY = MathHelper.floor(this.creature.getEntityBoundingBox().minY + 1E-3D);

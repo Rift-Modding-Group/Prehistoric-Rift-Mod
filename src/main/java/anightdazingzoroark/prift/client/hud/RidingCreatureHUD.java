@@ -351,7 +351,7 @@ public class RidingCreatureHUD {
             );
         }
 
-        if (creature.isInSwimmableBlock()) {
+        if (creature.isInSwimmableBlock() || creature.isFlying()) {
             this.drawControl(
                     minecraft, minecraft.gameSettings.keyBindJump.getKeyCode(),
                     I18n.format("hud.prift.riding.ascend"), true, rightRow++
@@ -359,6 +359,12 @@ public class RidingCreatureHUD {
             this.drawControl(
                     minecraft, RiftControls.RIDDEN_DESCEND.getKeyCode(),
                     I18n.format("hud.prift.riding.descend"), true, rightRow++
+            );
+        }
+        else if (creature.getNavigationBuilder().getCanFly() && !creature.bodyTouchingLiquid()) {
+            this.drawControl(
+                    minecraft, minecraft.gameSettings.keyBindJump.getKeyCode(),
+                    I18n.format("hud.prift.riding.ascend"), true, rightRow++
             );
         }
         else if (creature.getNavigationBuilder().getCanLeap()) {

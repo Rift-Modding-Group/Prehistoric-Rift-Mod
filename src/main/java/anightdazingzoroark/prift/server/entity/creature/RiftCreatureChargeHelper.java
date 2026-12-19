@@ -116,10 +116,11 @@ public class RiftCreatureChargeHelper {
 
         double speed = this.creature.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue() * rushState.speedMultiplier();
         double radians = Math.toRadians(rushState.travelYaw());
-        boolean swimmingRush = rushState.verticalTravel() && this.creature.isInSwimmableBlock();
-        double pitch = swimmingRush ? Math.toRadians(rushState.travelPitch()) : 0D;
+        boolean threeDimensionalRush = rushState.verticalTravel()
+                && (this.creature.isInSwimmableBlock() || this.creature.isFlying());
+        double pitch = threeDimensionalRush ? Math.toRadians(rushState.travelPitch()) : 0D;
         double verticalMovement = 0D;
-        if (swimmingRush) verticalMovement = -Math.sin(pitch) * speed;
+        if (threeDimensionalRush) verticalMovement = -Math.sin(pitch) * speed;
         else if (rushState.verticalTravel()) verticalMovement = this.creature.motionY;
         Vec3d movement = new Vec3d(-Math.sin(radians) * Math.cos(pitch) * speed,
                 verticalMovement, Math.cos(radians) * Math.cos(pitch) * speed);
@@ -211,7 +212,7 @@ public class RiftCreatureChargeHelper {
         }
         if (this.active) {
             this.creature.motionX = movement.x;
-            if (swimmingRush) this.creature.motionY = movement.y;
+            if (threeDimensionalRush) this.creature.motionY = movement.y;
             this.creature.motionZ = movement.z;
         }
         return true;

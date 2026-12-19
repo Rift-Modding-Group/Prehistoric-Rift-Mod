@@ -57,7 +57,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("bide", new BideBuilder(), new BideBuilder.Rule());
         CreatureMoveRegistry.registerMove("weakness_exploiter", new WeaknessExploiterBuilder(), new WeaknessExploiterBuilder.Rule());
         CreatureMoveRegistry.registerMove("bullet_seed", new BulletSeedBuilder(), new BulletSeedBuilder.Rule());
-        CreatureMoveRegistry.registerMove("drill_peck", new DrillPeckMove(), new DrillPeckMove.Rule());
+        CreatureMoveRegistry.registerMove("drill_peck", new DrillPeckBuilder(), new DrillPeckBuilder.Rule());
         CreatureMoveRegistry.registerMove("shield_bash", new ShieldBashBuilder(), new ShieldBashBuilder.Rule());
         CreatureMoveRegistry.registerMove("heavy_slam", new HeavySlamBuilder(), new HeavySlamBuilder.Rule());
         CreatureMoveRegistry.registerMove("drill_rush", new DrillRushBuilder(), new DrillRushBuilder.Rule());

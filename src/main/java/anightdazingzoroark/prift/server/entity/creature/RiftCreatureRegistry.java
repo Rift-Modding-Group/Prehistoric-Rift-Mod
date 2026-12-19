@@ -130,6 +130,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new TenontosaurusBuilder());
         registerCreatureType(new DirebearBuilder());
         registerCreatureType(new CoelophysisBuilder());
+        registerCreatureType(new PteranodonBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

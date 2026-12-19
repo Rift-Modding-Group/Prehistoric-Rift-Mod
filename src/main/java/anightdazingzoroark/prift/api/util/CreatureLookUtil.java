@@ -39,6 +39,8 @@ public class CreatureLookUtil {
     //todo: replace w something more flexible as not all creatures will use these...
     public static final float HEAD_PITCH_MIN = -15f;
     public static final float HEAD_PITCH_MAX = 15f;
+    public static final float FLIGHT_RUSH_PITCH_MIN = -45f;
+    public static final float FLIGHT_RUSH_PITCH_MAX = 45f;
 
     /**
      * Predict a locator's world-space ray from a sampled pose without changing the live animation.
@@ -114,7 +116,7 @@ public class CreatureLookUtil {
         if (rider == null) return null;
         double previousPitch = data.getVariable("head_attack_pitch");
         double previousYaw = data.getVariable("head_attack_yaw");
-        float[] bounds = move.getRiddenPitchBounds().apply(creature);
+        float[] bounds = getRiddenAimPitchBounds(creature, moveName);
         double pitch = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationPitch, rider.rotationPitch);
         double yawChange = MathHelper.wrapDegrees(rider.rotationYaw - rider.prevRotationYaw);
         double yaw = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationYaw, rider.prevRotationYaw + yawChange);
@@ -222,7 +224,14 @@ public class CreatureLookUtil {
 
     public static float @NotNull [] getRiddenAimPitchBounds(@Nullable ICreature creature, @Nullable String moveName) {
         CreatureMoveBuilder move = getRiddenAimMove(creature, moveName);
-        return move == null ? new float[]{HEAD_PITCH_MIN, HEAD_PITCH_MAX} : move.getRiddenPitchBounds().apply(creature);
+        if (move == null) return new float[]{HEAD_PITCH_MIN, HEAD_PITCH_MAX};
+        float[] bounds = move.getRiddenPitchBounds().apply(creature);
+        if (creature != null && creature.isFlying()
+                && move.getRiddenAimingType() == CreatureMoveBuilder.RiddenAimingType.CHARGE
+                && bounds[0] == 0f && bounds[1] == 0f) {
+            return new float[]{FLIGHT_RUSH_PITCH_MIN, FLIGHT_RUSH_PITCH_MAX};
+        }
+        return bounds;
     }
 
     @Nullable

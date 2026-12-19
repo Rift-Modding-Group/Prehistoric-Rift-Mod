@@ -58,8 +58,14 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
             case SET_SPRINTING -> creature.getSprintHelper().setSprintingFromRider(player, message.active);
             case SET_BLOCK_BREAK -> creature.setUseBlockBreak(message.active);
             case SET_SWIM_DIRECTION -> {
-                if (creature.riderCanControl() && !creature.isBoxSitting() && creature.isInSwimmableBlock()) {
+                if (creature.riderCanControl() && !creature.isBoxSitting()
+                        && (creature.isInSwimmableBlock() || creature.isFlying()
+                        || creature.getNavigationBuilder().getCanFly() && !creature.bodyTouchingLiquid())) {
                     creature.setRiddenSwimDirection(message.value);
+                    if (!creature.isFlying() && !creature.isInSwimmableBlock()
+                            && creature.getNavigationBuilder().getCanFly() && message.value > 0) {
+                        creature.setFlying(true);
+                    }
                 }
                 else creature.setRiddenSwimDirection(0);
             }

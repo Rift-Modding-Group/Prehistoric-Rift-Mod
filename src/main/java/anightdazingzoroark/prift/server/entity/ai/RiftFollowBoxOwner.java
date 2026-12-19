@@ -69,7 +69,12 @@ public class RiftFollowBoxOwner extends EntityAIBase {
                         Math.clamp(this.owner.posY, Math.ceil(bounds.minY), Math.floor(bounds.maxY - this.creature.height)),
                         Math.clamp(this.owner.posZ, Math.ceil(bounds.minZ + margin), Math.floor(bounds.maxZ - margin - 0.5D))
                 );
-                this.creature.getCreaturePathNavigate().tryMoveToPositionUsingWater(destination, 1D);
+                if (this.creature.isFlying()) {
+                    this.creature.getNavigator().tryMoveToXYZ(
+                            destination.getX() + 0.5D, destination.getY(), destination.getZ() + 0.5D, 1D
+                    );
+                }
+                else this.creature.getCreaturePathNavigate().tryMoveToPositionUsingWater(destination, 1D);
             }
             else this.creature.getNavigator().tryMoveToEntityLiving(this.owner, 1D);
         }

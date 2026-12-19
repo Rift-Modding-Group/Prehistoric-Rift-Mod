@@ -60,7 +60,7 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
     @Override
     protected void onJumping() {
         this.continuePathMovementThroughControlGap = false;
-        if (this.creature.bodyTouchingLiquid()) {
+        if (this.creature.bodyTouchingLiquid() || this.creature.isFlying()) {
             this.creatureAction = CreatureAction.WAIT;
             this.leapHelper.resetDelay();
         }
@@ -97,27 +97,36 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
             return;
         }
 
-        if (this.creature.isInSwimmableBlock()) {
+        if (this.creature.isInSwimmableBlock() || this.creature.isFlying()) {
             double x = this.posX - this.creature.posX;
             double y = this.posY - this.creature.posY;
             double z = this.posZ - this.creature.posZ;
-            double distance = Math.sqrt(x * x + y * y + z * z);
+            double horizontalDistance = Math.hypot(x, z);
             this.leapHelper.resetDelay();
             this.continuePathMovementThroughControlGap = false;
+            if (this.creature.isFlying() && !this.creature.isInSwimmableBlock() && this.creature.isAiLandingRequested()) {
+                if (this.creature.onGround || this.creature.collidedVertically && y <= 0D && horizontalDistance < 1.25D) {
+                    this.stopWalkingControls();
+                    this.creature.setFlying(false);
+                    return;
+                }
+                if (horizontalDistance < 0.75D) y = Math.min(y, -0.35D);
+            }
+            double distance = Math.sqrt(x * x + y * y + z * z);
             if (distance < 0.1D) {
                 this.stopWalkingControls();
                 return;
             }
-            double horizontalDistance = Math.hypot(x, z);
             if (horizontalDistance > 1E-4D) {
                 float yaw = (float) Math.toDegrees(Math.atan2(z, x)) - 90f;
                 this.creature.rotationYaw = this.limitAngle(this.creature.rotationYaw, yaw, 90f);
                 this.creature.renderYawOffset = this.creature.rotationYaw;
             }
             float speed = (float) (this.speed * this.creature.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue());
+            float moveScale = this.creature.isInSwimmableBlock() ? 1f : speed;
             this.creature.setAIMoveSpeed(speed);
-            this.creature.setMoveForward((float) (horizontalDistance / distance));
-            this.creature.moveVertical = (float) (y / distance);
+            this.creature.setMoveForward((float) (horizontalDistance / distance) * moveScale);
+            this.creature.moveVertical = (float) (y / distance) * moveScale;
             this.creature.setMoveStrafing(0f);
             return;
         }

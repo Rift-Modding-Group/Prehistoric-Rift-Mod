@@ -75,6 +75,8 @@ public interface ICreature {
 
     boolean isOnGround();
 
+    boolean isFlying();
+
     BlockPos getPosition();
 
     Vec3d getPositionVector();

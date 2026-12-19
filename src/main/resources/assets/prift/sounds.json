@@ -825,6 +825,28 @@
     "subtitle": "sounds.subtitle.coelophysis_death"
   },
 
+  "prift.pteranodon.idle": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/pteranodon/pteranodon_idle"
+    ],
+    "subtitle": "sounds.subtitle.pteranodon_idle"
+  },
+  "prift.pteranodon.hurt": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/pteranodon/pteranodon_hurt"
+    ],
+    "subtitle": "sounds.subtitle.pteranodon_hurt"
+  },
+  "prift.pteranodon.death": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/pteranodon/pteranodon_death"
+    ],
+    "subtitle": "sounds.subtitle.pteranodon_death"
+  },
+
   "prift.creature.flop": {
     "category": "neutral",
     "sounds": [

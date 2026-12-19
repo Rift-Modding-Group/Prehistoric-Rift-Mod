@@ -194,6 +194,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<CreatureMoveStorage> CREATURE_MOVES = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.CREATURE_MOVE_STORAGE);
     private static final DataParameter<CreatureStatsStorage> CREATURE_STATS = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.CREATURE_STATS_STORAGE);
     private static final DataParameter<Boolean> LEAPING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> FLYING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> BURROWING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> BREAKING_BLOCKS = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> USE_BLOCK_BREAK = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
@@ -289,6 +290,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     //body pitch interpolation history
     private float previousAquaticBodyPitch;
     private float aquaticBodyPitch;
+
+    //flight state
+    private int aiAirborneTicksRemaining;
+    private int aiGroundRestTicks;
+    private int aiLandingAttemptTicks;
+    private boolean aiLandingRequested;
+    private int takeoffLiftTicks;
 
     public RiftCreature(World worldIn) {
         this(worldIn, RiftCreatureRegistry.PLACEHOLDER_CREATURE);
@@ -409,6 +417,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(CREATURE_MOVES, new CreatureMoveStorage());
         this.dataManager.register(CREATURE_STATS, new CreatureStatsStorage());
         this.dataManager.register(LEAPING, false);
+        this.dataManager.register(FLYING, false);
         this.dataManager.register(BURROWING, false);
         this.dataManager.register(USE_BLOCK_BREAK, false);
         this.dataManager.register(BREAKING_BLOCKS, false);
@@ -682,7 +691,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     this.getCreatureMoves().setMoveCooldown("cloak", 200);
                 }
             }
-            if (!this.riderCanControl() || this.isBoxSitting() || !this.isInSwimmableBlock()) {
+            if (!this.riderCanControl() || this.isBoxSitting()
+                    || !this.isInSwimmableBlock() && !this.isFlying()
+                    && (!this.getNavigationBuilder().getCanFly() || this.bodyTouchingLiquid())) {
                 this.setRiddenSwimDirection(0);
             }
             if (this.isFlopping() && this.onGround && this.isEntityAlive() && !this.isAIDisabled()
@@ -827,6 +838,86 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             //drop threats configured for fleeing and entities aboard this creature's platform
             if (this.shouldFleeFrom(this.getAttackTarget()) || this.isEntityOnPlatform(this.getAttackTarget())) this.setAttackTarget(null);
 
+            //flight lifecycle
+            if (this.isFlying() && (!this.isEntityAlive() || !this.getNavigationBuilder().getCanFly()
+                    || this.getIsSleeping() || this.isStaggered() || RiftStunnedEffect.isStunned(this)
+                    || this.isBoxSitting() || this.bodyTouchingLiquid() && !this.getNavigationBuilder().getCanSwim())) {
+                this.setFlying(false);
+                this.setRiddenSwimDirection(0);
+            }
+            else if (this.isBeingRidden()) {
+                if (this.riderCanControl() && !this.isBoxSitting()) {
+                    if (!this.isFlying() && !this.isInSwimmableBlock()
+                            && this.getNavigationBuilder().getCanFly() && !this.bodyTouchingLiquid()
+                            && this.getRiddenSwimDirection() > 0) {
+                        this.setFlying(true);
+                    }
+                    else if (this.isFlying() && this.takeoffLiftTicks <= 0 && this.getRiddenSwimDirection() < 0
+                            && (this.onGround || this.world.collidesWithAnyBlock(this.getEntityBoundingBox().offset(0D, -0.08D, 0D)))) {
+                        this.setFlying(false);
+                    }
+                }
+            }
+            else if (this.getNavigationBuilder().getCanFly() && this.isEntityAlive()
+                    && !this.getIsSleeping() && !this.isStaggered() && !RiftStunnedEffect.isStunned(this)
+                    && !this.isBoxSitting() && !this.bodyTouchingLiquid()) {
+                EntityLivingBase attackTarget = this.getAttackTarget();
+                EntityLivingBase owner = this.isTamed() ? this.getOwner() : null;
+                boolean nearbyFleeThreat = false;
+                if ((!this.isFlying() || this.aiLandingRequested) && !this.isTamed()
+                        && this.creatureType.getFleeSearchDistance() > 0f) {
+                    AxisAlignedBB fleeBounds = this.getEntityBoundingBox().grow(this.creatureType.getFleeSearchDistance());
+                    nearbyFleeThreat = !this.world.getEntitiesWithinAABB(EntityLivingBase.class, fleeBounds, this::shouldFleeFrom).isEmpty();
+                }
+                boolean ownerNeedsFlight = owner != null && owner.isEntityAlive() && owner.world == this.world
+                        && (this.getDistanceSq(owner) > 100D || owner.posY - this.posY > 3D);
+                boolean urgentFlight = attackTarget != null && attackTarget.isEntityAlive()
+                        || this.getRevengeTarget() != null && this.getRevengeTarget().isEntityAlive()
+                        || nearbyFleeThreat
+                        || ownerNeedsFlight;
+                if (urgentFlight) {
+                    this.aiLandingRequested = false;
+                    this.aiLandingAttemptTicks = 0;
+                    if (!this.isFlying()) this.setFlying(true);
+                }
+                else if (this.isTamed() && this.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.PARTY) {
+                    if (this.isFlying() && owner != null && owner.world == this.world && owner.onGround && this.getDistanceSq(owner) <= 36D) {
+                        if (this.onGround || this.world.collidesWithAnyBlock(this.getEntityBoundingBox().offset(0D, -0.15D, 0D))) {
+                            this.setFlying(false);
+                        }
+                        else {
+                            this.aiLandingRequested = true;
+                            if (this.getNavigator().noPath()) {
+                                this.getMoveHelper().setMoveTo(this.posX, owner.getEntityBoundingBox().minY, this.posZ, 1D);
+                            }
+                        }
+                    }
+                }
+                else if (!this.isFlying()) {
+                    if (this.aiGroundRestTicks > 0) this.aiGroundRestTicks--;
+                    if (this.aiGroundRestTicks <= 0) this.setFlying(true);
+                }
+                else if (this.aiLandingRequested) {
+                    this.aiLandingAttemptTicks++;
+                    if (this.onGround) {
+                        this.setFlying(false);
+                    }
+                    else if (this.aiLandingAttemptTicks >= 200) {
+                        this.aiLandingRequested = false;
+                        this.aiLandingAttemptTicks = 0;
+                        this.aiAirborneTicksRemaining = this.rand.nextInt(1200, 2401);
+                    }
+                }
+                else {
+                    if (this.aiAirborneTicksRemaining > 0) this.aiAirborneTicksRemaining--;
+                    if (this.aiAirborneTicksRemaining <= 0) {
+                        this.aiLandingRequested = true;
+                        this.aiLandingAttemptTicks = 0;
+                        this.getNavigator().clearPath();
+                    }
+                }
+            }
+
             //tick fall impacts
             if (this.getIsSleeping() || !this.getPhaseConfiguration().getFallCreatesImpact() || this.bodyTouchingLiquid()) {
                 this.trackingFallImpact = false;
@@ -897,7 +988,17 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             int staminaConsumptionInterval = 0;
 
             //stamina consumption when moving
-            if (this.animData.isMoving()) {
+            boolean movingForStamina;
+            if (this.isFlying()) {
+                movingForStamina = this.isBeingRidden()
+                        && (this.animData.isMoving()
+                        || Math.abs(this.posY - this.prevPosY) > 1E-3D
+                        || this.getRiddenSwimDirection() != 0);
+            }
+            else {
+                movingForStamina = this.animData.isMoving();
+            }
+            if (movingForStamina) {
                 if (this.isSprinting()) {
                     staminaDrainPerSecond = MoveResult.SPRINT.staminaConsumption();
                     staminaConsumptionInterval = MoveResult.SPRINT.staminaConsumptionInterval();
@@ -985,7 +1086,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             }
             else if (this.getStamina() < this.getMaxStamina()) {
-                boolean inactive = !this.animData.isMoving() && this.getAttackTarget() == null
+                boolean canRegenWhileMoving = this.isFlying() && !this.isBeingRidden();
+                boolean blockedByRiddenFlight = this.isFlying() && this.isBeingRidden();
+                boolean inactive = !blockedByRiddenFlight
+                        && (!this.animData.isMoving() || canRegenWhileMoving)
+                        && this.getAttackTarget() == null
                         && this.getCurrentMove().isEmpty() && !this.isSprinting() && !this.isLeaping();
                 if (inactive) {
                     this.inactiveStaminaRegenTicks++;
@@ -1051,8 +1156,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             if (Loader.isModLoaded("valkyrienskies")) CreaturePlatformUtils.tick(this);
         }
 
+        if (this.takeoffLiftTicks > 0) this.takeoffLiftTicks--;
+
         float targetBodyPitch = 0f;
-        if (this.isEntityAlive() && this.isInSwimmableBlock() && !this.getIsSleeping()
+        if (this.isEntityAlive() && (this.isInSwimmableBlock() || this.isFlying()) && !this.getIsSleeping()
                 && !this.isStaggered() && !this.isBoxSitting() && !this.isBreakingBlocks()) {
             RushState rush = this.getRushState();
             if (rush.verticalTravel() && rush.move().equals(this.getCurrentMove())
@@ -1061,9 +1168,17 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
             else if (this.isSprinting()) {
                 if (this.riderCanControl() && this.getControllingPassenger() instanceof EntityPlayer rider) {
-                    targetBodyPitch = rider.rotationPitch;
+                    if (this.isFlying() && !this.isInSwimmableBlock()) {
+                        targetBodyPitch = Math.clamp(rider.rotationPitch, -45f, 45f);
+                    }
+                    else targetBodyPitch = rider.rotationPitch;
                 }
-                else targetBodyPitch = (float) Math.toDegrees(Math.atan2(-this.motionY, Math.hypot(this.motionX, this.motionZ)));
+                else {
+                    targetBodyPitch = (float) Math.toDegrees(Math.atan2(-this.motionY, Math.hypot(this.motionX, this.motionZ)));
+                    if (this.isFlying() && !this.isInSwimmableBlock()) {
+                        targetBodyPitch = Math.clamp(targetBodyPitch, -45f, 45f);
+                    }
+                }
             }
         }
         this.previousAquaticBodyPitch = this.aquaticBodyPitch;
@@ -1513,9 +1628,18 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void fall(float distance, float damageMultiplier) {
-        if (this.getPhaseConfiguration().getFallSlowly()) return;
+        if (this.getPhaseConfiguration().getFallSlowly() || this.getNavigationBuilder().getCanFly()) return;
         float adjustedDistance = distance - this.getMaxFallHeight() + 3f;
         super.fall(adjustedDistance, damageMultiplier);
+    }
+
+    @Override
+    protected void updateFallState(double y, boolean onGroundIn, @NotNull IBlockState state, @NotNull BlockPos pos) {
+        if (this.isFlying() || this.getNavigationBuilder().getCanFly()) {
+            this.fallDistance = 0f;
+            return;
+        }
+        super.updateFallState(y, onGroundIn, state, pos);
     }
 
     @Override
@@ -2080,6 +2204,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (!enteringSleep || this.world.isRemote) return;
 
         if (this.isEnteringPhase()) this.setProperty(PHASE_ENTRY, false, true);
+        if (this.isFlying()) this.setFlying(false);
         this.getNavigator().clearPath();
         this.getCreatureMoveHelper().stopMovement();
         this.setCurrentMove("");
@@ -2289,6 +2414,19 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (CREATURE_MOVES.equals(key) && !this.getPhase().equals(this.appliedPhase)) {
             this.applyCreatureTypeSettings();
             if (!this.world.isRemote) this.phaseAiUpdatePending = true;
+        }
+        if (FLYING.equals(key)) {
+            boolean flying = this.isFlying();
+            this.setNoGravity(flying);
+            this.fallDistance = 0f;
+            if (flying && this.onGround) {
+                this.takeoffLiftTicks = 4;
+                this.motionY = Math.max(this.motionY, 0.28D);
+                this.onGround = false;
+            }
+            else if (!flying) {
+                this.takeoffLiftTicks = 0;
+            }
         }
     }
 
@@ -2876,7 +3014,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     private void setStaggered(boolean value) {
         this.dataManager.set(STAGGERED, value);
-        if (value) this.setBreakingBlocks(false);
+        if (value) {
+            this.setBreakingBlocks(false);
+            if (this.isFlying()) this.setFlying(false);
+        }
     }
 
     //-----navigation management-----
@@ -2894,6 +3035,40 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public boolean isFlopping() {
         CreatureNavigationBuilder navigation = this.getNavigationBuilder();
         return navigation.getCanSwim() && !navigation.getCanWalk() && !navigation.getCanFly() && (navigation.getCanFlopAround() || this.getPhaseConfiguration().getFlopOnLand()) && !this.isInSwimmableBlock();
+    }
+
+    @Override
+    public boolean isFlying() {
+        return this.dataManager.get(FLYING);
+    }
+
+    public void setFlying(boolean value) {
+        boolean shouldFly = value && this.getNavigationBuilder().getCanFly();
+        boolean wasFlying = this.isFlying();
+        this.dataManager.set(FLYING, shouldFly);
+        this.setNoGravity(shouldFly);
+        this.fallDistance = 0f;
+        this.aiLandingRequested = false;
+        this.aiLandingAttemptTicks = 0;
+        if (shouldFly != wasFlying) {
+            this.getNavigator().clearPath();
+            if (shouldFly) {
+                this.aiAirborneTicksRemaining = this.rand.nextInt(1200, 2401);
+                if (this.onGround) {
+                    this.takeoffLiftTicks = 4;
+                    this.motionY = Math.max(this.motionY, 0.28D);
+                    this.onGround = false;
+                }
+            }
+            else {
+                this.takeoffLiftTicks = 0;
+                this.aiGroundRestTicks = this.rand.nextInt(60, 161);
+            }
+        }
+    }
+
+    public boolean isAiLandingRequested() {
+        return this.aiLandingRequested;
     }
 
     @NotNull
@@ -3053,7 +3228,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             this.getCreatureMoveHelper().stopMovement();
             this.motionX = 0D;
             this.motionZ = 0D;
-            if (this.isInSwimmableBlock()) {
+            if (this.isInSwimmableBlock() || this.isFlying()) {
                 this.motionY = 0D;
                 return;
             }
@@ -3068,7 +3243,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
         boolean riddenMoveActive = this.isBeingRidden() && !this.getCurrentMove().isEmpty();
         if (this.chargeHelper.updateCharge(RiftCreatureChargeHelper.UpdatePhase.TRAVEL)) {
-            if (this.isInSwimmableBlock()) {
+            if (this.isInSwimmableBlock() || this.isFlying()) {
                 if (!this.getRushState().verticalTravel()) this.motionY = 0D;
                 this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
                 return;
@@ -3147,6 +3322,36 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 this.motionX *= 0.9D;
                 this.motionY *= 0.9D;
                 this.motionZ *= 0.9D;
+                return;
+            }
+            if (this.isFlying()) {
+                if (!this.isServerWorld() && !this.canPassengerSteer()) return;
+                if (this.isBeingRidden() && this.riderCanControl() && this.getControllingPassenger() instanceof EntityPlayer rider) {
+                    vertical = this.getRiddenSwimDirection();
+                    if (this.isSprinting()) {
+                        double pitch = Math.toRadians(Math.clamp(rider.rotationPitch, -45f, 45f));
+                        vertical -= (float) (Math.sin(pitch) * forward);
+                        forward *= (float) Math.cos(pitch);
+                    }
+                }
+                if (this.getAIMoveSpeed() <= 0f || strafe == 0f && forward == 0f) {
+                    this.motionX = 0D;
+                    this.motionZ = 0D;
+                }
+                if ((this.getAIMoveSpeed() <= 0f || vertical == 0f) && this.takeoffLiftTicks <= 0) {
+                    this.motionY = 0D;
+                }
+                float groundFriction = 0.91f * 0.6f;
+                float moveFriction = this.getAIMoveSpeed() * (0.16277136f / (groundFriction * groundFriction * groundFriction));
+                this.moveRelative(strafe, vertical, forward, moveFriction);
+                this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
+                if (!this.world.isRemote && this.isBeingRidden() && this.takeoffLiftTicks <= 0
+                        && this.getRiddenSwimDirection() < 0 && this.onGround) {
+                    this.setFlying(false);
+                }
+                this.motionX *= groundFriction;
+                this.motionY *= groundFriction;
+                this.motionZ *= groundFriction;
                 return;
             }
             if (!navigation.getCanWalk() && !navigation.getCanFly()) {
@@ -3792,6 +3997,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         compound.setInteger("NocturnalWakeTicks", this.nocturnalWakeTicks);
         compound.setBoolean("Sleeping", this.getIsSleeping());
         compound.setByte("SleepCause", this.sleepCause == null ? (byte) -1 : (byte) this.sleepCause.ordinal());
+        compound.setBoolean("Flying", this.isFlying());
 
         //domestication state
         compound.setFloat("TamingProgress", this.getTamingProgress());
@@ -3835,6 +4041,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         boolean sleeping = compound.getBoolean("Sleeping") && this.sleepCause != null;
         if (!sleeping) this.sleepCause = null;
         this.setIsSleeping(sleeping);
+        this.setFlying(!sleeping && !this.isStaggered() && compound.getBoolean("Flying"));
 
         //domestication state
         this.setTamingProgress(compound.getFloat("TamingProgress"));
@@ -4001,7 +4208,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             this.setRiddenSwimDirection(0);
             this.motionX = 0D;
             this.motionZ = 0D;
-            if (this.isInSwimmableBlock()) this.motionY = 0D;
+            if (this.isInSwimmableBlock() || this.isFlying()) this.motionY = 0D;
             this.velocityChanged = true;
             this.setRiddenAimActive(false);
             this.riddenAimingMoveName = "";
@@ -4031,8 +4238,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public void initializeAnimationData(@NotNull AnimationDataEntityLiving animationData) {
         this.lastStartedMoveUseId = -1L;
 
-        //-----set scale-----
+        //-----set scale and update anim variables-----
         animationData.setScale(holder -> this.scale());
+        animationData.addOnUpdateAnimationValue("is_flying", () -> this.isFlying() ? 1D : 0D);
 
         //-----create animation controllers-----
         for (String phase : Stream.concat(Stream.of(""), this.creatureType.getPhaseBuilderMaps().keySet().stream()).toList()) {
@@ -4076,34 +4284,47 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "movement" + phase, "default",
                     new AnimationControllerState<AnimationDataEntityLiving>("default")
                             .addStateTransition("swimming", animData -> !this.getIsSleeping() && !this.isStaggered() && this.isInSwimmableBlock())
+                            .addStateTransition("flying", animData -> !this.getIsSleeping() && !this.isStaggered()
+                                    && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks()
+                                    && !this.isInSwimmableBlock() && this.isFlying())
                             .addStateTransition("flopping", animData -> !this.getIsSleeping() && !this.isStaggered()
                                     && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks() && this.isFlopping())
                             .addStateTransition("moving", animData -> {
                                 return !this.getIsSleeping() && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks()
-                                        && !this.isLeaping() && !this.isBurrowing() && !this.isInSwimmableBlock() && !this.isFlopping() && animData.isMoving();
+                                        && !this.isLeaping() && !this.isBurrowing() && !this.isInSwimmableBlock()
+                                        && !this.isFlying() && !this.isFlopping() && animData.isMoving();
                             })
                             .addStateTransition("falling", data -> {
-                                return !this.getIsSleeping() && this.getPhaseConfiguration().getFallSlowly() && !this.onGround;
+                                return !this.getIsSleeping() && this.getPhaseConfiguration().getFallSlowly() && !this.isFlying() && !this.onGround;
                             }),
                     new AnimationControllerState<AnimationDataEntityLiving>("moving", 0.1)
                             .addAnimation(animationPrefix + "walk", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
+                            .addStateTransition("flying", animData -> !this.getIsSleeping() && !this.isStaggered()
+                                    && this.getCurrentMove().isEmpty() && !this.isBreakingBlocks()
+                                    && !this.isInSwimmableBlock() && this.isFlying())
                             .addStateTransition("default", animData -> {
                                 return this.getIsSleeping() || !this.getCurrentMove().isEmpty() || this.isBreakingBlocks()
-                                        || this.isLeaping() || this.isBurrowing() || this.isInSwimmableBlock() || this.isFlopping() || !animData.isMoving();
+                                        || this.isLeaping() || this.isBurrowing() || this.isInSwimmableBlock()
+                                        || this.isFlying() || this.isFlopping() || !animData.isMoving();
                             })
                             .addStateTransition("falling", data -> {
-                                return !this.getIsSleeping() && this.getPhaseConfiguration().getFallSlowly() && !this.onGround;
+                                return !this.getIsSleeping() && this.getPhaseConfiguration().getFallSlowly() && !this.isFlying() && !this.onGround;
                             }),
                     new AnimationControllerState<AnimationDataEntityLiving>("swimming", 0.1)
                             .addAnimation(animationPrefix + "swim", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
                             .addStateTransition("default", animData -> !this.isInSwimmableBlock() || this.getIsSleeping() || this.isStaggered()),
+                    new AnimationControllerState<AnimationDataEntityLiving>("flying", 0.1)
+                            .addAnimation(animationPrefix + "fly", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
+                            .addStateTransition("default", animData -> !this.isFlying() || this.isInSwimmableBlock()
+                                    || this.getIsSleeping() || this.isStaggered()
+                                    || !this.getCurrentMove().isEmpty() || this.isBreakingBlocks()),
                     new AnimationControllerState<AnimationDataEntityLiving>("flopping", 0.1)
                             .addAnimation(animationPrefix + "flop", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
                             .addStateTransition("default", animData -> !this.isFlopping() || this.getIsSleeping()
                                     || this.isStaggered() || !this.getCurrentMove().isEmpty() || this.isBreakingBlocks()),
                     new AnimationControllerState<AnimationDataEntityLiving>("falling")
                             .addAnimation(animationPrefix + "fall", animData -> this.getPhase().equals(phase) && !this.isEnteringPhase())
-                            .addStateTransition("default", data -> this.onGround)
+                            .addStateTransition("default", data -> this.onGround || this.isFlying())
             ));
             animationData.addAnimationController(new AnimationController<RiftCreature, AnimationDataEntityLiving>(this, "sprintPosing" + phase, "default",
                     new AnimationControllerState<AnimationDataEntityLiving>("default", 0.2)

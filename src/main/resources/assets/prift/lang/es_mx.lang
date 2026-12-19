@@ -55,6 +55,8 @@ entity.direbear.phase.rage=Estado Furioso
 entity.direbear.spawn_description=Un omnivoro con un pelo grueso con una disposición de enfurecerse.
 entity.coelophysis.name=Coelophysis
 entity.coelophysis.spawn_description=Un pequeño insectívoro que es inmune a veneno.
+entity.pteranodon.name=Pteranodon
+entity.pteranodon.spawn_description=Un veloz piscívoro volador que huye de los depredadores y rara vez aterriza.
 
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
@@ -104,6 +106,7 @@ item.gallimimus_foot.name=Pie de Gallimimus
 item.tenontosaurus_feather.name=Pluma de Tenontosaurus
 item.direbear_fur.name=Pelo de Direbear
 item.coelophysis_head.name=Cabeza de Coelophysis
+item.pteranodon_crest.name=Cresta de Pteranodon
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift

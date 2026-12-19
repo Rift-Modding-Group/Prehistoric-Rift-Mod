@@ -235,7 +235,17 @@ public class ClientEvents {
         //make ridden creature jump
         if (eventKey == minecraft.gameSettings.keyBindJump.getKeyCode()) {
             if (keyPressed) {
-                if (this.riddenLeapChargeStartTick < 0 && riddenCreature.getCreatureMoveHelper().getLeapHelper().canChargeRiddenLeap(minecraft.player)) {
+                if (minecraft.currentScreen == null && !riddenCreature.isFlying() && !riddenCreature.isInSwimmableBlock()
+                        && riddenCreature.getNavigationBuilder().getCanFly()
+                        && riddenCreature.riderCanControl() && !riddenCreature.isBoxSitting()
+                        && !riddenCreature.bodyTouchingLiquid()
+                ) {
+                    riddenCreature.setRiddenSwimDirection(1);
+                    RiftMessages.WRAPPER.sendToServer(new RiftRidingActionMessage(
+                            RiftRidingActionMessage.Action.SET_SWIM_DIRECTION, 1, false
+                    ));
+                }
+                else if (this.riddenLeapChargeStartTick < 0 && riddenCreature.getCreatureMoveHelper().getLeapHelper().canChargeRiddenLeap(minecraft.player)) {
                     this.riddenLeapChargeStartTick = minecraft.player.ticksExisted;
                     this.riddenLeapFullyCharged = false;
                 }
@@ -279,7 +289,8 @@ public class ClientEvents {
             int swimDirection = 0;
             if (minecraft.currentScreen == null && minecraft.inGameHasFocus
                     && riddenCreature.riderCanControl() && !riddenCreature.isBoxSitting()
-                    && riddenCreature.isInSwimmableBlock()) {
+                    && (riddenCreature.isInSwimmableBlock() || riddenCreature.isFlying()
+                    || riddenCreature.getNavigationBuilder().getCanFly() && !riddenCreature.bodyTouchingLiquid())) {
                 if (minecraft.gameSettings.keyBindJump.isKeyDown()) swimDirection++;
                 if (RiftControls.RIDDEN_DESCEND.isKeyDown()) swimDirection--;
             }

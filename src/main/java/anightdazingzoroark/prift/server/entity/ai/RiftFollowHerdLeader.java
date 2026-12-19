@@ -108,7 +108,7 @@ public class RiftFollowHerdLeader extends EntityAIBase {
             this.pathLeader = null;
             this.pathDestination = null;
             boolean startedCatchUpPath;
-            if (this.leader.bodyTouchingLiquid()) {
+            if (this.leader.bodyTouchingLiquid() && !this.creature.isFlying()) {
                 startedCatchUpPath = this.creature.getCreaturePathNavigate().tryMoveToEntityLivingUsingWater(this.leader, 1D);
             }
             else startedCatchUpPath = this.creature.getNavigator().tryMoveToEntityLiving(this.leader, 1D);
@@ -127,7 +127,7 @@ public class RiftFollowHerdLeader extends EntityAIBase {
         if (herd == null) return null;
         Vec3d position = herd.getFollowPosition(this.creature);
         RiftCreature currentLeader = herd.getLeader();
-        if (position != null && currentLeader != null && this.creature.isInSwimmableBlock()
+        if (position != null && currentLeader != null && (this.creature.isInSwimmableBlock() || this.creature.isFlying())
                 && !this.creature.getNavigator().canEntityStandOnPos(new BlockPos(position))) {
             return currentLeader.getPositionVector();
         }
@@ -144,12 +144,12 @@ public class RiftFollowHerdLeader extends EntityAIBase {
         double destinationY = position.y;
         if (this.pathLeader == currentLeader && this.pathDestination != null
                 && Math.floor(position.x) == Math.floor(this.pathDestination.x)
-                && (!this.creature.isInSwimmableBlock() || Math.floor(position.y) == Math.floor(this.pathDestination.y))
+                && (!this.creature.isInSwimmableBlock() && !this.creature.isFlying() || Math.floor(position.y) == Math.floor(this.pathDestination.y))
                 && Math.floor(position.z) == Math.floor(this.pathDestination.z)
         ) {
             destinationY = this.pathDestination.y;
         }
-        if (this.creature.isInSwimmableBlock()) {
+        if (this.creature.isInSwimmableBlock() || this.creature.isFlying()) {
             double displacementY = this.creature.posY - destinationY;
             return displacementX * displacementX + displacementY * displacementY + displacementZ * displacementZ
                     <= horizontalDistance * horizontalDistance;
@@ -162,7 +162,7 @@ public class RiftFollowHerdLeader extends EntityAIBase {
         if (this.leader == null) return false;
 
         Vec3d reachedEndpoint = null;
-        if (this.leader.bodyTouchingLiquid() || this.creature.bodyTouchingLiquid()) {
+        if (!this.creature.isFlying() && (this.leader.bodyTouchingLiquid() || this.creature.bodyTouchingLiquid())) {
             if (this.creature.getCreaturePathNavigate().tryMoveToPositionUsingWater(new BlockPos(position), 1D)) {
                 reachedEndpoint = this.getReachedPathEndpoint(position);
             }
@@ -171,7 +171,7 @@ public class RiftFollowHerdLeader extends EntityAIBase {
             if (this.creature.getNavigator().tryMoveToXYZ(position.x, position.y, position.z, 1D)) {
                 reachedEndpoint = this.getReachedPathEndpoint(position);
             }
-            if (reachedEndpoint == null) {
+            if (reachedEndpoint == null && !this.creature.isFlying()) {
                 this.creature.getNavigator().clearPath();
                 if (this.creature.getCreaturePathNavigate().tryMoveToPositionUsingWater(new BlockPos(position), 1)) {
                     reachedEndpoint = this.getReachedPathEndpoint(position);
@@ -203,7 +203,7 @@ public class RiftFollowHerdLeader extends EntityAIBase {
         int expectedX = MathHelper.floor(targetPosition.getX() + 0.5D - nodeSize * 0.5D);
         int expectedZ = MathHelper.floor(targetPosition.getZ() + 0.5D - nodeSize * 0.5D);
         return finalPoint.x == expectedX && finalPoint.z == expectedZ
-                && (!this.creature.isInSwimmableBlock() || finalPoint.y == targetPosition.getY())
+                && (!this.creature.isInSwimmableBlock() && !this.creature.isFlying() || finalPoint.y == targetPosition.getY())
                 ? path.getVectorFromIndex(this.creature, path.getCurrentPathLength() - 1) : null;
     }
 }

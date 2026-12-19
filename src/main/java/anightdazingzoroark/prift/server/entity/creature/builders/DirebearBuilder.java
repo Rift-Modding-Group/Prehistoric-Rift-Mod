@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.*;
@@ -82,9 +83,8 @@ public class DirebearBuilder extends RiftCreatureBuilder {
                     if (creature.getIsSleeping()) {
                         if (rage > 0) creature.setProperty(RAGE, 0, true);
                         if (creature.getPhase().equals("rage")) creature.setPhase("");
-                        return;
                     }
-                    if (creature.getPhase().equals("rage")) {
+                    else if (creature.getPhase().equals("rage")) {
                         if (rage > 0) creature.setProperty(RAGE, rage - 1, true);
                         if (rage <= 1) creature.setPhase("");
                     }
@@ -117,6 +117,13 @@ public class DirebearBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("crunch", "bite")
                 .setMoveAnimations("sludge_wave", "spray")
                 //---targeting---
+                .setFleeBehavior(
+                        16f,
+                        (creature, threat) -> {
+                            return creature.getHealth() <= creature.getMaxHealth() * 0.15f
+                                    && PrehistoricRiftAPI.entityInTargetGroup(threat, "human");
+                        }
+                )
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
                 .setRetaliateWhenAttacked()
                 .setRememberPlayerAttacker()

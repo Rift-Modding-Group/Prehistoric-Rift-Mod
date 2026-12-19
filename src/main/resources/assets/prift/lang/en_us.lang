@@ -55,6 +55,8 @@ entity.direbear.phase.rage=Rage Mode
 entity.direbear.spawn_description=An omnivore with a thick fur coat that's prone to rage.
 entity.coelophysis.name=Coelophysis
 entity.coelophysis.spawn_description=A small insectivore with a poison immunity.
+entity.pteranodon.name=Pteranodon
+entity.pteranodon.spawn_description=A swift flying piscivore that flees from predators and rarely lands.
 
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
@@ -104,6 +106,7 @@ item.gallimimus_foot.name=Gallimimus Foot
 item.tenontosaurus_feather.name=Tenontosaurus Feather
 item.direbear_fur.name=Direbear Fur
 item.coelophysis_head.name=Coelophysis Head
+item.pteranodon_crest.name=Pteranodon Membrane
 item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items
