@@ -16,6 +16,14 @@
 					"pivot": [0, 0, 0],
 					"locators": {
 						"centerPoint": [0, 0, 0]
+					},
+					"bounding_boxes": {
+						"jawHitZone0": {
+							"origin": [-8, 0, -30],
+							"size": [16, 22],
+							"collision": false,
+							"tags": ["jawHitZone"]
+						}
 					}
 				},
 				{
@@ -241,6 +249,14 @@
 					"pivot": [0, 0, 0],
 					"locators": {
 						"centerPoint": [0, 0, 0]
+					},
+					"bounding_boxes": {
+						"jawHitZone0": {
+							"origin": [-8, 0, -30],
+							"size": [16, 22],
+							"collision": false,
+							"tags": ["jawHitZone"]
+						}
 					}
 				},
 				{
