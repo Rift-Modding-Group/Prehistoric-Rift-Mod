@@ -35,8 +35,8 @@ public class MegalocerosBuilder extends RiftCreatureBuilder {
                         .setControllerRideLocator("controllerPos")
                 )
                 .setIsHerder(8)
-                .addBlockBreakLevel("shovel", 1)
                 .addBlockBreakLevel("axe", 1)
+                .addBlockBreakLevel("shovel", 0)
                 .setBlockBreakAnimations("headbutt")
                 .addInteraction((creature, player, hand) -> {
                     ItemStack heldItem = player.getHeldItem(hand);

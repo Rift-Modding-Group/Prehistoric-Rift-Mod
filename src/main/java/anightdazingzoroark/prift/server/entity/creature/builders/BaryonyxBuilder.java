@@ -43,8 +43,9 @@ public class BaryonyxBuilder extends RiftCreatureBuilder {
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.NORMAL)
                         .setTameFactor(0.75f)
                 )
-                .addBlockBreakLevel("shovel", 1)
-                .addBlockBreakLevel("axe", 1)
+                .addBlockBreakLevel("pickaxe", 0)
+                .addBlockBreakLevel("axe", 0)
+                .addBlockBreakLevel("shovel", 0)
                 .setBlockBreakAnimations("bite")
                 //---moves---
                 .setSpawnMoves("bite", "poison_jab", "aqua_tail")

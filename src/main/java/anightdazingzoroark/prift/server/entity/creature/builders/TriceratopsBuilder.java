@@ -45,9 +45,9 @@ public class TriceratopsBuilder extends RiftCreatureBuilder {
                                     || PrehistoricRiftAPI.entityInTargetGroup(threat, "carnivoreCreature"));
                         }
                 )
-                .addBlockBreakLevel("axe", 2)
-                .addBlockBreakLevel("pickaxe", 0)
-                .addBlockBreakLevel("shovel", 0)
+                .addBlockBreakLevel("pickaxe", 1)
+                .addBlockBreakLevel("axe", 1)
+                .addBlockBreakLevel("shovel", 1)
                 .setBlockBreakAnimations("headbutt")
                 //---moves---
                 .setMaximumMoveSlots(4)

@@ -45,7 +45,8 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                                     || PrehistoricRiftAPI.entityInTargetGroup(threat, "carnivoreCreature"));
                         }
                 )
-                .addBlockBreakLevel("axe", 2)
+                .addBlockBreakLevel("axe", 1)
+                .addBlockBreakLevel("shovel", 1)
                 .setBlockBreakAnimations("tail_slam")
                 //---moves---
                 .setMoveSelector(new CreatureMoveSelectorBuilder()

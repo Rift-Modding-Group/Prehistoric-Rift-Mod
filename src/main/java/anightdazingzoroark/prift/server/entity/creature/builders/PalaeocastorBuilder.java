@@ -34,6 +34,9 @@ public class PalaeocastorBuilder extends RiftCreatureBuilder {
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.FEED)
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.NORMAL)
                 )
+                .addBlockBreakLevel("pickaxe", 2)
+                .addBlockBreakLevel("shovel", 0)
+                .setBlockBreakAnimations("scratch_1", "scratch_2")
                 //---moves---
                 .setLeapDealsContactDamage(10)
                 .setMoveSelector(new CreatureMoveSelectorBuilder()

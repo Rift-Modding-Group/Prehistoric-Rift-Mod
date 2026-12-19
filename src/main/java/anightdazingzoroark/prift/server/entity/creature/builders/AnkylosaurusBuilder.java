@@ -38,6 +38,7 @@ public class AnkylosaurusBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("shovel", 0)
                 .addBlockBreakLevel("axe", 0)
                 .addBlockBreakLevel("pickaxe", 2)
+                .setBlockBreakAnimations("tail_slam")
                 //---phase stuff---
                 .addPhase("shell", new CreaturePhaseBuilder()
                         .setPreventMovement()

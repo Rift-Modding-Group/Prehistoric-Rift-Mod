@@ -31,8 +31,8 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.NORMAL)
                         .setTameFactor(0.75f)
                 )
-                .addBlockBreakLevel("shovel", 1)
-                .addBlockBreakLevel("axe", 1)
+                .addBlockBreakLevel("pickaxe", 0)
+                .addBlockBreakLevel("shovel", 0)
                 .setBlockBreakAnimations("scratch")
                 //---moves---
                 .setSpawnMoves("scratch", "leech_life", "hydro_pump")

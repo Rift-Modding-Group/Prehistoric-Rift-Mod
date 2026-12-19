@@ -31,7 +31,8 @@ public class DirewolfBuilder extends RiftCreatureBuilder {
                         .setControllerRideLocator("controllerPos")
                 )
                 .setIsHerder(4)
-                .addBlockBreakLevel("shovel", 0)
+                .addBlockBreakLevel("axe", 1)
+                .addBlockBreakLevel("shovel", 1)
                 .setBlockBreakAnimations("bite")
                 //---moves---
                 .setMoveSelector(new CreatureMoveSelectorBuilder()
