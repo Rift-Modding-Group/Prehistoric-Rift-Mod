@@ -63,7 +63,7 @@ public class RiftVineCage extends Entity implements IAnimatable<AnimationDataEnt
     }
 
     public static void spawn(@NotNull ICreature creature, @NotNull Vec3d floor, @Nullable EntityLivingBase target) {
-        if (!(creature.getAnimationData().getHolder() instanceof RiftCreature creator) || creator.world.isRemote) return;
+        if (!(creature.asEntityLivingBase() instanceof RiftCreature creator) || creator.world.isRemote) return;
         CreatureMoveBuilder move = creator.getCreatureMoves().getMoveBuilderCurrentMove();
         if (move == null) return;
 

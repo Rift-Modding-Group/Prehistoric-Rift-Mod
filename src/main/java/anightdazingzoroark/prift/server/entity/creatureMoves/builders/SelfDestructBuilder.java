@@ -16,7 +16,7 @@ public class SelfDestructBuilder extends CreatureMoveBuilder {
                 .setCooldown(1200)
                 .setOnMoveHitEffect(creature -> {
                     if (RiftMoveExplosion.create(creature, creature.getLocatorWorldPos("bodyCenter"), 4f)) {
-                        creature.getAnimationData().getHolder().attackEntityFrom(RiftDamage.RIFT_SELF_DESTRUCT, Float.MAX_VALUE);
+                        creature.asEntityLivingBase().attackEntityFrom(RiftDamage.RIFT_SELF_DESTRUCT, Float.MAX_VALUE);
                     }
                 });
     }

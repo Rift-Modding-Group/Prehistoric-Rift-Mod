@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
 import net.minecraft.init.SoundEvents;
@@ -25,7 +24,7 @@ public class StickyGooBuilder extends CreatureMoveBuilder {
                 .setRiddenAimingType(RiddenAimingType.RANGED)
                 .setRiddenPitchBounds(-75f, 35f)
                 .setRiddenCrosshairType(RiddenCrosshairType.POINT)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     if (creature.getControllingPassenger() != null) {
                         creature.launchProjectile(createProjectile(), 1.5f, 0f);

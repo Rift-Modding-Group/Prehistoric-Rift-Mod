@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilde
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
@@ -45,13 +44,13 @@ public class AeroblastBuilder extends CreatureMoveBuilder {
                     return 1D;
                 })
                 .setOnMoveBeginEffect((creature, target) -> {
-                    creature.getAnimationData().setVariable("aeroblast_charge", 0D);
-                    CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource");
+                    creature.setAnimationVariable("aeroblast_charge", 0D);
+                    creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource");
                 })
                 .setOnMoveEndEffect(creature -> {
-                    creature.getAnimationData().setVariable("aeroblast_windup", 0D);
+                    creature.setAnimationVariable("aeroblast_windup", 0D);
                     RiftLibParticleHelper.killParticle(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                             "prift:aeroblast_prepare", "straightCreatureRaySource"
                     );
                 })
@@ -62,7 +61,7 @@ public class AeroblastBuilder extends CreatureMoveBuilder {
                         .setCooldownMultiplier(6D)
                         .setCanRotateWhileCharging()
                         .setWindupStartEffect(creature -> {
-                            creature.getAnimationData().setVariable("aeroblast_windup", 1D);
+                            creature.setAnimationVariable("aeroblast_windup", 1D);
                             RiftLibParticleHelper.createParticle(
                                     new ParticleBuilder().setIdentifier("prift:aeroblast_prepare")
                                             .setTexture(new ResourceLocation("textures/particle/particles.png"))
@@ -82,30 +81,30 @@ public class AeroblastBuilder extends CreatureMoveBuilder {
                                             .addParticleComponent(ProjectileTrail.DUST_APPEARANCE.copy().setSize(0.5D, 0.5D))
                                             .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0xFFFFFF, false)),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_wind.chargeup_loop"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setWindupEffect((creature, charge) -> {
-                            creature.getAnimationData().setVariable("aeroblast_charge",
+                            creature.setAnimationVariable("aeroblast_charge",
                                     MathUtil.slopeResult(charge, true, 0, 100, 0D, 1D));
-                            CreatureLookUtil.updateRayLook(creature, creature.getAttackTarget(), "straightCreatureRaySource");
+                            creature.getCreatureLookHelper().updateRayLook(creature.getAttackTarget(), "straightCreatureRaySource");
                         })
                         .setWindupEndEffect((creature, charge) -> {
-                            creature.getAnimationData().setVariable("aeroblast_charge",
+                            creature.setAnimationVariable("aeroblast_charge",
                                     MathUtil.slopeResult(charge, true, 0, 100, 0D, 1D));
-                            CreatureLookUtil.updateRayLook(creature, creature.getAttackTarget(), "straightCreatureRaySource");
-                            creature.getAnimationData().setVariable("aeroblast_windup", 0D);
+                            creature.getCreatureLookHelper().updateRayLook(creature.getAttackTarget(), "straightCreatureRaySource");
+                            creature.setAnimationVariable("aeroblast_windup", 0D);
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:aeroblast_prepare", "straightCreatureRaySource"
                             );
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_wind.chargeup_loop"),
                                     SoundCategory.NEUTRAL
                             );
@@ -130,7 +129,7 @@ public class AeroblastBuilder extends CreatureMoveBuilder {
                                             .addParticleComponent(ProjectileTrail.DUST_APPEARANCE.copy().setSize(0.5D, 0.5D))
                                             .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0xFFFFFF, false)),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
 
                             //create the ray
@@ -154,22 +153,22 @@ public class AeroblastBuilder extends CreatureMoveBuilder {
                             );
 
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_wind.use_loop"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setReleaseEndEffect(creature -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_wind.use_loop"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:aeroblast_ray", "straightCreatureRaySource"
                             );
-                            RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:aeroblast");
+                            RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:aeroblast");
                         })
                 )
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.RANGED)

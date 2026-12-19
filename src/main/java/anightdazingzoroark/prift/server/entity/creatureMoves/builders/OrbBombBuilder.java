@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.entity.RiftMoveExplosion;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
@@ -19,7 +18,7 @@ public class OrbBombBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setElement(Element.LIGHT)
                 .setMoveType(MoveType.SPECIAL)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     EntityLivingBase target = creature.getAttackTarget();
                     if (creature.getControllingPassenger() == null && (target == null || !target.isEntityAlive())) return;

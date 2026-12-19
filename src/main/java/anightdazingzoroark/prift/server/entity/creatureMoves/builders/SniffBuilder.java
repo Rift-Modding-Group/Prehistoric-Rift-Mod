@@ -29,7 +29,7 @@ public class SniffBuilder extends CreatureMoveBuilder {
                 .setCooldown(100)
                 .setOnMoveBeginEffect((creature, target) -> creature.setProperty("SniffTarget", -1))
                 .setOnMoveHitEffect(creature -> {
-                    EntityLivingBase user = creature.getAnimationData().getHolder();
+                    EntityLivingBase user = creature.asEntityLivingBase();
                     World world = user.world;
                     if (world.isRemote) return;
 
@@ -69,7 +69,7 @@ public class SniffBuilder extends CreatureMoveBuilder {
                     }
                 })
                 .setOnMoveEndEffect(creature -> {
-                    EntityLivingBase user = creature.getAnimationData().getHolder();
+                    EntityLivingBase user = creature.asEntityLivingBase();
                     if (user.world.isRemote || !creature.hasProperty("SniffTarget")) return;
 
                     int targetId = (int) creature.getProperty("SniffTarget").getValue();

@@ -65,14 +65,14 @@ public class AquaJetBuilder extends CreatureMoveBuilder {
                             );
 
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("hydro_pump.use_loop"),
                                     SoundCategory.NEUTRAL
                             );
 
                             double width = creature.getSize()[0];
                             double height = creature.getSize()[1];
-                            float scale = creature.getAnimationData().getScale();
+                            float scale = creature.getAnimationScale();
                             for (String particle : List.of("water", "bubbles")) {
                                 boolean bubbles = particle.equals("bubbles");
                                 RiftLibParticleHelper.createParticle(
@@ -96,21 +96,21 @@ public class AquaJetBuilder extends CreatureMoveBuilder {
                                                 .addParticleComponent(new AppearanceTintingComponent.Builder()
                                                         .setRed(bubbles ? 1D : 0.25D).setGreen(bubbles ? 1D : 0.65D)
                                                         .setBlue(1D).setAlpha(0.9D)),
-                                        "bodyCenter", (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                        "bodyCenter", (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                                 );
                             }
                         })
                 )
                 .setOnMoveEndEffect(creature -> {
                     RiftLibSoundHelper.stopLoopingSound(
-                            creature.getAnimationData().getHolder(),
+                            creature.asEntityLivingBase(),
                             RiftSounds.getSound("hydro_pump.use_loop"),
                             SoundCategory.NEUTRAL
                     );
 
                     for (String particle : List.of("water", "bubbles")) {
                         RiftLibParticleHelper.killParticle(
-                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                 "prift:aqua_jet_" + particle, "bodyCenter"
                         );
                     }

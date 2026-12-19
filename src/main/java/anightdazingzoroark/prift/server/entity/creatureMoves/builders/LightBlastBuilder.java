@@ -79,7 +79,7 @@ public class LightBlastBuilder extends CreatureMoveBuilder {
                     );
                 })
                 .setOnMoveEndEffect(creature -> RiftLibRayHelper.killRay(
-                        creature.getAnimationData().getHolder(), "prift:light_blast"
+                        creature.asEntityLivingBase(), "prift:light_blast"
                 ));
     }
 

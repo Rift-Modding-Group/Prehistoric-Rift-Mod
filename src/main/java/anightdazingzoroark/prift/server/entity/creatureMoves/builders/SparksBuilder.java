@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
@@ -43,8 +42,8 @@ public class SparksBuilder extends CreatureMoveBuilder {
                 .setCooldown(200)
                 .setRequireFindTargetToUse()
                 .setUseLookBasedFacing()
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "sparksSource"))
-                .setWhileMoveUseEffect((creature, target) -> CreatureLookUtil.updateRayLook(creature, target, "sparksSource"))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().initializeRayLook(target, "sparksSource"))
+                .setWhileMoveUseEffect((creature, target) -> creature.getCreatureLookHelper().updateRayLook(target, "sparksSource"))
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(RiftSounds.getSound("generic_move.sparks"), SoundCategory.NEUTRAL, 1f, 1f);
                     creature.createRay(
@@ -71,13 +70,13 @@ public class SparksBuilder extends CreatureMoveBuilder {
                                             .setFlipbook(true).setUv(0D, 72D).setUvSize(8D, 8D).setUvStepSize(8D, 0D)
                                             .setFramesPerSecond(20f).setMaxFrame(7D))
                                     .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0xFF6A00, false)),
-                            "tailEffectLocator", (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            "tailEffectLocator", (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                 })
                 .setOnMoveEndEffect(creature -> {
-                    RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:sparks");
+                    RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:sparks");
                     RiftLibParticleHelper.killParticle(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(), "prift:sparks_club", "clubSparks"
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(), "prift:sparks_club", "clubSparks"
                     );
                 })
                 .setRiddenAimingType(RiddenAimingType.RANGED)

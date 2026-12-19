@@ -4,7 +4,6 @@ import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
 import net.minecraft.potion.PotionEffect;
@@ -14,7 +13,7 @@ public class CrunchBuilder extends StandardMeleeBuilder {
         this.setBasePower(70)
                 .setStaminaCost(0.2f)
                 .setOnMoveBeginEffect((creature, target) -> {
-                    CreatureLookUtil.captureHeadAttackLook(creature);
+                    creature.getCreatureLookHelper().captureHeadAttackLook();
                     creature.createMoveGraphic(
                             new CreatureMoveGraphic(
                                     "jaws", "animation.move_graphic.crunch",
@@ -41,7 +40,7 @@ public class CrunchBuilder extends StandardMeleeBuilder {
         public Rule() {
             super("crunch", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("jawHitZone", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("jawHitZone", creature -> creature.getCreatureLookHelper().captureHeadAttackLook()));
         }
     }
 }

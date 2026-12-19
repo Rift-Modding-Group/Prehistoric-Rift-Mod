@@ -55,7 +55,7 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
                     if (user.getEntityWorld().isRemote) return;
 
                     if ("tenontosaurus".equals(user.getCreatureName())) {
-                        float scale = user.getAnimationData().getScale();
+                        float scale = user.getAnimationScale();
                         RiftLibParticleHelper.createParticleByTag(
                                 new ParticleBuilder().setIdentifier("prift:ally_call")
                                         .setTexture(new ResourceLocation("textures/particle/particles.png"))
@@ -71,7 +71,7 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
                                                 .setTextureWidth(128).setTextureHeight(128).setUv(16D, 0D).setUvSize(8D, 8D))
                                         .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0xFF2820, false)
                                                 .setAlpha("1 - variable.particle_age / variable.particle_lifetime")),
-                                "tailEffectLocator", (Entity & IAnimatable<?>) user.getAnimationData().getHolder()
+                                "tailEffectLocator", (Entity & IAnimatable<?>) user.asEntityLivingBase()
                         );
                         callTenontosaurusAllies(user);
                     }
@@ -136,7 +136,7 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
 
     @Nullable
     private static EntityCreature createAlly(@NotNull ICreature user, @NotNull String allyId) {
-        Entity caller = user.getAnimationData().getHolder();
+        Entity caller = user.asEntityLivingBase();
         World world = caller.world;
         EntityEntry entry = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(allyId));
         if (entry == null || !(entry.newInstance(world) instanceof EntityCreature ally)) return null;

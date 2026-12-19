@@ -3,7 +3,6 @@ package anightdazingzoroark.prift.client.camera;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder.RiddenAimingType;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder.RiddenCrosshairType;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimArea;
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimTrace;
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimTarget;
@@ -35,7 +34,7 @@ public class RidingAimTargeting {
             @NotNull CameraFrame frame, @NotNull RidingAimSettings settings, float cameraFov, double aimDistance
     ) {
         double meleeReachSquared = settings.meleeReach() * settings.meleeReach();
-        CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(riddenCreature, settings.moveName());
+        CreatureMoveBuilder move = riddenCreature.getCreatureLookHelper().getRiddenAimMove(settings.moveName());
         Vec3d aimStart = frame.position();
         Vec3d aimEnd = aimStart.add(frame.lookVector().scale(aimDistance));
         if (settings.leap() || move != null && move.getRiddenAimingType() == RiddenAimingType.CHARGE) {
@@ -71,7 +70,7 @@ public class RidingAimTargeting {
         }
 
         if (move != null && move.getRiddenAimLocator() != null) {
-            Vec3d source = CreatureLookUtil.getSourceLocatorPosition(riddenCreature, move.getRiddenAimLocator(), 1f);
+            Vec3d source = riddenCreature.getCreatureLookHelper().getSourceLocatorPosition(move.getRiddenAimLocator(), 1f);
             if (source != null) creatureAimOrigin = source;
         }
 

@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
 import anightdazingzoroark.riftlib.molang.math.Constant;
@@ -29,7 +28,7 @@ public class IcicleSpearBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setElement(Element.ICE)
                 .setMoveType(MoveType.PHYSICAL)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     ProjectileBuilder icicleSpearProjectile = new ProjectileBuilder().setName("icicle_spear")
                             .setImpactSoundEvent(RiftSounds.getSound("generic_ice.hit"))

@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
@@ -17,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 public class SawbladeJawBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
-            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "jawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook()
     );
 
     public SawbladeJawBuilder() {
@@ -35,7 +34,7 @@ public class SawbladeJawBuilder extends CreatureMoveBuilder {
                             "straightCreatureRaySource", CreatureMoveGraphic.Placement.LOCATOR
                     ), target);
                     RiftLibSoundHelper.playLoopingSound(
-                            creature.getAnimationData().getHolder(),
+                            creature.asEntityLivingBase(),
                             RiftSounds.getSound("sawblade_jaw.use_loop"),
                             SoundCategory.NEUTRAL
                     );
@@ -44,7 +43,7 @@ public class SawbladeJawBuilder extends CreatureMoveBuilder {
                 .setOnMoveHitEffect(creature -> CreatureMoveUtil.attackWithGeometry(creature, JAW_ATTACK, 4))
                 .setOnHitTargetEffect((creature, target, damage) -> PrehistoricRiftAPI.applyBleed(target, 200, 0))
                 .setOnMoveEndEffect(creature -> RiftLibSoundHelper.stopLoopingSound(
-                        creature.getAnimationData().getHolder(),
+                        creature.asEntityLivingBase(),
                         RiftSounds.getSound("sawblade_jaw.use_loop"),
                         SoundCategory.NEUTRAL
                 ))

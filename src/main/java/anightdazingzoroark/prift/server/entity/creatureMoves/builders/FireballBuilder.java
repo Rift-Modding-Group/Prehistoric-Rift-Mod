@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
 import anightdazingzoroark.riftlib.molang.math.Constant;
@@ -14,11 +13,9 @@ import anightdazingzoroark.riftlib.particle.ParticleMaterial;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterLifetime.EmitterLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterRate.EmitterSteadyComponent;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterShape.EmitterShapeDiscComponent;
-import anightdazingzoroark.riftlib.particle.emitterComponent.emitterShape.EmitterShapePointComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialState.ParticleInitialSpeedComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
@@ -36,7 +33,7 @@ public class FireballBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setElement(Element.FIRE)
                 .setMoveType(CreatureMoveBuilder.MoveType.SPECIAL)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     ProjectileBuilder fireballProjectile = new ProjectileBuilder().setName("fireball")
                             .setProjectileModel(ProjectileBuilder.ProjectileModel.FLAT)
@@ -59,7 +56,7 @@ public class FireballBuilder extends CreatureMoveBuilder {
                             )
                             .setOnImpactFromCreatureEffect((iCreature, projectile, hitEntity, hitPos) -> {
                                 World world = projectile.getEntityWorld();
-                                if (world.isRemote || !ForgeEventFactory.getMobGriefingEvent(world, iCreature.getAnimationData().getHolder())) return;
+                                if (world.isRemote || !ForgeEventFactory.getMobGriefingEvent(world, iCreature.asEntityLivingBase())) return;
 
                                 BlockPos firePos;
                                 if (hitEntity != null) firePos = hitEntity.getPosition();

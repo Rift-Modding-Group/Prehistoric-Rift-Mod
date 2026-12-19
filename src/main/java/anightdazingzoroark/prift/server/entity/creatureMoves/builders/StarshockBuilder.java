@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.DistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -39,8 +38,8 @@ public class StarshockBuilder extends CreatureMoveBuilder {
                 .setElement(Element.LIGHT)
                 .setMoveType(MoveType.SPECIAL)
                 .setOnMoveBeginEffect((creature, target) -> {
-                    CreatureLookUtil.captureHeadAttackLook(creature);
-                    CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource");
+                    creature.getCreatureLookHelper().captureHeadAttackLook();
+                    creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource");
                 })
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(RiftSounds.getSound("flash.use"), SoundCategory.NEUTRAL, 1f, 1f);
@@ -68,7 +67,7 @@ public class StarshockBuilder extends CreatureMoveBuilder {
                                             .setTextureWidth(128).setTextureHeight(128).setUv(8D, 32D).setUvSize(8D, 8D))
                                     .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0xE216FC, false)),
                             "straightCreatureRaySource",
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                     creature.createRay(
                             new RiftLibRayBuilder("prift:starshock")

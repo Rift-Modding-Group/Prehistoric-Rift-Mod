@@ -70,7 +70,7 @@ public class VineCageBuilder extends CreatureMoveBuilder {
             );
             return findFloor(hit.hitVec, surfaces, block.getY(), block.getY() + 2D);
         }
-        double yaw = Math.toRadians(creature.getAnimationData().getModelYaw());
+        double yaw = Math.toRadians(creature.getModelYaw());
         double distance = creature.getSize()[0] * 0.5D + 1D;
         Vec3d front = creature.getPositionVector().add(-Math.sin(yaw) * distance, 0D, Math.cos(yaw) * distance);
         return findFloor(creature, front, front.y - 1D, front.y + 1D);

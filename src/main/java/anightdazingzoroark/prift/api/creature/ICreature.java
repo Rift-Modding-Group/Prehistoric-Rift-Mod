@@ -5,7 +5,13 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureConfig;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.swirler.RiftSwirlerBuilder;
-import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
+import anightdazingzoroark.riftlib.core.IAnimatable;
+import anightdazingzoroark.riftlib.core.builder.Animation;
+import anightdazingzoroark.riftlib.core.processor.IBone;
+import anightdazingzoroark.riftlib.core.snapshot.BoneSnapshot;
+import anightdazingzoroark.riftlib.model.AnimatedBoundingBox;
+import anightdazingzoroark.riftlib.model.AnimatedLocator;
+import org.apache.commons.lang3.tuple.Pair;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractPropertyValue;
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import net.minecraft.entity.Entity;
@@ -22,6 +28,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Random;
 import java.util.List;
 import java.util.function.Consumer;
@@ -94,14 +101,57 @@ public interface ICreature {
 
     boolean aabbIntersectsBoundingBoxTag(@NotNull AxisAlignedBB otherAABB, @NotNull String tagName);
 
-    /** Checks for matching tagged hitboxes or all required attachment locators. */
+    /**
+     * Checks for matching tagged hitboxes or all required attachment locators.
+     * */
     boolean hasAttackGeometry(@NotNull AttackGeometry geometry);
 
     @NotNull
     Vec3d getLocatorWorldPos(@NotNull String name);
 
     @NotNull
-    AnimationDataEntityLiving getAnimationData();
+    EntityLivingBase asEntityLivingBase();
+
+    @NotNull
+    IAnimatable<?> getAnimationAnimatable();
+
+    @NotNull
+    ICreatureLookHelper getCreatureLookHelper();
+
+    float getLookBasedAttackYaw(@NotNull EntityLivingBase target);
+
+    float getAnimationScale();
+
+    float getModelYaw();
+
+    float getAnimationHeadPitch(float partialTicks);
+
+    float getAnimationHeadYaw(float partialTicks);
+
+    double getAnimationVariable(@NotNull String name);
+
+    void setAnimationVariable(@NotNull String name, double value);
+
+    @Nullable
+    AnimatedLocator getAnimatedLocator(@NotNull String name);
+
+    @NotNull
+    Map<String, List<AnimatedLocator>> getAnimatedLocatorsByTag();
+
+    @NotNull
+    Map<String, AnimatedBoundingBox> getAnimatedBoundingBoxes();
+
+    @NotNull
+    Map<String, List<AnimatedBoundingBox>> getAnimatedBoundingBoxesByTag();
+
+    @Nullable
+    AxisAlignedBB getAnimatedWorldSpaceAABB(@NotNull String name);
+
+    @NotNull
+    Map<String, Pair<IBone, BoneSnapshot>> getBoneSnapshotCollection();
+
+    @NotNull
+    Map<String, BoneSnapshot> sampleAnimationPose(@NotNull Animation animation, double tick);
 
     default void createSwirler(@NotNull RiftSwirlerBuilder builder) {
         this.createSwirler(builder, null);

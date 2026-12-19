@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.entity.RiftMoveExplosion;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleAppearance.AppearanceTintingComponent;
 import net.minecraft.entity.EntityLivingBase;
@@ -29,7 +28,7 @@ public class VenomBombBuilder extends CreatureMoveBuilder {
                 .setRiddenAimingType(RiddenAimingType.RANGED)
                 .setRiddenPitchBounds(-75f, 35f)
                 .setRiddenCrosshairType(RiddenCrosshairType.POINT)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     ProjectileBuilder venomBomb = new ProjectileBuilder().setName("venom_bomb")
                             .setProjectileModel(ProjectileBuilder.ProjectileModel.CUBE)

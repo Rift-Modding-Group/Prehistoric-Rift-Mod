@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
@@ -21,7 +20,7 @@ public class LeafDartBuilder extends CreatureMoveBuilder {
                 .setRiddenPitchBounds(-75f, 35f)
                 .setRiddenCrosshairType(RiddenCrosshairType.POINT)
                 .setCooldown(100)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     //when ridden, shoot forward
                     ProjectileBuilder projectileBuilder = new ProjectileBuilder().setName("thrown_leaf_dart")

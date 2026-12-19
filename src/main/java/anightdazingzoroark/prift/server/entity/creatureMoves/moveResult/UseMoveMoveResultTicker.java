@@ -1,6 +1,5 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.moveResult;
 
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.AttackApproachPath;
@@ -109,7 +108,7 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
             else if (target != null && target.isEntityAlive() && rotatingWhileCharging) {
                 this.creature.getLookHelper().setLookPositionWithEntity(target, 30f, this.creature.getVerticalFaceSpeed());
                 this.hasLastLookDirection = true;
-                this.lastRotationYawHead = this.creature.getAnimationData().getModelYaw();
+                this.lastRotationYawHead = this.creature.getModelYaw();
                 this.lastPrevRotationYawHead = this.creature.prevRenderYawOffset;
                 this.lastRotationPitch = this.creature.rotationPitch;
                 this.lastPrevRotationPitch = this.creature.prevRotationPitch;
@@ -155,7 +154,7 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
             if (targetWithinRange) {
                 // Use the same target-facing heading as prediction, without adding saved neck yaw twice.
                 if (this.selectedMoveBuilder.getUseLookBasedFacing()) {
-                    float moveYaw = CreatureLookUtil.getLookBasedAttackYaw(this.creature, target);
+                    float moveYaw = this.creature.getCreatureLookHelper().getLookBasedAttackYaw(target);
                     this.setLookDirection(moveYaw);
                 }
                 else if (!dontPathToTarget) {

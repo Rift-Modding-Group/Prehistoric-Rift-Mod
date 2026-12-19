@@ -12,6 +12,7 @@ import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldServer;
 
 public class RolloutBuilder extends CreatureMoveBuilder {
@@ -31,15 +32,15 @@ public class RolloutBuilder extends CreatureMoveBuilder {
                         .setCanRotateWhileCharging()
                         .setMaxChargeUp(60)
                         .setReleaseEndEffect(creature -> {
-                            if (creature.getAnimationData().getBoneSnapshotCollection().containsKey("shellRollPivot")) {
-                                double pitch = -Math.toDegrees(creature.getAnimationData().getBoneSnapshotCollection()
+                            if (creature.getBoneSnapshotCollection().containsKey("shellRollPivot")) {
+                                double pitch = -Math.toDegrees(creature.getBoneSnapshotCollection()
                                         .get("shellRollPivot").getRight().getRotation().x);
-                                creature.getAnimationData().setVariable("rollout_finish_pitch", net.minecraft.util.math.MathHelper.wrapDegrees(pitch));
+                                creature.setAnimationVariable("rollout_finish_pitch", MathHelper.wrapDegrees(pitch));
                             }
                         })
                         .setPrereleaseEndEffect(creature -> {
                             creature.prepareRush(4D, 60, true, true, null);
-                            if (creature.getAnimationData().getAnimatedLocator("rolloutOrigin") != null) {
+                            if (creature.getAnimatedLocator("rolloutOrigin") != null) {
                                 creature.createMoveGraphic(new CreatureMoveGraphic(
                                         "boulder", "animation.move_graphic.rollout", "rolloutOrigin"
                                 ), null);

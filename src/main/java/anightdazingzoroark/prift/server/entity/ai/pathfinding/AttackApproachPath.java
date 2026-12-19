@@ -1,7 +1,6 @@
 package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.pathfinding.Path;
@@ -53,10 +52,10 @@ public class AttackApproachPath extends Path {
 
         AnimatedHitboxDetectionRule.AttackPreview preview = detection.createPreview(creature, target);
         if (preview == null) return null;
-        float yaw = CreatureLookUtil.getLookBasedAttackYaw(creature, target);
+        float yaw = creature.getLookBasedAttackYaw(target);
         AttackApproachPath path = findPath(
                 creature, target, preview.bounds(Vec3d.ZERO, yaw),
-                position -> preview.bounds(position, CreatureLookUtil.getLookBasedAttackYaw(creature, target, position)),
+                position -> preview.bounds(position, creature.getCreatureLookHelper().getLookBasedAttackYaw(target, position)),
                 AnimatedHitboxDetectionRule.getTargetBounds(target)
         );
         if (path != null) {

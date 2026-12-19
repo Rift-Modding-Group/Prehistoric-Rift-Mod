@@ -92,7 +92,7 @@ public class NightDazeBuilder extends CreatureMoveBuilder {
                     );
                 })
                 .setOnMoveEndEffect(creature -> RiftLibRayHelper.killRay(
-                        creature.getAnimationData().getHolder(), "prift:night_daze"
+                        creature.asEntityLivingBase(), "prift:night_daze"
                 ));
     }
 

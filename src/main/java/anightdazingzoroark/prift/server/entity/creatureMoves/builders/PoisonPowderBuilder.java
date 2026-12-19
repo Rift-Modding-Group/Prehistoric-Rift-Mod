@@ -32,7 +32,7 @@ public class PoisonPowderBuilder extends CreatureMoveBuilder {
                 .setCooldown(300)
                 .setOnMoveHitEffect(user -> {
                     if (user.getEntityWorld().isRemote) return;
-                    float scale = user.getAnimationData().getScale();
+                    float scale = user.getAnimationScale();
                     RiftLibParticleHelper.createParticleByTag(
                             new ParticleBuilder().setIdentifier("prift:hypnosis_powder")
                                     .setTexture(new ResourceLocation("textures/particle/particles.png"))
@@ -48,7 +48,7 @@ public class PoisonPowderBuilder extends CreatureMoveBuilder {
                                             .setTextureWidth(128).setTextureHeight(128).setUv(16D, 0D).setUvSize(8D, 8D))
                                     .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0x87A363, false)
                                             .setAlpha("1 - variable.particle_age / variable.particle_lifetime")),
-                            "tailEffectLocator", (Entity & IAnimatable<?>) user.getAnimationData().getHolder()
+                            "tailEffectLocator", (Entity & IAnimatable<?>) user.asEntityLivingBase()
                     );
 
                     List<EntityLiving> affectedTargets = user.getEntityWorld().getEntitiesWithinAABB(

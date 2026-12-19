@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import net.minecraft.init.SoundEvents;
 import anightdazingzoroark.riftlib.core.IAnimatable;
@@ -28,13 +27,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 public class IceFangBuilder extends CreatureMoveBuilder {
     private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
-            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "jawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook()
     );
     private static final LocatorAttackGeometry JAW_LOCATORS = new LocatorAttackGeometry(
             List.of("straightCreatureRaySource"), JAW_ATTACK.preparePose()
@@ -75,11 +73,11 @@ public class IceFangBuilder extends CreatureMoveBuilder {
                                     .addParticleComponent(new AppearanceTintingComponent.Builder()
                                             .setRed(0.72D).setGreen(0.93D).setBlue(1D).setAlpha(1D)),
                             LocatorAttackGeometry.getActiveLocator(JAW_LOCATORS, creature),
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                 })
                 .setOnMoveEndEffect(creature -> RiftLibParticleHelper.killParticle(
-                        (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                        (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                         "prift:ice_fang", LocatorAttackGeometry.getActiveLocator(JAW_LOCATORS, creature)
                 ))
                 .setUseLookBasedFacing()

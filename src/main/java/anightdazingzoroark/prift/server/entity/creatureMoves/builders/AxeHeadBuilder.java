@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
@@ -16,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 public class AxeHeadBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final HitboxTagAttackGeometry HEAD_ATTACK = new HitboxTagAttackGeometry(
-            "headHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "headHitZone", (creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook()
     );
 
     public AxeHeadBuilder() {

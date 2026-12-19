@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -41,10 +40,10 @@ public class UmbralRayBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setMoveType(MoveType.SPECIAL)
                 .setElement(Element.DARK)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource"))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource"))
                 .setWhileMoveUseEffect((creature, target) -> {
                     if (creature.getControllingPassenger() == null && (target == null || !target.isEntityAlive())) return;
-                    CreatureLookUtil.updateRayLook(creature, target, "straightCreatureRaySource");
+                    creature.getCreatureLookHelper().updateRayLook(target, "straightCreatureRaySource");
                 })
                 .setOnMoveEndEffect(UmbralRayBuilder::stopRay)
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
@@ -77,7 +76,7 @@ public class UmbralRayBuilder extends CreatureMoveBuilder {
                                                     .setUv(56D, 0D).setUvSize(8D, 8D).setFramesPerSecond(8)
                                                     .setMaxFrame(8).setStretchToLifetime(true).setLoop(false)),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
 
                             creature.createRay(
@@ -99,7 +98,7 @@ public class UmbralRayBuilder extends CreatureMoveBuilder {
                             );
 
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.energy_release"),
                                     SoundCategory.NEUTRAL
                             );
@@ -113,15 +112,15 @@ public class UmbralRayBuilder extends CreatureMoveBuilder {
 
     private static void stopRay(@NotNull ICreature creature) {
         RiftLibSoundHelper.stopLoopingSound(
-                creature.getAnimationData().getHolder(),
+                creature.asEntityLivingBase(),
                 RiftSounds.getSound("generic_move.energy_release"),
                 SoundCategory.NEUTRAL
         );
         RiftLibParticleHelper.killParticle(
-                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                 "prift:umbral_ray_stream", "straightCreatureRaySource"
         );
-        RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:umbral_ray");
+        RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:umbral_ray");
     }
 
     public static class Rule extends MoveRuleBuilder {

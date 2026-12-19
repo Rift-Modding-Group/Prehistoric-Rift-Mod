@@ -13,7 +13,7 @@ public class AquaRingBuilder extends CreatureMoveBuilder {
                 .setStaminaCost(0.3f)
                 .setCanUse(ICreature::isInWater)
                 .setOnMoveHitEffect(creature -> {
-                    OtherEntityProperties properties = OtherEntityProperties.get(creature.getAnimationData().getHolder());
+                    OtherEntityProperties properties = OtherEntityProperties.get(creature.asEntityLivingBase());
                     if (properties != null) properties.setAquaRing(600);
                 })
                 .setCooldown(900);
@@ -23,7 +23,7 @@ public class AquaRingBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("aqua_ring", MoveCategory.STATUS);
             this.setPriorityPredicate((creature, target) -> {
-                OtherEntityProperties properties = OtherEntityProperties.get(creature.getAnimationData().getHolder());
+                OtherEntityProperties properties = OtherEntityProperties.get(creature.asEntityLivingBase());
                 return properties != null && !properties.hasAquaRing()
                         && creature.isInWater()
                         && creature.getHealth() <= creature.getMaxHealth() * 0.33f;

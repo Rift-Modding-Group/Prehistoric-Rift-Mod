@@ -35,14 +35,14 @@ public class ClimateBlastBuilder extends CreatureMoveBuilder {
                 .setCooldown(600)
                 .setElement(creature -> {
                     if (!creature.getCurrentMove().equals("climate_blast")) return getClimateElement(creature);
-                    return switch ((int) creature.getAnimationData().getVariable("climate_blast_element")) {
+                    return switch ((int) creature.getAnimationVariable("climate_blast_element")) {
                         case 1 -> Element.FIRE;
                         case 2 -> Element.ICE;
                         default -> Element.NEUTRAL;
                     };
                 })
                 .setCanUse(creature -> creature.getCreatureName().equals("dimetrodon"))
-                .setOnMoveBeginEffect((creature, target) -> creature.getAnimationData().setVariable(
+                .setOnMoveBeginEffect((creature, target) -> creature.setAnimationVariable(
                         "climate_blast_element", switch (getClimateElement(creature)) {
                             case FIRE -> 1D;
                             case ICE -> 2D;
@@ -71,7 +71,7 @@ public class ClimateBlastBuilder extends CreatureMoveBuilder {
                     );
                     RiftLibParticleHelper.createParticle(
                             getBlastParticles(element), "climateBlastOrigin",
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                 });
     }

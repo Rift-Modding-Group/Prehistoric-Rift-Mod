@@ -45,7 +45,7 @@ public class StarOfDoomBuilder extends CreatureMoveBuilder {
                 .setOnMoveHitEffect(creature -> {
                     Vec3d origin = creature.getPositionVector();
                     double userHeight = creature.getSize()[1];
-                    Entity user = creature.getAnimationData().getHolder();
+                    Entity user = creature.asEntityLivingBase();
                     creature.playSound(SoundEvents.ENTITY_FIREWORK_LAUNCH, SoundCategory.NEUTRAL, 1f, 1f);
                     creature.launchProjectile(new ProjectileBuilder().setName("star_of_doom")
                             .setSpawnPosition(ICreature::getPositionVector)

@@ -7,8 +7,6 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
-import anightdazingzoroark.prift.server.entity.creatureMoves.TailAttackLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -40,7 +38,7 @@ import java.util.List;
 public class SuperpowerBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final HitboxTagAttackGeometry CLAW_ATTACK = new HitboxTagAttackGeometry(
-            "clawHitZone", ScratchLookUtil::captureScratchLook
+            "clawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureClawAttackLook(target)
     );
     @NotNull
     private static final LocatorAttackGeometry CLAW_LOCATORS = new LocatorAttackGeometry(
@@ -48,7 +46,7 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
     );
     @NotNull
     private static final HitboxTagAttackGeometry TAIL_ATTACK = new HitboxTagAttackGeometry(
-            "tailHitZone", TailAttackLookUtil::captureTailStabLook
+            "tailHitZone", (creature, target) -> creature.getCreatureLookHelper().captureTailAttackLook(target)
     );
 
     public SuperpowerBuilder() {
@@ -60,7 +58,7 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
                     HitboxTagAttackGeometry attack = creature.hasAttackGeometry(CLAW_ATTACK) ? CLAW_ATTACK : TAIL_ATTACK;
                     attack.preparePose().accept(creature, target);
                     RiftLibSoundHelper.playLoopingSound(
-                            creature.getAnimationData().getHolder(),
+                            creature.asEntityLivingBase(),
                             RiftSounds.getSound("generic_move.energy_chargeup"),
                             SoundCategory.NEUTRAL
                     );
@@ -108,13 +106,13 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
                     if (attack == CLAW_ATTACK) {
                         RiftLibParticleHelper.createParticle(
                                 particles, LocatorAttackGeometry.getActiveLocator(CLAW_LOCATORS, creature),
-                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                         );
                     }
                     else {
                         RiftLibParticleHelper.createParticleByTag(
                                 particles, "tailEffectLocator",
-                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                         );
                     }
                 })
@@ -145,18 +143,18 @@ public class SuperpowerBuilder extends CreatureMoveBuilder {
     private static void stopChargeEffects(@NotNull ICreature creature) {
         if (creature.hasAttackGeometry(CLAW_ATTACK)) {
             RiftLibParticleHelper.killParticle(
-                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                     "prift:superpower", LocatorAttackGeometry.getActiveLocator(CLAW_LOCATORS, creature)
             );
         }
         else {
             RiftLibParticleHelper.killParticleByTag(
-                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                     "prift:superpower", "tailEffectLocator"
             );
         }
         RiftLibSoundHelper.stopLoopingSound(
-                creature.getAnimationData().getHolder(),
+                creature.asEntityLivingBase(),
                 RiftSounds.getSound("generic_move.energy_chargeup"),
                 SoundCategory.NEUTRAL
         );

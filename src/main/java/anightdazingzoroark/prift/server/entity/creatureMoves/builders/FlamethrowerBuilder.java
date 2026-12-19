@@ -1,12 +1,10 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
 import anightdazingzoroark.prift.api.creature.Element;
-import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -43,10 +41,10 @@ public class FlamethrowerBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setMoveType(CreatureMoveBuilder.MoveType.SPECIAL)
                 .setElement(Element.FIRE)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource"))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource"))
                 .setWhileMoveUseEffect((creature, target) -> {
                     if (creature.getControllingPassenger() == null && (target == null || !target.isEntityAlive())) return;
-                    CreatureLookUtil.updateRayLook(creature, target, "straightCreatureRaySource");
+                    creature.getCreatureLookHelper().updateRayLook(target, "straightCreatureRaySource");
                 })
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
@@ -77,7 +75,7 @@ public class FlamethrowerBuilder extends CreatureMoveBuilder {
                                                     .setTextureWidth(128).setTextureHeight(128)
                                                     .setUv(0D, 24D).setUvSize(8D, 8D)),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
 
                             //create the ray
@@ -121,22 +119,22 @@ public class FlamethrowerBuilder extends CreatureMoveBuilder {
                             );
 
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("flamethrower.breathe_loop"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setReleaseEndEffect(creature -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("flamethrower.breathe_loop"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:flamethrower_fire", "straightCreatureRaySource"
                             );
-                            RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:flamethrower");
+                            RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:flamethrower");
                         })
                 )
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.RANGED)

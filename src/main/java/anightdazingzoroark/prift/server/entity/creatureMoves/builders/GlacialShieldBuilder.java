@@ -12,12 +12,12 @@ public class GlacialShieldBuilder extends CreatureMoveBuilder {
                 .setStaminaCost(0.2f)
                 .setCooldown(600)
                 .setCanUse(creature -> {
-                    OtherEntityProperties properties = OtherEntityProperties.get(creature.getAnimationData().getHolder());
+                    OtherEntityProperties properties = OtherEntityProperties.get(creature.asEntityLivingBase());
                     return properties != null && !properties.hasGlacialShield()
-                            && !creature.getAnimationData().getHolder().isBurning();
+                            && !creature.asEntityLivingBase().isBurning();
                 })
                 .setOnMoveHitEffect(creature -> {
-                    OtherEntityProperties properties = OtherEntityProperties.get(creature.getAnimationData().getHolder());
+                    OtherEntityProperties properties = OtherEntityProperties.get(creature.asEntityLivingBase());
                     if (properties != null) properties.setGlacialShield(300);
                 });
     }

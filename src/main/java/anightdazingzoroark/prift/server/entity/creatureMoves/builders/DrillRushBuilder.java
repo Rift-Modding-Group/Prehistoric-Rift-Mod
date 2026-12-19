@@ -31,19 +31,19 @@ public class DrillRushBuilder extends CreatureMoveBuilder {
                                     "drill", "animation.move_graphic.drill_rush", "drillRush"
                             ), null);
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.drill"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setReleaseEndEffect(creature -> RiftLibSoundHelper.stopLoopingSound(
-                                creature.getAnimationData().getHolder(),
+                                creature.asEntityLivingBase(),
                                 RiftSounds.getSound("generic_move.drill"),
                                 SoundCategory.NEUTRAL
                         ))
                 )
                 .setOnMoveEndEffect(creature -> RiftLibSoundHelper.stopLoopingSound(
-                        creature.getAnimationData().getHolder(),
+                        creature.asEntityLivingBase(),
                         RiftSounds.getSound("generic_move.drill"),
                         SoundCategory.NEUTRAL
                 ));

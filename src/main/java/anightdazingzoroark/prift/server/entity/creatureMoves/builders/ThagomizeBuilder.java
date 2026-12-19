@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilde
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.MathUtil;
-import anightdazingzoroark.prift.server.entity.creatureMoves.TailAttackLookUtil;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.particle.RiftLibParticleHelper;
@@ -27,7 +26,7 @@ public class ThagomizeBuilder extends CreatureMoveBuilder {
                 .setUseLookBasedFacing()
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.WIDE)
-                .setOnMoveBeginEffect(TailAttackLookUtil::captureThagomizeLook)
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureTailAttackLook(target))
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(
                             RiftSounds.getSound("generic_move.tail_strong"),
@@ -39,7 +38,7 @@ public class ThagomizeBuilder extends CreatureMoveBuilder {
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_THEN_RELEASE)
                         .setCanRotateWhileCharging()
                         .setWindupEndEffect((creature, charge) -> {
-                            TailAttackLookUtil.captureThagomizeLook(creature, creature.getAttackTarget());
+                            creature.getCreatureLookHelper().captureTailAttackLook(creature.getAttackTarget());
                             creature.createOffenseHitboxesByTag("tailHitZone", 10);
                         })
                         .setMaxChargeUp(100)
@@ -110,7 +109,7 @@ public class ThagomizeBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("thagomize", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", TailAttackLookUtil::captureThagomizeLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", (creature, target) -> creature.getCreatureLookHelper().captureTailAttackLook(target)));
         }
     }
 }

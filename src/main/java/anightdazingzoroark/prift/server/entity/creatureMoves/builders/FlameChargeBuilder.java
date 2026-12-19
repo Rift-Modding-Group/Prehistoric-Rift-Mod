@@ -50,7 +50,7 @@ public class FlameChargeBuilder extends CreatureMoveBuilder {
                         })
                         .setWindupEffect((creature, charge) -> {
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("flamethrower.breathe_loop"),
                                     SoundCategory.NEUTRAL
                             );
@@ -72,17 +72,17 @@ public class FlameChargeBuilder extends CreatureMoveBuilder {
                                                     .setTextureWidth(128).setTextureHeight(128)
                                                     .setUv(0D, 24D).setUvSize(8D, 8D)),
                                     "centerPoint",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
                         })
                         .setWindupEndEffect((creature, charge) -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("flamethrower.breathe_loop"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:flame_charge_prepare", "centerPoint"
                             );
 
@@ -137,7 +137,7 @@ public class FlameChargeBuilder extends CreatureMoveBuilder {
                                                     .setTextureWidth(128).setTextureHeight(128)
                                                     .setUv(0D, 24D).setUvSize(8D, 8D)),
                                     "bodyCenter",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
                         })
                         .setOnHitEntityDuringRelease((creature, chargeUp, target) -> {
@@ -152,7 +152,7 @@ public class FlameChargeBuilder extends CreatureMoveBuilder {
                 })
                 .setOnMoveEndEffect(creature -> {
                     RiftLibParticleHelper.killParticle(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                             "prift:flame_charge", "bodyCenter"
                     );
                 });

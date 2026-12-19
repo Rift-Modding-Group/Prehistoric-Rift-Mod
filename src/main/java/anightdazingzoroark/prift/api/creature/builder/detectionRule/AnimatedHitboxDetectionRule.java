@@ -2,18 +2,15 @@ package anightdazingzoroark.prift.api.creature.builder.detectionRule;
 
 import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
 import anightdazingzoroark.prift.api.creature.CreatureMoveRegistry.MoveDefinition;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil.HitboxSample;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.core.builder.Animation;
-import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
 import anightdazingzoroark.riftlib.core.snapshot.BoneSnapshot;
 import anightdazingzoroark.riftlib.model.AnimatedBoundingBox;
 import anightdazingzoroark.riftlib.model.AnimatedGeoModel;
-import anightdazingzoroark.riftlib.model.AnimationPoseSampler;
 import anightdazingzoroark.riftlib.model.ServerModelRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -75,8 +72,8 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
 
         AttackPreview preview = this.createPreview(creature, target);
         if (preview == null) return false;
-        float modelYaw = creature.getAnimationData().getModelYaw();
-        if (creature.getCurrentMove().isEmpty()) modelYaw = CreatureLookUtil.getLookBasedAttackYaw(creature, target);
+        float modelYaw = creature.getModelYaw();
+        if (creature.getCurrentMove().isEmpty()) modelYaw = creature.getLookBasedAttackYaw(target);
         List<AxisAlignedBB> targets = getTargetBounds(target);
         return preview.bounds(creature.getPositionVector(), modelYaw).stream()
                 .anyMatch(bounds -> targets.stream().anyMatch(bounds::intersects));
@@ -91,15 +88,21 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
         MoveDefinition definition = configuration.getDetectionOwners().get(this);
         if (definition == null) return null;
 
-        AnimationDataEntityLiving data = user.getAnimationData();
+        ICreature data = user;
         List<String> animationSuffixes = CreatureMoveUtil.getPreviewAnimationNames(user, definition.name());
 
         //once the move starts, prediction must keep its captured aim.
-        if (user.getCurrentMove().isEmpty()) this.preparePose.accept(user, target);
+        if (user.getCurrentMove().isEmpty()) {
+            double previousPreview = user.getAnimationVariable("preview_move_index");
+            int moveIndex = new ArrayList<>(configuration.getMoveDefinitions().keySet()).indexOf(definition.name());
+            user.setAnimationVariable("preview_move_index", moveIndex + 1);
+            this.preparePose.accept(user, target);
+            user.setAnimationVariable("preview_move_index", previousPreview);
+        }
         List<AnimatedBoundingBox> hitboxes = data.getAnimatedBoundingBoxesByTag().get(this.getHitboxTag());
         if (hitboxes == null || hitboxes.isEmpty() || data.getBoneSnapshotCollection().isEmpty()) return null;
 
-        if (!(data.getHolder() instanceof IAnimatable<?> animatable)) return null;
+        if (!(data.asEntityLivingBase() instanceof IAnimatable<?> animatable)) return null;
         AnimatedGeoModel<?> model = ServerModelRegistry.getServerModel(animatable);
         if (model == null) return null;
         List<Animation> animations = new ArrayList<>();
@@ -111,18 +114,18 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
 
         Map<AnimatedBoundingBox, List<Map<String, BoneSnapshot>>> poses = new HashMap<>();
         for (HitboxSample sample : CreatureMoveUtil.getHitboxSamples(user, definition.moveBuilder(), animations, hitboxes)) {
-            Map<String, BoneSnapshot> pose = AnimationPoseSampler.sample(sample.animation(), data, sample.tick());
+            Map<String, BoneSnapshot> pose = data.sampleAnimationPose(sample.animation(), sample.tick());
             for (AnimatedBoundingBox hitbox : sample.hitboxes()) {
                 poses.computeIfAbsent(hitbox, key -> new ArrayList<>()).add(pose);
             }
         }
         if (poses.isEmpty()) return null;
-        return new AttackPreview(poses, data.getScale());
+        return new AttackPreview(poses, data.getAnimationScale());
     }
 
     private boolean usesVanillaMeleeFallback(@NotNull ICreature creature) {
         return this.useVanillaMeleeFallback && !creature.hasCollisionHitboxes()
-                && creature.getAnimationData().getAnimatedBoundingBoxesByTag().getOrDefault(this.hitboxTag, List.of()).isEmpty();
+                && creature.getAnimatedBoundingBoxesByTag().getOrDefault(this.hitboxTag, List.of()).isEmpty();
     }
 
     @NotNull

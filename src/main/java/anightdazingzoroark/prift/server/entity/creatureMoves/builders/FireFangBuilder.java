@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -30,7 +29,7 @@ import java.util.List;
 
 public class FireFangBuilder extends CreatureMoveBuilder {
     private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
-            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "jawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook()
     );
     private static final LocatorAttackGeometry JAW_LOCATORS = new LocatorAttackGeometry(
             List.of("straightCreatureRaySource"), JAW_ATTACK.preparePose()
@@ -69,11 +68,11 @@ public class FireFangBuilder extends CreatureMoveBuilder {
                                             .setTextureWidth(128).setTextureHeight(128)
                                             .setUv(0D, 24D).setUvSize(8D, 8D)),
                             LocatorAttackGeometry.getActiveLocator(JAW_LOCATORS, creature),
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                 })
                 .setOnMoveEndEffect(creature -> RiftLibParticleHelper.killParticle(
-                        (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                        (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                         "prift:fire_fang", LocatorAttackGeometry.getActiveLocator(JAW_LOCATORS, creature)
                 ))
                 .setUseLookBasedFacing()

@@ -3,7 +3,6 @@ package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
@@ -14,7 +13,7 @@ public class TailWhipBuilder extends CreatureMoveBuilder {
                 .setMoveType(MoveType.PHYSICAL)
                 .setBasePower(20)
                 .setRequireFindTargetToUse()
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(
                             RiftSounds.getSound("generic_move.tail"),
@@ -35,7 +34,7 @@ public class TailWhipBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("tail_whip", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", creature -> creature.getCreatureLookHelper().captureHeadAttackLook()));
         }
     }
 }

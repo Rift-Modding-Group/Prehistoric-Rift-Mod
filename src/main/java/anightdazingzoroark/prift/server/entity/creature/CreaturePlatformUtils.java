@@ -2,7 +2,6 @@ package anightdazingzoroark.prift.server.entity.creature;
 
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder.PlatformSaddle;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.block.state.IBlockState;
@@ -84,7 +83,7 @@ public class CreaturePlatformUtils {
         }
 
         if (!creature.isPlatformEquipped() || !creature.isTamed()) return;
-        Vec3d center = CreatureLookUtil.getSourceLocatorPosition(creature, platform.locator(), 1f);
+        Vec3d center = creature.getCreatureLookHelper().getSourceLocatorPosition(platform.locator(), 1f);
         if (center == null) return;
         // Align the floor's top center with the locator using the bottom-anchored build bounds.
         Vec3d offset = new Vec3d(
@@ -166,7 +165,7 @@ public class CreaturePlatformUtils {
         BlockPos min = new BlockPos(localBounds.minX, localBounds.minY, localBounds.minZ);
         BlockPos max = new BlockPos(localBounds.maxX, localBounds.maxY, localBounds.maxZ);
 
-        Vec3d center = CreatureLookUtil.getSourceLocatorPosition(creature, platform.locator(), 1f);
+        Vec3d center = creature.getCreatureLookHelper().getSourceLocatorPosition(platform.locator(), 1f);
         if (center == null) return false;
 
         Vec3d destination = null;

@@ -43,7 +43,7 @@ public class SonicShriekBuilder extends CreatureMoveBuilder {
                     );
                 })
                 .setOnMoveEndEffect(creature -> RiftLibRayHelper.killRay(
-                        creature.getAnimationData().getHolder(), "prift:sonic_shriek"
+                        creature.asEntityLivingBase(), "prift:sonic_shriek"
                 ))
                 .setCooldown(1200);
     }

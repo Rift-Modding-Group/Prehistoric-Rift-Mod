@@ -1,6 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
+import anightdazingzoroark.prift.server.entity.creature.CreatureLookHelper;
 
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
@@ -36,7 +36,7 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
     public NBTTagCompound getNBT() {
         NBTTagCompound data = super.getNBT();
         if (this.getHolder() instanceof RiftCreature creature && creature.getControllingPassenger() == null) {
-            CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(creature, creature.getCurrentMove());
+            CreatureMoveBuilder move = creature.getCreatureLookHelper().getRiddenAimMove(creature.getCurrentMove());
             CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
             if (charge != null && charge.getCanLookWhileUsing() && move.getRiddenAimLocator() != null) {
                 float[] bounds = move.getRiddenPitchBounds().apply(creature);
@@ -60,8 +60,8 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
     @Override
     public float getHeadPitch(float partialTicks) {
         if (this.getHolder() instanceof RiftCreature creature) {
-            if (creature.isBreakingBlocks()) return CreatureLookUtil.HEAD_PITCH_MAX;
-            CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(creature, creature.getCurrentMove());
+            if (creature.isBreakingBlocks()) return CreatureLookHelper.HEAD_PITCH_MAX;
+            CreatureMoveBuilder move = creature.getCreatureLookHelper().getRiddenAimMove(creature.getCurrentMove());
             CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
             if (charge != null && charge.getCanLookWhileUsing()) {
                 float[] bounds = move.getRiddenPitchBounds().apply(creature);

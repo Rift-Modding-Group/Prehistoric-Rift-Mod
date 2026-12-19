@@ -4,7 +4,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.DistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
 import anightdazingzoroark.riftlib.molang.math.Constant;
@@ -33,8 +32,8 @@ public class FlameSpitBuilder extends CreatureMoveBuilder {
                 .setElement(Element.FIRE)
                 .setMoveType(CreatureMoveBuilder.MoveType.SPECIAL)
                 .setOnMoveBeginEffect((creature, target) -> {
-                    CreatureLookUtil.captureHeadAttackLook(creature);
-                    CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource");
+                    creature.getCreatureLookHelper().captureHeadAttackLook();
+                    creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource");
                 })
                 .setOnMoveHitEffect(creature -> {
                     //particles
@@ -57,7 +56,7 @@ public class FlameSpitBuilder extends CreatureMoveBuilder {
                                             .setTextureWidth(128).setTextureHeight(128)
                                             .setUv(0D, 24D).setUvSize(8D, 8D)),
                             "straightCreatureRaySource",
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
 
                     creature.createRay(

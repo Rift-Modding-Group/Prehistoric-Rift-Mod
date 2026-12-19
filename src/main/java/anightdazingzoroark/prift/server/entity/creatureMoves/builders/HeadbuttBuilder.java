@@ -4,7 +4,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
 
@@ -16,7 +15,7 @@ public class HeadbuttBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setStaminaCost(0.02f)
                 .setBasePower(50)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(
                             RiftSounds.getSound("generic_move.head"),
@@ -34,7 +33,7 @@ public class HeadbuttBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("headbutt", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("headHitZone", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("headHitZone", creature -> creature.getCreatureLookHelper().captureHeadAttackLook()));
         }
     }
 }

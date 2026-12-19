@@ -4,8 +4,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
-import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.particle.ParticleCameraMode;
@@ -21,13 +19,9 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialSta
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 public class AquaTailBuilder extends CreatureMoveBuilder {
     public AquaTailBuilder() {
@@ -38,14 +32,14 @@ public class AquaTailBuilder extends CreatureMoveBuilder {
                 .setMovePowerMultiplier((creature, target) -> creature.bodyTouchingLiquid() ? 1.5D : 1D)
                 .setRequireFindTargetToUse()
                 .setOnMoveBeginEffect((creature, target) -> {
-                    CreatureLookUtil.captureHeadAttackLook(creature);
+                    creature.getCreatureLookHelper().captureHeadAttackLook();
 
                     creature.playSound(
                             SoundEvents.ENTITY_PLAYER_SPLASH,
                             SoundCategory.NEUTRAL, 1f, 1.4f
                     );
 
-                    float scale = creature.getAnimationData().getScale();
+                    float scale = creature.getAnimationScale();
                     RiftLibParticleHelper.createParticleByTag(
                             new ParticleBuilder().setIdentifier("prift:aqua_tail")
                                     .setTexture(new ResourceLocation("textures/particle/particles.png"))
@@ -67,7 +61,7 @@ public class AquaTailBuilder extends CreatureMoveBuilder {
                                             .setTextureWidth(128).setTextureHeight(128).setUv(24D, 8D).setUvSize(8D, 8D))
                                     .addParticleComponent(new AppearanceTintingComponent.Builder()
                                             .setRed(0.25D).setGreen(0.65D).setBlue(1D).setAlpha(0.9D)),
-                            "tailEffectLocator", (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            "tailEffectLocator", (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                 })
                 .setOnMoveHitEffect(creature -> {
@@ -78,7 +72,7 @@ public class AquaTailBuilder extends CreatureMoveBuilder {
                     );
 
                     RiftLibParticleHelper.killParticleByTag(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(), "prift:aqua_tail", "tailEffectLocator"
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(), "prift:aqua_tail", "tailEffectLocator"
                     );
                 })
                 .setUseLookBasedFacing()
@@ -91,7 +85,7 @@ public class AquaTailBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("aqua_tail", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", creature -> creature.getCreatureLookHelper().captureHeadAttackLook()));
         }
     }
 }

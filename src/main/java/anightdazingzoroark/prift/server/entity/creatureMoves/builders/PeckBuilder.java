@@ -3,7 +3,6 @@ package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 
 public class PeckBuilder extends CreatureMoveBuilder {
     public PeckBuilder() {
@@ -13,7 +12,7 @@ public class PeckBuilder extends CreatureMoveBuilder {
                 .setStaminaCost(0.02f)
                 .setBasePower(40)
                 .setUseLookBasedFacing()
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> creature.createOffenseHitboxesByTag("peckHitZone", 4))
                 .setRiddenAimingType(RiddenAimingType.TARGETED_MELEE)
                 .setRiddenCrosshairType(RiddenCrosshairType.WIDE);
@@ -23,7 +22,7 @@ public class PeckBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("peck", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("peckHitZone", CreatureLookUtil::captureHeadAttackLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("peckHitZone", creature -> creature.getCreatureLookHelper().captureHeadAttackLook()));
         }
     }
 }

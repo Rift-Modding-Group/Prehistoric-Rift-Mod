@@ -33,7 +33,7 @@ public class PowerRoarBuilder extends CreatureMoveBuilder {
                         "centerPoint"
                 ))
                 .setOnMoveEndEffect(creature -> RiftLibRayHelper.killRay(
-                        creature.getAnimationData().getHolder(), "prift:power_roar"
+                        creature.asEntityLivingBase(), "prift:power_roar"
                 ))
                 .setCooldown(1200);
     }

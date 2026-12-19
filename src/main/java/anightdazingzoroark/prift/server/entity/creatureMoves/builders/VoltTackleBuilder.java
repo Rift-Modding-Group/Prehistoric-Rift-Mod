@@ -52,7 +52,7 @@ public class VoltTackleBuilder extends CreatureMoveBuilder {
                         })
                         .setWindupEffect((creature, charge) -> {
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.electric_move_loop"),
                                     SoundCategory.NEUTRAL
                             );
@@ -77,17 +77,17 @@ public class VoltTackleBuilder extends CreatureMoveBuilder {
                                             .addParticleComponent(new AppearanceTintingComponent.Builder()
                                                     .setRed(1D).setGreen(0.88235D).setBlue(0D).setAlpha(1D)),
                                     "centerPoint",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
                         })
                         .setWindupEndEffect((creature, charge) -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.electric_move_loop"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:volt_tackle_prepare", "centerPoint"
                             );
 
@@ -148,7 +148,7 @@ public class VoltTackleBuilder extends CreatureMoveBuilder {
                                             .addParticleComponent(new AppearanceTintingComponent.Builder()
                                                     .setRed(1D).setGreen(0.88235D).setBlue(0D).setAlpha(1D)),
                                     "bodyCenter",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
                         })
                         .setOnHitEntityDuringRelease((creature, chargeUp, target) -> PrehistoricRiftAPI.applyParalysis(target, 300))
@@ -161,7 +161,7 @@ public class VoltTackleBuilder extends CreatureMoveBuilder {
                 })
                 .setOnMoveEndEffect(creature -> {
                     RiftLibParticleHelper.killParticle(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                             "prift:volt_tackle", "bodyCenter"
                     );
                 });

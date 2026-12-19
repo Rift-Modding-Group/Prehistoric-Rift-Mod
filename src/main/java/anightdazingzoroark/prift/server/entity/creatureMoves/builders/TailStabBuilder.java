@@ -3,14 +3,13 @@ package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.server.entity.creatureMoves.TailAttackLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
 
 public class TailStabBuilder extends StandardMeleeBuilder {
     public TailStabBuilder() {
         this.setBasePower(50)
-                .setOnMoveBeginEffect(TailAttackLookUtil::captureTailStabLook)
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureTailAttackLook(target))
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(
                             RiftSounds.getSound("generic_move.tail"),
@@ -27,7 +26,7 @@ public class TailStabBuilder extends StandardMeleeBuilder {
         public Rule() {
             super("tail_stab", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", TailAttackLookUtil::captureTailStabLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", (creature, target) -> creature.getCreatureLookHelper().captureTailAttackLook(target)));
         }
     }
 }

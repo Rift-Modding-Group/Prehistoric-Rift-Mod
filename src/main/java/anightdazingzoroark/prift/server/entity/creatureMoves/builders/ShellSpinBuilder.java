@@ -21,20 +21,20 @@ public class ShellSpinBuilder extends CreatureMoveBuilder {
                 .setStaminaDrainPerSecond(0.02f)
                 .setCooldown(100)
                 .setOnMoveEndEffect(creature -> RiftLibSoundHelper.stopLoopingSound(
-                        creature.getAnimationData().getHolder(), RiftSounds.getSound("ankylosaurus.shell_spin"), SoundCategory.NEUTRAL
+                        creature.asEntityLivingBase(), RiftSounds.getSound("ankylosaurus.shell_spin"), SoundCategory.NEUTRAL
                 ))
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
                         .setMaxChargeUp(100)
                         .setReleaseEndEffect(creature -> {
-                            if (creature.getAnimationData().getBoneSnapshotCollection().containsKey("body")) {
-                                double yaw = -Math.toDegrees(creature.getAnimationData().getBoneSnapshotCollection()
+                            if (creature.getBoneSnapshotCollection().containsKey("body")) {
+                                double yaw = -Math.toDegrees(creature.getBoneSnapshotCollection()
                                         .get("body").getRight().getRotation().y);
-                                creature.getAnimationData().setVariable("shell_spin_finish_yaw", net.minecraft.util.math.MathHelper.wrapDegrees(yaw));
+                                creature.setAnimationVariable("shell_spin_finish_yaw", net.minecraft.util.math.MathHelper.wrapDegrees(yaw));
                             }
                         })
                         .setPrereleaseEndEffect(creature -> RiftLibSoundHelper.playLoopingSound(
-                                creature.getAnimationData().getHolder(), RiftSounds.getSound("ankylosaurus.shell_spin"), SoundCategory.NEUTRAL
+                                creature.asEntityLivingBase(), RiftSounds.getSound("ankylosaurus.shell_spin"), SoundCategory.NEUTRAL
                         ))
                         .setReleaseDuringUseEffect((creature, charge, target) -> {
                             if (charge % 4 == 0) creature.createOffenseHitboxesByTag("shellSpinZone", 4);

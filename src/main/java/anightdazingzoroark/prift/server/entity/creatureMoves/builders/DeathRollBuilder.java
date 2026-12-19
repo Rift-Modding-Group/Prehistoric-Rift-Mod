@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
@@ -21,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class DeathRollBuilder extends CreatureMoveBuilder {
     private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
-            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "jawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook()
     );
 
     public DeathRollBuilder() {
@@ -42,8 +41,8 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
                     creature.setProperty("DeathRollTarget", -1);
                     creature.setProperty("DeathRollCaptureEndTick", -1);
                     creature.setProperty("DeathRollDamageTicks", 0);
-                    creature.getAnimationData().setVariable("death_roll_finish_roll", 0D);
-                    creature.getAnimationData().setVariable("death_roll_finish_leg_pitch", 0D);
+                    creature.setAnimationVariable("death_roll_finish_roll", 0D);
+                    creature.setAnimationVariable("death_roll_finish_leg_pitch", 0D);
                 })
                 .setOnMoveHitEffect(creature -> {
                     creature.setProperty("DeathRollCaptureEndTick", creature.getTicksExisted() + 4);
@@ -79,7 +78,7 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
                                 return;
                             }
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("prift.sarcosuchus.death_roll"), SoundCategory.NEUTRAL
                             );
                         })
@@ -132,11 +131,11 @@ public class DeathRollBuilder extends CreatureMoveBuilder {
                 ? (int) creature.getProperty("DeathRollDamageTicks").getValue() : 0;
         double roll = ticks % 10 * 36D;
         if (roll > 180D) roll -= 360D;
-        creature.getAnimationData().setVariable("death_roll_finish_roll", roll);
-        creature.getAnimationData().setVariable("death_roll_finish_leg_pitch", ticks > 0 ? 90D : 0D);
+        creature.setAnimationVariable("death_roll_finish_roll", roll);
+        creature.setAnimationVariable("death_roll_finish_leg_pitch", ticks > 0 ? 90D : 0D);
         creature.setProperty("DeathRollTarget", -1);
         creature.setProperty("DeathRollCaptureEndTick", -1);
-        RiftLibSoundHelper.stopLoopingSound(creature.getAnimationData().getHolder(),
+        RiftLibSoundHelper.stopLoopingSound(creature.asEntityLivingBase(),
                 RiftSounds.getSound("prift.sarcosuchus.death_roll"), SoundCategory.NEUTRAL);
     }
 

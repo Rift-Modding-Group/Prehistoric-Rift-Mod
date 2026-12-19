@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
 import anightdazingzoroark.riftlib.model.AnimatedLocator;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
@@ -70,10 +69,10 @@ public class SonicBangBuilder extends CreatureMoveBuilder {
                                 }),
                             "tailSlamImpact"
                     );
-                    AnimatedLocator locator = creature.getAnimationData().getAnimatedLocator("tailSlamImpact");
+                    AnimatedLocator locator = creature.getAnimatedLocator("tailSlamImpact");
                     if (locator == null) return;
 
-                    Vec3d center = CreatureLookUtil.getRayPose(creature.getAnimationData(), locator, Map.of()).origin();
+                    Vec3d center = creature.getCreatureLookHelper().getRayPose(locator, Map.of()).origin();
                     World world = creature.getEntityWorld();
                     world.playSound(null, center.x, center.y, center.z, SoundEvents.ENTITY_GENERIC_EXPLODE,
                             SoundCategory.NEUTRAL, 1.4f, 1f);
@@ -81,7 +80,7 @@ public class SonicBangBuilder extends CreatureMoveBuilder {
                         RiftLibParticleHelper.createParticle(world, particles, center.x, center.y, center.z);
                     }
                 })
-                .setOnMoveEndEffect(creature -> RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:sonic_bang"));
+                .setOnMoveEndEffect(creature -> RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:sonic_bang"));
     }
 
     @NotNull

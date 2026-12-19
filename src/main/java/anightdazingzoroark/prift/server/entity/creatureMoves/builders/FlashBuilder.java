@@ -34,10 +34,10 @@ public class FlashBuilder extends CreatureMoveBuilder {
                 .setMoveType(CreatureMoveBuilder.MoveType.STATUS)
                 .setOnMoveHitEffect(creature -> {
                     AxisAlignedBB bounds = creature.getEntityBoundingBox();
-                    for (AnimatedBoundingBox hitbox : creature.getAnimationData().getAnimatedBoundingBoxes().values()) {
+                    for (AnimatedBoundingBox hitbox : creature.getAnimatedBoundingBoxes().values()) {
                         if (!hitbox.canDoCollisions()) continue;
 
-                        AxisAlignedBB hitboxBounds = creature.getAnimationData().getWorldSpaceAABB(hitbox.getName());
+                        AxisAlignedBB hitboxBounds = creature.getAnimatedWorldSpaceAABB(hitbox.getName());
                         if (hitboxBounds != null) bounds = bounds.union(hitboxBounds);
                     }
                     Vec3d origin = bounds.getCenter();
@@ -74,7 +74,7 @@ public class FlashBuilder extends CreatureMoveBuilder {
                     );
                     for (EntityLivingBase entity : hitEntities) {
                         if (creature.isRelatedToEntity(entity)) continue;
-                        PrehistoricRiftAPI.applyFlashbang(creature.getAnimationData().getHolder(), entity);
+                        PrehistoricRiftAPI.applyFlashbang(creature.asEntityLivingBase(), entity);
                     }
                 })
                 .setOnMoveEndEffect(creature -> creature.playSound(RiftSounds.getSound("flash.after_noise"), SoundCategory.NEUTRAL, 1f, 1f))

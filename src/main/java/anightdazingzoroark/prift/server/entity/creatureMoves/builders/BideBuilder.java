@@ -7,16 +7,13 @@ import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
-import anightdazingzoroark.riftlib.molang.math.Constant;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.particle.ParticleCameraMode;
 import anightdazingzoroark.riftlib.particle.ParticleMaterial;
 import anightdazingzoroark.riftlib.particle.RiftLibParticleHelper;
-import anightdazingzoroark.riftlib.particle.emitterComponent.emitterLifetime.EmitterLifetimeExpressionComponent;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterLifetime.EmitterLifetimeLoopingComponent;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterRate.EmitterSteadyComponent;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterShape.EmitterShapeDiscComponent;
-import anightdazingzoroark.riftlib.particle.emitterComponent.emitterShape.EmitterShapePointComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleAppearance.AppearanceBillboardComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleInitialState.ParticleInitialSpeedComponent;
 import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.ParticleLifetimeExpressionComponent;
@@ -57,7 +54,7 @@ public class BideBuilder extends CreatureMoveBuilder {
                                             .setTextureWidth(128).setTextureHeight(128)
                                             .setUv(8D, 40D).setUvSize(8D, 8D)),
                             "centerPoint",
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                 })
                 .setOnMoveHitEffect(creature -> {
@@ -77,7 +74,7 @@ public class BideBuilder extends CreatureMoveBuilder {
                 .setOnMoveEndEffect(creature -> {
                     creature.setProperty("BideReceivedDamage", 0D);
                     RiftLibParticleHelper.killParticle(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                             "prift:bide_rage", "centerPoint"
                     );
                 })

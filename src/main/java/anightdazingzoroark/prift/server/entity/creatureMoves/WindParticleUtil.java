@@ -21,7 +21,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 
-/** Shared wind ribbons; callers supply only their particle appearance. */
+/**
+ * Shared wind ribbons; callers supply only their particle appearance.
+ * */
 public class WindParticleUtil {
     public static void spawn(
             @NotNull ICreature creature, @NotNull String identifier,
@@ -29,10 +31,10 @@ public class WindParticleUtil {
     ) {
         World world = creature.getEntityWorld();
         if (world.isRemote) return;
-        double scale = creature.getAnimationData().getScale();
+        double scale = creature.getAnimationScale();
         double width = RiftWindWave.WIDTH * scale;
         double height = RiftWindWave.HEIGHT * scale;
-        double windYaw = -Math.toRadians(creature.getAnimationData().getModelYaw());
+        double windYaw = -Math.toRadians(creature.getModelYaw());
         Vec3d position = creature.getPositionVector();
         for (int trail = 0; trail < 18; trail++) {
             Vec3d source = new Vec3d(

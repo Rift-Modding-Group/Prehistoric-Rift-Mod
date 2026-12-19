@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
@@ -27,7 +26,7 @@ import org.jetbrains.annotations.NotNull;
 public class VenomFangBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final HitboxTagAttackGeometry JAW_ATTACK = new HitboxTagAttackGeometry(
-            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "jawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook()
     );
 
     public VenomFangBuilder() {
@@ -57,13 +56,13 @@ public class VenomFangBuilder extends CreatureMoveBuilder {
                                             .setRed(1D).setGreen(0.92D).setBlue(0D)
                                             .setAlpha("1 - variable.particle_age / variable.particle_lifetime"))
                                     .addParticleComponent(ProjectileTrail.DUST_APPEARANCE.copy().setSize(0.1D, 0.1D)),
-                            "mouth", (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            "mouth", (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                 })
                 .setOnMoveHitEffect(creature -> CreatureMoveUtil.attackWithGeometry(creature, JAW_ATTACK, 4))
                 .setOnHitTargetEffect((creature, target, damage) -> PrehistoricRiftAPI.applyParalysis(target, 100))
                 .setOnMoveEndEffect(creature -> RiftLibParticleHelper.killParticle(
-                        (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                        (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                         "prift:venom_fang", "mouth"
                 ));
     }

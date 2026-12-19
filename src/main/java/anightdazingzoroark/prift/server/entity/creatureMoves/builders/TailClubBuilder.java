@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.server.entity.creatureMoves.TailAttackLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
@@ -20,7 +19,7 @@ public class TailClubBuilder extends CreatureMoveBuilder {
                 .setCooldown(100)
                 .setRequireFindTargetToUse()
                 .setUseLookBasedFacing()
-                .setOnMoveBeginEffect(TailAttackLookUtil::captureTailClubLook)
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureTailAttackLook(target))
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(RiftSounds.getSound("generic_move.tail"), SoundCategory.NEUTRAL, 1f, 1f);
                     creature.createOffenseHitboxesByTag("tailHitZone", 4);
@@ -38,7 +37,7 @@ public class TailClubBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("tail_club", MoveCategory.MELEE);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", TailAttackLookUtil::captureTailClubLook));
+                    .addDetectionRule(new AnimatedHitboxDetectionRule("tailHitZone", (creature, target) -> creature.getCreatureLookHelper().captureTailAttackLook(target)));
         }
     }
 }

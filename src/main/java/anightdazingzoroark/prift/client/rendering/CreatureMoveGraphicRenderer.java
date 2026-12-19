@@ -3,7 +3,6 @@ package anightdazingzoroark.prift.client.rendering;
 import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder.ChargeupPhase;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.riftlib.geo.GeoModel;
@@ -156,7 +155,7 @@ public class CreatureMoveGraphicRenderer implements IGeoRenderer<CreatureMoveGra
                 visual.attached = true;
                 if (graphic.placement() == CreatureMoveGraphic.Placement.LOCATOR) {
                     AnimatedLocator locator = source.getAnimationData().getAnimatedLocator(graphic.locator());
-                    origin = CreatureLookUtil.getSourceLocatorPosition(source, graphic.locator(), partialTicks);
+                    origin = source.getCreatureLookHelper().getSourceLocatorPosition(graphic.locator(), partialTicks);
                     if (locator == null || origin == null) continue;
                     // Convert RiftLibrary's model axes to world axes before applying the limb's full rotation.
                     attachmentTransform = new Matrix4f()

@@ -1,14 +1,14 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
+import anightdazingzoroark.prift.api.creature.ICreatureLookHelper;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
-import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.particle.ParticleMaterial;
 import anightdazingzoroark.riftlib.particle.emitterComponent.emitterLifetime.EmitterLifetimeExpressionComponent;
@@ -33,10 +33,10 @@ public class BlowBuilder extends CreatureMoveBuilder {
                 .setRiddenPitchBounds(-75f, 35f)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.POINT)
                 .setOnMoveBeginEffect((creature, target) -> {
-                    AnimationDataEntityLiving data = creature.getAnimationData();
-                    CreatureLookUtil.LookPose look = CreatureLookUtil.getAttackLookPose(creature);
-                    data.setVariable("head_attack_pitch", look.pitch());
-                    data.setVariable("head_attack_yaw", look.yaw());
+                    ICreature data = creature;
+                    ICreatureLookHelper.LookPose look = creature.getCreatureLookHelper().getAttackLookPose();
+                    data.setAnimationVariable("head_attack_pitch", look.pitch());
+                    data.setAnimationVariable("head_attack_yaw", look.yaw());
                 })
                 .setOnMoveHitEffect(creature -> {
                     creature.playSound(

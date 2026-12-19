@@ -1,12 +1,10 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
 import anightdazingzoroark.prift.api.creature.Element;
-import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.RiftLib;
 import anightdazingzoroark.riftlib.core.IAnimatable;
@@ -40,10 +38,10 @@ public class SonicBlastBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setMoveType(MoveType.SPECIAL)
                 .setElement(Element.SONIC)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource"))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource"))
                 .setWhileMoveUseEffect((creature, target) -> {
-                    if (!creature.getAnimationData().getHolder().isBeingRidden() && (target == null || !target.isEntityAlive())) return;
-                    CreatureLookUtil.updateRayLook(creature, target, "straightCreatureRaySource");
+                    if (!creature.asEntityLivingBase().isBeingRidden() && (target == null || !target.isEntityAlive())) return;
+                    creature.getCreatureLookHelper().updateRayLook(target, "straightCreatureRaySource");
                 })
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
@@ -78,7 +76,7 @@ public class SonicBlastBuilder extends CreatureMoveBuilder {
                                                     .setUv(0D, 0D).setUvSize(16D, 16D))
                                             .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0x00F9FF, false)),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
 
                             //create the ray
@@ -101,22 +99,22 @@ public class SonicBlastBuilder extends CreatureMoveBuilder {
                             );
 
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("sonic_blast.use_loop"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setReleaseEndEffect(creature -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("sonic_blast.use_loop"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:sonic_blast", "straightCreatureRaySource"
                             );
-                            RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:sonic_blast");
+                            RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:sonic_blast");
                         })
                 )
                 .setRiddenAimingType(RiddenAimingType.RANGED)

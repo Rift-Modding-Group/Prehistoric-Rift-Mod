@@ -9,7 +9,6 @@ import anightdazingzoroark.prift.server.message.RiftMessages;
 import net.minecraft.util.*;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.swirler.RiftSwirlerBuilder;
@@ -146,6 +145,11 @@ import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.commons.lang3.tuple.Pair;
+import anightdazingzoroark.riftlib.core.builder.Animation;
+import anightdazingzoroark.riftlib.core.processor.IBone;
+import anightdazingzoroark.riftlib.core.snapshot.BoneSnapshot;
+import anightdazingzoroark.riftlib.model.AnimationPoseSampler;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
@@ -223,6 +227,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private final List<UUID> rememberedPlayerTargetUUIDs = new ArrayList<>();
 
     //--server side primitive params and objects--
+    @NotNull
+    private CreatureLookHelper creatureLookHelper = new CreatureLookHelper(this);
+
     @NotNull
     private final RiftCreatureSprintHelper sprintHelper;
     @NotNull
@@ -2492,7 +2499,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         this.activeBlockBreakPlan.clear();
         if (value) {
-            this.animData.setVariable("head_attack_pitch", CreatureLookUtil.HEAD_PITCH_MAX);
+            this.animData.setVariable("head_attack_pitch", CreatureLookHelper.HEAD_PITCH_MAX);
             this.animData.setVariable("head_attack_yaw", 0D);
             this.animData.setVariable("head_attack_swing", 1D);
             this.animData.setVariable("head_attack_upward", 0D);
@@ -2634,7 +2641,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         boolean aimingMove = this.isRiddenAiming() && moveName.equals(this.riddenAimingMoveName);
         float attackYaw = this.getAnimationData().getModelYaw();
-        if (aimingMove || !CreatureLookUtil.isMeleeMove(moveBuilder)) attackYaw = rider.rotationYaw;
+        if (aimingMove || !this.getCreatureLookHelper().isMeleeMove(moveBuilder)) attackYaw = rider.rotationYaw;
         this.rotationYaw = attackYaw;
         this.prevRotationYaw = attackYaw;
         this.renderYawOffset = attackYaw;
@@ -2695,7 +2702,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public float @NotNull [] getRiddenAimPitchBounds(@Nullable String moveName) {
-        return CreatureLookUtil.getRiddenAimPitchBounds(this, moveName);
+        return this.getCreatureLookHelper().getRiddenAimPitchBounds(moveName);
     }
 
     @Override
@@ -2880,7 +2887,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         //Clip other targeted aim to intervening blocks.
         Vec3d creatureAimOrigin = this.getPositionEyes(1f);
         if (selectedMove.getValue().getRiddenAimLocator() != null) {
-            Vec3d source = CreatureLookUtil.getSourceLocatorPosition(this, selectedMove.getValue().getRiddenAimLocator(), 1f);
+            Vec3d source = this.getCreatureLookHelper().getSourceLocatorPosition(selectedMove.getValue().getRiddenAimLocator(), 1f);
             if (source != null) creatureAimOrigin = source;
         }
         RayTraceResult creatureBlockHit = null;
@@ -3809,8 +3816,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     double front = this.width * 0.5D + 1D;
                     destination = this.getPositionVector().add(-Math.sin(yaw) * front, 1D, Math.cos(yaw) * front);
                 }
-                else if (CreatureLookUtil.isMeleeMove(move)) {
-                    destination = CreatureLookUtil.getRiddenAttackPosition(this);
+                else if (this.getCreatureLookHelper().isMeleeMove(move)) {
+                    destination = this.getCreatureLookHelper().getRiddenAttackPosition();
                 }
                 else destination = rider.getPositionEyes(1f).add(rider.getLookVec().scale(2D));
             }
@@ -4120,7 +4127,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (this.getPhaseConfiguration().getPreventMovement() && !this.isRiddenAiming()) return false;
         CreatureMoveBuilder move = this.getCreatureMoves().getMoveBuilderCurrentMove();
         CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
-        if (CreatureLookUtil.isMeleeMove(move) && this.getRiddenAimPosition() == null) return false;
+        if (this.getCreatureLookHelper().isMeleeMove(move) && this.getRiddenAimPosition() == null) return false;
         if (move != null && move.getUseLookBasedFacing() && !this.canRotateWhileCharging()) return false;
         if (charge != null && charge.getCanRotateWhileCharging() && !this.canRotateWhileCharging()) return false;
         return !this.getCreatureMoveHelper().getLeapHelper().isRiddenLeap()
@@ -4131,7 +4138,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public float getRenderPitch(float partialTicks) {
         // A tilted swimming body carries the head without adding a second neck bend.
         if (this.getAquaticBodyPitch(partialTicks) != null) return 0f;
-        CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(this, this.getCurrentMove());
+        CreatureMoveBuilder move = this.getCreatureLookHelper().getRiddenAimMove(this.getCurrentMove());
         CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
         Entity rider = this.getControllingPassenger();
         if (charge != null && charge.getCanLookWhileUsing() && this.canRotateMounted() && rider != null) {
@@ -4150,7 +4157,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public float getRenderYaw(float partialTicks) {
-        CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(this, this.getCurrentMove());
+        CreatureMoveBuilder move = this.getCreatureLookHelper().getRiddenAimMove(this.getCurrentMove());
         CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
         if (charge != null && charge.getCanLookWhileUsing() && this.canRotateMounted()
                 && this.getControllingPassenger() instanceof EntityPlayer rider
@@ -4240,7 +4247,106 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
     }
 
+    @Override
+    @NotNull
+    public CreatureLookHelper getCreatureLookHelper() {
+        return this.creatureLookHelper;
+    }
+
+    @Override
+    public float getLookBasedAttackYaw(@NotNull EntityLivingBase target) {
+        return this.creatureLookHelper.getLookBasedAttackYaw(target);
+    }
+
     //-----animation related methods-----
+    @Override
+    @NotNull
+    public EntityLivingBase asEntityLivingBase() {
+        return this.animData.getHolder();
+    }
+
+    @Override
+    @NotNull
+    public IAnimatable<?> getAnimationAnimatable() {
+        return this.animData.getAnimatable();
+    }
+
+    @Override
+    public float getAnimationScale() {
+        return this.animData.getScale();
+    }
+
+    @Override
+    public float getModelYaw() {
+        return this.animData.getModelYaw();
+    }
+
+    public float getModelYaw(float partialTicks) {
+        return this.animData.getModelYaw(partialTicks);
+    }
+
+    @Override
+    public float getAnimationHeadPitch(float partialTicks) {
+        return this.animData.getHeadPitch(partialTicks);
+    }
+
+    @Override
+    public float getAnimationHeadYaw(float partialTicks) {
+        return this.animData.getHeadYaw(partialTicks);
+    }
+
+    @Override
+    public double getAnimationVariable(@NotNull String name) {
+        return this.animData.getVariable(name);
+    }
+
+    @Override
+    @Nullable
+    public AnimatedLocator getAnimatedLocator(@NotNull String name) {
+        return this.animData.getAnimatedLocator(name);
+    }
+
+    @Override
+    @NotNull
+    public Map<String, List<AnimatedLocator>> getAnimatedLocatorsByTag() {
+        return this.animData.getAnimatedLocatorsByTag();
+    }
+
+    @Override
+    @NotNull
+    public Map<String, AnimatedBoundingBox> getAnimatedBoundingBoxes() {
+        return this.animData.getAnimatedBoundingBoxes();
+    }
+
+    @Override
+    @NotNull
+    public Map<String, List<AnimatedBoundingBox>> getAnimatedBoundingBoxesByTag() {
+        return this.animData.getAnimatedBoundingBoxesByTag();
+    }
+
+    @Override
+    @Nullable
+    public AxisAlignedBB getAnimatedWorldSpaceAABB(@NotNull String name) {
+        return this.animData.getWorldSpaceAABB(name);
+    }
+
+    @Override
+    @NotNull
+    public Map<String, Pair<IBone, BoneSnapshot>> getBoneSnapshotCollection() {
+        return this.animData.getBoneSnapshotCollection();
+    }
+
+    @Override
+    @NotNull
+    public Map<String, BoneSnapshot> sampleAnimationPose(@NotNull Animation animation, double tick) {
+        return AnimationPoseSampler.sample(animation, this.animData, tick);
+    }
+
+    @Override
+    public void setAnimationVariable(@NotNull String name, double value) {
+        this.animData.setVariable(name, value);
+    }
+
     @Override
     @NotNull
     public AnimationDataEntityLiving getAnimationData() {

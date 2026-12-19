@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -40,10 +39,10 @@ public class ToxicHazeBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setMoveType(CreatureMoveBuilder.MoveType.STATUS)
                 .setElement(Element.POISON)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource"))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource"))
                 .setWhileMoveUseEffect((creature, target) -> {
-                    if (!creature.getAnimationData().getHolder().isBeingRidden() && (target == null || !target.isEntityAlive())) return;
-                    CreatureLookUtil.updateRayLook(creature, target, "straightCreatureRaySource");
+                    if (!creature.asEntityLivingBase().isBeingRidden() && (target == null || !target.isEntityAlive())) return;
+                    creature.getCreatureLookHelper().updateRayLook(target, "straightCreatureRaySource");
                 })
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
@@ -82,7 +81,7 @@ public class ToxicHazeBuilder extends CreatureMoveBuilder {
                                                     .setMaxFrame(8).setStretchToLifetime(true).setLoop(false)
                                             ),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
 
                             //create the ray
@@ -104,22 +103,22 @@ public class ToxicHazeBuilder extends CreatureMoveBuilder {
                             );
 
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.spray_release"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setReleaseEndEffect(creature -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.spray_release"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:toxic_haze_smoke", "straightCreatureRaySource"
                             );
-                            RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:toxic_haze");
+                            RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:toxic_haze");
                         })
                 )
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.RANGED)

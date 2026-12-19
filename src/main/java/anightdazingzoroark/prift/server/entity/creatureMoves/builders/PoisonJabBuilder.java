@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
-import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
@@ -35,7 +34,7 @@ import java.util.List;
 public class PoisonJabBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final AttackGeometry.HitboxTagAttackGeometry CLAW_ATTACK = new AttackGeometry.HitboxTagAttackGeometry(
-            "clawHitZone", ScratchLookUtil::captureScratchLook
+            "clawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureClawAttackLook(target)
     );
     @NotNull
     private static final LocatorAttackGeometry CLAW_LOCATORS = new LocatorAttackGeometry(
@@ -53,8 +52,8 @@ public class PoisonJabBuilder extends CreatureMoveBuilder {
                 .setOnMoveBeginEffect((creature, target) -> {
                     CLAW_LOCATORS.preparePose().accept(creature, target);
                     if (!creature.hasAttackGeometry(CLAW_LOCATORS)
-                            && !creature.getAnimationData().getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
-                    float scale = creature.getAnimationData().getScale();
+                            && !creature.getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
+                    float scale = creature.getAnimationScale();
                     ParticleBuilder particles = new ParticleBuilder().setIdentifier("prift:poison_jab_appendages")
                             .setTexture(new ResourceLocation("textures/particle/particles.png"))
                             .setMaterial(ParticleMaterial.ALPHA)
@@ -74,27 +73,27 @@ public class PoisonJabBuilder extends CreatureMoveBuilder {
                     if (creature.hasAttackGeometry(CLAW_LOCATORS)) {
                         RiftLibParticleHelper.createParticle(
                                 particles, LocatorAttackGeometry.getActiveLocator(CLAW_LOCATORS, creature),
-                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                         );
                     }
                     else {
                         RiftLibParticleHelper.createParticleByTag(
                                 particles, "appendageEffectLocator",
-                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                         );
                     }
                 })
                 .setOnMoveEndEffect(creature -> {
                     if (creature.hasAttackGeometry(CLAW_LOCATORS)) {
                         RiftLibParticleHelper.killParticle(
-                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                 "prift:poison_jab_appendages", LocatorAttackGeometry.getActiveLocator(CLAW_LOCATORS, creature)
                         );
                         return;
                     }
-                    if (!creature.getAnimationData().getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
+                    if (!creature.getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
                     RiftLibParticleHelper.killParticleByTag(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(), "prift:poison_jab_appendages", "appendageEffectLocator"
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(), "prift:poison_jab_appendages", "appendageEffectLocator"
                     );
                 })
                 .setUseLookBasedFacing()

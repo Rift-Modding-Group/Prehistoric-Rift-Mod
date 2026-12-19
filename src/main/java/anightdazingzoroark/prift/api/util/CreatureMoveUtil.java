@@ -57,7 +57,7 @@ public class CreatureMoveUtil {
             }
             else {
                 Vec3d position = creature.getPositionVector();
-                Vec3d facing = Vec3d.fromPitchYaw(0f, creature.getAnimationData().getModelYaw());
+                Vec3d facing = Vec3d.fromPitchYaw(0f, creature.getModelYaw());
                 double reach = creature.getSize()[0] * 2D;
                 target = creature.getEntityWorld().getEntitiesWithinAABB(EntityLivingBase.class, creature.getAreaAroundCreature(reach),
                                 candidate -> candidate != null && candidate.isEntityAlive() && !creature.isRelatedToEntity(candidate)
@@ -163,7 +163,7 @@ public class CreatureMoveUtil {
         List<String> names;
         if (chargeupPhase == null) names = configuration.getMoveAnimations(moveName);
         else names = configuration.getMoveAnimations(moveName, chargeupPhase);
-        if (names.isEmpty() && creature.getAnimationData().getHolder() instanceof ICreature holder && holder != creature) {
+        if (names.isEmpty() && creature.asEntityLivingBase() instanceof ICreature holder && holder != creature) {
             return getAnimationNames(holder, creaturePhase, moveName, chargeupPhase);
         }
         return getAnimationNames(creature.getCreatureName(), configuration, moveName, chargeupPhase);

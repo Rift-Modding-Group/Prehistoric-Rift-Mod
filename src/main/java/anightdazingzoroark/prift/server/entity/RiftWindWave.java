@@ -84,7 +84,7 @@ public class RiftWindWave {
             @NotNull ICreature source, @NotNull TriConsumer<ICreature, EntityLivingBase, Vec3d> hitEffect,
             boolean breaksWeakBlocks
     ) {
-        if (!(source.getAnimationData().getHolder() instanceof RiftCreature creator) || creator.world.isRemote) return;
+        if (!(source.asEntityLivingBase() instanceof RiftCreature creator) || creator.world.isRemote) return;
         CreatureMoveBuilder move = creator.getCreatureMoves().getMoveBuilderCurrentMove();
         if (move != null) activeWaves.add(new RiftWindWave(creator, move, hitEffect, breaksWeakBlocks));
     }

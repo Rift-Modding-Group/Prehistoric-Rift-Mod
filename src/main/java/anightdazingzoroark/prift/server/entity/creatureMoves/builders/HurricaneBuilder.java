@@ -4,7 +4,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.entity.RiftWindWave;
 import anightdazingzoroark.prift.server.entity.creatureMoves.WindParticleUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
@@ -19,7 +18,7 @@ public class HurricaneBuilder extends CreatureMoveBuilder {
                 .setBasePower(120)
                 .setStaminaCost(0.3f)
                 .setRequireFindTargetToUse()
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook())
                 .setOnMoveHitEffect(creature -> {
                     World world = creature.getEntityWorld();
                     if (world.isRemote) return;
@@ -45,7 +44,7 @@ public class HurricaneBuilder extends CreatureMoveBuilder {
             this.setPriorityPredicate((creature, target) -> {
                 if (target == null || !target.isEntityAlive()) return false;
                 double reach = (0.5D + RiftWindWave.RANGE + RiftWindWave.DEPTH)
-                        * creature.getAnimationData().getScale();
+                        * creature.getAnimationScale();
                 return creature.getPositionVector().squareDistanceTo(target.getPositionVector()) <= reach * reach;
             });
         }

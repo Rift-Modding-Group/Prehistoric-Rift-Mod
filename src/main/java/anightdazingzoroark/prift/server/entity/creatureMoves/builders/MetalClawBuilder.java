@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeomet
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.EntityLivingBase;
@@ -17,7 +16,7 @@ import java.util.List;
 
 public class MetalClawBuilder extends StandardMeleeBuilder {
     private static final HitboxTagAttackGeometry CLAW_ATTACK = new HitboxTagAttackGeometry(
-            "clawHitZone", ScratchLookUtil::captureScratchLook
+            "clawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureClawAttackLook(target)
     );
     private static final LocatorAttackGeometry CLAW_LOCATORS = new LocatorAttackGeometry(
             List.of("leftClawAim", "rightClawAim"), CLAW_ATTACK.preparePose()

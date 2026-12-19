@@ -4,7 +4,6 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.DistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
@@ -45,9 +44,9 @@ public class NightSlashBuilder extends CreatureMoveBuilder {
                 .setStaminaCost(0.08f)
                 .setRequireFindTargetToUse()
                 .setOnMoveBeginEffect((creature, target) -> {
-                    ScratchLookUtil.captureScratchLook(creature, target);
-                    if (!creature.getAnimationData().getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
-                    float scale = creature.getAnimationData().getScale();
+                    creature.getCreatureLookHelper().captureClawAttackLook(target);
+                    if (!creature.getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
+                    float scale = creature.getAnimationScale();
                     RiftLibParticleHelper.createParticleByTag(
                             new ParticleBuilder().setIdentifier("prift:night_slash_appendages")
                                     .setTexture(new ResourceLocation("textures/particle/particles.png"))
@@ -65,13 +64,13 @@ public class NightSlashBuilder extends CreatureMoveBuilder {
                                     .addParticleComponent(new AppearanceBillboardComponent.Builder()
                                             .setSize(0.06D * scale, 0.06D * scale).setCameraMode(ParticleCameraMode.ROTATE_XYZ)
                                             .setTextureWidth(128).setTextureHeight(128).setUv(56D, 0D).setUvSize(8D, 8D)),
-                            "appendageEffectLocator", (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                            "appendageEffectLocator", (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                     );
                 })
                 .setOnMoveEndEffect(creature -> {
-                    if (!creature.getAnimationData().getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
+                    if (!creature.getAnimatedLocatorsByTag().containsKey("appendageEffectLocator")) return;
                     RiftLibParticleHelper.killParticleByTag(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(), "prift:night_slash_appendages", "appendageEffectLocator"
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(), "prift:night_slash_appendages", "appendageEffectLocator"
                     );
                 })
                 .setUseLookBasedFacing()
@@ -81,7 +80,7 @@ public class NightSlashBuilder extends CreatureMoveBuilder {
 
                     Vec3d position = creature.getPositionVector();
                     Vec3d origin = creature.getEntityBoundingBox().getCenter();
-                    Vec3d facing = Vec3d.fromPitchYaw(0f, creature.getAnimationData().getModelYaw());
+                    Vec3d facing = Vec3d.fromPitchYaw(0f, creature.getModelYaw());
                     if (creature.getControllingPassenger() == null) {
                         EntityLivingBase target = creature.getAttackTarget();
                         if (target != null) facing = target.getEntityBoundingBox().getCenter().subtract(origin).normalize();
@@ -108,7 +107,7 @@ public class NightSlashBuilder extends CreatureMoveBuilder {
 
                         Vec3d forward = origin.subtract(hitPosition).normalize();
                         if (forward.lengthSquared() < 1E-6D) {
-                            forward = Vec3d.fromPitchYaw(0f, creature.getAnimationData().getModelYaw()).scale(-1D);
+                            forward = Vec3d.fromPitchYaw(0f, creature.getModelYaw()).scale(-1D);
                         }
                         Vec3d right = new Vec3d(forward.z, 0D, -forward.x);
                         if (right.lengthSquared() < 1E-6D) right = new Vec3d(1D, 0D, 0D);

@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
@@ -41,9 +40,9 @@ public class HyperBeamBuilder extends CreatureMoveBuilder {
                 .setStaminaCost(0.15f)
                 .setStaminaDrainPerSecond(0.0125f)
                 .setBasePower(80)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource"))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource"))
                 .setOnMoveEndEffect(creature -> RiftLibParticleHelper.killParticle(
-                        (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                        (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                         "prift:hyper_beam_prepare", "straightCreatureRaySource"
                 ))
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
@@ -54,13 +53,13 @@ public class HyperBeamBuilder extends CreatureMoveBuilder {
                         .setCanRotateWhileCharging()
                         .setWindupStartEffect(creature -> {
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.energy_chargeup"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setWindupEffect((creature, charge) -> {
-                            CreatureLookUtil.updateRayLook(creature, creature.getAttackTarget(), "straightCreatureRaySource");
+                            creature.getCreatureLookHelper().updateRayLook(creature.getAttackTarget(), "straightCreatureRaySource");
                             if (charge > 0) return;
 
                             RiftLibParticleHelper.createParticle(
@@ -80,18 +79,18 @@ public class HyperBeamBuilder extends CreatureMoveBuilder {
                                                     .setTextureWidth(16).setTextureHeight(16)
                                                     .setUv(0D, 0D).setUvSize(16D, 16D)),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
                         })
                         .setWindupEndEffect((creature, charge) -> {
-                            CreatureLookUtil.updateRayLook(creature, creature.getAttackTarget(), "straightCreatureRaySource");
+                            creature.getCreatureLookHelper().updateRayLook(creature.getAttackTarget(), "straightCreatureRaySource");
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:hyper_beam_prepare", "straightCreatureRaySource"
                             );
 
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.energy_chargeup"),
                                     SoundCategory.NEUTRAL
                             );
@@ -119,7 +118,7 @@ public class HyperBeamBuilder extends CreatureMoveBuilder {
                                                     .setUv(0D, 0D).setUvSize(16D, 16D))
                                             .addParticleComponent(new AppearanceTintingComponent.Builder().setColor(0xFFF39A, false)),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
 
                             //create the ray
@@ -139,22 +138,22 @@ public class HyperBeamBuilder extends CreatureMoveBuilder {
                             );
 
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.energy_release"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setReleaseEndEffect(creature -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.energy_release"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:hyper_beam_ray", "straightCreatureRaySource"
                             );
-                            RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:hyper_beam");
+                            RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:hyper_beam");
                         })
                 )
                 .setRiddenAimingType(RiddenAimingType.RANGED)

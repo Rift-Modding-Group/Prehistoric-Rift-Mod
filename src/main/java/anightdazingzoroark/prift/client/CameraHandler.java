@@ -5,7 +5,7 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder.Ridden
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimTrace;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder.RiddenCrosshairType;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
+import anightdazingzoroark.prift.server.entity.creature.CreatureLookHelper;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.client.camera.RidingAimCrosshair;
 import anightdazingzoroark.prift.client.camera.RidingAimTargeting;
@@ -321,9 +321,9 @@ public class CameraHandler {
         // Head-driven attacks derive their focus from their existing animation hitboxes.
         double focusDistance = this.aimSettings.melee() ? Math.max(1D, this.aimSettings.meleeReach()) : RIDING_AIM_DISTANCE;
         Vec3d focusPosition = cameraAnchor.add(forward.scale(focusDistance));
-        CreatureMoveBuilder move = CreatureLookUtil.getRiddenAimMove(riddenCreature, this.aimSettings.moveName());
+        CreatureMoveBuilder move = riddenCreature.getCreatureLookHelper().getRiddenAimMove(this.aimSettings.moveName());
         if (move != null && move.getRiddenAimLocator() != null) {
-            Vec3d source = CreatureLookUtil.getRiddenAimSourceLocatorPosition(riddenCreature, this.aimSettings.moveName(), (float) partialTicks);
+            Vec3d source = riddenCreature.getCreatureLookHelper().getRiddenAimSourceLocatorPosition(this.aimSettings.moveName(), (float) partialTicks);
             if (source != null) {
                 Vec3d sourceFocus = source.add(forward.scale(move.getRiddenAimDistance()));
                 focusPosition = this.interpolateVector(focusPosition, sourceFocus, transition);
@@ -347,8 +347,7 @@ public class CameraHandler {
                     minecraft.player.prevRotationPitch, minecraft.player.rotationPitch
             );
             float bodyYaw = (float) Math.toDegrees(Math.atan2(-forward.x, forward.z));
-            Vec3d strikePosition = CreatureLookUtil.getRiddenAimHitboxPosition(
-                    riddenCreature, this.aimSettings.moveName(), headPitch, bodyYaw, partialTicks
+            Vec3d strikePosition = riddenCreature.getCreatureLookHelper().getRiddenAimHitboxPosition(this.aimSettings.moveName(), headPitch, bodyYaw, partialTicks
             );
             if (strikePosition != null) focusPosition = strikePosition;
         }
@@ -398,7 +397,7 @@ public class CameraHandler {
         if (navigation == null || !navigation.getCanLeap()) return creatureEyes.add(forward.scale(RIDING_AIM_DISTANCE));
         // Use the existing clamped input to focus across landing heights at leap range, rather than the projectile horizon.
         double pitch = Math.toDegrees(Math.atan2(-forward.y, Math.hypot(forward.x, forward.z)));
-        double focusHeight = MathUtil.slopeResult(pitch, true, CreatureLookUtil.HEAD_PITCH_MIN, CreatureLookUtil.HEAD_PITCH_MAX,
+        double focusHeight = MathUtil.slopeResult(pitch, true, CreatureLookHelper.HEAD_PITCH_MIN, CreatureLookHelper.HEAD_PITCH_MAX,
                 navigation.getLeapHeight(), -Math.max(navigation.getLeapHeight(), creature.getMaxFallHeight()));
         Vec3d horizontalDirection = new Vec3d(forward.x, 0D, forward.z).normalize();
         double focusDistance = Math.max(0D, navigation.getLeapDistance() - 0.05D);

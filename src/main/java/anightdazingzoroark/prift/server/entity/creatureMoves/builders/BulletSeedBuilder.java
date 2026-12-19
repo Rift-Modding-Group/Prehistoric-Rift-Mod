@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
 
@@ -17,15 +16,15 @@ public class BulletSeedBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setElement(Element.GRASS)
                 .setMoveType(CreatureMoveBuilder.MoveType.PHYSICAL)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource"))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource"))
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
                         .setCanRotate()
                         .setCanLookWhileUsing()
                         .setMaxChargeUp(100)
-                        .setWindupEffect((creature, charge) -> CreatureLookUtil.updateRayLook(creature, creature.getAttackTarget(), "straightCreatureRaySource"))
+                        .setWindupEffect((creature, charge) -> creature.getCreatureLookHelper().updateRayLook(creature.getAttackTarget(), "straightCreatureRaySource"))
                         .setReleaseDuringUseEffect((creature, charge, target) -> {
-                            CreatureLookUtil.updateRayLook(creature, target, "straightCreatureRaySource");
+                            creature.getCreatureLookHelper().updateRayLook(target, "straightCreatureRaySource");
                             if (charge % 5 != 0) return;
                             ProjectileBuilder bulletSeedProjectile = new ProjectileBuilder().setName("bullet_seed").setScale(0.25f)
                                     .setProjectileModel(ProjectileBuilder.ProjectileModel.FLAT);

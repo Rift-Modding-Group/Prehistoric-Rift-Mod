@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
-import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.util.SoundCategory;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 public class ScratchBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final HitboxTagAttackGeometry CLAW_ATTACK = new HitboxTagAttackGeometry(
-            "clawHitZone", ScratchLookUtil::captureScratchLook
+            "clawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureClawAttackLook(target)
     );
 
     public ScratchBuilder() {

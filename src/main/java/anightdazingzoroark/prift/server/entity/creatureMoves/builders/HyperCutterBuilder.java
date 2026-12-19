@@ -7,8 +7,6 @@ import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeomet
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
-import anightdazingzoroark.prift.server.entity.creatureMoves.TailAttackLookUtil;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
@@ -23,10 +21,10 @@ import java.util.List;
 
 public class HyperCutterBuilder extends CreatureMoveBuilder {
     private static final HitboxTagAttackGeometry CLAW_ATTACK = new HitboxTagAttackGeometry(
-            "clawHitZone", ScratchLookUtil::captureScratchLook
+            "clawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureClawAttackLook(target)
     );
     private static final HitboxTagAttackGeometry TAIL_ATTACK = new HitboxTagAttackGeometry(
-            "tailHitZone", TailAttackLookUtil::captureTailStabLook
+            "tailHitZone", (creature, target) -> creature.getCreatureLookHelper().captureTailAttackLook(target)
     );
     private static final LocatorAttackGeometry CLAW_LOCATORS = new LocatorAttackGeometry(
             List.of("leftClawAim", "rightClawAim"), CLAW_ATTACK.preparePose()
@@ -72,7 +70,7 @@ public class HyperCutterBuilder extends CreatureMoveBuilder {
                         RiftLibParticleHelper.createParticle(
                                 "prift:charge_level_up_looping",
                                 locator,
-                                (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                 "variable.emission_radius", Double.toString(0.5D),
                                 "variable.charge_color", chargeColor
                         );
@@ -144,7 +142,7 @@ public class HyperCutterBuilder extends CreatureMoveBuilder {
         LocatorAttackGeometry geometry = creature.hasAttackGeometry(CLAW_ATTACK) ? CLAW_LOCATORS : TAIL_LOCATORS;
         for (String locator : geometry.locators()) {
             RiftLibParticleHelper.killParticle(
-                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                     "prift:charge_level_up_looping", locator
             );
         }

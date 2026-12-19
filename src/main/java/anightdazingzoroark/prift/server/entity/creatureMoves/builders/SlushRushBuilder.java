@@ -53,7 +53,7 @@ public class SlushRushBuilder extends CreatureMoveBuilder {
                         })
                         .setWindupEffect((creature, charge) -> {
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("slush_rush.charging"),
                                     SoundCategory.NEUTRAL
                             );
@@ -78,22 +78,22 @@ public class SlushRushBuilder extends CreatureMoveBuilder {
                                             .addParticleComponent(new AppearanceTintingComponent.Builder()
                                                     .setRed(1D).setGreen(1D).setBlue(1D).setAlpha(1D)),
                                     "centerPoint",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
                         })
                         .setWindupEndEffect((creature, charge) -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("slush_rush.charging"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("slush_rush.skiing"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:slush_rush_prepare", "centerPoint"
                             );
 
@@ -149,12 +149,12 @@ public class SlushRushBuilder extends CreatureMoveBuilder {
                                             .addParticleComponent(new AppearanceTintingComponent.Builder()
                                                     .setRed(1D).setGreen(1D).setBlue(1D).setAlpha(1D)),
                                     "bodyCenter",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
                         })
                         .setReleaseEndEffect(creature -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("slush_rush.skiing"),
                                     SoundCategory.NEUTRAL
                             );
@@ -174,7 +174,7 @@ public class SlushRushBuilder extends CreatureMoveBuilder {
                 })
                 .setOnMoveEndEffect(creature -> {
                     RiftLibParticleHelper.killParticle(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                             "prift:slush_rush", "bodyCenter"
                     );
                 });

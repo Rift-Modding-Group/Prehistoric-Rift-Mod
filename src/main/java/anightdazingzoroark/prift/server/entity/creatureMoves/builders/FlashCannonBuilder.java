@@ -6,7 +6,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.molang.math.Constant;
@@ -31,7 +30,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import org.jetbrains.annotations.NotNull;
 
 public class FlashCannonBuilder extends CreatureMoveBuilder {
     public FlashCannonBuilder() {
@@ -41,22 +39,22 @@ public class FlashCannonBuilder extends CreatureMoveBuilder {
                 .setRequireFindTargetToUse()
                 .setMoveType(MoveType.SPECIAL)
                 .setElement(Element.LIGHT)
-                .setOnMoveBeginEffect((creature, target) -> CreatureLookUtil.initializeRayLook(creature, target, "straightCreatureRaySource"))
+                .setOnMoveBeginEffect((creature, target) -> creature.getCreatureLookHelper().initializeRayLook(target, "straightCreatureRaySource"))
                 .setWhileMoveUseEffect((creature, target) -> {
                     if (creature.getControllingPassenger() == null && (target == null || !target.isEntityAlive())) return;
-                    CreatureLookUtil.updateRayLook(creature, target, "straightCreatureRaySource");
+                    creature.getCreatureLookHelper().updateRayLook(target, "straightCreatureRaySource");
                 })
                 .setOnMoveEndEffect(creature -> {
                     RiftLibSoundHelper.stopLoopingSound(
-                            creature.getAnimationData().getHolder(),
+                            creature.asEntityLivingBase(),
                             RiftSounds.getSound("generic_move.energy_release"),
                             SoundCategory.NEUTRAL
                     );
                     RiftLibParticleHelper.killParticle(
-                            (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                            (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                             "prift:flash_cannon_stream", "straightCreatureRaySource"
                     );
-                    RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:flash_cannon");
+                    RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:flash_cannon");
                 })
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
@@ -88,7 +86,7 @@ public class FlashCannonBuilder extends CreatureMoveBuilder {
                                                     .setTextureWidth(16).setTextureHeight(16)
                                                     .setUv(0D, 0D).setUvSize(16D, 16D)),
                                     "straightCreatureRaySource",
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder()
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase()
                             );
 
                             creature.createRay(
@@ -109,22 +107,22 @@ public class FlashCannonBuilder extends CreatureMoveBuilder {
                             );
 
                             RiftLibSoundHelper.playLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.energy_release"),
                                     SoundCategory.NEUTRAL
                             );
                         })
                         .setReleaseEndEffect(creature -> {
                             RiftLibSoundHelper.stopLoopingSound(
-                                    creature.getAnimationData().getHolder(),
+                                    creature.asEntityLivingBase(),
                                     RiftSounds.getSound("generic_move.energy_release"),
                                     SoundCategory.NEUTRAL
                             );
                             RiftLibParticleHelper.killParticle(
-                                    (Entity & IAnimatable<?>) creature.getAnimationData().getHolder(),
+                                    (Entity & IAnimatable<?>) creature.asEntityLivingBase(),
                                     "prift:flash_cannon_stream", "straightCreatureRaySource"
                             );
-                            RiftLibRayHelper.killRay(creature.getAnimationData().getHolder(), "prift:flash_cannon");
+                            RiftLibRayHelper.killRay(creature.asEntityLivingBase(), "prift:flash_cannon");
                         })
                 )
                 .setRiddenAimingType(RiddenAimingType.RANGED)

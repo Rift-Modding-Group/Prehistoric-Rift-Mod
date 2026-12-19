@@ -18,18 +18,18 @@ public class ScaleShedBuilder extends CreatureMoveBuilder {
                 .setMoveType(CreatureMoveBuilder.MoveType.STATUS)
                 .setOnMoveBeginEffect((creature, target) -> {
                     RiftLibSoundHelper.playLoopingSound(
-                            creature.getAnimationData().getHolder(),
+                            creature.asEntityLivingBase(),
                             RiftSounds.getSound("generic_move.scale_shed"),
                             SoundCategory.NEUTRAL
                     );
                 })
                 .setOnMoveEndEffect(creature -> {
                     RiftLibSoundHelper.stopLoopingSound(
-                            creature.getAnimationData().getHolder(),
+                            creature.asEntityLivingBase(),
                             RiftSounds.getSound("generic_move.scale_shed"),
                             SoundCategory.NEUTRAL
                     );
-                    PrehistoricRiftAPI.applyDefenseDown(creature.getAnimationData().getHolder(), 600, 2);
+                    PrehistoricRiftAPI.applyDefenseDown(creature.asEntityLivingBase(), 600, 2);
                     creature.addPotionEffect(new PotionEffect(MobEffects.SPEED, 600, 2));
                 })
                 .setUseLookBasedFacing()

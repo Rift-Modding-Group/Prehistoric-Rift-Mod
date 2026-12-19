@@ -7,7 +7,6 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import net.minecraft.entity.Entity;
@@ -22,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 public class LeechLifeBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final HitboxTagAttackGeometry CLAW_ATTACK = new HitboxTagAttackGeometry(
-            "clawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "clawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook()
     );
 
     public LeechLifeBuilder() {

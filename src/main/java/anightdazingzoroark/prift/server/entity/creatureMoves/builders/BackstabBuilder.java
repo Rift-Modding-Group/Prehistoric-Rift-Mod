@@ -5,10 +5,8 @@ import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
-import anightdazingzoroark.prift.api.util.CreatureLookUtil;
 import net.minecraft.client.resources.I18n;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.server.entity.creatureMoves.ScratchLookUtil;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.util.SoundCategory;
@@ -17,12 +15,12 @@ import org.jetbrains.annotations.NotNull;
 public class BackstabBuilder extends CreatureMoveBuilder {
     @NotNull
     private static final AttackGeometry.HitboxTagAttackGeometry CLAW_ATTACK = new AttackGeometry.HitboxTagAttackGeometry(
-            "clawHitZone", ScratchLookUtil::captureScratchLook
+            "clawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureClawAttackLook(target)
     );
 
     @NotNull
     private static final AttackGeometry.HitboxTagAttackGeometry JAW_ATTACK = new AttackGeometry.HitboxTagAttackGeometry(
-            "jawHitZone", (creature, target) -> CreatureLookUtil.captureHeadAttackLook(creature)
+            "jawHitZone", (creature, target) -> creature.getCreatureLookHelper().captureHeadAttackLook()
     );
 
     public BackstabBuilder() {
@@ -39,7 +37,7 @@ public class BackstabBuilder extends CreatureMoveBuilder {
                     geometry.preparePose().accept(creature, target);
                     creature.createMoveGraphic(new CreatureMoveGraphic("knife", "animation.move_graphic.backstab"), target);
                     RiftLibSoundHelper.playLoopingSound(
-                            creature.getAnimationData().getHolder(),
+                            creature.asEntityLivingBase(),
                             RiftSounds.getSound("generic_move.weakness_exploiter_1"),
                             SoundCategory.NEUTRAL
                     );
@@ -47,7 +45,7 @@ public class BackstabBuilder extends CreatureMoveBuilder {
                 .setUseLookBasedFacing()
                 .setOnMoveHitEffect(creature -> {
                     RiftLibSoundHelper.stopLoopingSound(
-                            creature.getAnimationData().getHolder(),
+                            creature.asEntityLivingBase(),
                             RiftSounds.getSound("generic_move.weakness_exploiter_1"),
                             SoundCategory.NEUTRAL
                     );
