@@ -9,6 +9,41 @@
 				}
 			}
 		},
+		"animation.direbear.staggered": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"body": {
+					"rotation": [4, 0, 0]
+				},
+				"leftFrontLeg": {
+					"rotation": [-4, 0, 0],
+					"position": [0, 1.05, -0.1]
+				},
+				"rightFrontLeg": {
+					"rotation": [-4, 0, 0],
+					"position": [0, 1.05, -0.1]
+				},
+				"head": {
+					"rotation": {
+						"0.0": ["21 - 0.85 * math.clamp(query.head_x_rotation, -20, 35)", -8, -7],
+						"0.5": ["18 - 0.85 * math.clamp(query.head_x_rotation, -20, 35)", -6, -5],
+						"1.0": ["14 - 0.85 * math.clamp(query.head_x_rotation, -20, 35)", -3, -3],
+						"1.5": ["19 - 0.85 * math.clamp(query.head_x_rotation, -20, 35)", -5, -6],
+						"2.0": ["21 - 0.85 * math.clamp(query.head_x_rotation, -20, 35)", -8, -7]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [11, 0, 0],
+						"0.25": [13, 0, 0],
+						"1.0": [4, 0, 0],
+						"1.25": [4, 0, 0],
+						"2.0": [11, 0, 0]
+					}
+				}
+			}
+		},
 		"animation.direbear.sleep": {
 			"loop": true,
 			"animation_length": 4,
@@ -1064,6 +1099,55 @@
 				},
 				"rightFrontLeg": {
 					"rotation": [38, 0, -12]
+				}
+			}
+		},
+		"animation.direbear_rage.staggered": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": [22, 0, -4],
+						"0.5": [18, 0, -2],
+						"1.0": [14, 0, 3],
+						"1.5": [20, 0, 1],
+						"2.0": [22, 0, -4]
+					}
+				},
+				"head": {
+					"rotation": {
+						"0.0": [10, 8, 6],
+						"0.25": [12, 7, 7],
+						"1.0": [5, 2, 2],
+						"1.25": [4, 3, 1],
+						"2.0": [10, 8, 6]
+					}
+				},
+				"lowerJaw": {
+					"rotation": {
+						"0.0": [9, 0, 0],
+						"0.25": [12, 0, 0],
+						"1.0": [-4, 0, 0],
+						"1.25": [-4, 0, 0],
+						"2.0": [9, 0, 0]
+					}
+				},
+				"leftFrontLeg": {
+					"rotation": {
+						"0.0": [17, 0, -7],
+						"0.75": [22, 0, -4],
+						"1.25": [24, 0, -5],
+						"2.0": [17, 0, -7]
+					}
+				},
+				"rightFrontLeg": {
+					"rotation": {
+						"0.0": [12, 0, 5],
+						"0.25": [11, 0, 6],
+						"1.25": [19, 0, 8],
+						"2.0": [12, 0, 5]
+					}
 				}
 			}
 		},
