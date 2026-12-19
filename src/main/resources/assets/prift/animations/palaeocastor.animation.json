@@ -115,6 +115,9 @@
 		"animation.palaeocastor.scratch_1": {
 			"animation_length": 0.5,
 			"bones": {
+				"neck": {
+					"rotation": ["math.clamp(query.head_x_rotation, -12.5, 12.5)", "math.clamp(query.head_y_rotation, -12.5, 12.5)", 0]
+				},
 				"base": {
 					"position": {
 						"0.0": [0, 0, 0],
@@ -192,6 +195,9 @@
 		"animation.palaeocastor.scratch_2": {
 			"animation_length": 0.5,
 			"bones": {
+				"neck": {
+					"rotation": ["math.clamp(query.head_x_rotation, -12.5, 12.5)", "math.clamp(query.head_y_rotation, -12.5, 12.5)", 0]
+				},
 				"base": {
 					"position": {
 						"0.0": [0, 0, 0],

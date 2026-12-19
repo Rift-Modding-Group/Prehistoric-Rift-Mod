@@ -1,7 +1,5 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
-import anightdazingzoroark.prift.server.entity.creature.CreatureLookHelper;
-
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
@@ -16,6 +14,8 @@ import org.jetbrains.annotations.NotNull;
 public class CreatureAnimationData extends AnimationDataEntityLiving {
     private long lastSyncedAttackMoveUseId = -1L;
     private float lastSyncedAttackPitch;
+    private float lastLookPitch;
+    private float lastLookYaw;
 
     public CreatureAnimationData(@NotNull RiftCreature creature) {
         super(creature);
@@ -54,13 +54,25 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
         return data;
     }
 
-    /**
-     * Uses a downward pitch for block breaking and bounded aim pitch for ray animations.
-     * */
+    // Steering locks can center the entity's head while the animation still needs its previous look.
+    private boolean holdMountedLook(@NotNull RiftCreature creature) {
+        if (creature.getCurrentMove().isEmpty() || creature.getControllingPassenger() == null) return false;
+        CreatureMoveBuilder move = creature.getCreatureMoves().getMoveBuilderCurrentMove();
+        return move != null && move.getMoveChargeupBuilder() == null && !creature.canRotateMounted();
+    }
+
+    @Override
+    public float getHeadYaw(float partialTicks) {
+        if (this.getHolder() instanceof RiftCreature creature && this.holdMountedLook(creature)) return this.lastLookYaw;
+        this.lastLookYaw = super.getHeadYaw(partialTicks);
+        return this.lastLookYaw;
+    }
+
     @Override
     public float getHeadPitch(float partialTicks) {
         if (this.getHolder() instanceof RiftCreature creature) {
             if (creature.isBreakingBlocks()) return CreatureLookHelper.HEAD_PITCH_MAX;
+            if (this.holdMountedLook(creature)) return this.lastLookPitch;
             CreatureMoveBuilder move = creature.getCreatureLookHelper().getRiddenAimMove(creature.getCurrentMove());
             CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
             if (charge != null && charge.getCanLookWhileUsing()) {
@@ -80,6 +92,7 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
                 }
             }
         }
-        return super.getHeadPitch(partialTicks);
+        this.lastLookPitch = super.getHeadPitch(partialTicks);
+        return this.lastLookPitch;
     }
 }

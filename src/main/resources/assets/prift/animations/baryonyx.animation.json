@@ -197,6 +197,9 @@
 		"animation.baryonyx.scratch_1": {
 			"animation_length": 0.5,
 			"bones": {
+				"neck": {
+					"rotation": ["math.clamp(query.head_x_rotation, -12.5, 12.5)", "math.clamp(query.head_y_rotation, -12.5, 12.5)", 0]
+				},
 				"body": {
 					"rotation": {
 						"0.0": [0, 0, 0],
@@ -230,6 +233,9 @@
 		"animation.baryonyx.scratch_2": {
 			"animation_length": 0.5,
 			"bones": {
+				"neck": {
+					"rotation": ["math.clamp(query.head_x_rotation, -12.5, 12.5)", "math.clamp(query.head_y_rotation, -12.5, 12.5)", 0]
+				},
 				"body": {
 					"rotation": {
 						"0.0": [0, 0, 0],

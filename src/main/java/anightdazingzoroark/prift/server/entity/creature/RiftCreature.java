@@ -4141,9 +4141,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         CreatureMoveBuilder move = this.getCreatureLookHelper().getRiddenAimMove(this.getCurrentMove());
         CreatureMoveChargeupBuilder charge = move == null ? null : move.getMoveChargeupBuilder();
         Entity rider = this.getControllingPassenger();
-        if (charge != null && charge.getCanLookWhileUsing() && this.canRotateMounted() && rider != null) {
-            return (float) MathUtil.slopeResult(
+        if (rider != null && this.canRotateMounted()) {
+            float pitch = (float) MathUtil.slopeResult(
                     partialTicks, true, 0D, 1D, rider.prevRotationPitch, rider.rotationPitch);
+            if (charge != null && charge.getCanLookWhileUsing()) return pitch;
+            // Match RiftLibrary's mounted pitch before the first passenger update after a steering lock.
+            if (this.getCurrentMove().isEmpty() && !this.isRiddenAiming()) return pitch * 0.5f;
         }
         return IDynamicRideUser.super.getRenderPitch(partialTicks);
     }
@@ -4608,8 +4611,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         //add the initial state
         AnimationControllerState<AnimationDataEntityLiving> initialState = new AnimationControllerState<>("default");
         if (!configuration.getPreventLookingAround()) {
+            // Blend into look as soon as this controller finishes, even before the server clears the move.
             initialState.addAnimation(animationPrefix + "look", animData -> this.getPhase().equals(phase)
-                    && !this.getIsSleeping() && !this.isBreakingBlocks() && this.getCurrentMove().isEmpty());
+                    && !this.getIsSleeping() && !this.isBreakingBlocks()
+                    && (this.getCurrentMove().isEmpty() || this.getCurrentMovePhase().equals(phase)
+                            && this.getCreatureMoves().getCurrentMoveUseId() == this.lastStartedMoveUseId));
         }
         creatureMovesStates.add(initialState);
 

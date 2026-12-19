@@ -20,10 +20,9 @@ public class PlateFlingBuilder extends CreatureMoveBuilder {
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.POINT)
                 .setOnMoveBeginEffect((creature, target) -> creature.setAnimationVariable("plate_fling_shot", 0D))
                 .setOnMoveHitEffect(creature -> {
-                    ICreature data = creature;
-                    data.setAnimationVariable("plate_fling_pitch", Math.clamp(data.getAnimationHeadPitch(1f), -15f, 15f));
-                    data.setAnimationVariable("plate_fling_yaw", Math.clamp(data.getAnimationHeadYaw(1f), -15f, 15f));
-                    data.setAnimationVariable("plate_fling_shot", 1D);
+                    creature.setAnimationVariable("plate_fling_pitch", Math.clamp(creature.getAnimationHeadPitch(1f), -15f, 15f));
+                    creature.setAnimationVariable("plate_fling_yaw", Math.clamp(creature.getAnimationHeadYaw(1f), -15f, 15f));
+                    creature.setAnimationVariable("plate_fling_shot", 1D);
 
                     //when ridden, shoot forward
                     ProjectileBuilder projectileBuilder = new ProjectileBuilder().setName("thrown_stegosaurus_plate")
