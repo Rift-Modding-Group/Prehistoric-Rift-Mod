@@ -239,8 +239,7 @@ public class CreatureLookUtil {
         if (creature == null || moveName == null) return null;
         String phase = creature.getPhase();
         if (moveName.equals(creature.getCurrentMove())) phase = creature.getCurrentMovePhase();
-        AbstractCreatureBuilder<?> configuration = creature.getCreatureType();
-        if (!phase.isEmpty()) configuration = creature.getCreatureType().getPhaseBuilderMaps().get(phase);
+        AbstractCreatureBuilder<?> configuration = creature.getPhaseConfiguration(phase);
         if (configuration == null) return null;
         MoveDefinition definition = configuration.getMoveDefinitions().get(moveName);
         return definition == null ? null : definition.moveBuilder();

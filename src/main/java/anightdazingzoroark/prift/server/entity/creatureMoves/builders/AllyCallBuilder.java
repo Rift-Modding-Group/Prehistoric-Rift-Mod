@@ -48,13 +48,13 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
                 .setCooldown(1800)
                 .setCanUse(user -> !user.isTemporaryAlly() && (user.isTamed()
                         || user.canDoHerding() && !user.isInHerd()
-                        || "tenontosaurus".equals(user.getCreatureType().getName())
+                        || "tenontosaurus".equals(user.getCreatureName())
                         && user.getEntityWorld().provider.getDimensionType() == DimensionType.OVERWORLD)
                 )
                 .setOnMoveHitEffect(user -> {
                     if (user.getEntityWorld().isRemote) return;
 
-                    if ("tenontosaurus".equals(user.getCreatureType().getName())) {
+                    if ("tenontosaurus".equals(user.getCreatureName())) {
                         float scale = user.getAnimationData().getScale();
                         RiftLibParticleHelper.createParticleByTag(
                                 new ParticleBuilder().setIdentifier("prift:ally_call")
@@ -112,7 +112,7 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
 
     private static void callSameSpeciesAllies(@NotNull ICreature user) {
         if (!(user instanceof EntityTameable caller) || caller.isTamed() && caller.getOwnerId() == null) return;
-        String allyId = PrehistoricRiftAPI.MODID + ":" + user.getCreatureType().getName();
+        String allyId = PrehistoricRiftAPI.MODID + ":" + user.getCreatureName();
         int maximumAllies = 3;
         if (!user.isTamed()) maximumAllies = Math.min(3, user.getPhaseConfiguration().getMaxHerdSize() - 1);
 
@@ -175,7 +175,7 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
         return user.getEntityWorld().getEntitiesWithinAABB(EntityLiving.class, bounds.grow(3D), mob ->
                 mob != null && mob != user && mob.isEntityAlive() && mob.isNonBoss()
                         && hitboxVolume(mob.getEntityBoundingBox()) <= volume
-                        && !(mob instanceof ICreature creature && "tyrannosaurus".equals(creature.getCreatureType().getName()))
+                        && !(mob instanceof ICreature creature && "tyrannosaurus".equals(creature.getCreatureName()))
                         && !PrehistoricRiftAPI.entityInTargetGroup(mob, "human")
                         && !user.isRelatedToEntity(mob) && !PrehistoricRiftAPI.isHypnotized(mob));
     }
@@ -189,7 +189,7 @@ public class AllyCallBuilder extends CreatureMoveBuilder {
             super("ally_call", MoveCategory.STATUS);
             this.setPriorityPredicate((creature, target) -> {
                 if (target == null || !target.isEntityAlive()) return false;
-                if (!"tenontosaurus".equals(creature.getCreatureType().getName())) return true;
+                if (!"tenontosaurus".equals(creature.getCreatureName())) return true;
                 return !PrehistoricRiftAPI.hasHypnotizedMobs(creature)
                         && nearbyTargets(creature).isEmpty();
             }).setDontPathToTarget();

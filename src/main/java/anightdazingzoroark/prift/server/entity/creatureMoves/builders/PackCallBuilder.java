@@ -51,7 +51,7 @@ public class PackCallBuilder extends CreatureMoveBuilder {
         AxisAlignedBB axisAlignedBB = creature.getAreaAroundCreature(6D);
         return creature.getCreaturesInAABB(axisAlignedBB, hitCreature -> {
             if (hitCreature == null) return false;
-            if (!creature.getCreatureType().equals(hitCreature.getCreatureType())) return false;
+            if (!creature.getCreatureName().equals(hitCreature.getCreatureName())) return false;
 
             if (creature.isTamed()) return hitCreature.isTamed();
             else return !hitCreature.isTamed() && hitCreature.getHerdLeader() == creature;

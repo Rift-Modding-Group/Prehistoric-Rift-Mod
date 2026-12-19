@@ -81,8 +81,7 @@ public class CreatureMoveUtil {
             @NotNull ICreature creature, @NotNull CreatureMoveBuilder move, @NotNull List<Animation> animations,
             @NotNull List<AnimatedBoundingBox> hitboxes
     ) {
-        AbstractCreatureBuilder<?> configuration = creature.getCreatureType();
-        if (!creature.getPhase().isEmpty()) configuration = creature.getCreatureType().getPhaseBuilderMaps().get(creature.getPhase());
+        AbstractCreatureBuilder<?> configuration = creature.getPhaseConfiguration(creature.getPhase());
         if (configuration == null) return List.of();
         MoveDefinition definition = configuration.getMoveDefinitions().values().stream()
                 .filter(candidate -> candidate.moveBuilder() == move).findFirst().orElse(null);
@@ -133,8 +132,7 @@ public class CreatureMoveUtil {
     public static List<String> getPreviewAnimationNames(@NotNull ICreature creature, @NotNull String moveName) {
         String movePhase = creature.getPhase();
         if (moveName.equals(creature.getCurrentMove())) movePhase = creature.getCurrentMovePhase();
-        AbstractCreatureBuilder<?> configuration = creature.getCreatureType();
-        if (!movePhase.isEmpty()) configuration = creature.getCreatureType().getPhaseBuilderMaps().get(movePhase);
+        AbstractCreatureBuilder<?> configuration = creature.getPhaseConfiguration(movePhase);
         if (configuration == null) return List.of();
         MoveDefinition definition = configuration.getMoveDefinitions().get(moveName);
         if (definition == null) return List.of();
@@ -160,8 +158,7 @@ public class CreatureMoveUtil {
             @NotNull ICreature creature, @NotNull String creaturePhase,
             @NotNull String moveName, @Nullable ChargeupPhase chargeupPhase
     ) {
-        AbstractCreatureBuilder<?> configuration = creature.getCreatureType();
-        if (!creaturePhase.isEmpty()) configuration = creature.getCreatureType().getPhaseBuilderMaps().get(creaturePhase);
+        AbstractCreatureBuilder<?> configuration = creature.getPhaseConfiguration(creaturePhase);
         if (configuration == null) return List.of();
         List<String> names;
         if (chargeupPhase == null) names = configuration.getMoveAnimations(moveName);
@@ -169,7 +166,7 @@ public class CreatureMoveUtil {
         if (names.isEmpty() && creature.getAnimationData().getHolder() instanceof ICreature holder && holder != creature) {
             return getAnimationNames(holder, creaturePhase, moveName, chargeupPhase);
         }
-        return getAnimationNames(creature.getCreatureType().getName(), configuration, moveName, chargeupPhase);
+        return getAnimationNames(creature.getCreatureName(), configuration, moveName, chargeupPhase);
     }
 
     @NotNull

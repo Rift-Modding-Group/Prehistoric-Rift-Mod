@@ -41,7 +41,7 @@ public class ClimateBlastBuilder extends CreatureMoveBuilder {
                         default -> Element.NEUTRAL;
                     };
                 })
-                .setCanUse(creature -> creature.getCreatureType().getName().equals("dimetrodon"))
+                .setCanUse(creature -> creature.getCreatureName().equals("dimetrodon"))
                 .setOnMoveBeginEffect((creature, target) -> creature.getAnimationData().setVariable(
                         "climate_blast_element", switch (getClimateElement(creature)) {
                             case FIRE -> 1D;
@@ -92,7 +92,7 @@ public class ClimateBlastBuilder extends CreatureMoveBuilder {
             case ICE -> "ice_active";
             default -> "";
         };
-        if (phase.isEmpty() || !creature.getCreatureType().getPhaseBuilderMaps().containsKey(phase)) return Element.NEUTRAL;
+        if (phase.isEmpty() || creature.getPhaseConfiguration(phase) == null) return Element.NEUTRAL;
         return element;
     }
 

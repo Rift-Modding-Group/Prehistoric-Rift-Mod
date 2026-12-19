@@ -85,10 +85,7 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
     @Nullable
     public AttackPreview createPreview(@NotNull ICreature user, @Nullable EntityLivingBase target) {
         if (this.usesVanillaMeleeFallback(user)) return null;
-        AbstractCreatureBuilder<?> configuration = user.getCreatureType();
-        if (!user.getPhase().isEmpty()) {
-            configuration = user.getCreatureType().getPhaseBuilderMaps().get(user.getPhase());
-        }
+        AbstractCreatureBuilder<?> configuration = user.getPhaseConfiguration(user.getPhase());
         if (configuration == null) return null;
 
         MoveDefinition definition = configuration.getDetectionOwners().get(this);

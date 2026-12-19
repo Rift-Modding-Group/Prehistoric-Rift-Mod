@@ -3469,6 +3469,19 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.set(NOCTURNAL_DAYTIME, value);
     }
 
+    @Override
+    @NotNull
+    public String getCreatureName() {
+        return this.creatureType.getName();
+    }
+
+    @Override
+    @Nullable
+    public AbstractCreatureBuilder<?> getPhaseConfiguration(@NotNull String phase) {
+        if (phase.isEmpty()) return this.creatureType;
+        return this.creatureType.getPhaseBuilderMaps().get(phase);
+    }
+
     //-----IRiftCreature boilerplate stuff-----
     @Override
     @NotNull

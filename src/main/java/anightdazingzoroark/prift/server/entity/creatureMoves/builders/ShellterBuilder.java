@@ -13,7 +13,7 @@ public class ShellterBuilder extends CreatureMoveBuilder {
                 .setPreventMovement()
                 .setPhaseTransition()
                 .setCooldown(20)
-                .setCanUse(creature -> creature.getCreatureType().getPhaseBuilderMaps().containsKey("shell"))
+                .setCanUse(creature -> creature.getPhaseConfiguration("shell") != null)
                 .setOnMoveBeginEffect((creature, target) -> {
                     String sound = creature.getPhase().equals("shell") ? "ankylosaurus.shellter_out" : "ankylosaurus.shellter_in";
                     creature.playSound(RiftSounds.getSound(sound), SoundCategory.NEUTRAL, 1f, 1f);

@@ -2,7 +2,6 @@ package anightdazingzoroark.prift.api.creature;
 
 import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
-import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureConfig;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.swirler.RiftSwirlerBuilder;
@@ -217,8 +216,11 @@ public interface ICreature {
     @NotNull
     AbstractCreatureBuilder<?> getPhaseConfiguration();
 
+    @Nullable
+    AbstractCreatureBuilder<?> getPhaseConfiguration(@NotNull String phase);
+
     @NotNull
-    RiftCreatureBuilder getCreatureType();
+    String getCreatureName();
 
     @NotNull
     RiftCreatureConfig getCreatureConfig();
@@ -227,9 +229,9 @@ public interface ICreature {
 
     int getLevel();
 
-    public void setLevel(int value);
+    void setLevel(int value);
 
-    public void applyCreatureStats();
+    void applyCreatureStats();
 
     RiftCreatureEnums.Nature getNature();
 
