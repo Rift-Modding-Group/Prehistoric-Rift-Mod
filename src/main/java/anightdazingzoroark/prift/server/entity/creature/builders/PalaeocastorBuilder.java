@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
@@ -99,6 +100,16 @@ public class PalaeocastorBuilder extends RiftCreatureBuilder {
                                     && PrehistoricRiftAPI.entityInTargetGroup(threat, "human");
                         }
                 )
-                .setRetaliateWhenAttacked();
+                .setRetaliateWhenAttacked()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.CAVE)
+                                .setOnLand(true)
+                                .setYLevelRange(0, 56)
+                                .setWeight(10)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(4)
+                                .setBiomes("all")
+                );
     }
 }

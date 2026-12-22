@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
@@ -55,6 +56,17 @@ public class GallimimusBuilder extends RiftCreatureBuilder {
                 //---food---
                 .addDefaultFoodItemWhitelistEntry("fruit")
                 .addDefaultFoodItemWhitelistEntry("vegetable")
-                .addDefaultFoodItemWhitelistEntry("grass");
+                .addDefaultFoodItemWhitelistEntry("grass")
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(10)
+                                .setSpawnAmntRange(4, 6)
+                                .setDensityLimit(12)
+                                .setBiomes("tag:savanna")
+                );
     }
 }

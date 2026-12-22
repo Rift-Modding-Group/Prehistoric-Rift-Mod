@@ -93,6 +93,26 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
                 .addDefaultFoodItemWhitelistEntry("meat")
                 .setRetaliateWhenAttacked()
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(7)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(4)
+                                .setBiomes("tag:plains", "-tag:savanna", "-tag:cold"),
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(10)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(4)
+                                .setBiomes("tag:mountain", "-tag:cold")
+                );
     }
 }

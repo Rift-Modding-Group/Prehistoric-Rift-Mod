@@ -73,6 +73,16 @@ public class DilophosaurusBuilder extends RiftCreatureBuilder {
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
                 .addDefaultFoodItemWhitelistEntry("meat")
                 .setRetaliateWhenAttacked()
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setWeight(10)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(16)
+                                .setBiomes("tag:forest", "tag:jungle", "-tag:cold")
+                );
     }
 }

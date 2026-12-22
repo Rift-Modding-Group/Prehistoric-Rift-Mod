@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
@@ -89,6 +90,17 @@ public class ApatosaurusBuilder extends RiftCreatureBuilder {
                 .addDefaultFoodItemWhitelistEntry("leaves")
                 .addDefaultFoodItemWhitelistEntry("fruit")
                 .setRetaliateWhenAttacked()
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(7)
+                                .setSpawnAmntRange(1, 3)
+                                .setDensityLimit(4)
+                                .setBiomes("tag:plains", "-tag:savanna")
+                );
     }
 }

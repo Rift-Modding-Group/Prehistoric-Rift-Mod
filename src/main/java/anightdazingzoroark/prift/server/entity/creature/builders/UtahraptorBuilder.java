@@ -80,6 +80,34 @@ public class UtahraptorBuilder extends RiftCreatureBuilder {
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
                 .addDefaultFoodItemWhitelistEntry("meat")
                 .setRetaliateWhenAttacked()
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(10)
+                                .setSpawnAmntRange(2, 4)
+                                .setDensityLimit(16)
+                                .setBiomes("tag:plains", "-tag:savanna"),
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(12000, 24000)
+                                .setWeight(24)
+                                .setSpawnAmntRange(2, 4)
+                                .setDensityLimit(24)
+                                .setBiomes("tag:plains", "-tag:savanna"),
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setWeight(15)
+                                .setSpawnAmntRange(2, 4)
+                                .setDensityLimit(16)
+                                .setBiomes("tag:forest", "tag:jungle", "-tag:cold")
+                );
     }
 }

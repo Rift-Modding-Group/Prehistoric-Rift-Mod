@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
@@ -39,6 +40,25 @@ public class MegapiranhaBuilder extends RiftCreatureBuilder {
                 .addDefaultTargetWhitelistEntry("prift:coelacanth")
                 .addDefaultFleeWhitelistEntry("prift:sarcosuchus")
                 .setRetaliateWhenAttacked()
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.WATER)
+                                .setInWater(true)
+                                .setMustSeeSky(true)
+                                .setYLevelRange(56, 64)
+                                .setWeight(25)
+                                .setSpawnAmntRange(4, 6)
+                                .setDensityLimit(16)
+                                .setBiomes("all", "-tag:ocean", "-tag:beach"),
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.CAVE)
+                                .setInWater(true)
+                                .setYLevelRange(0, 56)
+                                .setWeight(10)
+                                .setSpawnAmntRange(4, 6)
+                                .setDensityLimit(16)
+                                .setBiomes("all", "-tag:ocean", "-tag:beach")
+                );
     }
 }

@@ -114,6 +114,17 @@ public class DimetrodonBuilder extends RiftCreatureBuilder {
                         }
                 )
                 //---targeting---
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(10)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(4)
+                                .setBiomes("tag:sandy", "tag:savanna")
+                );
     }
 }

@@ -75,6 +75,26 @@ public class DirewolfBuilder extends RiftCreatureBuilder {
                                     && PrehistoricRiftAPI.entityInTargetGroup(threat, "human");
                         }
                 )
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(10)
+                                .setSpawnAmntRange(2, 4)
+                                .setDensityLimit(16)
+                                .setBiomes("tag:snowy"),
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(12000, 24000)
+                                .setWeight(24)
+                                .setSpawnAmntRange(2, 4)
+                                .setDensityLimit(24)
+                                .setBiomes("tag:snowy")
+                );
     }
 }

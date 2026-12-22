@@ -14,12 +14,14 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Collections;
 import java.util.Map;
+import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.BiFunction;
 
 public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBuilder> {
     private String creatureName;
+    private List<CreatureSpawnRuleBuilder> spawnRules = List.of();
     private final Map<String, CreaturePhaseBuilder> creaturePhaseBuilderMap = new LinkedHashMap<>();
     @Nullable
     private Map<String, AbstractPropertyValue<?>> propertyValueMap;
@@ -30,6 +32,18 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
     @Nullable
     private BiPredicate<ICreature, EntityLivingBase> fleePredicate;
     private boolean setPanicOnHit;
+
+    /** Set the default natural spawning rules for this species. */
+    public RiftCreatureBuilder setSpawnRules(@NotNull CreatureSpawnRuleBuilder... spawnRules) {
+        this.checkIfLocked();
+        this.spawnRules = List.of(spawnRules);
+        return this;
+    }
+
+    @NotNull
+    public List<CreatureSpawnRuleBuilder> getSpawnRules() {
+        return this.spawnRules;
+    }
 
     /**
      * Set the name of the species of the creature, is to be required

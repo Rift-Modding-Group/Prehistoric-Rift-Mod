@@ -86,6 +86,17 @@ public class TriceratopsBuilder extends RiftCreatureBuilder {
                 .addDefaultFoodItemWhitelistEntry("grass")
                 //---targeting---
                 .setRetaliateWhenAttacked()
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(15)
+                                .setSpawnAmntRange(4, 6)
+                                .setDensityLimit(10)
+                                .setBiomes("tag:plains", "-tag:savanna")
+                );
     }
 }

@@ -82,6 +82,26 @@ public class SarcosuchusBuilder extends RiftCreatureBuilder {
                                     && PrehistoricRiftAPI.entityInTargetGroup(threat, "human");
                         }
                 )
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.WATER)
+                                .setInWater(true)
+                                .setMustSeeSky(true)
+                                .setYLevelRange(56, 64)
+                                .setWeight(10)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(2)
+                                .setBiomes("biome:minecraft:river"),
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.WATER)
+                                .setInWater(true)
+                                .setMustSeeSky(true)
+                                .setYLevelRange(56, 64)
+                                .setWeight(15)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(2)
+                                .setBiomes("tag:swamp")
+                );
     }
 }

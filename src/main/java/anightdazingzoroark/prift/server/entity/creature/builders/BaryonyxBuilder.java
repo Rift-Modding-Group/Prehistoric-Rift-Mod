@@ -89,6 +89,19 @@ public class BaryonyxBuilder extends RiftCreatureBuilder {
                                     && PrehistoricRiftAPI.entityInTargetGroup(threat, "human");
                         }
                 )
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setInWater(true)
+                                .setMustSeeSky(true)
+                                .setYLevelRange(56, 256)
+                                .setTimeRange(0, 12000)
+                                .setWeight(15)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(2)
+                                .setBiomes("tag:swamp")
+                );
     }
 }

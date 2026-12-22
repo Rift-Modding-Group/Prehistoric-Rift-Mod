@@ -1,6 +1,8 @@
 package anightdazingzoroark.prift.api.creature.config;
 
 import com.google.gson.annotations.SerializedName;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +11,11 @@ import java.util.List;
  * meant for each individual creature that has been registered
  * */
 public class RiftCreatureConfig {
+    // Null means this older config has not yet received its builder defaults.
+    @Nullable
+    @SerializedName("spawnRules")
+    public List<CreatureSpawnRuleBuilder> spawnRules;
+
     //individual tame factor that affects taming effectiveness
     //in addition to level
     @SerializedName("tameFactor")

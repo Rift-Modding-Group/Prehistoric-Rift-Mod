@@ -10,6 +10,9 @@ public class RiftGeneralConfig {
     @Config.Comment("Settings specific to creatures from the mod")
     public static final Creatures creatures = new Creatures();
 
+    @Config.Name("Creature Spawning")
+    public static final Spawning spawning = new Spawning();
+
     @Config.Name("World Generation Settings")
     @Config.Comment("Settings specific to world generation in the mod")
     public static final WorldGen worldGen = new WorldGen();
@@ -48,6 +51,35 @@ public class RiftGeneralConfig {
         @Config.Comment("World-time seconds required to revive a boxed creature. 0 or negative revives immediately.")
         @Config.RangeInt(min = 0)
         public int boxRevivalTimeSeconds = 300;
+    }
+
+    public static class Spawning {
+        @Config.Name("Spawning Interval")
+        @Config.Comment("Ticks between natural spawning attempts around players.")
+        @Config.RangeInt(min = 1)
+        public int interval = 400;
+
+        @Config.Name("Minimum Distance From Players")
+        @Config.RangeInt(min = 0)
+        public int playerRadius = 24;
+
+        @Config.Name("Dangerous Creature Protection Radius")
+        @Config.RangeInt(min = 0)
+        public int dangerRadius = 512;
+
+        @Config.Name("Days Before Dangerous Creatures Spawn Near World Spawn")
+        @Config.RangeInt(min = 0)
+        public int dangerDays = 3;
+
+        @Config.Name("Dangerous Creatures")
+        public String[] dangerousCreatures = {"prift:tyrannosaurus", "prift:utahraptor", "prift:megapiranha", "prift:sarcosuchus", "prift:direwolf", "prift:baryonyx", "prift:dilophosaurus"};
+
+        @Config.Name("Universal Spawn Blocks")
+        @Config.Comment("Block identifiers followed by metadata; -1 matches all metadata values.")
+        public String[] spawnBlocks = {"minecraft:grass:0", "minecraft:dirt:-1", "minecraft:gravel:0", "minecraft:sand:-1", "minecraft:stone:-1", "minecraft:stained_hardened_clay:-1", "minecraft:snow:-1", "minecraft:snow_layer:-1"};
+
+        @Config.Name("Log Creature Spawns")
+        public boolean logSpawns = false;
     }
 
     public static class WorldGen {

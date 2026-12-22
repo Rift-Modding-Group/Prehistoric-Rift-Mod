@@ -105,6 +105,17 @@ public class AnkylosaurusBuilder extends RiftCreatureBuilder {
                 .addDefaultFoodItemWhitelistEntry("vegetable")
                 .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("minecraft:cactus").setPercentHealed(0.15f).setTamingEffectiveness(0.1f).build())
                 .setRetaliateWhenAttacked()
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(15)
+                                .setSpawnAmntRange(4, 6)
+                                .setDensityLimit(12)
+                                .setBiomes("tag:sandy")
+                );
     }
 }

@@ -82,6 +82,17 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                                     && PrehistoricRiftAPI.entityInTargetGroup(threat, "human");
                         }
                 )
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.WATER)
+                                .setInWater(true)
+                                .setMustSeeSky(true)
+                                .setYLevelRange(0, 64)
+                                .setWeight(5)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(4)
+                                .setBiomes("biome:minecraft:deep_ocean")
+                );
     }
 }

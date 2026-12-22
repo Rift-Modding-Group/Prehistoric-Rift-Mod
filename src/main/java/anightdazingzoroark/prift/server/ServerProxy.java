@@ -28,6 +28,7 @@ import anightdazingzoroark.prift.server.properties.PlayerPartyProperties;
 import anightdazingzoroark.prift.server.properties.PlayerCreatureBoxProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.prift.server.world.RiftWorldGenerator;
+import anightdazingzoroark.prift.server.spawning.RiftCreatureSpawning;
 import anightdazingzoroark.riftlib.model.ServerModelRegistry;
 import anightdazingzoroark.riftlib.message.RiftLibMessageSide;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.registry.PropertyRegistry;
@@ -105,6 +106,7 @@ public class ServerProxy {
 
         //register configs
         jsonConfigParser = new RiftJsonConfigParser(e.getModConfigurationDirectory().toPath());
+        MinecraftForge.EVENT_BUS.register(new RiftCreatureSpawning());
 
         //register blocks
         RiftBlocks.registerBlocks();

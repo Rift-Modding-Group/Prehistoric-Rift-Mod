@@ -81,6 +81,17 @@ public class MegalocerosBuilder extends RiftCreatureBuilder {
                 //---food---
                 .addDefaultFoodItemWhitelistEntry("fruit")
                 .addDefaultFoodItemWhitelistEntry("vegetable")
-                .addDefaultFoodItemWhitelistEntry("grass");
+                .addDefaultFoodItemWhitelistEntry("grass")
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(15)
+                                .setSpawnAmntRange(4, 6)
+                                .setDensityLimit(10)
+                                .setBiomes("tag:snowy", "-tag:forest")
+                );
     }
 }

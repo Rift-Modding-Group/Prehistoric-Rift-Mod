@@ -8,7 +8,12 @@ import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.reflect.TypeToken;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
 import org.jetbrains.annotations.NotNull;
+import net.minecraftforge.fml.common.Loader;
 import org.jspecify.annotations.NonNull;
 
 import java.io.BufferedReader;
@@ -28,7 +33,17 @@ import java.util.Map;
  * */
 public class RiftJsonConfigParser {
     @NotNull
-    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    private final Gson gson = new GsonBuilder()
+            .setPrettyPrinting()
+            .registerTypeAdapter(CreatureSpawnRuleBuilder.SpawnCategory.class,
+                    (JsonDeserializer<CreatureSpawnRuleBuilder.SpawnCategory>) (json, type, context) -> {
+                        String value = json.getAsString();
+                        for (CreatureSpawnRuleBuilder.SpawnCategory category : CreatureSpawnRuleBuilder.SpawnCategory.values()) {
+                            if (category.name().equalsIgnoreCase(value)) return category;
+                        }
+                        return null;
+                    })
+            .create();
 
     @NotNull
     private final Path creatureConfigDirectory;
@@ -38,6 +53,8 @@ public class RiftJsonConfigParser {
     private RiftListsConfig listsConfig;
     @NotNull
     private final Map<String, RiftCreatureConfig> creatureConfigs = new HashMap<>();
+    @NotNull
+    private Map<String, List<CreatureSpawnRuleBuilder>> previousSpawnRules = Map.of();
 
     public RiftJsonConfigParser(@NotNull Path minecraftConfigDirectory) {
         Path configDirectory = minecraftConfigDirectory.resolve(RiftInitialize.MODID);
@@ -52,6 +69,17 @@ public class RiftJsonConfigParser {
             throw new RuntimeException("Failed to create config directories", e);
         }
 
+        Path previousSpawnRulesPath = configDirectory.resolve("spawn_rules.json");
+        if (Files.exists(previousSpawnRulesPath)) {
+            try (BufferedReader reader = Files.newBufferedReader(previousSpawnRulesPath, StandardCharsets.UTF_8)) {
+                Map<String, List<CreatureSpawnRuleBuilder>> previous = this.gson.fromJson(reader,
+                        new TypeToken<Map<String, List<CreatureSpawnRuleBuilder>>>() {}.getType());
+                if (previous != null) this.previousSpawnRules = previous;
+            }
+            catch (IOException | JsonParseException e) {
+                RiftInitialize.logger.error("Failed to load previous spawn rules from {}", previousSpawnRulesPath, e);
+            }
+        }
         this.loadLists();
         this.loadCreatureConfigs();
     }
@@ -70,6 +98,8 @@ public class RiftJsonConfigParser {
 
             //define default riftcreatureconfig
             RiftCreatureConfig defaultValue = new RiftCreatureConfig();
+            List<CreatureSpawnRuleBuilder> previous = this.previousSpawnRules.get(creatureName);
+            defaultValue.spawnRules = new java.util.ArrayList<>(previous == null ? builder.getSpawnRules() : previous);
             if (builder.getDomestication() != null) defaultValue.tameFactor = builder.getDomestication().getTameFactor();
             if (builder.hasDefaultTargetWhitelist()) defaultValue.targetWhitelist = builder.getDefaultTargetWhitelist();
             if (builder.hasDefaultTargetBlacklist()) defaultValue.targetBlacklist = builder.getDefaultTargetBlacklist();
@@ -81,6 +111,26 @@ public class RiftJsonConfigParser {
             //now load and put in creature config map
             Path path = this.creatureConfigDirectory.resolve(creatureName + ".json");
             RiftCreatureConfig config = this.load(path, RiftCreatureConfig.class, defaultValue);
+            if (config.spawnRules == null) {
+                config.spawnRules = new java.util.ArrayList<>(defaultValue.spawnRules);
+                try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+                    JsonObject json = this.gson.fromJson(reader, JsonObject.class);
+                    if (json != null) {
+                        json.add("spawnRules", this.gson.toJsonTree(config.spawnRules));
+                        this.save(path, json);
+                    }
+                }
+                catch (IOException | JsonParseException e) {
+                    RiftInitialize.logger.error("Failed to add spawn defaults to {}", path, e);
+                }
+            }
+            for (CreatureSpawnRuleBuilder rule : config.spawnRules) {
+                if (rule == null) continue;
+                if ((rule.getSeasons() != null && !rule.getSeasons().isEmpty() && Loader.isModLoaded(RiftInitialize.SERENE_SEASONS_MOD_ID))
+                        || (rule.getGamestages() != null && !rule.getGamestages().isEmpty() && Loader.isModLoaded(RiftInitialize.GAME_STAGES_MOD_ID))) {
+                    RiftInitialize.logger.warn("Spawn rule for {} requires unsupported season or game stage integration", creatureName);
+                }
+            }
             this.creatureConfigs.put(creatureName, config);
         }
     }

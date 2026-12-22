@@ -81,6 +81,17 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                 .addDefaultFoodItemWhitelistEntry("vegetable")
                 .addDefaultFoodItemWhitelistEntry("grass")
                 .setRetaliateWhenAttacked()
-                .setRememberPlayerAttacker();
+                .setRememberPlayerAttacker()
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(15)
+                                .setSpawnAmntRange(4, 6)
+                                .setDensityLimit(12)
+                                .setBiomes("tag:plains", "-tag:savanna")
+                );
     }
 }

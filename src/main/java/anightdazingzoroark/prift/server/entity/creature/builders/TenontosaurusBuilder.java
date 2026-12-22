@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.entity.creature.builders;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
@@ -76,6 +77,16 @@ public class TenontosaurusBuilder extends RiftCreatureBuilder {
                 .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("minecraft:brown_mushroom")
                         .setPercentHealed(0.05f).setTamingEffectiveness(0.1f).build())
                 .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("minecraft:red_mushroom")
-                        .setPercentHealed(0.05f).setTamingEffectiveness(0.1f).build());
+                        .setPercentHealed(0.05f).setTamingEffectiveness(0.1f).build())
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setWeight(10)
+                                .setYLevelRange(64, 256)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(4)
+                                .setBiomes("tag:spooky")
+                );
     }
 }
