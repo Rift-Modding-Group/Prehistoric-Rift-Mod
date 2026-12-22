@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
@@ -60,7 +61,7 @@ public class LightBlastBuilder extends CreatureMoveBuilder {
                     RiftLibParticleHelper.createParticle(
                             creature.getEntityWorld(),
                             new ParticleBuilder().setIdentifier("prift:light_blast")
-                                    .setTexture(new ResourceLocation("prift", "textures/particles/white_orb.png"))
+                                    .setTexture(new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/particles/white_orb.png"))
                                     .setMaterial(ParticleMaterial.ADD)
                                     .addEmitterComponent(new EmitterInstantComponent.Builder().setParticleCount(160D))
                                     .addEmitterComponent(new EmitterLifetimeOnceComponent.Builder().setActiveTime(0.1D))

@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
@@ -65,7 +66,7 @@ public class FlashCannonBuilder extends CreatureMoveBuilder {
                         .setPrereleaseEndEffect(creature -> {
                             RiftLibParticleHelper.createParticle(
                                     new ParticleBuilder().setIdentifier("prift:flash_cannon_stream")
-                                            .setTexture(new ResourceLocation("prift", "textures/particles/white_orb.png"))
+                                            .setTexture(new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/particles/white_orb.png"))
                                             .setMaterial(ParticleMaterial.ADD)
                                             .addEmitterComponent(new EmitterSteadyComponent.Builder()
                                                     .setSpawnRate(96D).setMaxParticleCount(220D))

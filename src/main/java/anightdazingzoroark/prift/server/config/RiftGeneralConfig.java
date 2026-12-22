@@ -66,14 +66,14 @@ public class RiftGeneralConfig {
 
         @Config.Name("Dangerous Creature Protection Radius")
         @Config.RangeInt(min = 0)
-        public int dangerRadius = 512;
+        public int dangerRadius = 1024;
 
         @Config.Name("Days Before Dangerous Creatures Spawn Near World Spawn")
         @Config.RangeInt(min = 0)
         public int dangerDays = 3;
 
         @Config.Name("Dangerous Creatures")
-        public String[] dangerousCreatures = {"prift:tyrannosaurus", "prift:utahraptor", "prift:megapiranha", "prift:sarcosuchus", "prift:direwolf", "prift:baryonyx", "prift:dilophosaurus"};
+        public String[] dangerousCreatures = {"prift:tyrannosaurus", "prift:utahraptor", "prift:megapiranha", "prift:sarcosuchus", "prift:direwolf", "prift:baryonyx", "prift:dilophosaurus", "prift:direbear"};
 
         @Config.Name("Universal Spawn Blocks")
         @Config.Comment("Block identifiers followed by metadata; -1 matches all metadata values.")

@@ -46,7 +46,7 @@ public class FlashBuilder extends CreatureMoveBuilder {
                     RiftLibParticleHelper.createParticle(
                             creature.getEntityWorld(),
                             new ParticleBuilder().setIdentifier("prift:flashbang")
-                                    .setTexture(new ResourceLocation("prift", "textures/particles/white_orb.png"))
+                                    .setTexture(new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/particles/white_orb.png"))
                                     .setMaterial(ParticleMaterial.ADD)
                                     .addEmitterComponent(new EmitterInstantComponent.Builder().setParticleCount(3))
                                     .addEmitterComponent(new EmitterLifetimeOnceComponent.Builder().setActiveTime(0.1D))

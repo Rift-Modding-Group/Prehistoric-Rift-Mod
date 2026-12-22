@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
@@ -89,7 +90,7 @@ public class SonicBangBuilder extends CreatureMoveBuilder {
                 createRing("prift:sonic_bang_wave", 0.15D),
                 createRing("prift:sonic_bang_crest", 0.75D),
                 new ParticleBuilder().setIdentifier("prift:sonic_bang_dust")
-                        .setTexture(new ResourceLocation("prift", "textures/particles/white_cloud.png"))
+                        .setTexture(new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/particles/white_cloud.png"))
                         .setMaterial(ParticleMaterial.BLEND)
                         .addEmitterComponent(new EmitterInstantComponent.Builder().setParticleCount(16D))
                         .addEmitterComponent(new EmitterLifetimeOnceComponent.Builder().setActiveTime(0.1D))
@@ -116,7 +117,7 @@ public class SonicBangBuilder extends CreatureMoveBuilder {
         double vertical = speed * HEIGHT_SCALE * height;
 
         return new ParticleBuilder().setIdentifier(identifier)
-                .setTexture(new ResourceLocation("prift", "textures/particles/white_ring.png"))
+                .setTexture(new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/particles/white_ring.png"))
                 .setMaterial(ParticleMaterial.ADD)
                 .addEmitterComponent(new EmitterInstantComponent.Builder().setParticleCount(1D))
                 .addEmitterComponent(new EmitterLifetimeOnceComponent.Builder().setActiveTime(0.1D))

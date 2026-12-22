@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.client.camera;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder.RiddenCrosshairType;
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimArea;
 import net.minecraft.client.Minecraft;
@@ -16,9 +17,9 @@ import org.jetbrains.annotations.NotNull;
 @SideOnly(Side.CLIENT)
 public class RidingAimCrosshair {
     @NotNull
-    private static final ResourceLocation JAWS_CROSSHAIR = new ResourceLocation("prift", "textures/ui/jaws_crosshair.png");
+    private static final ResourceLocation JAWS_CROSSHAIR = new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/ui/jaws_crosshair.png");
     @NotNull
-    private static final ResourceLocation LEAP_CROSSHAIR = new ResourceLocation("prift", "textures/ui/leap_crosshair.png");
+    private static final ResourceLocation LEAP_CROSSHAIR = new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/ui/leap_crosshair.png");
 
     public static void renderLeapCrosshair(@NotNull Minecraft minecraft, boolean validTarget, boolean ready, int screenWidth, int screenHeight) {
         if (!ready) GlStateManager.color(1f, 1f, 1f, 0.22f);

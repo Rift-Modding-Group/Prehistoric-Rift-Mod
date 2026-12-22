@@ -180,7 +180,7 @@ public class RiftCreatureSpawning {
                         double dz = z - spawn.getZ();
                         if (world.provider.getDimension() == 0 && world.getTotalWorldTime() < 24000L * RiftGeneralConfig.spawning.dangerDays
                                 && dx * dx + dz * dz <= (double) RiftGeneralConfig.spawning.dangerRadius * RiftGeneralConfig.spawning.dangerRadius
-                                && Arrays.asList(RiftGeneralConfig.spawning.dangerousCreatures).contains("prift:" + creatureName)) continue;
+                                && Arrays.asList(RiftGeneralConfig.spawning.dangerousCreatures).contains(RiftInitialize.MODID + ":" + creatureName)) continue;
                         eligible.add(Map.entry(creatureName, rule));
                         totalWeight += rule.getWeight();
                     }

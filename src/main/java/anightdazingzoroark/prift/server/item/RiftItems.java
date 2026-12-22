@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.item;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.client.RiftCreativeTabs;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
@@ -113,7 +114,7 @@ public class RiftItems {
         RIFT_SHARD = registerItem(new Item(), "rift_shard", true);
         CREATURE_PLATFORM = registerItem(new Item().setMaxStackSize(1), "creature_platform", true);
         CREATURE_PLATFORM.addPropertyOverride(
-                new ResourceLocation("prift", "platform_attachment"),
+                new ResourceLocation(PrehistoricRiftAPI.MODID, "platform_attachment"),
                 (stack, world, entity) -> stack.hasTagCompound() && stack.getTagCompound().getBoolean("PlatformAttachment") ? 1f : 0f
         );
         CANNON = registerItem(new RiftLargeWeaponItem(RiftCannon::new), "cannon", true);

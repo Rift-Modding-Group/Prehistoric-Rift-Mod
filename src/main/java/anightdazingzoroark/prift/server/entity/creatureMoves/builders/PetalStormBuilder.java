@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
@@ -38,7 +39,7 @@ public class PetalStormBuilder extends CreatureMoveBuilder {
                 .setLoopingSound("petal_storm.use_loop");
         swirler.setParticles(
                 new ParticleBuilder().setIdentifier("prift:petal_storm")
-                        .setTexture(new ResourceLocation("prift", "textures/particles/petal_storm.png"))
+                        .setTexture(new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/particles/petal_storm.png"))
                         .setMaterial(ParticleMaterial.BLEND)
                         .addEmitterComponent(new EmitterSteadyComponent.Builder()
                                 .setSpawnRate(960D).setMaxParticleCount(7680D))

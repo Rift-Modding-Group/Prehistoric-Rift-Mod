@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
@@ -64,7 +65,7 @@ public class HyperBeamBuilder extends CreatureMoveBuilder {
 
                             RiftLibParticleHelper.createParticle(
                                     new ParticleBuilder().setIdentifier("prift:hyper_beam_prepare")
-                                            .setTexture(new ResourceLocation("prift", "textures/particles/white_orb.png"))
+                                            .setTexture(new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/particles/white_orb.png"))
                                             .setMaterial(ParticleMaterial.ADD)
                                             .addEmitterComponent(new EmitterSteadyComponent.Builder()
                                                     .setSpawnRate(32D).setMaxParticleCount(24D))
@@ -102,7 +103,7 @@ public class HyperBeamBuilder extends CreatureMoveBuilder {
                             //create the particles
                             RiftLibParticleHelper.createParticle(
                                     new ParticleBuilder().setIdentifier("prift:hyper_beam_ray")
-                                            .setTexture(new ResourceLocation("prift", "textures/particles/white_orb.png"))
+                                            .setTexture(new ResourceLocation(PrehistoricRiftAPI.MODID, "textures/particles/white_orb.png"))
                                             .setMaterial(ParticleMaterial.ADD)
                                             .addEmitterComponent(new EmitterSteadyComponent.Builder()
                                                     .setSpawnRate(96D).setMaxParticleCount(192D))

@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.server.ServerProxy;
 import anightdazingzoroark.prift.server.commands.RiftBleedCommand;
 import anightdazingzoroark.prift.server.commands.RiftLevelupCreatureCommand;
@@ -25,7 +26,7 @@ import org.apache.logging.log4j.Logger;
                 +"after:pyrotech@[1.12.2-1.6.11,);"
 )
 public class RiftInitialize {
-    public static final String MODID = "prift";
+    public static final String MODID = PrehistoricRiftAPI.MODID;
     public static final String SSR_MOD_ID = "shouldersurfing";
     public static final String PYROTECH_MOD_ID = "pyrotech";
     public static final String SIMPLE_DIFFICULTY_MOD_ID = "simpledifficulty";
