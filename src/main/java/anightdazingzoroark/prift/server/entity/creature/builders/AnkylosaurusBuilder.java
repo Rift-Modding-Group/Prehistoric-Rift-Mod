@@ -46,6 +46,7 @@ public class AnkylosaurusBuilder extends RiftCreatureBuilder {
                         .setSetupAnimations(Map.of(
                                 "shell_mode", creature -> creature.getCurrentMove().isEmpty()
                         ))
+                        .setMoveFadeOutSeconds(0D)
                         .setMaximumMoveSlots(3)
                         .setSpawnMoves("shell_spin", "rollout", "self_destruct")
                         .setLockedMoves("shellter")
