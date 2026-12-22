@@ -6,6 +6,9 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilde
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
 import anightdazingzoroark.prift.api.util.MathUtil;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
+import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
+import net.minecraft.util.SoundCategory;
 
 public class ChargeBuilder extends CreatureMoveBuilder {
     public ChargeBuilder() {

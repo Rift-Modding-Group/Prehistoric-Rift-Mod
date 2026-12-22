@@ -6,10 +6,13 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
+import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -27,11 +30,17 @@ public class RolloutBuilder extends CreatureMoveBuilder {
                 .setCanUse(creature -> creature.isOnGround() && !creature.bodyTouchingLiquid())
                 .setRiddenAimingType(RiddenAimingType.CHARGE)
                 .setRiddenPitchBounds(0f, 0f)
+                .setOnMoveEndEffect(creature -> RiftLibSoundHelper.stopLoopingSound(
+                        creature.asEntityLivingBase(), RiftSounds.getSound("rollout.loop"), SoundCategory.NEUTRAL
+                ))
                 .setMoveChargeupBuilder(new CreatureMoveChargeupBuilder()
                         .setChargeType(CreatureMoveChargeupBuilder.ChargeType.CHARGE_UP_WHILE_USE)
                         .setCanRotateWhileCharging()
                         .setMaxChargeUp(60)
                         .setReleaseEndEffect(creature -> {
+                            RiftLibSoundHelper.stopLoopingSound(
+                                    creature.asEntityLivingBase(), RiftSounds.getSound("rollout.loop"), SoundCategory.NEUTRAL
+                            );
                             if (creature.getBoneSnapshotCollection().containsKey("shellRollPivot")) {
                                 double pitch = -Math.toDegrees(creature.getBoneSnapshotCollection()
                                         .get("shellRollPivot").getRight().getRotation().x);
@@ -40,6 +49,9 @@ public class RolloutBuilder extends CreatureMoveBuilder {
                         })
                         .setPrereleaseEndEffect(creature -> {
                             creature.prepareRush(4D, 60, true, true, null);
+                            RiftLibSoundHelper.playLoopingSound(
+                                    creature.asEntityLivingBase(), RiftSounds.getSound("rollout.loop"), SoundCategory.NEUTRAL
+                            );
                             if (creature.getAnimatedLocator("rolloutOrigin") != null) {
                                 creature.createMoveGraphic(new CreatureMoveGraphic(
                                         "boulder", "animation.move_graphic.rollout", "rolloutOrigin"

@@ -17,7 +17,8 @@
 					"locators": {
 						"rolloutOrigin": [0, 0, 0],
 						"boulderDash": [0, 0, 0],
-						"stompOrigin": [0, 0, -4]
+						"stompOrigin": [0, 0, -4],
+						"centerPos": [0, 0, 0]
 					},
 					"bounding_boxes": {
 						"frontZone": {

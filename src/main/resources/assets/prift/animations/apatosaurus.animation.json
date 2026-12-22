@@ -1443,12 +1443,6 @@
 					}
 				}
 			},
-			"sound_effects": {
-				"2.25": {
-					"effect": "prift.generic_move.stomp",
-					"locator": "centerPoint"
-				}
-			},
 			"timeline": {
 				"2.25": "function.send_message('moveHitEffect');"
 			}

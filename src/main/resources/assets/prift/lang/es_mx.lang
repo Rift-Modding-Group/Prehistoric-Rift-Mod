@@ -157,6 +157,8 @@ sounds.subtitle.generic_head_move=Una criatura golpea con la cabeza
 sounds.subtitle.generic_burp_move=Una criatura eructa
 sounds.subtitle.generic_charge_chargeup=Una criatura se prepara para embestirse
 sounds.subtitle.generic_charge_release=Una criatura se embiste
+sounds.subtitle.rollout_loop=Una criatura rueda
+sounds.subtitle.boulder_dash_loop=Una roca retumba
 sounds.subtitle.generic_move_fire=Una criatura escupe fuego
 sounds.subtitle.generic_flamethrower_start=Una criatura empieza a lanzar fuego
 sounds.subtitle.generic_flamethrower_breathe=Una criatura lanza fire
@@ -164,6 +166,7 @@ sounds.subtitle.tranq_bomb_impact=La bomba tranquilizante estalla
 sounds.subtitle.stink_bomb_impact=La bomba fétida estalla
 sounds.subtitle.poison_bomb_impact=La bomba venenosa estalla
 sounds.subtitle.generic_spray_breathe=Una criatura fulmiga
+sounds.subtitle.powder_release=Una criatura libera polvo
 sounds.subtitle.creature_flop=Una criatura se sacude
 sounds.subtitle.whirlpool_use_loop=El agua se arremolina
 

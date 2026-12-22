@@ -157,6 +157,8 @@ sounds.subtitle.generic_head_move=Creature hits with its head
 sounds.subtitle.generic_burp_move=Creature burps
 sounds.subtitle.generic_charge_chargeup=Creature prepares to charge
 sounds.subtitle.generic_charge_release=Creature charges
+sounds.subtitle.rollout_loop=Creature rolls
+sounds.subtitle.boulder_dash_loop=Boulder rumbles
 sounds.subtitle.generic_move_fire=Creature spits fire
 sounds.subtitle.generic_flamethrower_start=Creature starts breathing fire
 sounds.subtitle.generic_flamethrower_breathe=Creature breathes fire
@@ -164,6 +166,7 @@ sounds.subtitle.tranq_bomb_impact=Tranq bomb bursts
 sounds.subtitle.stink_bomb_impact=Stink bomb bursts
 sounds.subtitle.poison_bomb_impact=Poison bomb bursts
 sounds.subtitle.generic_spray_breathe=Creature sprays
+sounds.subtitle.powder_release=Creature releases powder
 sounds.subtitle.creature_flop=Creature flops
 sounds.subtitle.whirlpool_use_loop=Water swirls
 

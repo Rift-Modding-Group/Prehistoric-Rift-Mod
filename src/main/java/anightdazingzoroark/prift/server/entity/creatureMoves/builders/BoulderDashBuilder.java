@@ -7,6 +7,9 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.HitboxDistanceFromUserDetectionRule;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
+import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
+import net.minecraft.util.SoundCategory;
 import org.jetbrains.annotations.NotNull;
 
 public class BoulderDashBuilder extends CreatureMoveBuilder {
@@ -22,6 +25,9 @@ public class BoulderDashBuilder extends CreatureMoveBuilder {
                 .setCanUse(creature -> creature.isOnGround() && !creature.bodyTouchingLiquid())
                 .setRiddenAimingType(RiddenAimingType.CHARGE)
                 .setRiddenPitchBounds(0f, 0f)
+                .setOnMoveEndEffect(creature -> RiftLibSoundHelper.stopLoopingSound(
+                        creature.asEntityLivingBase(), RiftSounds.getSound("boulder_dash.loop"), SoundCategory.NEUTRAL
+                ))
                 .setOnHitTargetEffect((creature, target, damage) -> {
                     PrehistoricRiftAPI.applyTerrainRockHitEffect(PrehistoricRiftAPI.getTerrainElement(creature), creature, target);
                 })
@@ -32,10 +38,16 @@ public class BoulderDashBuilder extends CreatureMoveBuilder {
                         .setCooldownMultiplier(10D)
                         .setPrereleaseEndEffect(creature -> {
                             creature.prepareRush(2D, 100, true, false, null);
+                            RiftLibSoundHelper.playLoopingSound(
+                                    creature.asEntityLivingBase(), RiftSounds.getSound("boulder_dash.loop"), SoundCategory.NEUTRAL
+                            );
                             Element terrain = PrehistoricRiftAPI.getTerrainElement(creature);
                             creature.setProperty("BoulderDashTerrain", terrain.ordinal());
                             creature.createMoveGraphic(createGraphic(terrain), null);
                         })
+                        .setReleaseEndEffect(creature -> RiftLibSoundHelper.stopLoopingSound(
+                                creature.asEntityLivingBase(), RiftSounds.getSound("boulder_dash.loop"), SoundCategory.NEUTRAL
+                        ))
                         .setReleaseDuringUseEffect((creature, charge, target) -> {
                             if (creature.bodyTouchingLiquid()) {
                                 creature.finishMoveUse();

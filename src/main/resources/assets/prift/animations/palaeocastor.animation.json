@@ -353,8 +353,8 @@
 			"animation_length": 0.4,
 			"bones": {
 				"body": {
-					"position": [0, -0.75, 1],
-					"rotation": [12, 0, 0]
+					"rotation": [12, 0, 0],
+					"position": [0, -0.75, 1]
 				},
 				"neck": {
 					"rotation": [5, 0, 0]
@@ -392,6 +392,12 @@
 					"rotation": [-5, 0, 0]
 				}
 			},
+			"sound_effects": {
+				"0.275": {
+					"effect": "prift.generic_move.charge_chargeup",
+					"locator": "centerPos"
+				}
+			},
 			"timeline": {
 				"0.35": "function.send_message('moveChargeupWindupFinished');"
 			}
@@ -400,13 +406,13 @@
 			"animation_length": 0.15,
 			"bones": {
 				"body": {
-					"position": {
-						"0.0": [0, -0.75, 1],
-						"0.15": [0, -0.4, -0.75]
-					},
 					"rotation": {
 						"0.0": [12, 0, 0],
 						"0.15": [7.5, 0, 0]
+					},
+					"position": {
+						"0.0": [0, -0.75, 1],
+						"0.15": [0, -0.4, -0.75]
 					}
 				},
 				"neck": {
@@ -456,6 +462,12 @@
 						"0.0": [-5, 0, 0],
 						"0.15": [-7.5, 0, 0]
 					}
+				}
+			},
+			"sound_effects": {
+				"0.15": {
+					"effect": "prift.palaeocastor.charge",
+					"locator": "centerPos"
 				}
 			},
 			"timeline": {

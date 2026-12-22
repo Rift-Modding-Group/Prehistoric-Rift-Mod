@@ -549,10 +549,16 @@
 						"1.0": [0, 0, 0]
 					}
 				}
+			},
+			"sound_effects": {
+				"0.2": {
+					"effect": "prift.megaloceros.charge_up",
+					"locator": "centerPoint"
+				}
 			}
 		},
 		"animation.megaloceros.charge_prereleasing": {
-			"animation_length": 0.15,
+			"loop": true,
 			"bones": {
 				"bodyFront": {
 					"rotation": [7.5, 0, 0]
@@ -564,8 +570,14 @@
 					"rotation": [-10, 0, 0]
 				}
 			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "prift.megaloceros.charge",
+					"locator": "centerPoint"
+				}
+			},
 			"timeline": {
-				"0.15": "function.send_message('moveChargeupPrereleasingFinished');"
+				"0.0": "function.send_message('moveChargeupPrereleasingFinished');"
 			}
 		},
 		"animation.megaloceros.charge_releasing": {
@@ -579,9 +591,6 @@
 				},
 				"head": {
 					"rotation": [-10, 0, 0]
-				},
-				"base": {
-					"position": [0, "math.abs(math.sin(query.anim_time * 720)) * 1.5", 0]
 				},
 				"leftBackLeg": {
 					"rotation": ["-math.sin(query.anim_time * 720) * -35", 0, 0]

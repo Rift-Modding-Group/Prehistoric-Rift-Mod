@@ -5,6 +5,7 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.BoundingBoxDetectionRule;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.ray.RiftLibRayBuilder;
 import anightdazingzoroark.riftlib.ray.rayShape.impact.RiftLibRayEllipsoidImpactShape;
 import net.minecraft.block.Block;
@@ -12,6 +13,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldServer;
@@ -44,6 +46,10 @@ public class HeavySlamBuilder extends CreatureMoveBuilder {
                                         }
                                     }),
                             "stompOrigin"
+                    );
+                    creature.playSound(
+                            RiftSounds.getSound("generic_move.stomp"),
+                            SoundCategory.NEUTRAL, 1f, 1f
                     );
 
                     if (!(creature.getEntityWorld() instanceof WorldServer world)) return;

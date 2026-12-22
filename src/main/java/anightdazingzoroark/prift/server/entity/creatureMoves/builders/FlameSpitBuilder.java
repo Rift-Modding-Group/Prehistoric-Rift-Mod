@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.DistanceFromUserDetectionRule;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.jsonParsing.raw.RawMolangValue;
 import anightdazingzoroark.riftlib.molang.math.Constant;
@@ -23,6 +24,7 @@ import anightdazingzoroark.riftlib.ray.rayShape.motion.RiftLibRayConeMotionShape
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundCategory;
 
 public class FlameSpitBuilder extends CreatureMoveBuilder {
     public FlameSpitBuilder() {
@@ -75,6 +77,8 @@ public class FlameSpitBuilder extends CreatureMoveBuilder {
                                     }),
                             "straightCreatureRaySource"
                     );
+
+                    creature.playSound(RiftSounds.getSound("generic_move.fire"), SoundCategory.NEUTRAL, 1f, 1f);
                 })
                 .setUseLookBasedFacing()
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.RANGED)

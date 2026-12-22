@@ -567,12 +567,6 @@
 					}
 				}
 			},
-			"sound_effects": {
-				"0.375": {
-					"effect": "prift.tyrannosaurus.flame_spit",
-					"locator": "centerPoint"
-				}
-			},
 			"timeline": {
 				"0.375": "function.send_message('moveHitEffect');"
 			}
@@ -757,12 +751,6 @@
 						"1.25": [0, 4, 0],
 						"2.0": [0, 0, 0]
 					}
-				}
-			},
-			"sound_effects": {
-				"0.625": {
-					"effect": "prift.generic_move.stomp",
-					"locator": "stompOrigin"
 				}
 			},
 			"timeline": {

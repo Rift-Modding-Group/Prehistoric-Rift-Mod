@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.particle.ParticleCameraMode;
@@ -19,6 +20,7 @@ import anightdazingzoroark.riftlib.particle.particleComponent.particleLifetime.P
 import anightdazingzoroark.riftlib.particle.particleComponent.particleMotion.ParticleMotionDynamicComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.List;
@@ -31,6 +33,7 @@ public class ParalysisPowderBuilder extends CreatureMoveBuilder {
                 .setCooldown(300)
                 .setOnMoveHitEffect(user -> {
                     if (user.getEntityWorld().isRemote) return;
+                    user.playSound(RiftSounds.getSound("generic_move.powder_release"), SoundCategory.NEUTRAL, 1f, 1f);
                     float scale = user.getAnimationScale();
                     RiftLibParticleHelper.createParticleByTag(
                             new ParticleBuilder().setIdentifier("prift:hypnosis_powder")

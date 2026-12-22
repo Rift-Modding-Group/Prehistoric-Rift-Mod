@@ -492,6 +492,16 @@
 					}
 				}
 			},
+			"sound_effects": {
+				"0.42": {
+					"effect": "prift.generic_move.powder_release",
+					"locator": "centerPoint"
+				},
+				"0.65": {
+					"effect": "prift.tenontosaurus.warn",
+					"locator": "centerPoint"
+				}
+			},
 			"timeline": {
 				"0.65": "function.send_message('moveHitEffect');"
 			}
