@@ -22,7 +22,7 @@ public class CreatureSpawnRuleBuilder {
     private boolean inAir = false;
     private boolean mustSeeSky = false;
     private Integer[] timeRange = {0, 24000};
-    private Object[] yLevelRange = {0, 256};
+    private Object[] yLevelRange = {0, "MAX_WORLD_HEIGHT"};
     private int dimensionId = 0;
     private List<String> biomes = List.of();
     private List<String> structures = List.of();
@@ -139,12 +139,13 @@ public class CreatureSpawnRuleBuilder {
     }
 
     /**
-     * Set inclusive Y bounds as integers, "MAX_WORLD_HEIGHT", or "SEA_LEVEL".
+     * Set inclusive Y bounds as integers or arithmetic expressions using +, -, *, /, parentheses,
+     * MAX_WORLD_HEIGHT, and SEA_LEVEL, such as "SEA_LEVEL - 8".
      * */
     public CreatureSpawnRuleBuilder setYLevelRange(@NotNull Object min, @NotNull Object max) {
         for (Object value : new Object[]{min, max}) {
-            if (!(value instanceof Integer) && !"MAX_WORLD_HEIGHT".equals(value) && !"SEA_LEVEL".equals(value)) {
-                throw new IllegalArgumentException("Y level bounds must be integers, MAX_WORLD_HEIGHT, or SEA_LEVEL");
+            if (!(value instanceof Integer) && !(value instanceof String)) {
+                throw new IllegalArgumentException("Y level bounds must be integers or arithmetic expressions");
             }
         }
         this.yLevelRange = new Object[]{min, max};
@@ -164,6 +165,9 @@ public class CreatureSpawnRuleBuilder {
         return this.dimensionId;
     }
 
+    /**
+     * Match any entry, excluding entries prefixed with '-'. Join conditions with '&' to require all of them.
+     */
     public CreatureSpawnRuleBuilder setBiomes(@NotNull String... values) {
         this.biomes = java.util.List.of(values);
         return this;

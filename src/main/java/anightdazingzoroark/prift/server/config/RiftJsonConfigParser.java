@@ -22,11 +22,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * everything gson interpreting goes here
@@ -99,7 +95,7 @@ public class RiftJsonConfigParser {
             //define default riftcreatureconfig
             RiftCreatureConfig defaultValue = new RiftCreatureConfig();
             List<CreatureSpawnRuleBuilder> previous = this.previousSpawnRules.get(creatureName);
-            defaultValue.spawnRules = new java.util.ArrayList<>(previous == null ? builder.getSpawnRules() : previous);
+            defaultValue.spawnRules = new ArrayList<>(previous == null ? builder.getSpawnRules() : previous);
             if (builder.getDomestication() != null) defaultValue.tameFactor = builder.getDomestication().getTameFactor();
             if (builder.hasDefaultTargetWhitelist()) defaultValue.targetWhitelist = builder.getDefaultTargetWhitelist();
             if (builder.hasDefaultTargetBlacklist()) defaultValue.targetBlacklist = builder.getDefaultTargetBlacklist();

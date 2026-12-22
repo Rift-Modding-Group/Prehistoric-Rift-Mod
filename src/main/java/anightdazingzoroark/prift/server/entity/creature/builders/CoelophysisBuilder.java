@@ -52,6 +52,17 @@ public class CoelophysisBuilder extends RiftCreatureBuilder {
                 )
                 .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("minecraft:spider_eye")
                         .setPercentHealed(0.05f).setTamingEffectiveness(0.05f, 0.1f).build()
+                )
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setTimeRange(0, 12000)
+                                .setWeight(7)
+                                .setSpawnAmntRange(2, 4)
+                                .setDensityLimit(12)
+                                .setBiomes("tag:plains")
                 );
     }
 }

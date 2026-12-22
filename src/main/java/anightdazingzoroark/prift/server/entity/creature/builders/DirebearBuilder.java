@@ -136,6 +136,17 @@ public class DirebearBuilder extends RiftCreatureBuilder {
                 )
                 .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("prift:cooked_hemolymph")
                         .setPercentHealed(0.05f).setTamingEffectiveness(0.05f, 0.1f).build()
+                )
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setWeight(10)
+                                .setSpawnAmntRange(1, 1)
+                                .setDensityLimit(4)
+                                .setYLevelRange("SEA_LEVEL", "MAX_WORLD_HEIGHT")
+                                .setSpawnBlocksWhitelist("minecraft:leaves:-1", "minecraft:leaves2:-1", "minecraft:log:-1", "minecraft:log2:-1", "minecraft:packed_ice:-1")
+                                .setBiomes("tag:forest&tag:cold", "tag:forest&tag:snowy", "tag:forest&tag:coniferous")
                 );
     }
 }

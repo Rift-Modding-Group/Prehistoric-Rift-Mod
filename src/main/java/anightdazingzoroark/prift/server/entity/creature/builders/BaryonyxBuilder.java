@@ -96,7 +96,7 @@ public class BaryonyxBuilder extends RiftCreatureBuilder {
                                 .setOnLand(true)
                                 .setInWater(true)
                                 .setMustSeeSky(true)
-                                .setYLevelRange(56, 256)
+                                .setYLevelRange("SEA_LEVEL - 8", "MAX_WORLD_HEIGHT")
                                 .setTimeRange(0, 12000)
                                 .setWeight(15)
                                 .setSpawnAmntRange(1, 1)

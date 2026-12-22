@@ -105,7 +105,7 @@ public class PalaeocastorBuilder extends RiftCreatureBuilder {
                         new CreatureSpawnRuleBuilder()
                                 .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.CAVE)
                                 .setOnLand(true)
-                                .setYLevelRange(0, 56)
+                                .setYLevelRange(0, "SEA_LEVEL - 8")
                                 .setWeight(10)
                                 .setSpawnAmntRange(1, 1)
                                 .setDensityLimit(4)

@@ -83,7 +83,7 @@ public class TenontosaurusBuilder extends RiftCreatureBuilder {
                                 .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
                                 .setOnLand(true)
                                 .setWeight(10)
-                                .setYLevelRange(64, 256)
+                                .setYLevelRange("SEA_LEVEL", "MAX_WORLD_HEIGHT")
                                 .setSpawnAmntRange(1, 1)
                                 .setDensityLimit(4)
                                 .setBiomes("tag:spooky")

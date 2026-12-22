@@ -26,6 +26,8 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,8 +36,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class RiftCreatureSpawning {
+    private static final Pattern HEIGHT_TOKEN = Pattern.compile("\\G\\s*(MAX_WORLD_HEIGHT|SEA_LEVEL|(?:\\d+(?:\\.\\d*)?|\\.\\d+)|[()+*/-])");
     private final Map<WorldServer, Queue<ChunkPos>> pendingChunks = new HashMap<>();
 
     @SubscribeEvent
@@ -119,14 +124,21 @@ public class RiftCreatureSpawning {
                                 || rule.getDensityLimit() <= 0 || time < rule.getTimeRange()[0] || time > rule.getTimeRange()[1]
                                 || !this.matchesHeight(rule.getYLevelRange(), pos.getY(), world.getHeight(), world.getSeaLevel())
                                 || world.provider.getDimension() != rule.getDimensionId() || (rule.getInRain() && !world.isRaining())) continue;
+
                         boolean included = false;
                         boolean excluded = false;
                         for (String biomeRule : rule.getBiomes()) {
                             boolean negative = biomeRule.startsWith("-");
                             String value = negative ? biomeRule.substring(1) : biomeRule;
-                            boolean matches = value.equalsIgnoreCase("all")
-                                    || (value.startsWith("biome:") && biome.getRegistryName() != null && value.substring(6).equalsIgnoreCase(biome.getRegistryName().toString()))
-                                    || (value.startsWith("tag:") && BiomeDictionary.getTypes(biome).stream().anyMatch(type -> type.getName().equalsIgnoreCase(value.substring(4))));
+                            boolean matches = true;
+                            for (String condition : value.split("&", -1)) {
+                                if (!condition.equalsIgnoreCase("all")
+                                        && !(condition.startsWith("biome:") && biome.getRegistryName() != null && condition.substring(6).equalsIgnoreCase(biome.getRegistryName().toString()))
+                                        && !(condition.startsWith("tag:") && BiomeDictionary.getTypes(biome).stream().anyMatch(type -> type.getName().equalsIgnoreCase(condition.substring(4))))) {
+                                    matches = false;
+                                    break;
+                                }
+                            }
                             if (matches && negative) excluded = true;
                             if (matches && !negative) included = true;
                         }
@@ -245,22 +257,103 @@ public class RiftCreatureSpawning {
         if (range.length != 2) return false;
         for (int i = 0; i < 2; i++) {
             Object value = range[i];
-            int bound;
+            BigDecimal bound;
             if (value instanceof Number number && number.doubleValue() == number.intValue()) {
-                bound = number.intValue();
+                bound = BigDecimal.valueOf(number.intValue());
             }
-            else if (value instanceof String name) {
-                switch (name) {
-                    case "MAX_WORLD_HEIGHT" -> bound = worldHeight;
-                    case "SEA_LEVEL" -> bound = seaLevel;
-                    default -> {
+            else if (value instanceof String expression) {
+                if (expression.equals("MAX_WORLD_HEIGHT")) bound = BigDecimal.valueOf(worldHeight);
+                else if (expression.equals("SEA_LEVEL")) bound = BigDecimal.valueOf(seaLevel);
+                else {
+                    Matcher tokens = HEIGHT_TOKEN.matcher(expression);
+                    ArrayDeque<BigDecimal> values = new ArrayDeque<>();
+                    ArrayDeque<Character> operators = new ArrayDeque<>();
+                    operators.push('(');
+                    boolean expectingValue = true;
+                    int depth = 0;
+                    int end = 0;
+                    try {
+                        while (true) {
+                            boolean found = tokens.find();
+                            String token;
+                            if (found) {
+                                token = tokens.group(1);
+                                end = tokens.end();
+                            }
+                            else {
+                                if (!expression.substring(end).isBlank() || depth != 0) return false;
+                                token = ")";
+                            }
+                            if (token.equals("(") && expectingValue) {
+                                operators.push('(');
+                                depth++;
+                            }
+                            else if ((token.equals("+") || token.equals("-")) && expectingValue) {
+                                operators.push(token.equals("-") ? 'n' : 'p');
+                            }
+                            else if (Character.isDigit(token.charAt(0)) || token.charAt(0) == '.'
+                                    || token.equals("MAX_WORLD_HEIGHT") || token.equals("SEA_LEVEL")) {
+                                if (!expectingValue) return false;
+                                if (token.equals("MAX_WORLD_HEIGHT")) values.push(BigDecimal.valueOf(worldHeight));
+                                else if (token.equals("SEA_LEVEL")) values.push(BigDecimal.valueOf(seaLevel));
+                                else values.push(new BigDecimal(token));
+                                expectingValue = false;
+                            }
+                            else {
+                                if (expectingValue || token.equals("(")) return false;
+                                char incoming = token.charAt(0);
+                                if (incoming == ')' && found && --depth < 0) return false;
+                                int precedence = switch (incoming) {
+                                    case '*', '/' -> 2;
+                                    case '+', '-' -> 1;
+                                    default -> 0;
+                                };
+                                while (!operators.isEmpty() && operators.peek() != '(') {
+                                    char operator = operators.peek();
+                                    int currentPrecedence = switch (operator) {
+                                        case 'n', 'p' -> 3;
+                                        case '*', '/' -> 2;
+                                        default -> 1;
+                                    };
+                                    if (incoming != ')' && currentPrecedence < precedence) break;
+                                    operators.pop();
+                                    BigDecimal right = values.pop();
+                                    if (operator == 'n') values.push(right.negate());
+                                    else if (operator == 'p') values.push(right);
+                                    else {
+                                        BigDecimal left = values.pop();
+                                        values.push(switch (operator) {
+                                            case '+' -> left.add(right);
+                                            case '-' -> left.subtract(right);
+                                            case '*' -> left.multiply(right);
+                                            case '/' -> left.divide(right, MathContext.DECIMAL128);
+                                            default -> throw new IllegalArgumentException();
+                                        });
+                                    }
+                                }
+                                if (incoming == ')') {
+                                    if (operators.isEmpty()) return false;
+                                    operators.pop();
+                                }
+                                else {
+                                    operators.push(incoming);
+                                    expectingValue = true;
+                                }
+                            }
+                            if (!found) break;
+                        }
+                        if (values.size() != 1 || !operators.isEmpty()) return false;
+                        bound = values.pop();
+                    }
+                    catch (ArithmeticException | IllegalArgumentException | java.util.NoSuchElementException exception) {
                         return false;
                     }
                 }
             }
             else return false;
-            if (i == 0 && y < bound) return false;
-            if (i == 1 && y > bound) return false;
+            int comparison = BigDecimal.valueOf(y).compareTo(bound);
+            if (i == 0 && comparison < 0) return false;
+            if (i == 1 && comparison > 0) return false;
         }
         return true;
     }

@@ -11,6 +11,7 @@ public class RiftGeneralConfig {
     public static final Creatures creatures = new Creatures();
 
     @Config.Name("Creature Spawning")
+    @Config.Comment("Settings specific to creature spawning in the mod")
     public static final Spawning spawning = new Spawning();
 
     @Config.Name("World Generation Settings")
@@ -57,7 +58,7 @@ public class RiftGeneralConfig {
         @Config.Name("Spawning Interval")
         @Config.Comment("Ticks between natural spawning attempts around players.")
         @Config.RangeInt(min = 1)
-        public int interval = 400;
+        public int interval = 1200;
 
         @Config.Name("Minimum Distance From Players")
         @Config.RangeInt(min = 0)

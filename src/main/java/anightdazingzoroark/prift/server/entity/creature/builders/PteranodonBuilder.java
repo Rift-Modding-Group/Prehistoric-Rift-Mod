@@ -50,6 +50,25 @@ public class PteranodonBuilder extends RiftCreatureBuilder {
                 .setMoveAnimations("blow", "blow")
                 .setMoveAnimations("drill_peck", "peck")
                 //---food---
-                .addDefaultFoodItemWhitelistEntry("fish");
+                .addDefaultFoodItemWhitelistEntry("fish")
+                .setSpawnRules(
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setOnLand(true)
+                                .setMustSeeSky(true)
+                                .setWeight(20)
+                                .setSpawnAmntRange(3, 5)
+                                .setDensityLimit(12)
+                                .setBiomes("tag:beach"),
+                        new CreatureSpawnRuleBuilder()
+                                .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
+                                .setInAir(true)
+                                .setMustSeeSky(true)
+                                .setWeight(20)
+                                .setSpawnAmntRange(3, 5)
+                                .setDensityLimit(12)
+                                .setYLevelRange("SEA_LEVEL", "MAX_WORLD_HEIGHT")
+                                .setBiomes("tag:ocean", "-tag:cold", "-tag:snowy")
+                );
     }
 }

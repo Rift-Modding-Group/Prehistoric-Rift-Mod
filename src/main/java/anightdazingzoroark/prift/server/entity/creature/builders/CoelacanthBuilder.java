@@ -39,7 +39,7 @@ public class CoelacanthBuilder extends RiftCreatureBuilder {
                                 .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.WATER)
                                 .setInWater(true)
                                 .setMustSeeSky(true)
-                                .setYLevelRange(0, 64)
+                                .setYLevelRange(0, "SEA_LEVEL")
                                 .setWeight(15)
                                 .setSpawnAmntRange(4, 6)
                                 .setDensityLimit(16)
