@@ -11,6 +11,8 @@ import anightdazingzoroark.prift.server.entity.creature.info.CreatureNBTKeyword;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureStatsStorage;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.riftlib.inventory.RiftLibInventoryHandler;
+import anightdazingzoroark.prift.api.util.MathUtil;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import org.jetbrains.annotations.NotNull;
@@ -29,15 +31,15 @@ public interface IRiftCreature {
     default CreatureNBTKeyword<?>[] getNBTKeywords() {
         return new CreatureNBTKeyword[]{
                 CreatureNBTKeyword.CREATURE_TYPE,
+                CreatureNBTKeyword.CREATURE_MOVES,
+                CreatureNBTKeyword.AGE_IN_TICKS,
                 CreatureNBTKeyword.LEVEL,
                 CreatureNBTKeyword.XP,
                 CreatureNBTKeyword.NATURE,
-                CreatureNBTKeyword.AGE_IN_TICKS,
                 CreatureNBTKeyword.STAMINA,
                 CreatureNBTKeyword.GEAR,
                 CreatureNBTKeyword.INVENTORY,
                 CreatureNBTKeyword.CREATURE_STATS,
-                CreatureNBTKeyword.CREATURE_MOVES,
                 CreatureNBTKeyword.TAME_TARGETING,
                 CreatureNBTKeyword.ACQUISITION_INFO,
                 CreatureNBTKeyword.DEPLOYMENT_TYPE,
@@ -85,14 +87,42 @@ public interface IRiftCreature {
         };
     }
 
+    default int getAdultAgeTicks() {
+        if (this.getCreatureType() == null) return 0;
+        return this.getPhaseConfiguration().getDaysUntilAdult() * 24000;
+    }
+
+    default boolean isBaby() {
+        return this.getAgeInTicks() < this.getAdultAgeTicks();
+    }
+
+    static int growthPercent(int age, int adultAge) {
+        if (age >= adultAge || adultAge <= 0) return 100;
+        return Math.clamp((int) MathUtil.slopeResult(age, true, 0D, adultAge, 0D, 100D), 0, 99);
+    }
+
+    @NotNull
+    default String getLevelOrGrowth(boolean summary) {
+        if (this.isBaby()) {
+            int percent = growthPercent(this.getAgeInTicks(), this.getAdultAgeTicks());
+            return I18n.format("info.growth", percent + "%");
+        }
+        return I18n.format(summary ? "gui.prift.creature_summary.level" : "info.level", this.getLevel());
+    }
+
+    default int getGearSlotCount() {
+        if (this.isBaby()) return 0;
+        return this.supportsPlatformSaddle() ? 2 : 1;
+    }
+
     default boolean canBeRidden() {
-        return this.getCreatureType() != null && this.getPhaseConfiguration().getDomestication() != null
+        return !this.isBaby() && this.getCreatureType() != null && this.getPhaseConfiguration().getDomestication() != null
                 && this.getPhaseConfiguration().getDomestication().getControllerRideLocator() != null;
     }
 
     //-----boilerplate code incomin... omaga...-----
     default boolean supportsPlatformSaddle() {
-        return this.getCreatureType() != null && this.getPhaseConfiguration().getDomestication() != null
+        return !this.isBaby() && this.getCreatureType() != null && this.getPhaseConfiguration().getDomestication() != null
                 && this.getPhaseConfiguration().getDomestication().getPlatformSaddle() != null;
     }
 
@@ -112,6 +142,7 @@ public interface IRiftCreature {
     void setXP(int value);
     RiftCreatureEnums.Nature getNature();
     void setNature(RiftCreatureEnums.Nature value);
+    int getPregnancyTicks();
     int getAgeInTicks();
     void setAgeInTicks(int value);
     float getHealth();

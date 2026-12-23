@@ -61,6 +61,14 @@ public class RiftEntities {
                 .build());
 
         //---others---
+        ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftIncubation>create()
+                .entity(RiftIncubation.class)
+                .factory(RiftIncubation::new)
+                .id(new ResourceLocation(RiftInitialize.MODID, "incubation"), 7)
+                .name("rift_incubation")
+                .tracker(64, 3, true)
+                .build());
+
         ForgeRegistries.ENTITIES.register(EntityEntryBuilder.<RiftVineCage>create()
                 .entity(RiftVineCage.class)
                 .factory(RiftVineCage::new)

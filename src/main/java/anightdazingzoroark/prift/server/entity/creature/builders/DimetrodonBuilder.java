@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -125,6 +126,8 @@ public class DimetrodonBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(1, 1)
                                 .setDensityLimit(4)
                                 .setBiomes("tag:sandy", "tag:savanna")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 90, 0.5f, Breeding.Temperature.NEUTRAL), "minecraft:cake");
     }
 }

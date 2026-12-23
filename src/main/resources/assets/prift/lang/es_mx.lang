@@ -192,6 +192,7 @@ sounds.subtitle.creature_flop=Una criatura se sacude
 sounds.subtitle.whirlpool_use_loop=El agua se arremolina
 
 info.level=Nivel %s
+info.growth=Crecimiento %s
 info.owner_name=Dueño: %s
 info.tame_targeting.assist=Ayudar
 info.tame_targeting.assist.description=Ataca a las criaturas que el dueño elija como objetivo.
@@ -598,6 +599,7 @@ priftcommands.bleed.successful=Se aplicó sangrado a %s
 priftcommands.bleed.cannot_bleed=No se pudo aplicar sangrado a %s
 priftcommands.levelupcreature.usage=/priftlevelupcreature <criatura> <nivel>
 priftcommands.levelupcreature.successful=Se estableció el nivel de %s en %s
+priftcommands.levelupcreature.baby=Solo las criaturas adultas pueden subir de nivel.
 
 gui.prift.box.default_name=Caja %s
 gui.prift.box.drop_warning=Esta criatura lleva objetos. Al guardarla, los objetos caerán a tus pies. El equipo seguirá equipado. ¿Continuar?
@@ -608,6 +610,8 @@ gui.prift.box.transfer_failed=No se pueden intercambiar estas criaturas. Retira 
 gui.prift.box.reviving=Esta criatura aún está reviviendo.
 gui.prift.box.tamed_to_box=¡Tu equipo está lleno! La criatura recien tameada se envió a tus caja de criaturas.
 gui.prift.box.all_full=Tu equipo y todas las cajas están llenos. La criatura tameada permanecerá en el mundo.
+gui.prift.box.pregnant=Las criaturas embarazadas deben permanecer desplegadas hasta que den a luz.
+gui.prift.box.baby_in_party=Las crías no pueden unirse a tu equipo.
 gui.prift.box.rename=Renombrar caja
 gui.prift.box.swap=Intercambiar
 gui.prift.box.deployed=Desplegadas
@@ -695,3 +699,21 @@ reminder.unlocked_journal_entry=¡Has desbloqueado la entrada del diario de %s! 
 journal.all=Todos
 
 journal.open_in_jei=Ver recetas en JEI
+
+item.creature_egg.name=Huevo de %s
+item.creature_sac.name=Saco de %s
+breeding.pregnancy=Embarazo
+breeding.embryo=Embrión de %s
+breeding.birth_time=Tiempo para el parto %s
+breeding.hatch_time=Tiempo para la eclosión %s
+breeding.warm=Demasiado calor
+breeding.cold=Demasiado frío
+breeding.dry=Necesita agua
+breeding.not_owner=Le pertenece a otro jugador.
+breeding.full=Todas tus cajas de criaturas están llenas.
+breeding.waiting=Esperando espacio
+breeding.egg.box=Un %s salió del huevo y fue a tu caja de criaturas.
+breeding.sac.box=Un %s salió de su saco y fue a tu caja de criaturas.
+breeding.pregnancy.box=Una cría de %s fue a tu caja de criaturas.
+breeding.warm_habitat=Necesita calor seco o profundidad
+breeding.cold_habitat=Necesita frío, agua o altura

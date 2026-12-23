@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -162,6 +163,8 @@ public class SaurophaganaxBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(1, 1)
                                 .setDensityLimit(1)
                                 .setBiomes("all")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 450, 1f, Breeding.Temperature.COLD), "minecraft:cake");
     }
 }

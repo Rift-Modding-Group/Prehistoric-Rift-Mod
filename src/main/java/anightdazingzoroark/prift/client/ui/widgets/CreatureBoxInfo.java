@@ -65,12 +65,13 @@ public class CreatureBoxInfo extends Widget<CreatureBoxInfo> {
         new Rectangle().color(0xFFC6C6C6).cornerRadius(5).draw(context, 1, 1, CARD_WIDTH - 2, CARD_HEIGHT - 2, theme);
         IKey.str(creature.getName(false)).scale(0.5f).alignment(Alignment.CenterLeft)
                 .draw(context, 6, 3, 86, 9, theme);
-        IKey.lang("gui.prift.creature_summary.level", creature.getLevel()).scale(0.4f).alignment(Alignment.CenterLeft)
+        IKey.str(creature.getLevelOrGrowth(true)).scale(0.4f).alignment(Alignment.CenterLeft)
                 .draw(context, 6, 11, 86, 9, theme);
         MoveIconTextures.drawCreatureElements(creature.getPhaseConfiguration().getElement(), 6, 21, 8);
         this.drawBar(context, theme, 32, creature.getHealth(), creature.getMaxHealth(), 0xFFFF0000);
         this.drawBar(context, theme, 37, creature.getStamina(), creature.getMaxStamina(), 0xFFFFFF00);
-        this.drawBar(context, theme, 42, creature.getXP(), creature.getMaxXP(), 0xFF90EE90);
+        if (creature.isBaby()) this.drawBar(context, theme, 42, creature.getAgeInTicks(), creature.getAdultAgeTicks(), 0xFF90EE90);
+        else this.drawBar(context, theme, 42, creature.getXP(), creature.getMaxXP(), 0xFF90EE90);
     }
 
     private void drawBar(

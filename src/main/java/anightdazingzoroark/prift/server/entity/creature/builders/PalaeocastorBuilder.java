@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -110,6 +111,8 @@ public class PalaeocastorBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(1, 1)
                                 .setDensityLimit(4)
                                 .setBiomes("all")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.PREGNANCY, 90, 1f, null), "minecraft:cake");
     }
 }

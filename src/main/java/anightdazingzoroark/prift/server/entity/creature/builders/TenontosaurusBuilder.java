@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -87,6 +88,8 @@ public class TenontosaurusBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(1, 1)
                                 .setDensityLimit(4)
                                 .setBiomes("tag:spooky")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 180, 1f, Breeding.Temperature.WARM), "minecraft:cake");
     }
 }

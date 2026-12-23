@@ -135,6 +135,8 @@ public class PlayerCreatureBoxProperties extends AbstractEntityProperties<Entity
             CreatureStorage storage = boxes.getBox(box);
             int slot = storage.getFirstEmptySlot();
             if (slot < 0) continue;
+            if (CreatureStorageTransfer.checkDestination(storage.getIdentifier(), creature.isBaby(), creature.getPregnancyTicks())
+                    != Result.SUCCESS) return false;
 
             creature.setDeploymentType(RiftCreatureEnums.CreatureDeployment.BASE_INACTIVE);
             NBTTagCompound tag = new NBTTagCompound();

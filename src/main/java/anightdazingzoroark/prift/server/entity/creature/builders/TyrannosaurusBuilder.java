@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -113,6 +114,8 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(1, 1)
                                 .setDensityLimit(4)
                                 .setBiomes("tag:mountain", "-tag:cold")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 450, 1f, Breeding.Temperature.VERY_WARM), "minecraft:cake");
     }
 }

@@ -75,6 +75,8 @@ public class PlayerPartyProperties extends AbstractEntityProperties<EntityPlayer
 
     public boolean addPartyMember(@NotNull RiftCreature creature) {
         if (this.getEntityHolder().world.isRemote) return false;
+        if (CreatureStorageTransfer.checkDestination(STORAGE_IDENTIFIER, creature.isBaby(), creature.getPregnancyTicks())
+                != CreatureStorageTransfer.Result.SUCCESS) return false;
 
         CreatureStorage creatureStorage = this.getCreatureStorage();
         int index = creatureStorage.getFirstEmptySlot();

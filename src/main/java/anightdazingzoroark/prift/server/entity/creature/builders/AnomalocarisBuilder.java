@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -93,6 +94,8 @@ public class AnomalocarisBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(1, 1)
                                 .setDensityLimit(4)
                                 .setBiomes("biome:minecraft:deep_ocean")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.SAC, 300, 1f, null), "minecraft:cake");
     }
 }

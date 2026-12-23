@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.*;
@@ -106,6 +107,7 @@ public class AnkylosaurusBuilder extends RiftCreatureBuilder {
                 .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("minecraft:cactus").setPercentHealed(0.15f).setTamingEffectiveness(0.1f).build())
                 .setRetaliateWhenAttacked()
                 .setRememberPlayerAttacker()
+                //---spawning---
                 .setSpawnRules(
                         new CreatureSpawnRuleBuilder()
                                 .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
@@ -116,6 +118,8 @@ public class AnkylosaurusBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(4, 6)
                                 .setDensityLimit(12)
                                 .setBiomes("tag:sandy")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 300, 1f, Breeding.Temperature.COLD), "minecraft:cake");
     }
 }

@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -92,6 +93,8 @@ public class StegosaurusBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(4, 6)
                                 .setDensityLimit(12)
                                 .setBiomes("tag:plains", "-tag:savanna")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 300, 1f, Breeding.Temperature.WARM), "minecraft:cake");
     }
 }

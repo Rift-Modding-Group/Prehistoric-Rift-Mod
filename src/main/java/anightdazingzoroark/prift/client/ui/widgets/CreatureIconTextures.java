@@ -7,6 +7,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class CreatureIconTextures {
+    public static final UITexture PACIFIER = UITexture.builder()
+            .location(RiftInitialize.MODID, "icons/pacifier")
+            .imageSize(12, 12)
+            .name("pacifier")
+            .defaultColorType()
+            .build();
+
     @NotNull
     public static UITexture getTextureForCreature(@Nullable IRiftCreature creature) {
         String creatureName = creature == null || creature.getCreatureType() == null

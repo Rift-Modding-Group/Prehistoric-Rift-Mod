@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -69,6 +70,8 @@ public class PteranodonBuilder extends RiftCreatureBuilder {
                                 .setDensityLimit(12)
                                 .setYLevelRange("SEA_LEVEL", "MAX_WORLD_HEIGHT")
                                 .setBiomes("tag:ocean", "-tag:cold", "-tag:snowy")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 450, 0.5f, Breeding.Habitat.COLD_OR_OCEAN, 1200), "minecraft:cake");
     }
 }

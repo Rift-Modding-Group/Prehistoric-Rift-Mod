@@ -108,7 +108,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockFence;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.*;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -116,6 +115,10 @@ import net.minecraft.entity.ai.attributes.IAttribute;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.ai.attributes.RangedAttribute;
 import net.minecraft.entity.passive.EntityTameable;
+import net.minecraft.entity.passive.EntityAnimal;
+import anightdazingzoroark.prift.server.entity.RiftBreeding;
+import anightdazingzoroark.prift.server.entity.RiftIncubation;
+import anightdazingzoroark.prift.server.entity.ai.RiftMate;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityFireball;
 import net.minecraft.init.Blocks;
@@ -208,6 +211,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<Boolean> NOCTURNAL_DAYTIME = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> TEMPORARY_ALLY = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Float> TAMING_PROGRESS = EntityDataManager.createKey(RiftCreature.class, DataSerializers.FLOAT);
+    private static final DataParameter<Integer> PREGNANCY_TICKS = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Byte> TAME_TARGETING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BYTE);
     private static final DataParameter<Byte> DEPLOYMENT_TYPE = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BYTE);
     private static final DataParameter<Byte> BASE_DEPLOYMENT_BEHAVIOR = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BYTE);
@@ -394,7 +398,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.getCreatureMoves().setCreatureUser(builder);
         CreatureDomesticationBuilder domestication = this.getPhaseConfiguration().getDomestication();
         this.creatureInventory.setSize(domestication == null ? 1 : domestication.getInventorySize());
-        this.creatureGear.setSize(this.supportsPlatformSaddle() ? 2 : 1);
+        this.creatureGear.setSize(this.getGearSlotCount());
         this.applyCreatureTypeSettings();
         this.animData = new CreatureAnimationData(this);
         this.dynamicRidePosList = new DynamicRidePosList(this, this.animData);
@@ -434,6 +438,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(NOCTURNAL_DAYTIME, false);
         this.dataManager.register(TEMPORARY_ALLY, false);
         this.dataManager.register(TAMING_PROGRESS, 0f);
+        this.dataManager.register(PREGNANCY_TICKS, 0);
         this.dataManager.register(TAME_TARGETING, (byte) 0);
         this.dataManager.register(DEPLOYMENT_TYPE, (byte) -1);
         this.dataManager.register(BASE_DEPLOYMENT_BEHAVIOR, (byte) RiftCreatureEnums.BaseDeploymentBehavior.WANDER.ordinal());
@@ -460,7 +465,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData livingdata) {
         //creature is to be an adult
-        this.setAgeInTicks(this.getPhaseConfiguration().getDaysUntilAdult() * 24000);
+        this.setAgeInTicks(this.getAdultAgeTicks());
 
         //set level based on distance from 0, 0
         double distFromCenter = Math.sqrt(this.posX * this.posX + this.posZ * this.posZ);
@@ -469,6 +474,16 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         levelSlopeResult = Math.round(levelSlopeResult);
         this.setLevel((int) levelSlopeResult);
 
+        this.initializeStatsAndMoves();
+
+        //play the first idle sound immediately
+        this.playLivingSound();
+
+        //return value
+        return super.onInitialSpawn(difficulty, livingdata);
+    }
+
+    public void initializeStatsAndMoves() {
         //initialize creature nature
         int randNatureIndex = this.rand.nextInt(RiftCreatureEnums.Nature.values().length);
         this.setNature(RiftCreatureEnums.Nature.values()[randNatureIndex]);
@@ -483,12 +498,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         //initialize creature moves
         CreatureMoveStorage creatureMoveStorage = this.getCreatureMoves();
         creatureMoveStorage.setCreatureUser(this.creatureType);
-
-        //play the first idle sound immediately
-        this.playLivingSound();
-
-        //return value
-        return super.onInitialSpawn(difficulty, livingdata);
     }
 
     /**
@@ -575,6 +584,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         });
         this.tasks.addTask(0, new RiftBreakBlocks(this));
         this.tasks.addTask(1, new RiftUnmountedUseMove(this));
+        if (this.creatureType.getBreeding() != null) this.tasks.addTask(2, new RiftMate(this));
         if (this.getNavigationBuilder().getCanWalk() && !this.getNavigationBuilder().getCanSwim()) {
             this.tasks.addTask(2, new RiftGoToLandFromWater(this));
         }
@@ -589,7 +599,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     return !RiftCreature.this.getIsSleeping() && !RiftCreature.this.isBeingRidden()
                             && RiftCreature.this.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE
                             && RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.isStaggered()
-                            && !RiftCreature.this.isEntityOnPlatform(RiftCreature.this.getOwner())
+                            && !RiftCreature.this.isBoxSitting() && !RiftCreature.this.isEntityOnPlatform(RiftCreature.this.getOwner())
                             && super.shouldExecute();
                 }
 
@@ -598,7 +608,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     return !RiftCreature.this.getIsSleeping() && !RiftCreature.this.isBeingRidden()
                             && RiftCreature.this.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE
                             && RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.isStaggered()
-                            && !RiftCreature.this.isEntityOnPlatform(RiftCreature.this.getOwner())
+                            && !RiftCreature.this.isBoxSitting() && !RiftCreature.this.isEntityOnPlatform(RiftCreature.this.getOwner())
                             && super.shouldContinueExecuting();
                 }
             });
@@ -945,7 +955,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
 
             //tick fall impacts
-            if (this.getIsSleeping() || !this.getPhaseConfiguration().getFallCreatesImpact() || this.bodyTouchingLiquid()) {
+            if (this.isBaby() || this.getIsSleeping() || !this.getPhaseConfiguration().getFallCreatesImpact() || this.bodyTouchingLiquid()) {
                 this.trackingFallImpact = false;
             }
             else if (!this.onGround) {
@@ -962,6 +972,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                         this.createRay(this.fallImpactRayBuilder, "centerPoint");
                     }
                 }
+            }
+
+            int pregnancy = this.getPregnancyTicks();
+            if (pregnancy > 1) this.setPregnancyTicks(pregnancy - 1);
+            else if (pregnancy == 1 && RiftBreeding.deliver(this, this.creatureType,
+                    this.getOwner() instanceof EntityPlayer owner ? owner : null)) {
+                this.setPregnancyTicks(0);
             }
 
             //set age
@@ -1181,6 +1198,17 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             //tick platform related stuff
             if (Loader.isModLoaded("valkyrienskies")) CreaturePlatformUtils.tick(this);
         }
+        else if (this.getPregnancyTicks() > 0 && this.isEntityAlive() && this.ticksExisted % 3 == 0) {
+            double angle = this.rand.nextDouble(Math.TAU);
+            double radius = this.width * 0.6D;
+            this.world.spawnParticle(
+                    EnumParticleTypes.SPELL_MOB,
+                    this.posX + Math.cos(angle) * radius,
+                    this.posY + this.height * this.rand.nextDouble(0.2D, 0.8D),
+                    this.posZ + Math.sin(angle) * radius,
+                    210D / 255D, 165D / 255D, 116D / 255D
+            );
+        }
 
         if (this.takeoffLiftTicks > 0) this.takeoffLiftTicks--;
 
@@ -1224,9 +1252,22 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         //tamed only effects
         if (this.isTamed()) {
             if (this.isOwner(player)) {
+                if (this.isBreedingItem(heldItem) && !this.isInLove()
+                        && this.getGrowingAge() == 0 && !this.isBoxSitting() && !this.isBeingRidden()
+                        && this.getHealth() >= this.getMaxHealth()) {
+                    if (this.world.isRemote) return true;
+                    if (!RiftBreeding.hasRoom(player)) {
+                        player.sendStatusMessage(new TextComponentTranslation("breeding.full"), false);
+                        return true;
+                    }
+                    this.consumeItemFromStack(player, heldItem);
+                    this.setInLove(player);
+                    return true;
+                }
                 if (heldItem.isEmpty() && !this.world.isRemote) {
+                    if (this.getPregnancyTicks() > 0) RiftCreatureGuiFactory.INSTANCE.open(player, this);
                     //mount a saddled creature
-                    if (this.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE
+                    else if (this.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE
                             && this.canBeRidden() && this.isSaddled() && !player.isSneaking() && !this.getIsSleeping()
                     ) {
                         player.startRiding(this);
@@ -1404,7 +1445,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public float scale() {
         return MathUtil.slopeResult(
                 this.getAgeInTicks(), true,
-                0, this.getPhaseConfiguration().getDaysUntilAdult() * 24000,
+                0, this.getAdultAgeTicks(),
                 this.getPhaseConfiguration().getScaleRangeForAge()[0], this.getPhaseConfiguration().getScaleRangeForAge()[1]
         );
     }
@@ -1453,6 +1494,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void onDeath(DamageSource cause) {
+        // End the pregnancy before the creature box or party saves the death snapshot.
+        if (!this.world.isRemote && this.getPregnancyTicks() > 0) this.setPregnancyTicks(0);
         if (!this.world.isRemote && cause.getTrueSource() instanceof EntityPlayer player) {
             PlayerJournalProperties journal = PlayerJournalProperties.get(player);
             if (journal != null) journal.discover(this.getCreatureName(), true);
@@ -1488,6 +1531,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
      * */
     @Override
     public boolean attackEntityAsMob(Entity entityIn) {
+        if (this.isBaby()) return false;
         Entity hitEntity = entityIn instanceof MultiPartEntityPart hitboxPart ? (Entity) hitboxPart.parent : entityIn;
 
         //protection
@@ -1574,7 +1618,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     private void attackEntityFromMovement(Entity entityIn, double basePower) {
-        if (entityIn == null) return;
+        if (this.isBaby() || entityIn == null) return;
         double attackStat = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
         double movementDamage = attackStat * basePower * 0.005D;
 
@@ -1642,7 +1686,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void setAttackTarget(@Nullable EntityLivingBase target) {
-        if (target != null && (this.getIsSleeping() || this.isBeingRidden() || this.shouldFleeFrom(target) || this.isEntityOnPlatform(target))) return;
+        if (target != null && (this.isBaby() || this.getIsSleeping() || this.isBeingRidden() || this.shouldFleeFrom(target) || this.isEntityOnPlatform(target))) return;
         boolean targetChanged = target != this.getAttackTarget();
         if (targetChanged) this.unableToPathToTarget = false;
         super.setAttackTarget(target);
@@ -1685,7 +1729,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     public String getName(boolean showLevel) {
         String toReturn = this.hasCustomName() ? this.getCustomNameTag() : this.creatureType.getLocalizedName();
-        if (showLevel) toReturn = toReturn + " (" + I18n.format("info.level", this.getLevel()) + ")";
+        if (showLevel) toReturn = toReturn + " (" + this.getLevelOrGrowth(false) + ")";
         return toReturn;
     }
 
@@ -1755,9 +1799,46 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return null;
     }
 
+    private boolean canBreedAtBox() {
+        return this.isTamed() && this.creatureType.getBreeding() != null && !this.isBaby() && this.getPregnancyTicks() == 0
+                && this.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.BASE
+                && (this.world.isRemote || this.creatureBoxHome != null);
+    }
+
     @Override
-    public boolean isBreedingItem(ItemStack stack) {
+    public boolean isBreedingItem(@NotNull ItemStack stack) {
+        if (stack.isEmpty() || !this.canBreedAtBox()) return false;
+        if (stack.getItem() == RiftItems.CREATIVE_MEAL) return true;
+        List<String> foods = this.getCreatureConfig().breedingFoods;
+        if (foods == null) return false;
+        for (String food : foods) {
+            if (food == null) continue;
+            try {
+                if (RiftUtil.itemStackMatchesString(stack, food)) return true;
+            }
+            catch (NumberFormatException ignored) {
+                // A malformed metadata suffix must not prevent use of the remaining food entries.
+            }
+        }
         return false;
+    }
+
+    @Override
+    public boolean canMateWith(@NotNull EntityAnimal other) {
+        return other instanceof RiftCreature mate && mate != this && mate.creatureType == this.creatureType
+                && this.canBreedAtBox() && mate.canBreedAtBox() && this.isEntityAlive() && mate.isEntityAlive()
+                && this.isInLove() && mate.isInLove()
+                && !this.isBoxSitting() && !mate.isBoxSitting() && !this.isBeingRidden() && !mate.isBeingRidden();
+    }
+
+    @Override
+    public int getPregnancyTicks() {
+        return this.dataManager.get(PREGNANCY_TICKS);
+    }
+
+    public void setPregnancyTicks(int ticks) {
+        if ((this.getPregnancyTicks() > 0) != (ticks > 0)) this.setSitting(ticks > 0);
+        this.dataManager.set(PREGNANCY_TICKS, ticks);
     }
 
     @Override
@@ -1839,7 +1920,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public float getSoundVolume() {
         return MathUtil.slopeResult(
                 this.getAgeInTicks(), true,
-                0, this.getPhaseConfiguration().getDaysUntilAdult() * 24000,
+                0, this.getAdultAgeTicks(),
                 0.5f, 2f
         );
     }
@@ -1848,7 +1929,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public float getSoundPitch() {
         float maturity = MathUtil.slopeResult(
                 this.getAgeInTicks(), true,
-                0, this.getPhaseConfiguration().getDaysUntilAdult() * 24000,
+                0, this.getAdultAgeTicks(),
                 0f, 1f
         );
         return 1.25f - maturity * 0.25f + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.05f;
@@ -2256,7 +2337,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean isMoveUseBlocked() {
-        if (this.isEnteringPhase()) return true;
+        if (this.isBaby() || this.isEnteringPhase() || this.getPregnancyTicks() > 0) return true;
         OtherEntityProperties properties = OtherEntityProperties.get(this);
         return RiftStunnedEffect.isStunned(this) || properties != null && properties.isSnowed();
     }
@@ -2368,10 +2449,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     @NotNull
     public RiftCreatureEnums.TameTargeting getTameTargeting() {
+        if (this.isBaby()) return RiftCreatureEnums.TameTargeting.PASSIVE;
         return RiftCreatureEnums.TameTargeting.values()[this.dataManager.get(TAME_TARGETING)];
     }
 
+    @Override
     public void setTameTargeting(@NotNull RiftCreatureEnums.TameTargeting value) {
+        if (this.isBaby()) value = RiftCreatureEnums.TameTargeting.PASSIVE;
         if (this.getTameTargeting() != value) this.setAttackTarget(null);
         this.dataManager.set(TAME_TARGETING, (byte) value.ordinal());
     }
@@ -2433,6 +2517,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void notifyDataManagerChange(@NotNull DataParameter<?> key) {
         super.notifyDataManagerChange(key);
+        if (AGE_TICKS.equals(key) && this.creatureGear != null && this.creatureGear.getSlots() == 0 && !this.isBaby()) {
+            this.creatureGear.setSize(this.getGearSlotCount());
+        }
         if (PROPERTIES.equals(key) && this.world.isRemote) {
             NBTTagCompound properties = this.dataManager.get(PROPERTIES);
             for (String propertyKey : properties.getKeySet()) {
@@ -2747,7 +2834,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
      * */
     @Override
     public boolean attackEntityWithMove(@NotNull Entity entityIn) {
-        if (this.isRelatedToEntity(entityIn)) return false;
+        if (this.isBaby() || this.isRelatedToEntity(entityIn)) return false;
 
         CreatureMoveBuilder creatureMoveBuilder = this.getCreatureMoves().getMoveBuilderCurrentMove();
         if (creatureMoveBuilder == null) return false;
@@ -3625,7 +3712,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void setLevel(int value) {
-        this.dataManager.set(LEVEL, Math.clamp(value, 1, RiftGeneralConfig.creatures.maxLevel));
+        this.dataManager.set(LEVEL, this.isBaby() ? 1 : Math.clamp(value, 1, RiftGeneralConfig.creatures.maxLevel));
     }
 
     @Override
@@ -3640,11 +3727,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void setXP(int value) {
-        this.dataManager.set(XP, this.getLevel() >= RiftGeneralConfig.creatures.maxLevel ? 0 : Math.clamp(value, 0, this.getMaxXP()));
+        this.dataManager.set(XP, this.isBaby() || this.getLevel() >= RiftGeneralConfig.creatures.maxLevel ? 0 : Math.clamp(value, 0, this.getMaxXP()));
     }
 
     public void addXP(int value) {
-        if (this.world.isRemote || !this.isTamed() || value <= 0 || this.getLevel() >= RiftGeneralConfig.creatures.maxLevel) return;
+        if (this.world.isRemote || !this.isTamed() || this.isBaby() || value <= 0 || this.getLevel() >= RiftGeneralConfig.creatures.maxLevel) return;
 
         //add xp and see if it results in levelup
         long accumulatedXP = (long) this.getXP() + value;
@@ -3701,7 +3788,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public boolean isBaby() {
-        return this.getAgeInTicks() < this.getPhaseConfiguration().getDaysUntilAdult() * 24000;
+        return IRiftCreature.super.isBaby();
     }
 
     public int getAgeInDays() {
@@ -3978,6 +4065,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean isBoxSitting() {
+        if (this.getPregnancyTicks() > 0) return true;
         return this.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.BASE
                 && this.getBaseDeploymentBehavior() == RiftCreatureEnums.BaseDeploymentBehavior.SIT;
     }
@@ -4021,6 +4109,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void writeEntityToNBT(NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
+        compound.setInteger("PregnancyTime", this.getPregnancyTicks());
         // Interrupted saves resume safely at the entrance rather than inside terrain.
         Vec3d burrowOrigin = this.burrowHelper.getOrigin();
         if (burrowOrigin != null) compound.setTag("Pos", this.newDoubleNBTList(burrowOrigin.x, burrowOrigin.y, burrowOrigin.z));
@@ -4054,6 +4143,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void readEntityFromNBT(NBTTagCompound compound) {
         super.readEntityFromNBT(compound);
+        this.setPregnancyTicks(compound.getInteger("PregnancyTime"));
         if (this.world != null) this.dimension = this.world.provider.getDimension();
         this.dataManager.set(TEMPORARY_ALLY, compound.getBoolean("TemporaryAlly"));
         this.temporaryAllyExpiration = compound.getLong("TemporaryAllyExpiration");
@@ -4221,6 +4311,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     protected boolean canFitPassenger(Entity passenger) {
+        if (this.getPregnancyTicks() > 0) return false;
         return this.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE
                 && this.canBeRidden() && this.isSaddled() && passenger instanceof EntityPlayer player
                 && this.isTamed() && this.isOwner(player) && super.canFitPassenger(passenger);
@@ -4826,10 +4917,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         return RiftCreatureUI.show(data, syncManager, settings);
     }
 
-    //-----other useless events idk nor care about-----
     @Override
     @Nullable
-    public EntityAgeable createChild(EntityAgeable ageable) {
-        return null;
+    public EntityAgeable createChild(@NotNull EntityAgeable ageable) {
+        Breeding breeding = this.creatureType.getBreeding();
+        if (breeding == null || breeding.method() == Breeding.Method.PREGNANCY
+                || !(ageable instanceof RiftCreature mate) || !this.canMateWith(mate)) return null;
+        EntityPlayer player = this.getLoveCause();
+        if (player == null) player = mate.getLoveCause();
+        UUID owner = player == null ? this.getOwnerId() : player.getUniqueID();
+        return new RiftIncubation(this.world, this.creatureType, owner);
     }
 }

@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server.item;
 
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.client.RiftCreativeTabs;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
@@ -43,6 +44,8 @@ public class RiftItems {
     private static boolean recipesRegistered;
 
     public static Item CREATURE_SPAWN_EGG;
+    public static Item EGG;
+    public static Item SAC;
     public static Item RAW_EXOTIC_MEAT;
     public static Item COOKED_EXOTIC_MEAT;
     public static Item RAW_FIBROUS_MEAT;
@@ -80,6 +83,8 @@ public class RiftItems {
         if (itemsRegistered) throw new IllegalStateException("Items have already been registered!");
 
         CREATURE_SPAWN_EGG = registerItem(new RiftCreatureSpawnEggItem(), "creature_spawn_egg", false);
+        EGG = registerItem(new RiftIncubationItem(Breeding.Method.EGG), "creature_egg", true);
+        SAC = registerItem(new RiftIncubationItem(Breeding.Method.SAC), "creature_sac", true);
         RAW_EXOTIC_MEAT = registerItem(new ItemFood(3, 0.3f, true), "raw_exotic_meat", true);
         COOKED_EXOTIC_MEAT = registerItem(new ItemFood(6, 0.3f, true), "cooked_exotic_meat", true);
         RAW_FIBROUS_MEAT = registerItem(new ItemFood(1, 0.45f, true), "raw_fibrous_meat", true);

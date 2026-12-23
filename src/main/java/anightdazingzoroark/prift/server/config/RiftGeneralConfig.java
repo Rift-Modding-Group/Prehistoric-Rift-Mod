@@ -23,6 +23,10 @@ public class RiftGeneralConfig {
     public static final Other other = new Other();
 
     public static class Creatures {
+        @Config.Name("Quick egg hatch")
+        @Config.Comment("Eggs hatch in five seconds at any temperature. Sacs still require water.")
+        public boolean quickEggHatch = false;
+
         @Config.Name("Mobs killed by wild creatures don't drop loot")
         @Config.Comment({
                 "This is here to ensure that lag from frequent item",

@@ -192,6 +192,7 @@ sounds.subtitle.creature_flop=Creature flops
 sounds.subtitle.whirlpool_use_loop=Water swirls
 
 info.level=Level %s
+info.growth=Growth %s
 info.owner_name=Owner: %s
 info.tame_targeting.assist=Assist
 info.tame_targeting.assist.description=Attack creatures targeted by the owner.
@@ -597,6 +598,7 @@ priftcommands.bleed.successful=Applied bleed to %s
 priftcommands.bleed.cannot_bleed=Could not apply bleed to %s
 priftcommands.levelupcreature.usage=/priftlevelupcreature <creature> <level>
 priftcommands.levelupcreature.successful=Set %s to level %s
+priftcommands.levelupcreature.baby=Only adult creatures can level up.
 
 gui.prift.box.default_name=Box %s
 gui.prift.box.drop_warning=This creature is carrying items. Storing it will drop those items at your feet. Gear will stay equipped. Continue?
@@ -607,6 +609,8 @@ gui.prift.box.transfer_failed=Cannot swap these creatures. Dismiss creatures tha
 gui.prift.box.reviving=This creature is still reviving.
 gui.prift.box.tamed_to_box=Your party is full! The recently tamed creature was sent to your Creature Box.
 gui.prift.box.all_full=Your party and all creature boxes are full. The tamed creature will stay in the world.
+gui.prift.box.pregnant=Pregnant creatures must stay deployed until they give birth.
+gui.prift.box.baby_in_party=Baby creatures cannot join your party.
 gui.prift.box.rename=Rename box
 gui.prift.box.swap=Swap
 gui.prift.box.deployed=Deployed
@@ -694,3 +698,21 @@ reminder.unlocked_journal_entry=You have unlocked the journal entry for the %s! 
 journal.all=All
 
 journal.open_in_jei=View recipes in JEI
+
+item.creature_egg.name=%s Egg
+item.creature_sac.name=%s Sac
+breeding.pregnancy=Pregnancy
+breeding.embryo=%s Embryo
+breeding.birth_time=Time until birth %s
+breeding.hatch_time=Time until hatching %s
+breeding.warm=Too warm
+breeding.cold=Too cold
+breeding.dry=Needs water
+breeding.not_owner=This belongs to another player.
+breeding.full=All your creature boxes are full.
+breeding.waiting=Waiting for space
+breeding.egg.box=A %s hatched and went to your creature box.
+breeding.sac.box=A %s emerged from its sac and went to your creature box.
+breeding.pregnancy.box=A newborn %s went to your creature box.
+breeding.warm_habitat=Needs dry warmth or depth
+breeding.cold_habitat=Needs cold, water or altitude

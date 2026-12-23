@@ -16,6 +16,10 @@ public class RiftCreatureConfig {
     @SerializedName("spawnRules")
     public List<CreatureSpawnRuleBuilder> spawnRules;
 
+    @Nullable
+    @SerializedName("breedingFoods")
+    public List<String> breedingFoods;
+
     //individual tame factor that affects taming effectiveness
     //in addition to level
     @SerializedName("tameFactor")

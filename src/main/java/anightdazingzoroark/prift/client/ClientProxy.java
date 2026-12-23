@@ -7,6 +7,8 @@ import anightdazingzoroark.prift.client.rendering.SniffMarkerRenderer;
 import anightdazingzoroark.prift.client.rendering.block.SmokenutBushBlockRenderer;
 import anightdazingzoroark.prift.client.rendering.block.CreatureBoxRangeRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftCreatureRenderer;
+import anightdazingzoroark.prift.client.rendering.entity.RiftIncubationRenderer;
+import anightdazingzoroark.prift.server.entity.RiftIncubation;
 import anightdazingzoroark.prift.client.rendering.entity.RiftProjectileRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftSwirlerRenderer;
 import anightdazingzoroark.prift.client.rendering.entity.RiftVineCageRenderer;
@@ -38,6 +40,7 @@ public class ClientProxy extends ServerProxy {
 
         //register entity renderers
         RenderingRegistry.registerEntityRenderingHandler(RiftCreature.class, RiftCreatureRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(RiftIncubation.class, RiftIncubationRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftProjectile.class, RiftProjectileRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftSwirler.class, RiftSwirlerRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(RiftVineCage.class, RiftVineCageRenderer::new);

@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
+import anightdazingzoroark.prift.api.creature.builder.CreaturePhaseBuilder;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureAcquisitionInfo;
@@ -8,7 +9,6 @@ import anightdazingzoroark.prift.server.entity.creature.info.CreatureNBTKeyword;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureStatsStorage;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.riftlib.inventory.RiftLibInventoryHandler;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -43,7 +43,7 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     public String getName(boolean showLevel) {
         if (this.nbtTagCompound.isEmpty() || this.getCreatureType() == null) return "???";
         String toReturn = this.hasCustomName() ? this.getCustomNameTag() : this.getCreatureType().getLocalizedName();
-        if (showLevel) toReturn = toReturn + " (" + I18n.format("info.level", this.getLevel()) + ")";
+        if (showLevel) toReturn = toReturn + " (" + this.getLevelOrGrowth(false) + ")";
         return toReturn;
     }
 
@@ -56,17 +56,18 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     @Override
     public int getLevel() {
         if (this.nbtTagCompound.isEmpty()) return 1;
+        if (this.isBaby()) return 1;
         return CreatureNBTKeyword.LEVEL.getValueFromNBT(this.nbtTagCompound);
     }
 
     @Override
     public void setLevel(int value) {
-        CreatureNBTKeyword.LEVEL.setValueInNBT(this.nbtTagCompound, Math.clamp(value, 1, RiftGeneralConfig.creatures.maxLevel));
+        CreatureNBTKeyword.LEVEL.setValueInNBT(this.nbtTagCompound, this.isBaby() ? 1 : Math.clamp(value, 1, RiftGeneralConfig.creatures.maxLevel));
     }
 
     @Override
     public int getXP() {
-        if (this.nbtTagCompound.isEmpty()) return 0;
+        if (this.nbtTagCompound.isEmpty() || this.isBaby()) return 0;
         return CreatureNBTKeyword.XP.getValueFromNBT(this.nbtTagCompound);
     }
 
@@ -74,7 +75,7 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     public void setXP(int value) {
         CreatureNBTKeyword.XP.setValueInNBT(
                 this.nbtTagCompound,
-                this.getLevel() >= RiftGeneralConfig.creatures.maxLevel ? 0 : Math.clamp(value, 0, this.getMaxXP())
+                this.isBaby() || this.getLevel() >= RiftGeneralConfig.creatures.maxLevel ? 0 : Math.clamp(value, 0, this.getMaxXP())
         );
     }
 
@@ -87,6 +88,26 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     @Override
     public void setNature(RiftCreatureEnums.Nature value) {
         CreatureNBTKeyword.NATURE.setValueInNBT(this.nbtTagCompound, value);
+    }
+
+    @Override
+    public int getPregnancyTicks() {
+        if (this.nbtTagCompound.isEmpty()) return 0;
+        return this.nbtTagCompound.getInteger("PregnancyTime");
+    }
+
+    @Override
+    public int getAdultAgeTicks() {
+        if (this.nbtTagCompound.isEmpty()) return 0;
+        RiftCreatureBuilder species = this.getCreatureType();
+        if (species == null) return 0;
+        // Box slots only need the phase name, not the full move storage on every frame.
+        String phase = this.nbtTagCompound.getCompoundTag(CreatureNBTKeyword.CREATURE_MOVES.getName()).getString("CreaturePhase");
+        if (!phase.isEmpty()) {
+            CreaturePhaseBuilder builder = species.getPhaseBuilderMaps().get(phase);
+            if (builder != null) return builder.getDaysUntilAdult() * 24000;
+        }
+        return species.getDaysUntilAdult() * 24000;
     }
 
     @Override
@@ -129,11 +150,13 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     @Override
     public RiftLibInventoryHandler getCreatureGear() {
         if (this.nbtTagCompound.isEmpty()) return null;
+        if (this.isBaby()) return new RiftLibInventoryHandler(0);
         return CreatureNBTKeyword.GEAR.getValueFromNBT(this.nbtTagCompound);
     }
 
     @Override
     public void setCreatureGear(RiftLibInventoryHandler value) {
+        if (this.isBaby()) return;
         CreatureNBTKeyword.GEAR.setValueInNBT(this.nbtTagCompound, value);
     }
 
@@ -175,11 +198,13 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     @Override
     public RiftCreatureEnums.TameTargeting getTameTargeting() {
         if (this.nbtTagCompound.isEmpty()) return null;
+        if (this.isBaby()) return RiftCreatureEnums.TameTargeting.PASSIVE;
         return CreatureNBTKeyword.TAME_TARGETING.getValueFromNBT(this.nbtTagCompound);
     }
 
     @Override
     public void setTameTargeting(@NotNull RiftCreatureEnums.TameTargeting value) {
+        if (this.isBaby()) value = RiftCreatureEnums.TameTargeting.PASSIVE;
         CreatureNBTKeyword.TAME_TARGETING.setValueInNBT(this.nbtTagCompound, value);
     }
 

@@ -75,11 +75,7 @@ public class RiftCreatureBoxUI {
             );
             data.pendingCreature = null;
             if (result != Result.SUCCESS) {
-                data.getPlayer().sendStatusMessage(new TextComponentTranslation(switch (result) {
-                    case REVIVING -> "gui.prift.box.reviving";
-                    case NO_DEPLOYMENT_SPACE -> "gui.prift.box.no_deployment_space";
-                    default -> "gui.prift.box.transfer_failed";
-                }), false);
+                showTransferFailure(data, result);
             }
         }, () -> data.pendingCreature = null);
         IPanelHandler rename = syncManager.syncedPanel("rename_box", true, (panelSync, handler) -> {
@@ -292,15 +288,21 @@ public class RiftCreatureBoxUI {
                 RiftConfirmationUI.open(inventoryWarning);
             }
             else if (result != Result.SUCCESS) {
-                data.getPlayer().sendStatusMessage(new TextComponentTranslation(switch (result) {
-                    case REVIVING -> "gui.prift.box.reviving";
-                    case NO_DEPLOYMENT_SPACE -> "gui.prift.box.no_deployment_space";
-                    default -> "gui.prift.box.transfer_failed";
-                }), false);
+                showTransferFailure(data, result);
             }
         }
         data.selectedStorage = "";
         data.selectedSlot = -1;
         data.selectedCreature = null;
+    }
+
+    private static void showTransferFailure(@NotNull CreatureBoxGuiData data, @NotNull Result result) {
+        data.getPlayer().sendStatusMessage(new TextComponentTranslation(switch (result) {
+            case PREGNANT -> "gui.prift.box.pregnant";
+            case BABY_IN_PARTY -> "gui.prift.box.baby_in_party";
+            case REVIVING -> "gui.prift.box.reviving";
+            case NO_DEPLOYMENT_SPACE -> "gui.prift.box.no_deployment_space";
+            default -> "gui.prift.box.transfer_failed";
+        }), false);
     }
 }

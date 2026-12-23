@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.api.creature.builder;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractPropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyValue;
@@ -32,6 +33,27 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
     @Nullable
     private BiPredicate<ICreature, EntityLivingBase> fleePredicate;
     private boolean setPanicOnHit;
+
+    @Nullable
+    private Breeding breeding;
+    private List<String> breedingFoods = List.of();
+
+    public RiftCreatureBuilder setBreeding(@NotNull Breeding breeding, @NotNull String... foods) {
+        this.checkIfLocked();
+        this.breeding = breeding;
+        this.breedingFoods = List.of(foods);
+        return this;
+    }
+
+    @Nullable
+    public Breeding getBreeding() {
+        return this.breeding;
+    }
+
+    @NotNull
+    public List<String> getBreedingFoods() {
+        return this.breedingFoods;
+    }
 
     /** Set the default natural spawning rules for this species. */
     public RiftCreatureBuilder setSpawnRules(@NotNull CreatureSpawnRuleBuilder... spawnRules) {

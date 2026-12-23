@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.*;
@@ -63,6 +64,8 @@ public class CoelophysisBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(2, 4)
                                 .setDensityLimit(12)
                                 .setBiomes("tag:plains")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 180, 0.5f, Breeding.Habitat.WARM_OR_MILD, 1200), "minecraft:cake");
     }
 }

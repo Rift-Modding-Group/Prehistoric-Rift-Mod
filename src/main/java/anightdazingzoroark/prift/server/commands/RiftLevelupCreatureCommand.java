@@ -38,6 +38,7 @@ public class RiftLevelupCreatureCommand extends CommandBase {
         if (args.length != 2) throw new WrongUsageException(this.getUsage(sender));
 
         RiftCreature target = getEntity(server, sender, args[0], RiftCreature.class);
+        if (target.isBaby()) throw new CommandException("priftcommands.levelupcreature.baby");
         int level = parseInt(args[1], 1, RiftGeneralConfig.creatures.maxLevel);
 
         float healthFraction = target.getHealth() / target.getMaxHealth();

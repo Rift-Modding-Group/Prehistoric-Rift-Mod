@@ -27,6 +27,8 @@ import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.drawable.GuiDraw;
 import com.cleanroommc.modularui.drawable.GuiTextures;
 import com.cleanroommc.modularui.drawable.ItemDrawable;
+import anightdazingzoroark.prift.client.ui.widgets.IncubationPreview;
+import anightdazingzoroark.prift.server.entity.RiftIncubation;
 import com.cleanroommc.modularui.drawable.Rectangle;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
@@ -59,6 +61,7 @@ public class RiftCreatureUI {
     public static ModularPanel show(RiftCreatureGuiData data, PanelSyncManager syncManager, UISettings settings) {
         if (data.isBoxed()) settings.getRecipeViewerSettings().disable();
         IRiftCreature creature = data.getCreature();
+        boolean baby = creature.isBaby();
         IPanelHandler releaseWarning = RiftConfirmationUI.register(
                 syncManager, "gui.prift.box.release_warning",
                 () -> {
@@ -138,14 +141,16 @@ public class RiftCreatureUI {
                     }
             ));
         }
-        syncManager.syncValue("tame_targeting", new EnumSyncValue<>(
-                RiftCreatureEnums.TameTargeting.class,
-                creature::getTameTargeting,
-                value -> {
-                    creature.setTameTargeting(value);
-                    data.saveChanges();
-                }
-        ));
+        if (!baby) {
+            syncManager.syncValue("tame_targeting", new EnumSyncValue<>(
+                    RiftCreatureEnums.TameTargeting.class,
+                    creature::getTameTargeting,
+                    value -> {
+                        creature.setTameTargeting(value);
+                        data.saveChanges();
+                    }
+            ));
+        }
         syncManager.syncValue("custom_name", new StringSyncValue(
                 creature::getCustomNameTag,
                 value -> {
@@ -191,7 +196,10 @@ public class RiftCreatureUI {
         int statsIvColumnWidth = 27;
 
         //final return value
-        DynamicPagedWidget.Controller tabController = new DynamicPagedWidget.Controller(data.getInitialPage());
+        RiftCreature parent = creature instanceof RiftCreature live && live.getPregnancyTicks() > 0 ? live : null;
+        int initialPage = data.getInitialPage();
+        if (parent != null && (data.getPlayer().isSneaking() || parent.isSaddled())) initialPage = 4;
+        DynamicPagedWidget.Controller tabController = new DynamicPagedWidget.Controller(initialPage);
         return new ModularPanel("rift_creature")
                 .width(() -> tabController.getActivePageIndex() == 3 ? 350 : 176, Unit.Measure.PIXEL).coverChildrenHeight()
                 .child(Flow.row().coverChildrenHeight().topRel(0f, 4, 1f).widthRel(1f)
@@ -211,6 +219,10 @@ public class RiftCreatureUI {
                                 .tab(GuiTextures.TAB_TOP, 0)
                                 .overlay(new ItemDrawable(Items.IRON_SWORD).asIcon())
                                 .addTooltipLine(IKey.lang("gui.prift.creature_moves")))
+                        .childIf(parent != null, () -> new DynamicPageButton(4, tabController)
+                                .tab(GuiTextures.TAB_TOP, 0)
+                                .overlay(new ItemDrawable(Items.EGG).asIcon())
+                                .addTooltipLine(IKey.lang("breeding.pregnancy")))
                 )
                 .child(new DynamicPagedWidget<>()
                         .widthRel(1f)
@@ -260,38 +272,42 @@ public class RiftCreatureUI {
                                                 IKey.lang("gui.prift.tame_targeting").asWidget()
                                                         .size(82, 20)
                                                         .padding(1),
-                                                new CycleButtonWidget().syncHandler("tame_targeting").size(80, 20)
-                                                        .stateOverlay(
-                                                                RiftCreatureEnums.TameTargeting.ASSIST,
-                                                                IKey.str(RiftCreatureEnums.TameTargeting.ASSIST.getTranslatedName())
-                                                        )
-                                                        .stateOverlay(
-                                                                RiftCreatureEnums.TameTargeting.DEFENSIVE,
-                                                                IKey.str(RiftCreatureEnums.TameTargeting.DEFENSIVE.getTranslatedName())
-                                                        )
-                                                        .stateOverlay(
-                                                                RiftCreatureEnums.TameTargeting.AGGRESSIVE,
-                                                                IKey.str(RiftCreatureEnums.TameTargeting.AGGRESSIVE.getTranslatedName())
-                                                        )
-                                                        .stateOverlay(
-                                                                RiftCreatureEnums.TameTargeting.PASSIVE,
-                                                                IKey.str(RiftCreatureEnums.TameTargeting.PASSIVE.getTranslatedName())
-                                                        )
-                                                        .addTooltip(
-                                                                RiftCreatureEnums.TameTargeting.ASSIST.ordinal(),
-                                                                IKey.str(RiftCreatureEnums.TameTargeting.ASSIST.getDescription())
-                                                        )
-                                                        .addTooltip(
-                                                                RiftCreatureEnums.TameTargeting.DEFENSIVE.ordinal(),
-                                                                IKey.str(RiftCreatureEnums.TameTargeting.DEFENSIVE.getDescription())
-                                                        )
-                                                        .addTooltip(
-                                                                RiftCreatureEnums.TameTargeting.AGGRESSIVE.ordinal(),
-                                                                IKey.str(RiftCreatureEnums.TameTargeting.AGGRESSIVE.getDescription())
-                                                        )
-                                                        .addTooltip(
-                                                                RiftCreatureEnums.TameTargeting.PASSIVE.ordinal(),
-                                                                IKey.str(RiftCreatureEnums.TameTargeting.PASSIVE.getDescription())
+                                                Flow.row().size(80, 20)
+                                                        .childIf(baby, () -> IKey.str(RiftCreatureEnums.TameTargeting.PASSIVE.getTranslatedName())
+                                                                .asWidget().size(80, 20).textAlign(Alignment.CENTER))
+                                                        .childIf(!baby, () -> new CycleButtonWidget().syncHandler("tame_targeting").size(80, 20)
+                                                                .stateOverlay(
+                                                                        RiftCreatureEnums.TameTargeting.ASSIST,
+                                                                        IKey.str(RiftCreatureEnums.TameTargeting.ASSIST.getTranslatedName())
+                                                                )
+                                                                .stateOverlay(
+                                                                        RiftCreatureEnums.TameTargeting.DEFENSIVE,
+                                                                        IKey.str(RiftCreatureEnums.TameTargeting.DEFENSIVE.getTranslatedName())
+                                                                )
+                                                                .stateOverlay(
+                                                                        RiftCreatureEnums.TameTargeting.AGGRESSIVE,
+                                                                        IKey.str(RiftCreatureEnums.TameTargeting.AGGRESSIVE.getTranslatedName())
+                                                                )
+                                                                .stateOverlay(
+                                                                        RiftCreatureEnums.TameTargeting.PASSIVE,
+                                                                        IKey.str(RiftCreatureEnums.TameTargeting.PASSIVE.getTranslatedName())
+                                                                )
+                                                                .addTooltip(
+                                                                        RiftCreatureEnums.TameTargeting.ASSIST.ordinal(),
+                                                                        IKey.str(RiftCreatureEnums.TameTargeting.ASSIST.getDescription())
+                                                                )
+                                                                .addTooltip(
+                                                                        RiftCreatureEnums.TameTargeting.DEFENSIVE.ordinal(),
+                                                                        IKey.str(RiftCreatureEnums.TameTargeting.DEFENSIVE.getDescription())
+                                                                )
+                                                                .addTooltip(
+                                                                        RiftCreatureEnums.TameTargeting.AGGRESSIVE.ordinal(),
+                                                                        IKey.str(RiftCreatureEnums.TameTargeting.AGGRESSIVE.getDescription())
+                                                                )
+                                                                .addTooltip(
+                                                                        RiftCreatureEnums.TameTargeting.PASSIVE.ordinal(),
+                                                                        IKey.str(RiftCreatureEnums.TameTargeting.PASSIVE.getDescription())
+                                                                )
                                                         )
                                         )
                                         .row(
@@ -413,8 +429,8 @@ public class RiftCreatureUI {
                                         .child(IKey.lang("gui.prift.creature_summary.elements").scale(0.8f).asWidget())
                                         .child(MoveIconTextures.getCreatureElementWidget(creature.getPhaseConfiguration().getElement()))
                                 )
-                                .child(IKey.lang("gui.prift.creature_summary.level", creature.getLevel()).scale(0.8f).asWidget().textAlign(Alignment.CenterLeft).widthRel(1f))
-                                .child(IKey.lang("gui.prift.creature_summary.xp", creature.getXP(), creature.getMaxXP()).scale(0.8f)
+                                .child(IKey.dynamic(() -> creature.getLevelOrGrowth(true)).scale(0.8f).asWidget().textAlign(Alignment.CenterLeft).widthRel(1f))
+                                .childIf(!baby, () -> IKey.lang("gui.prift.creature_summary.xp", creature.getXP(), creature.getMaxXP()).scale(0.8f)
                                         .asWidget().textAlign(Alignment.CenterLeft).widthRel(1f))
                                 .child(IKey.lang("gui.prift.creature_summary.nature",
                                                 creature.getNature() == null ? I18n.format("gui.prift.unknown") : creature.getNature().getTranslatedName()
@@ -506,6 +522,16 @@ public class RiftCreatureUI {
                                                 .child(new ListWidget<>().widthRel(1f).height(moveListHeight)
                                                         .children(maximumBankSize + 1, index -> new CreatureMoveButton(moveLists, creature, true, index))))
                                 )
+                        )
+                        .addPage(Flow.column().widthRel(1f).height(152).childPadding(12).padding(8)
+                                .childIf(parent != null, () -> IKey.dynamic(() -> I18n.format("breeding.embryo", creature.getName(false))).asWidget())
+                                .childIf(parent != null, () -> new IncubationPreview(new RiftIncubation(data.getWorld(), creature.getCreatureType(), null)))
+                                .childIf(parent != null, () -> IKey.dynamic(() -> {
+                                    int ticks = parent.getPregnancyTicks();
+                                    if (ticks == 1) return I18n.format("breeding.waiting");
+                                    int seconds = (ticks + 19) / 20;
+                                    return I18n.format("breeding.birth_time", "%d:%02d".formatted(seconds / 60, seconds % 60));
+                                }).asWidget())
                         )
                 );
     }

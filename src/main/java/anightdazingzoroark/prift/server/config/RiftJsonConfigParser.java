@@ -77,7 +77,7 @@ public class RiftJsonConfigParser {
             }
         }
         this.loadLists();
-        this.loadCreatureConfigs();
+        this.loadCreatureConfigs(RiftCreatureRegistry.getCreatureBuilders());
     }
 
     //---loading starts here---
@@ -85,10 +85,10 @@ public class RiftJsonConfigParser {
      * Loads one RiftCreatureConfig for every creature type
      * currently registered in RiftCreatureRegistry.
      */
-    public void loadCreatureConfigs() {
+    public void loadCreatureConfigs(@NotNull Map<String, RiftCreatureBuilder> builders) {
         this.creatureConfigs.clear();
 
-        for (Map.Entry<String, RiftCreatureBuilder> builderEntry : RiftCreatureRegistry.getCreatureBuilders().entrySet()) {
+        for (Map.Entry<String, RiftCreatureBuilder> builderEntry : builders.entrySet()) {
             String creatureName = builderEntry.getKey();
             RiftCreatureBuilder builder = builderEntry.getValue();
 
@@ -96,6 +96,7 @@ public class RiftJsonConfigParser {
             RiftCreatureConfig defaultValue = new RiftCreatureConfig();
             List<CreatureSpawnRuleBuilder> previous = this.previousSpawnRules.get(creatureName);
             defaultValue.spawnRules = new ArrayList<>(previous == null ? builder.getSpawnRules() : previous);
+            defaultValue.breedingFoods = new ArrayList<>(builder.getBreedingFoods());
             if (builder.getDomestication() != null) defaultValue.tameFactor = builder.getDomestication().getTameFactor();
             if (builder.hasDefaultTargetWhitelist()) defaultValue.targetWhitelist = builder.getDefaultTargetWhitelist();
             if (builder.hasDefaultTargetBlacklist()) defaultValue.targetBlacklist = builder.getDefaultTargetBlacklist();
@@ -107,17 +108,21 @@ public class RiftJsonConfigParser {
             //now load and put in creature config map
             Path path = this.creatureConfigDirectory.resolve(creatureName + ".json");
             RiftCreatureConfig config = this.load(path, RiftCreatureConfig.class, defaultValue);
-            if (config.spawnRules == null) {
-                config.spawnRules = new java.util.ArrayList<>(defaultValue.spawnRules);
+            boolean missingRules = config.spawnRules == null;
+            boolean missingFoods = config.breedingFoods == null;
+            if (missingRules || missingFoods) {
+                if (missingRules) config.spawnRules = defaultValue.spawnRules;
+                if (missingFoods) config.breedingFoods = defaultValue.breedingFoods;
                 try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                     JsonObject json = this.gson.fromJson(reader, JsonObject.class);
                     if (json != null) {
-                        json.add("spawnRules", this.gson.toJsonTree(config.spawnRules));
+                        if (missingRules) json.add("spawnRules", this.gson.toJsonTree(config.spawnRules));
+                        if (missingFoods) json.add("breedingFoods", this.gson.toJsonTree(config.breedingFoods));
                         this.save(path, json);
                     }
                 }
                 catch (IOException | JsonParseException e) {
-                    RiftInitialize.logger.error("Failed to add spawn defaults to {}", path, e);
+                    RiftInitialize.logger.error("Failed to add creature defaults to {}", path, e);
                 }
             }
             for (CreatureSpawnRuleBuilder rule : config.spawnRules) {

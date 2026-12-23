@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
@@ -63,6 +64,8 @@ public class DodoBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(2, 3)
                                 .setDensityLimit(16)
                                 .setBiomes("tag:plains", "tag:sandy", "tag:forest")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 90, 0.25f, Breeding.Temperature.NEUTRAL), "minecraft:cake");
     }
 }

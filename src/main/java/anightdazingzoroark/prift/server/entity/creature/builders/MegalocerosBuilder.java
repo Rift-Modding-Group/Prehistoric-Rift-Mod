@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.*;
@@ -92,6 +93,8 @@ public class MegalocerosBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(4, 6)
                                 .setDensityLimit(10)
                                 .setBiomes("tag:snowy", "-tag:forest")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.PREGNANCY, 90, 1f, null), "minecraft:cake");
     }
 }

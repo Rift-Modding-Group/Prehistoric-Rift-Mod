@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -147,6 +148,8 @@ public class DirebearBuilder extends RiftCreatureBuilder {
                                 .setYLevelRange("SEA_LEVEL", "MAX_WORLD_HEIGHT")
                                 .setSpawnBlocksWhitelist("minecraft:leaves:-1", "minecraft:leaves2:-1", "minecraft:log:-1", "minecraft:log2:-1", "minecraft:packed_ice:-1")
                                 .setBiomes("tag:forest&tag:cold", "tag:forest&tag:snowy", "tag:forest&tag:coniferous")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.PREGNANCY, 90, 1f, null), "minecraft:cake");
     }
 }

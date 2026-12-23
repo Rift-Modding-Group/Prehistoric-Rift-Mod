@@ -169,7 +169,14 @@ public class CreatureBoxSlot extends ContextMenuButton<CreatureBoxSlot> {
         int iconOffset = (size - iconSize) / 2;
         new Rectangle().color(borderColor).cornerRadius(radius).draw(context, 0, 0, size, size, theme);
         new Rectangle().color(fillColor).cornerRadius(radius - 1).draw(context, 1, 1, size - 2, size - 2, theme);
-        if (!empty) CreatureIconTextures.getTextureForCreature(creature).draw(context, iconOffset, iconOffset, iconSize, iconSize, theme);
+        if (!empty) {
+            CreatureIconTextures.getTextureForCreature(creature).draw(context, iconOffset, iconOffset, iconSize, iconSize, theme);
+            if (creature.isBaby()) {
+                int badgeSize = Math.clamp(size / 2, 9, 14);
+                int offset = size - badgeSize - 1;
+                CreatureIconTextures.PACIFIER.draw(context, offset, offset, badgeSize, badgeSize, theme);
+            }
+        }
         if (!empty && creature.getHealth() <= 0f
                 && creature.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.BASE_INACTIVE
                 && this.index < this.data.revivalSnapshot.countdowns().size()

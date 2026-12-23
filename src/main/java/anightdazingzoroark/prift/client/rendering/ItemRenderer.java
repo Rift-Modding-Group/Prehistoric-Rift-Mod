@@ -15,11 +15,9 @@ public class ItemRenderer {
         for (Item item : RiftItems.ITEMS) register(item);
         RiftItems.CANNON.setTileEntityItemStackRenderer(new RiftCannonItemRenderer());
 
-        //special case for creature spawn eggs
+        // Spawn eggs, eggs and sacs share the species palette.
         Minecraft.getMinecraft().getItemColors().registerItemColorHandler(
                 (stack, tintIndex) -> {
-                    if (!(stack.getItem() instanceof RiftCreatureSpawnEggItem)) return 0xFFFFFF;
-
                     AbstractCreatureBuilder<?> builder = RiftCreatureRegistry.getCreatureBuilder(RiftCreatureSpawnEggItem.getCreatureName(stack));
                     if (builder == null) return 0xFFFFFF;
 
@@ -28,7 +26,7 @@ public class ItemRenderer {
 
                     return tintIndex == 0 ? colors[0] : colors[1];
                 },
-                RiftItems.CREATURE_SPAWN_EGG
+                RiftItems.CREATURE_SPAWN_EGG, RiftItems.EGG, RiftItems.SAC
         );
     }
 

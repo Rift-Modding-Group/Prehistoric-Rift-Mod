@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
@@ -67,6 +68,8 @@ public class GallimimusBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(4, 6)
                                 .setDensityLimit(12)
                                 .setBiomes("tag:savanna")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.EGG, 300, 0.5f, Breeding.Temperature.COLD), "minecraft:cake");
     }
 }

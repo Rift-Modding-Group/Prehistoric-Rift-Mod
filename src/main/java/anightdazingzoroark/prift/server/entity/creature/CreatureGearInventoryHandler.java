@@ -19,7 +19,7 @@ public class CreatureGearInventoryHandler extends RiftLibInventoryHandler {
     private final RiftCreature creature;
 
     public CreatureGearInventoryHandler(@NotNull RiftCreature creature) {
-        super(creature.supportsPlatformSaddle() ? 2 : 1);
+        super(creature.getGearSlotCount());
         this.creature = creature;
     }
 
@@ -60,7 +60,7 @@ public class CreatureGearInventoryHandler extends RiftLibInventoryHandler {
     @Override
     public void deserializeNBT(@NotNull NBTTagCompound nbt) {
         NBTTagCompound gear = nbt.copy();
-        gear.setInteger("Size", this.creature.supportsPlatformSaddle() ? 2 : 1);
+        gear.setInteger("Size", this.creature.getGearSlotCount());
         super.deserializeNBT(gear);
         this.onContentsChanged(0);
     }

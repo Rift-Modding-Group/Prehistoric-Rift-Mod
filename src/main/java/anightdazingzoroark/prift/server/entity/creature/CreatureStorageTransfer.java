@@ -36,8 +36,18 @@ public class CreatureStorageTransfer {
         NEEDS_CONFIRMATION,
         NO_SPACE,
         UNAVAILABLE,
+        PREGNANT,
+        BABY_IN_PARTY,
         REVIVING,
         NO_DEPLOYMENT_SPACE
+    }
+
+    @NotNull
+    public static Result checkDestination(@NotNull String identifier, boolean baby, int pregnancyTicks) {
+        if (CreatureBoxTileEntity.STORAGE_IDENTIFIER.equals(identifier)) return Result.SUCCESS;
+        if (pregnancyTicks > 0) return Result.PREGNANT;
+        if (baby && PlayerPartyProperties.STORAGE_IDENTIFIER.equals(identifier)) return Result.BABY_IN_PARTY;
+        return Result.SUCCESS;
     }
 
     /**
@@ -152,7 +162,8 @@ public class CreatureStorageTransfer {
         Transfer outgoing = prepare(player, source, target, firstCreature, now, confirmed);
         Transfer incoming = prepare(player, target, source, secondCreature, now, confirmed);
         // A revival or unavailable creature must not prompt for an exchange which cannot complete.
-        for (Result failure : new Result[]{Result.UNAVAILABLE, Result.REVIVING, Result.NO_DEPLOYMENT_SPACE, Result.NEEDS_CONFIRMATION}) {
+        for (Result failure : new Result[]{Result.UNAVAILABLE, Result.PREGNANT, Result.BABY_IN_PARTY,
+                Result.REVIVING, Result.NO_DEPLOYMENT_SPACE, Result.NEEDS_CONFIRMATION}) {
             if (outgoing.result() == failure || incoming.result() == failure) return failure;
         }
 
@@ -253,6 +264,8 @@ public class CreatureStorageTransfer {
             }
             snapshot = new CreatureNBT(stored.nbtTagCompound().copy());
         }
+        Result eligibility = checkDestination(target.slot().identifier(), snapshot.isBaby(), snapshot.getPregnancyTicks());
+        if (eligibility != Result.SUCCESS) return Transfer.rejected(eligibility);
         if (!target.slot().isBox() && CreatureBoxRecovery.remainingSeconds(snapshot, now) > 0) {
             return Transfer.rejected(Result.REVIVING);
         }
@@ -321,6 +334,9 @@ public class CreatureStorageTransfer {
             transfer.creature().setCreatureInventory(inventory);
             if (live != null) live.setCreatureInventory(inventory);
         }
+        transfer.creature().nbtTagCompound().removeTag("InLove");
+        transfer.creature().nbtTagCompound().removeTag("LoveCauseMost");
+        transfer.creature().nbtTagCompound().removeTag("LoveCauseLeast");
         if (live != null) {
             live.setDeploymentType(transfer.creature().getDeploymentType());
             live.setCreatureBoxHome(null);

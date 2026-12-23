@@ -99,6 +99,11 @@ public class CreatureStorage {
             if (storageIndex < 0 || storageIndex >= this.creatureNBTList.size()) continue;
 
             NBTTagCompound rawCreatureNBT = nbtToGet.getCompoundTag("Creature");
+            // Older saves could retain a pregnancy on a dead creature awaiting revival.
+            if (rawCreatureNBT.getInteger("PregnancyTime") > 0 && rawCreatureNBT.hasKey("Health") && rawCreatureNBT.getFloat("Health") <= 0f) {
+                rawCreatureNBT.setInteger("PregnancyTime", 0);
+                rawCreatureNBT.setBoolean("Sitting", false);
+            }
             CreatureNBT creatureNBT = !rawCreatureNBT.isEmpty() ? new CreatureNBT(rawCreatureNBT) : CreatureNBT.EMPTY_NBT;
 
             this.creatureNBTList.set(storageIndex, creatureNBT);

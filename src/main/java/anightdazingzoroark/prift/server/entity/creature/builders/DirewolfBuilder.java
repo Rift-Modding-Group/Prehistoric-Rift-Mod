@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creature.builders;
 
+import anightdazingzoroark.prift.api.creature.Breeding;
 import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
@@ -95,6 +96,8 @@ public class DirewolfBuilder extends RiftCreatureBuilder {
                                 .setSpawnAmntRange(2, 4)
                                 .setDensityLimit(24)
                                 .setBiomes("tag:snowy")
-                );
+                )
+                //---breeding---
+                .setBreeding(new Breeding(Breeding.Method.PREGNANCY, 90, 1f, null), "minecraft:cake");
     }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "prift:items/creature_sac",
+    "layer1": "prift:items/creature_sac_overlay"
+  }
+}
