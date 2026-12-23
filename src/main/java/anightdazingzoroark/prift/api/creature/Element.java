@@ -74,7 +74,13 @@ public enum Element {
                     return Set.of(Element.EARTH);
                 }
             },
-            Set.of(),
+            new DeferredElementSet() {
+                @Override
+                @NotNull
+                protected Set<Element> elements() {
+                    return Set.of(Element.ELECTRIC);
+                }
+            },
             Set.of()
     ),
     ICE(0x26D8E0,

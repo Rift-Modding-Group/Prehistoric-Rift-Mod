@@ -67,6 +67,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("leech_life", new LeechLifeBuilder(), new LeechLifeBuilder.Rule());
         CreatureMoveRegistry.registerMove("sludge_wave", new SludgeWaveBuilder(), new SludgeWaveBuilder.Rule());
         CreatureMoveRegistry.registerMove("scratch", new ScratchBuilder(), new ScratchBuilder.Rule());
+        CreatureMoveRegistry.registerMove("thunder_fist", new ThunderFistBuilder(), new ThunderFistBuilder.Rule());
         CreatureMoveRegistry.registerMove("frenzy_claw", new FrenzyClawBuilder(), new FrenzyClawBuilder.Rule());
         CreatureMoveRegistry.registerMove("mudball", new MudballBuilder(), new MudballBuilder.Rule());
         CreatureMoveRegistry.registerMove("sticky_goo", new StickyGooBuilder(), new StickyGooBuilder.Rule());
@@ -89,6 +90,7 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("hydro_pump", new HydroPumpBuilder(), new HydroPumpBuilder.Rule());
         CreatureMoveRegistry.registerMove("umbral_ray", new UmbralRayBuilder(), new UmbralRayBuilder.Rule());
         CreatureMoveRegistry.registerMove("night_daze", new NightDazeBuilder(), new NightDazeBuilder.Rule());
+        CreatureMoveRegistry.registerMove("discharge", new DischargeBuilder(), new DischargeBuilder.Rule());
         CreatureMoveRegistry.registerMove("light_blast", new LightBlastBuilder(), new LightBlastBuilder.Rule());
         CreatureMoveRegistry.registerMove("ice_beam", new IceBeamBuilder(), new IceBeamBuilder.Rule());
         CreatureMoveRegistry.registerMove("leaf_dart", new LeafDartBuilder(), new LeafDartBuilder.Rule());
@@ -120,6 +122,10 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("starshock", new StarshockBuilder(), new StarshockBuilder.Rule());
         CreatureMoveRegistry.registerMove("flash_cannon", new FlashCannonBuilder(), new FlashCannonBuilder.Rule());
         CreatureMoveRegistry.registerMove("star_of_doom", new StarOfDoomBuilder(), new StarOfDoomBuilder.Rule());
+        CreatureMoveRegistry.registerMove("electro_spit", new ElectroSpitBuilder(), new ElectroSpitBuilder.Rule());
+        CreatureMoveRegistry.registerMove("railgun", new RailgunBuilder(), new RailgunBuilder.Rule());
+        CreatureMoveRegistry.registerMove("electro_beam", new ElectroBeamBuilder(), new ElectroBeamBuilder.Rule());
+        CreatureMoveRegistry.registerMove("thunder_slam", new ThunderSlamBuilder(), new ThunderSlamBuilder.Rule());
 
         registered = true;
     }

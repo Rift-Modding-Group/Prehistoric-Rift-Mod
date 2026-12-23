@@ -73,8 +73,8 @@ public class SarcosuchusBuilder extends RiftCreatureBuilder {
                 .setAdditionalTargetPredicate((creature, target) -> creature.isTamed() || target.isInWater())
                 .addDefaultTargetWhitelistEntry("animal")
                 .addDefaultTargetWhitelistEntry("human")
+                .addDefaultTargetWhitelistEntry("fish")
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
-                .addDefaultTargetWhitelistEntry("prift:megapiranha")
                 .setRetaliateWhenAttacked()
                 .setFleeBehavior(
                         16f,

@@ -32,6 +32,7 @@ public class CreatureMoveChargeupBuilder {
     @NotNull
     private Function<ICreature, Double> cooldownMultiplier = creature -> 2D;
     private boolean releaseOnEndWindup;
+    private boolean requireFullCharge;
 
     //can be left alone
     @Nullable
@@ -169,6 +170,21 @@ public class CreatureMoveChargeupBuilder {
     }
 
     /**
+     * Ignore manual release until the windup reaches its maximum charge.
+     * */
+    @NotNull
+    public CreatureMoveChargeupBuilder setRequireFullCharge() {
+        this.checkIfLocked();
+        if (this.chargeType != ChargeType.CHARGE_UP_THEN_RELEASE) throw new IllegalCallerException("Only windup moves can require full charge");
+        this.requireFullCharge = true;
+        return this;
+    }
+
+    public boolean getRequireFullCharge() {
+        return this.requireFullCharge;
+    }
+
+    /**
      * Sets the effect called when windup starts.
      */
     @NotNull
@@ -278,6 +294,7 @@ public class CreatureMoveChargeupBuilder {
         toReturn.canRotateWhileCharging = this.canRotateWhileCharging;
         toReturn.canLookWhileUsing = this.canLookWhileUsing;
         toReturn.maxChargeUp = this.maxChargeUp;
+        toReturn.requireFullCharge = this.requireFullCharge;
         toReturn.releaseDuration = this.releaseDuration;
         toReturn.basePowerMultiplier = this.basePowerMultiplier;
         toReturn.cooldownMultiplier = this.cooldownMultiplier;

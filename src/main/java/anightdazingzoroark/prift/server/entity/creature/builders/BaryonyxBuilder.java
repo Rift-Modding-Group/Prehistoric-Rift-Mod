@@ -80,8 +80,8 @@ public class BaryonyxBuilder extends RiftCreatureBuilder {
                 //---targeting---
                 .setAdditionalTargetPredicate((creature, target) -> creature.isTamed() || (creature.isInWater() && target.isInWater()) || (!creature.isInWater() && !target.isInWater()))
                 .addDefaultTargetWhitelistEntry("animal")
+                .addDefaultTargetWhitelistEntry("fish")
                 .addDefaultTargetWhitelistEntry("herbivoreCreature")
-                .addDefaultTargetWhitelistEntry("prift:megapiranha")
                 .setRetaliateWhenAttacked()
                 .setFleeBehavior(
                         16f,

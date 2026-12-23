@@ -5,11 +5,14 @@ import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder.ChargeupPhase;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
-import anightdazingzoroark.riftlib.geo.GeoModel;
 import anightdazingzoroark.riftlib.core.builder.Animation;
 import anightdazingzoroark.riftlib.core.builder.LoopType;
+import anightdazingzoroark.riftlib.core.processor.IBone;
+import anightdazingzoroark.riftlib.core.snapshot.BoneSnapshot;
+import anightdazingzoroark.riftlib.geo.GeoBone;
+import anightdazingzoroark.riftlib.geo.GeoLocator;
+import anightdazingzoroark.riftlib.geo.GeoModel;
 import anightdazingzoroark.riftlib.model.provider.GeoModelProvider;
-import anightdazingzoroark.riftlib.model.AnimatedLocator;
 import anightdazingzoroark.riftlib.renderers.geo.IGeoRenderer;
 import anightdazingzoroark.riftlib.resource.client.RiftLibCacheClient;
 import net.minecraft.client.Minecraft;
@@ -22,12 +25,15 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
+import javax.vecmath.Vector3f;
 import java.nio.FloatBuffer;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
@@ -154,14 +160,23 @@ public class CreatureMoveGraphicRenderer implements IGeoRenderer<CreatureMoveGra
                 }
                 visual.attached = true;
                 if (graphic.placement() == CreatureMoveGraphic.Placement.LOCATOR) {
-                    AnimatedLocator locator = source.getAnimationData().getAnimatedLocator(graphic.locator());
+                    Pair<IBone, BoneSnapshot> snapshot = source.getBoneSnapshotCollection().get(graphic.locator());
+                    if (snapshot == null || !(snapshot.getLeft() instanceof GeoLocator locator)) continue;
                     origin = source.getCreatureLookHelper().getSourceLocatorPosition(graphic.locator(), partialTicks);
-                    if (locator == null || origin == null) continue;
-                    // Convert RiftLibrary's model axes to world axes before applying the limb's full rotation.
+                    if (origin == null) continue;
+
+                    ArrayDeque<IBone> chain = new ArrayDeque<>();
+                    chain.add(locator);
+                    for (GeoBone bone = locator.parent; bone != null; bone = bone.parent) {
+                        chain.addFirst(bone);
+                    }
                     attachmentTransform = new Matrix4f()
                             .rotationY((float) Math.toRadians(180D - source.getAnimationData().getModelYaw(partialTicks)))
-                            .rotate(locator.getModelSpaceYXZQuaternion())
                             .scale(source.scale());
+                    for (IBone bone : chain) {
+                        Vector3f rotation = bone.getRotation();
+                        attachmentTransform.rotateZYX(rotation.z, rotation.y, rotation.x);
+                    }
                 }
                 else {
                     origin = source.getLocatorWorldPos(graphic.locator()).add(

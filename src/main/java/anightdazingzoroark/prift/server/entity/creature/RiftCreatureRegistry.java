@@ -131,6 +131,7 @@ public class RiftCreatureRegistry {
         registerCreatureType(new DirebearBuilder());
         registerCreatureType(new CoelophysisBuilder());
         registerCreatureType(new PteranodonBuilder());
+        registerCreatureType(new SpinosaurusBuilder());
 
         registeringBuiltInCreatures = false;
         builtInCreaturesRegistered = true;

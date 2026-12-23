@@ -3146,9 +3146,14 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean isInSwimmableBlock() {
+        return this.isSwimmableBlockAt(this.posY + this.height * 0.5D);
+    }
+
+    private boolean isSwimmableBlockAt(double y) {
         CreatureNavigationBuilder navigation = this.getNavigationBuilder();
-        return navigation.getCanSwim() && RiftUtil.blockMatchesWhitelist(this.world.getBlockState(new BlockPos(
-                this.posX, this.posY + this.height * 0.5D, this.posZ)), navigation.getSwimmingBlockWhitelist());
+        return navigation.getCanSwim() && RiftUtil.blockMatchesWhitelist(
+                this.world.getBlockState(new BlockPos(this.posX, y, this.posZ)), navigation.getSwimmingBlockWhitelist()
+        );
     }
 
     public boolean isFlopping() {
@@ -3435,6 +3440,14 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
                 if (this.getAIMoveSpeed() <= 0f || vertical == 0f) this.motionY = 0D;
                 this.moveRelative(strafe, vertical, forward, this.getAIMoveSpeed() * 0.1f);
+                // Keep the midpoint submerged so the rider can descend immediately at the surface.
+                if (this.motionY > 0D) {
+                    double midpoint = this.posY + this.height * 0.5D;
+                    double surface = Math.floor(midpoint) + 1D;
+                    if (midpoint + this.motionY >= surface && !this.isSwimmableBlockAt(surface)) {
+                        this.motionY = Math.max(0D, surface - midpoint - 1E-4D);
+                    }
+                }
                 this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
                 //no jumping upon breaching
                 if (this.motionY > 0D && !this.isInSwimmableBlock()) this.motionY = 0D;
@@ -3478,8 +3491,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 forward = 0f;
                 vertical = 0f;
             }
-            //float above water
-            if (this.bodyTouchingLiquid()) this.motionY = Math.min(this.motionY + 0.1D, 0.1D);
+            // A swimmer entering from above must be able to sink until its midpoint reaches the water.
+            if (this.bodyTouchingLiquid() && !this.isSwimmableBlockAt(this.posY)) {
+                this.motionY = Math.min(this.motionY + 0.1D, 0.1D);
+            }
 
             this.getCreatureMoveHelper().getClimbHelper().updateClimbing(strafe, forward);
 

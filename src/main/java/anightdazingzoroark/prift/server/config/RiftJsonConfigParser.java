@@ -158,6 +158,15 @@ public class RiftJsonConfigParser {
                 )
         );
         defaultList.targetGroups.put(
+                "fish",
+                List.of(
+                        RiftInitialize.MODID + ":megapiranha",
+                        "oe:cod",
+                        "oe:salmon",
+                        "oe:tropical_fish"
+                )
+        );
+        defaultList.targetGroups.put(
                 "human",
                 Arrays.asList(
                         "minecraft:player",

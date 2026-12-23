@@ -830,6 +830,35 @@
     "subtitle": "sounds.subtitle.pteranodon_death"
   },
 
+  "prift.spinosaurus.idle": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/spinosaurus/spinosaurus_idle"
+    ],
+    "subtitle": "sounds.subtitle.spinosaurus_idle"
+  },
+  "prift.spinosaurus.hurt": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/spinosaurus/spinosaurus_hurt"
+    ],
+    "subtitle": "sounds.subtitle.spinosaurus_hurt"
+  },
+  "prift.spinosaurus.death": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/spinosaurus/spinosaurus_death"
+    ],
+    "subtitle": "sounds.subtitle.spinosaurus_death"
+  },
+  "prift.spinosaurus.roar": {
+    "category": "neutral",
+    "sounds": [
+      "prift:entities/spinosaurus/spinosaurus_roar"
+    ],
+    "subtitle": "sounds.subtitle.spinosaurus_roar"
+  },
+
   "prift.creature.flop": {
     "category": "neutral",
     "sounds": [
