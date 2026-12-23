@@ -74,6 +74,7 @@ import anightdazingzoroark.prift.server.config.RiftListsConfig;
 import anightdazingzoroark.prift.server.item.RiftItems;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.server.properties.PlayerPartyProperties;
+import anightdazingzoroark.prift.server.properties.PlayerJournalProperties;
 import anightdazingzoroark.prift.server.properties.PlayerCreatureBoxProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
@@ -135,6 +136,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextComponentKeybind;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.DifficultyInstance;
@@ -687,6 +689,23 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         //server only operations
         if (!this.world.isRemote) {
+            if (this.ticksExisted % 20 == 0 && !this.getCreatureName().equals(RiftCreatureRegistry.PLACEHOLDER_CREATURE)) {
+                for (EntityPlayer player : this.world.getEntitiesWithinAABB(EntityPlayer.class, this.getEntityBoundingBox().grow(12, 8, 12))) {
+                    PlayerJournalProperties journal = PlayerJournalProperties.get(player);
+                    if (journal != null) {
+                        boolean firstEncounter = !journal.hasDiscovered(this.getCreatureName());
+                        boolean unlocked = this.getCreatureType().getDomestication() == null;
+                        journal.discover(this.getCreatureName(), unlocked);
+                        if (firstEncounter) {
+                            player.sendStatusMessage(new TextComponentTranslation(
+                                    unlocked ? "reminder.unlocked_journal_entry" : "reminder.discovered_journal_entry",
+                                    new TextComponentTranslation("entity." + this.getCreatureName() + ".name"),
+                                    new TextComponentKeybind("key." + RiftInitialize.MODID + ".open_party_menu")
+                            ), false);
+                        }
+                    }
+                }
+            }
             for (RiftLibOffenseHitbox<RiftCreature> hitbox : List.copyOf(this.offenseHitboxes)) hitbox.onUpdate();
             this.offenseHitboxes.removeIf(RiftLibOffenseHitbox::isDead);
             this.burrowHelper.tick();
@@ -1434,6 +1453,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void onDeath(DamageSource cause) {
+        if (!this.world.isRemote && cause.getTrueSource() instanceof EntityPlayer player) {
+            PlayerJournalProperties journal = PlayerJournalProperties.get(player);
+            if (journal != null) journal.discover(this.getCreatureName(), true);
+        }
         if (!this.world.isRemote && this.isBurrowing()) {
             Vec3d origin = this.burrowHelper.getOrigin();
             if (origin != null && this.world.getCollisionBoxes(this, this.getEntityBoundingBox()
@@ -2296,6 +2319,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         this.setTamingProgress(0f);
         this.setTamedBy(player);
+        PlayerJournalProperties journal = PlayerJournalProperties.get(player);
+        if (journal != null) journal.discover(this.getCreatureName(), true);
         this.setAcquisitionInfo(new CreatureAcquisitionInfo(
                 CreatureAcquisitionInfo.AcquisitionMethod.TAMED_FROM_WILD,
                 System.currentTimeMillis() / 1000L

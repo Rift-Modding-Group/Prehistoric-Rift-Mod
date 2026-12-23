@@ -12,8 +12,13 @@ import anightdazingzoroark.prift.server.message.RiftMessages;
 import anightdazingzoroark.prift.server.message.RiftPartyActionMessage;
 import anightdazingzoroark.prift.server.properties.PlayerPartyProperties;
 import anightdazingzoroark.prift.util.RiftUtil;
+import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.drawable.GuiTextures;
+import com.cleanroommc.modularui.drawable.ItemDrawable;
+import com.cleanroommc.modularui.factory.ClientGUI;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
+import net.minecraft.init.Items;
 import com.cleanroommc.modularui.factory.GuiManager;
 import com.cleanroommc.modularui.screen.CustomModularScreen;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -41,8 +46,18 @@ public class RiftPartyScreen extends CustomModularScreen {
     @Override
     @NotNull
     public ModularPanel buildUI(ModularGuiContext context) {
-        return new ModularPanel("rift_party").size(220, 200)
-                .child(Flow.column().widthRel(1f).heightRel(1f).padding(9, 8).childPadding(6)
+        int tabSpace = GuiTextures.TAB_LEFT.getWidth() - GuiTextures.TAB_LEFT.getTextureInset();
+        return new ModularPanel("rift_party").size(220 + tabSpace, 200).background(IDrawable.EMPTY)
+                .child(new ButtonWidget<>().size(GuiTextures.TAB_LEFT.getWidth(), GuiTextures.TAB_LEFT.getHeight()).left(0).top(8)
+                        .background(GuiTextures.TAB_LEFT.getMiddle(false))
+                        .hoverBackground(GuiTextures.TAB_LEFT.getMiddle(true))
+                        .overlay(new ItemDrawable(Items.BOOK).asIcon())
+                        .addTooltipLine(IKey.lang("journal.party_button.journal"))
+                        .onMousePressed(button -> {
+                            ClientGUI.open(new RiftJournalScreen());
+                            return true;
+                        }))
+                .child(Flow.column().size(220, 200).left(tabSpace).background(GuiTextures.MC_BACKGROUND).padding(9, 8).childPadding(6)
                         .child(Flow.row().widthRel(1f).height(20)
                                 .mainAxisAlignment(Alignment.MainAxis.SPACE_BETWEEN)
                                 .crossAxisAlignment(Alignment.CrossAxis.CENTER)

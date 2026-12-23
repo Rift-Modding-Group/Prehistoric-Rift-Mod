@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.server.ServerProxy;
 import anightdazingzoroark.prift.server.commands.RiftBleedCommand;
 import anightdazingzoroark.prift.server.commands.RiftLevelupCreatureCommand;
+import anightdazingzoroark.prift.server.commands.RiftJournalCommand;
 import anightdazingzoroark.riftlib.RiftLib;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
@@ -72,6 +73,7 @@ public class RiftInitialize {
     @Mod.EventHandler
     public void serverLoad(FMLServerStartingEvent event) {
         event.registerServerCommand(new RiftBleedCommand());
+        event.registerServerCommand(new RiftJournalCommand());
         event.registerServerCommand(new RiftLevelupCreatureCommand());
     }
 }

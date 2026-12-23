@@ -58,6 +58,27 @@ entity.coelophysis.spawn_description=A small insectivore with a poison immunity.
 entity.pteranodon.name=Pteranodon
 entity.pteranodon.spawn_description=A swift flying piscivore that flees from predators and rarely lands.
 
+type.creature.dinosaur=Dinosaur
+type.creature.dinosaur_plural=Dinosaurs
+type.creature.mammal=Mammal
+type.creature.mammal_plural=Mammals
+type.creature.reptile=Reptile
+type.creature.reptile_plural=Reptiles
+type.creature.bird=Bird
+type.creature.bird_plural=Birds
+type.creature.fish=Fish
+type.creature.fish_plural=Fishes
+type.creature.invertebrate=Invertebrate
+type.creature.invertebrate_plural=Invertebrates
+
+diet.creature.herbivore=Herbivore
+diet.creature.fungivore=Fungivore
+diet.creature.carnivore=Carnivore
+diet.creature.piscivore=Piscivore
+diet.creature.insectivore=Insectivore
+diet.creature.omnivore=Omnivore
+diet.creature.terravore=Terravore
+
 item.spawn_egg.name=Spawn %s
 item.raw_exotic_meat.name=Raw Exotic Meat
 item.cooked_exotic_meat.name=Cooked Exotic Meat
@@ -608,3 +629,68 @@ gui.prift.command_console.unavailable=Not available
 gui.prift.command_console.remove=Unlink weapon
 gui.prift.creature_moves.default_phase=Default
 gui.prift.creature_moves.locked=Locked move
+
+journal.index=Index
+journal.search_hint=Search for a creature...
+journal.party_button.journal=Journal
+journal.description.diet=Diet:
+journal.description.taming_method=Taming Method: %s
+journal.taming_method.feed=Feeding
+journal.taming_method.tranq_then_feed=Tranquilize and feed
+journal.taming_method.none=N/A
+journal.entry.locked=§oKill or tame this creature to unlock more information! Check Info for the food required to tame it!
+journal.entry.tyrannosaurus=The hunger of a Tyrannosaurus is never-ending. No matter how much it eats, it always remains hungry.
+journal.entry.stegosaurus=The plates of a Stegosaurus constantly fall off and regrow. One set of plates on one day may not be the same as after a week passes.
+journal.entry.dodo=Dodos seem to have no sense of danger. To a Dodo, every creature it meets is simply another, unusually shaped Dodo.
+journal.entry.triceratops=Triceratops are aggressive to larger creatures, but to smaller creatures act playfully. They like being scratched at the back of their frill.
+journal.entry.utahraptor=A pack of Utahraptors never stays together. After a hunt, they disagree on the share of portions of the hunt, and fight over it.
+journal.entry.apatosaurus=On long journeys, Apatosauruses may drop fertilized eggs without knowing. The hatchlings have to defend themselves on their own.
+journal.entry.parasaurolophus=Herds of Parasaurolophuses watch out for each other. When threat is imminent, one signals the entire herd to take the next course of action.
+journal.entry.dimetrodon=The sail of a Dimetrodon absorbs the temperature of the environment, and inverses it, which it emits from its body and from its large fangs.
+journal.entry.coelacanth=The oil contained in the bodies of Coelacanths is extremely flammable, making it a perfect fuel source.
+journal.entry.megapiranha=A Megapiranha can recover from injuries at an alarming rate. Stories of them turning up in isolated ponds have made travelers wary of even the smallest pools.
+journal.entry.sarcosuchus=Any shallow body of water a Sarcosuchus inhabits is automatically considered its domain. They end up protective of their own domains and only share it with other Sarcosuchuses.
+journal.entry.anomalocaris=The substance that conceals an Anomalocaris washes away when it attacks. A faint shimmer may be all that betrays one waiting beneath the water.
+journal.entry.saurophaganax=Miners tell of caves that have fallen strangely quiet, only to find a Saurophaganax lurking deeper inside. Unlike those on the surface, the ones underground seem to have little need for sleep.
+journal.entry.direwolf=It is said that the Direwolves of the Rift are descendants of the North Wind, and could transform into werewolves on the full moon.
+journal.entry.megaloceros=Birds gather the antlers shed by Megaloceros to build enormous nests. A forest full of them must make for a very strange sight in spring.
+journal.entry.baryonyx=A Baryonyx remembers every bend and sandbank in its territory. River travelers have found themselves followed for days without ever seeing one.
+journal.entry.palaeocastor=Miners should be wary of Palaeocastor living within the rocks and ores. Destroying their homes may bring them out to retaliate.
+journal.entry.ankylosaurus=Supposedly, the shell of an Ankylosaurus leads into a pocket dimension made for itself alone. No one has succeeded in finding out what lies inside.
+journal.entry.gallimimus=A Gallimimus can cross a lake without getting its feet wet, provided it remembers not to look down.
+journal.entry.dilophosaurus=The markings on a Dilophosaurus’s frill are different on every individual. No two patterns are alike, though few have cared to look closely enough to be sure.
+journal.entry.tenontosaurus=Every season, Tenontosauruses lead the largest armies of monsters they could find in the forests into battle against other Tenontosaurus’s monster armies.
+journal.entry.direbear=A sleeping Direbear dreams of the forest as it was long ago. The deeper its sleep, the farther back its dreams wander.
+journal.entry.coelophysis=Coelophysis are fond of collecting small, shiny stones. Two that discover the same pebble may spend the whole afternoon arguing over it.
+journal.entry.pteranodon=According to sailors, a Pteranodon that circles a ship three times is searching for a lost wind. No one agrees on where the winds go when they are lost.
+journal.introduction=The journal contains the creatures you have encountered.
+
+journal.search_tooltip=Search
+journal.back_to_index_tooltip=Return to Index
+journal.exit_search_tooltip=Exit Search
+journal.tab.description=Description
+journal.tab.info=Info
+journal.mining_levels=Mining Levels
+journal.mining_info=This creature can mine blocks requiring a/an %s of mining level of at least %s
+journal.favorite_foods=Favorite Foods
+
+priftcommands.journal.usage=/priftjournal <player> <unlock|clear> <creature> OR /priftjournal <player> <unlockall|clearall>
+priftcommands.journal.add_all_success=All journal entries successfully unlocked for %s
+priftcommands.journal.clear_all_success=All journal entries successfully cleared from %s
+priftcommands.journal.invalid_entry="%s" is not a valid journal entry
+priftcommands.journal.clear_entry_blank=Journal entry to be cleared cannot be blank
+priftcommands.journal.unlock_entry_blank=Journal entry to be unlocked cannot be blank
+priftcommands.journal.add_success=Journal entry for %s successfully unlocked for %s
+priftcommands.journal.entry_already_exists=%s has already been unlocked for %s
+priftcommands.journal.clear_success=Journal entry for %s successfully cleared for %s
+priftcommands.journal.entry_already_cleared=%s has already been cleared for %s
+priftcommands.journal.unavailable=Journal progress is unavailable for %s
+
+journal.tab.stats=Stats
+
+reminder.discovered_journal_entry=You have discovered the %s! Read about how to tame it by pressing %s!
+reminder.unlocked_journal_entry=You have unlocked the journal entry for the %s! Check it out by pressing %s!
+
+journal.all=All
+
+journal.open_in_jei=View recipes in JEI

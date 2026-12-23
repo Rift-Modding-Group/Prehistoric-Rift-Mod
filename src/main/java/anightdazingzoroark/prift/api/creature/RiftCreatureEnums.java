@@ -8,7 +8,6 @@ import java.util.function.Function;
 
 public class RiftCreatureEnums {
     public enum CreatureCategory {
-        ALL,
         DINOSAUR,
         MAMMAL,
         REPTILE,
@@ -17,7 +16,7 @@ public class RiftCreatureEnums {
         INVERTEBRATE;
 
         public String getTranslatedName(boolean plural) {
-            String pluralAdd = (plural && !this.equals(ALL)) ? "_plural" : "";
+            String pluralAdd = plural ? "_plural" : "";
             return I18n.format("type.creature."+this.name().toLowerCase()+pluralAdd);
         }
     }
@@ -39,6 +38,11 @@ public class RiftCreatureEnums {
     public enum TamingMethod {
         FEED,
         TRANQ_THEN_FEED;
+
+        @NotNull
+        public String getTranslatedName() {
+            return I18n.format("journal.taming_method." + this.name().toLowerCase());
+        }
     }
 
     public enum TameTargeting {

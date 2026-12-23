@@ -58,6 +58,27 @@ entity.coelophysis.spawn_description=Un pequeño insectívoro que es inmune a ve
 entity.pteranodon.name=Pteranodon
 entity.pteranodon.spawn_description=Un veloz piscívoro volador que huye de los depredadores y rara vez aterriza.
 
+type.creature.dinosaur=Dinosaurio
+type.creature.dinosaur_plural=Dinosaurios
+type.creature.mammal=Mamífero
+type.creature.mammal_plural=Mamífero
+type.creature.reptile=Reptíl
+type.creature.reptile_plural=Reptíles
+type.creature.bird=Pajaro
+type.creature.bird_plural=Pajaros
+type.creature.fish=Pez
+type.creature.fish_plural=Peces
+type.creature.invertebrate=Invertebrado
+type.creature.invertebrate_plural=Invertebrados
+
+diet.creature.herbivore=Herbívoro
+diet.creature.fungivore=Fungívoro
+diet.creature.carnivore=Carnívoro
+diet.creature.piscivore=Piscívoro
+diet.creature.insectivore=Insectívoro
+diet.creature.omnivore=Omnívoro
+diet.creature.terravore=Terravoro
+
 item.spawn_egg.name=Generar - %s
 item.raw_exotic_meat.name=Carne exótica cruda
 item.cooked_exotic_meat.name=Carne exótica cocinada
@@ -609,3 +630,68 @@ gui.prift.command_console.unavailable=No disponible
 gui.prift.command_console.remove=Desvincular arma
 gui.prift.creature_moves.default_phase=Predeterminada
 gui.prift.creature_moves.locked=Movimiento bloqueado
+
+journal.index=Índice
+journal.search_hint=Buscar una criatura...
+journal.party_button.journal=Diario
+journal.introduction=El diario contiene las criaturas que has encontrado.
+journal.description.diet=Dieta:
+journal.description.taming_method=Método de doma: %s
+journal.taming_method.feed=Alimentación
+journal.taming_method.tranq_then_feed=Tranquilizar y alimentar
+journal.taming_method.none=N/A
+journal.entry.locked=§o¡Mata o domestica esta criatura para desbloquear más información! Consulta Información para conocer sus alimentos de domesticación!
+journal.entry.tyrannosaurus=El hambre del Tyrannosaurus nunca termina, sin importar cuánto coma.
+journal.entry.stegosaurus=Las placas del Stegosaurus se caen y vuelven a crecer constantemente.
+journal.entry.dodo=Los Dodos parecen no tener sentido del peligro. Para un Dodo, toda criatura que conoce es simplemente otro Dodo de forma extraña.
+journal.entry.triceratops=Los Triceratops son agresivos con criaturas grandes y juguetones con las pequeñas. Les gusta que les rasquen detrás del volante.
+journal.entry.utahraptor=Las manadas de Utahraptors se separan tras discutir por el reparto de la caza.
+journal.entry.apatosaurus=Durante sus viajes largos, los Apatosaurus pueden dejar huevos fertilizados sin darse cuenta.
+journal.entry.parasaurolophus=Las manadas de Parasaurolophus se vigilan entre sí y avisan cuando hay peligro.
+journal.entry.dimetrodon=La vela del Dimetrodon absorbe la temperatura ambiental y emite su opuesto por el cuerpo y los colmillos.
+journal.entry.coelacanth=El aceite de los Coelacanths es extremadamente inflamable y sirve como combustible.
+journal.entry.megapiranha=Una Megapiranha puede recuperarse de sus heridas a una velocidad alarmante. Las historias de ejemplares encontrados en estanques aislados hacen que los viajeros desconfíen hasta de los charcos más pequeños.
+journal.entry.sarcosuchus=El Sarcosuchus protege las aguas poco profundas que habita y solo las comparte con otros de su especie.
+journal.entry.anomalocaris=La sustancia que oculta a un Anomalocaris desaparece cuando ataca. Un leve destello puede ser lo único que delate a uno que espera bajo el agua.
+journal.entry.saurophaganax=Los mineros hablan de cuevas que han quedado extrañamente silenciosas, solo para encontrar a un Saurophaganax acechando en las profundidades. A diferencia de los que viven en la superficie, los de las cavernas parecen necesitar poco sueño.
+journal.entry.direwolf=Se dice que los Direwolves descienden del Viento del Norte y pueden convertirse en hombres lobo durante la luna llena.
+journal.entry.megaloceros=Las aves recogen las astas que mudan los Megaloceros para construir nidos enormes. Un bosque lleno de ellos debe de ser un espectáculo muy extraño en primavera.
+journal.entry.baryonyx=Un Baryonyx recuerda cada curva y banco de arena de su territorio. Algunos viajeros de los ríos han sido seguidos durante días sin llegar a ver uno.
+journal.entry.palaeocastor=Los mineros deben tener cuidado con los Palaeocastor que viven entre las rocas y los minerales. Si destruyen sus hogares, pueden salir a vengarse.
+journal.entry.ankylosaurus=Supuestamente, el caparazón de un Ankylosaurus conduce a una dimensión de bolsillo hecha solo para él. Nadie ha logrado descubrir qué hay dentro.
+journal.entry.gallimimus=Un Gallimimus puede cruzar un lago sin mojarse las patas, siempre que recuerde no mirar hacia abajo.
+journal.entry.dilophosaurus=Las marcas de la gola de cada Dilophosaurus son distintas. No hay dos patrones iguales, aunque pocos se han atrevido a mirar lo bastante de cerca para comprobarlo.
+journal.entry.tenontosaurus=Cada estación, los Tenontosaurus reúnen ejércitos de monstruos del bosque para combatir entre sí.
+journal.entry.direbear=Un Direbear dormido sueña con el bosque tal como era hace mucho tiempo. Cuanto más profundo duerme, más lejos viajan sus sueños hacia el pasado.
+journal.entry.coelophysis=A los Coelophysis les gusta coleccionar pequeñas piedras brillantes. Dos que encuentren la misma piedrita pueden pasar toda la tarde discutiendo por ella.
+journal.entry.pteranodon=Según los marineros, un Pteranodon que da tres vueltas alrededor de un barco busca un viento perdido. Nadie se pone de acuerdo sobre adónde van los vientos cuando se pierden.
+
+journal.search_tooltip=Buscar
+journal.back_to_index_tooltip=Volver al índice
+journal.exit_search_tooltip=Salir de la búsqueda
+journal.tab.description=Descripción
+journal.tab.info=Información
+journal.mining_levels=Niveles de minería
+journal.mining_info=Esta criatura puede minar bloques que requieren %s de nivel %s o menor
+journal.favorite_foods=Alimentos favoritos
+
+priftcommands.journal.usage=/priftjournal <jugador> <unlock|clear> <criatura> O /priftjournal <jugador> <unlockall|clearall>
+priftcommands.journal.add_all_success=Se desbloquearon todas las entradas del diario de %s
+priftcommands.journal.clear_all_success=Se borraron todas las entradas del diario de %s
+priftcommands.journal.invalid_entry="%s" no es una entrada válida del diario
+priftcommands.journal.clear_entry_blank=Especifica la entrada del diario que deseas borrar
+priftcommands.journal.unlock_entry_blank=Especifica la entrada del diario que deseas desbloquear
+priftcommands.journal.add_success=Se desbloqueó la entrada de %s en el diario de %s
+priftcommands.journal.entry_already_exists=La entrada de %s ya está desbloqueada para %s
+priftcommands.journal.clear_success=Se borró la entrada de %s del diario de %s
+priftcommands.journal.entry_already_cleared=La entrada de %s ya fue borrada para %s
+priftcommands.journal.unavailable=El progreso del diario de %s no está disponible
+
+journal.tab.stats=Estadísticas
+
+reminder.discovered_journal_entry=¡Has descubierto al %s! ¡Pulsa %s para leer cómo domesticarlo!
+reminder.unlocked_journal_entry=¡Has desbloqueado la entrada del diario de %s! ¡Pulsa %s para verla!
+
+journal.all=Todos
+
+journal.open_in_jei=Ver recetas en JEI

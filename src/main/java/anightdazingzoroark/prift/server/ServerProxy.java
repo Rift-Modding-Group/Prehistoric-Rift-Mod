@@ -25,6 +25,7 @@ import anightdazingzoroark.prift.server.item.RiftItems;
 import anightdazingzoroark.prift.server.message.*;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.server.properties.PlayerPartyProperties;
+import anightdazingzoroark.prift.server.properties.PlayerJournalProperties;
 import anightdazingzoroark.prift.server.properties.PlayerCreatureBoxProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.prift.server.world.RiftWorldGenerator;
@@ -54,6 +55,10 @@ public class ServerProxy {
         registryPrimer = new InternalRegistryPrimer();
 
         //register properties
+        PropertyRegistry.register(
+                PlayerJournalProperties.PROPERTY_NAME,
+                new PropertyRegistry.ClassPropertyPair<>(EntityPlayer.class, PlayerJournalProperties::new)
+        );
         PropertyRegistry.register(
                 PlayerPartyProperties.PROPERTY_NAME,
                 new PropertyRegistry.ClassPropertyPair<>(EntityPlayer.class, PlayerPartyProperties::new)
