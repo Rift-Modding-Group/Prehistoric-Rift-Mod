@@ -16,6 +16,9 @@ public class RiftControls {
     public static final KeyBinding DEPLOY_PARTY_MEMBER = new KeyBinding(
             "key.prift.quick_summon_dismiss", Keyboard.KEY_K, RiftInitialize.MODNAME
     );
+    public static final KeyBinding TELEPORT_PARTY_MEMBER = new KeyBinding(
+            "key.prift.quick_teleport", Keyboard.KEY_N, RiftInitialize.MODNAME
+    );
     public static final KeyBinding OPEN_PARTY_MENU = new KeyBinding(
             "key.prift.open_party_menu", Keyboard.KEY_J, RiftInitialize.MODNAME
     );

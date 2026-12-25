@@ -182,6 +182,10 @@ public class ClientEvents {
             RiftMessages.WRAPPER.sendToServer(new RiftPartyActionMessage(RiftPartyActionMessage.Action.DEPLOY_OR_DISMISS));
             minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1f));
         }
+        if (RiftControls.TELEPORT_PARTY_MEMBER.isPressed() && minecraft.currentScreen == null) {
+            RiftMessages.WRAPPER.sendToServer(new RiftPartyActionMessage(RiftPartyActionMessage.Action.TELEPORT_SELECTED));
+            minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1f));
+        }
         if (RiftControls.OPEN_PARTY_MENU.isPressed() && minecraft.currentScreen == null) {
             ClientGUI.open(new RiftPartyScreen());
         }

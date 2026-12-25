@@ -45,6 +45,7 @@ public interface IRiftCreature {
                 CreatureNBTKeyword.DEPLOYMENT_TYPE,
                 CreatureNBTKeyword.BASE_DEPLOYMENT_BEHAVIOR,
                 CreatureNBTKeyword.EAT_FROM_INVENTORY,
+                CreatureNBTKeyword.RIDE_ON_SUMMON,
                 CreatureNBTKeyword.LEAP_COOLDOWN,
                 CreatureNBTKeyword.SPRINT_COOLDOWN,
                 CreatureNBTKeyword.INACTIVE_STAMINA_REGEN
@@ -169,6 +170,8 @@ public interface IRiftCreature {
     void setBaseDeploymentBehavior(@Nullable RiftCreatureEnums.BaseDeploymentBehavior value);
     boolean getEatFromInventory();
     void setEatFromInventory(boolean value);
+    boolean getRideOnSummon();
+    void setRideOnSummon(boolean value);
     int getLeapCooldown();
     void setLeapCooldown(int value);
     int getSprintCooldown();

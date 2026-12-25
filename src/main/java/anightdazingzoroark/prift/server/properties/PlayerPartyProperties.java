@@ -19,6 +19,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.world.WorldServer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -167,6 +168,9 @@ public class PlayerPartyProperties extends AbstractEntityProperties<EntityPlayer
         CreatureStorage creatureStorage = this.getCreatureStorage();
         creatureStorage.setCreature(selectedPosition, storedCreature);
         this.set(creatureStorage.getIdentifier(), creatureStorage);
+        if (creature.getRideOnSummon() && creature.canBeRidden() && creature.isSaddled() && !creature.getIsSleeping()) {
+            this.getEntityHolder().startRiding(creature);
+        }
         this.getEntityHolder().sendStatusMessage(new TextComponentTranslation("party.warning.summon_success"), false);
     }
 
@@ -175,6 +179,32 @@ public class PlayerPartyProperties extends AbstractEntityProperties<EntityPlayer
         Material materialBelowPlayer = this.getEntityHolder().world.getBlockState(positionBelowPlayer).getMaterial();
         return (materialBelowPlayer != Material.AIR || this.getEntityHolder().isRiding())
                 && materialBelowPlayer != Material.LAVA;
+    }
+
+    public boolean canTeleportPartyMember(@NotNull CreatureNBT member) {
+        EntityPlayer player = this.getEntityHolder();
+        return member.isOwner(player) && member.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.PARTY
+                && member.getHealth() > 0f && this.canSummonAtCurrentPosition()
+                && (!player.isRiding() || !member.getUniqueID().equals(player.getRidingEntity().getUniqueID()));
+    }
+
+    public void teleportPartyMember(int position) {
+        EntityPlayer player = this.getEntityHolder();
+        if (!(player.world instanceof WorldServer world) || position < 0 || position >= MAX_SIZE) return;
+        CreatureNBT member = this.getCreatureStorage().getCreature(position);
+        if (member.nbtTagCompound().isEmpty()) return;
+        if (!this.canTeleportPartyMember(member)
+                || !(world.getEntityFromUuid(member.getUniqueID()) instanceof RiftCreature creature)
+                || !creature.isEntityAlive() || !creature.isTamed() || !creature.isOwner(player)
+                || creature.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.PARTY
+                || creature.isBeingRidden() || creature.isRiding()) {
+            player.sendStatusMessage(new TextComponentTranslation("party.warning.cannot_teleport"), false);
+            return;
+        }
+
+        creature.getNavigator().clearPath();
+        creature.setPositionAndUpdate(player.posX, player.posY, player.posZ);
+        creature.fallDistance = 0f;
     }
 
     public void swapPartyMembers(int firstPosition, int secondPosition) {

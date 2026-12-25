@@ -222,6 +222,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<Byte> DEPLOYMENT_TYPE = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BYTE);
     private static final DataParameter<Byte> BASE_DEPLOYMENT_BEHAVIOR = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BYTE);
     private static final DataParameter<Boolean> EAT_FROM_INVENTORY = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> RIDE_ON_SUMMON = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Integer> LEAP_COOLDOWN = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Integer> SPRINT_COOLDOWN = EntityDataManager.createKey(RiftCreature.class, DataSerializers.VARINT);
     private static final DataParameter<Boolean> RIDDEN_AIMING = EntityDataManager.createKey(RiftCreature.class, DataSerializers.BOOLEAN);
@@ -454,6 +455,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(DEPLOYMENT_TYPE, (byte) -1);
         this.dataManager.register(BASE_DEPLOYMENT_BEHAVIOR, (byte) RiftCreatureEnums.BaseDeploymentBehavior.WANDER.ordinal());
         this.dataManager.register(EAT_FROM_INVENTORY, false);
+        this.dataManager.register(RIDE_ON_SUMMON, false);
         this.dataManager.register(LEAP_COOLDOWN, 0);
         this.dataManager.register(SPRINT_COOLDOWN, 0);
         this.dataManager.register(RIDDEN_AIMING, false);
@@ -2555,6 +2557,16 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     public void setEatFromInventory(boolean value) {
         this.dataManager.set(EAT_FROM_INVENTORY, value);
+    }
+
+    @Override
+    public boolean getRideOnSummon() {
+        return this.dataManager.get(RIDE_ON_SUMMON);
+    }
+
+    @Override
+    public void setRideOnSummon(boolean value) {
+        this.dataManager.set(RIDE_ON_SUMMON, value);
     }
 
     //-----creature phase management-----

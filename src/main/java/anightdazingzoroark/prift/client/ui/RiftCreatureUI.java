@@ -166,6 +166,16 @@ public class RiftCreatureUI {
                 }
         ));
 
+        if (canBeRidden) {
+            syncManager.syncValue("ride_on_summon", new BooleanSyncValue(
+                    creature::getRideOnSummon,
+                    value -> {
+                        creature.setRideOnSummon(value);
+                        data.saveChanges();
+                    }
+            ));
+        }
+
         //acquisition info
         GenericSyncValue<CreatureAcquisitionInfo> acquisitionInfoValue = GenericSyncValue.builder(CreatureAcquisitionInfo.class)
                 .getter(creature::getAcquisitionInfo)
@@ -331,6 +341,12 @@ public class RiftCreatureUI {
                                                         .addTooltip(1, IKey.lang("gui.prift.eat_from_inventory_true"))
                                         )
                                 )
+                                .childIf(canBeRidden, () -> Flow.row().widthRel(1f).height(20)
+                                        .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+                                        .child(IKey.lang("gui.prift.ride_on_summon").asWidget().size(82, 20).padding(1))
+                                        .child(new ToggleButton().syncHandler("ride_on_summon").size(14)
+                                                .background(false, GuiTextures.CHECK_BOX_EMPTY)
+                                                .background(true, GuiTextures.CHECK_BOX_FULL)))
                                 .childIf(boxDeployed, () -> Flow.row().widthRel(1f).height(20)
                                         .child(IKey.lang("gui.prift.base_deployment_behavior").asWidget().size(82, 20).padding(1))
                                         .child(new CycleButtonWidget().syncHandler("base_deployment_behavior").size(80, 20)

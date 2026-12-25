@@ -83,6 +83,11 @@ public class CreatureNBTKeyword<T> {
             IRiftCreature::getEatFromInventory,
             IRiftCreature::setEatFromInventory
     );
+    public static final CreatureNBTKeyword<Boolean> RIDE_ON_SUMMON = new CreatureNBTKeyword<>(
+            "RideOnSummon", Boolean.class,
+            IRiftCreature::getRideOnSummon,
+            IRiftCreature::setRideOnSummon
+    );
     public static final CreatureNBTKeyword<RiftCreatureEnums.BaseDeploymentBehavior> BASE_DEPLOYMENT_BEHAVIOR = new CreatureNBTKeyword<>(
             "BaseDeploymentBehavior", RiftCreatureEnums.BaseDeploymentBehavior.class,
             IRiftCreature::getBaseDeploymentBehavior,

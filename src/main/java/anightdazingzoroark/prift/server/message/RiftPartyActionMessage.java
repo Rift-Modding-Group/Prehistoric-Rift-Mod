@@ -54,6 +54,8 @@ public class RiftPartyActionMessage extends RiftLibMessage<RiftPartyActionMessag
             case DEPLOY_OR_DISMISS -> playerParty.toggleSelectedPartyMember();
             case SWAP -> playerParty.swapPartyMembers(message.firstPosition, message.secondPosition);
             case TOGGLE_PARTY_MEMBER -> playerParty.togglePartyMember(message.firstPosition);
+            case TELEPORT_SELECTED -> playerParty.teleportPartyMember(playerParty.getSelectedPosition());
+            case TELEPORT_PARTY_MEMBER -> playerParty.teleportPartyMember(message.firstPosition);
         }
     }
 
@@ -65,6 +67,8 @@ public class RiftPartyActionMessage extends RiftLibMessage<RiftPartyActionMessag
         SELECT_NEXT,
         DEPLOY_OR_DISMISS,
         SWAP,
-        TOGGLE_PARTY_MEMBER
+        TOGGLE_PARTY_MEMBER,
+        TELEPORT_SELECTED,
+        TELEPORT_PARTY_MEMBER
     }
 }

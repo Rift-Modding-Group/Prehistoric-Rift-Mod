@@ -64,17 +64,21 @@ public class PartyMemberButton extends ContextMenuButton<PartyMemberButton> {
                                                 }).scale(0.65f)
                                                 .asWidget().widthRel(1f).heightRel(1f).padding(4, 1)
                                                 .textAlign(Alignment.CENTER))
-                                        .onMousePressed(button -> {
-                                            this.closeMenu(false);
-                                            RiftMessages.WRAPPER.sendToServer(new RiftPartyActionMessage(
-                                                    RiftPartyActionMessage.Action.TOGGLE_PARTY_MEMBER, this.partyIndex, -1
-                                            ));
-                                            Interactable.playButtonClickSound();
-                                            return true;
-                                        })
+                                        .onMousePressed(button -> this.sendPartyAction(RiftPartyActionMessage.Action.TOGGLE_PARTY_MEMBER))
                                         .tooltipDynamic(tooltip -> {
                                             IKey disabledMessage = this.getDeploymentDisabledMessage();
                                             if (disabledMessage != null) tooltip.addLine(disabledMessage);
+                                        }))
+                                .child(new ConditionalButtonWidget(this::canUseTeleportButton).widthRel(1f).height(18)
+                                        .child(IKey.dynamic(() -> {
+                                            String label = IKey.lang("gui.prift.party.dropdown.teleport").get();
+                                            if (this.canUseTeleportButton()) return label;
+                                            return TextFormatting.STRIKETHROUGH + label + TextFormatting.RESET;
+                                        }).scale(0.65f).asWidget().widthRel(1f).heightRel(1f).padding(4, 1)
+                                                .textAlign(Alignment.CENTER))
+                                        .onMousePressed(button -> this.sendPartyAction(RiftPartyActionMessage.Action.TELEPORT_PARTY_MEMBER))
+                                        .tooltipDynamic(tooltip -> {
+                                            if (!this.canUseTeleportButton()) tooltip.addLine(IKey.lang("party.warning.cannot_teleport"));
                                         }))
                                 .child(new Rectangle().color(0xFF555555).asWidget().widthRel(1f).height(1).margin(2, 0))
                                 .child(new ButtonWidget<>().widthRel(1f).height(18)
@@ -111,6 +115,19 @@ public class PartyMemberButton extends ContextMenuButton<PartyMemberButton> {
         this.closeMenu(false);
         this.partyScreen.openCreaturePage(this.partyIndex, page);
         return true;
+    }
+
+    private boolean sendPartyAction(@NotNull RiftPartyActionMessage.Action action) {
+        this.closeMenu(false);
+        RiftMessages.WRAPPER.sendToServer(new RiftPartyActionMessage(action, this.partyIndex, -1));
+        Interactable.playButtonClickSound();
+        return true;
+    }
+
+    private boolean canUseTeleportButton() {
+        PlayerPartyProperties party = PlayerPartyProperties.get(Minecraft.getMinecraft().player);
+        CreatureNBT member = this.getStoredCreature();
+        return party != null && member != null && party.canTeleportPartyMember(member);
     }
 
     private boolean canUseDeploymentButton() {

@@ -262,6 +262,17 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     }
 
     @Override
+    public boolean getRideOnSummon() {
+        if (this.nbtTagCompound.isEmpty()) return false;
+        return CreatureNBTKeyword.RIDE_ON_SUMMON.getValueFromNBT(this.nbtTagCompound);
+    }
+
+    @Override
+    public void setRideOnSummon(boolean value) {
+        CreatureNBTKeyword.RIDE_ON_SUMMON.setValueInNBT(this.nbtTagCompound, value);
+    }
+
+    @Override
     public int getLeapCooldown() {
         if (this.nbtTagCompound.isEmpty()) return 0;
         return CreatureNBTKeyword.LEAP_COOLDOWN.getValueFromNBT(this.nbtTagCompound);
