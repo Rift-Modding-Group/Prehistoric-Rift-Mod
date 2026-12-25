@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
 import anightdazingzoroark.prift.api.creature.ICreatureLookHelper;
+import anightdazingzoroark.prift.server.effect.RiftParalysisEffect;
 import anightdazingzoroark.riftlib.core.IAnimatable;
 
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
@@ -59,32 +60,7 @@ public class CreatureLookHelper implements ICreatureLookHelper {
     @NotNull
     @Override
     public RiftLibRay.RayPose getRayPose(@NotNull AnimatedLocator locator, @NotNull Map<String, BoneSnapshot> pose) {
-        Map<IBone, BoneSnapshot> previousPose = new HashMap<>();
-        pose.forEach((name, snapshot) -> {
-            IBone bone = this.creature.getBoneSnapshotCollection().get(name).getLeft();
-            previousPose.put(bone, new BoneSnapshot(bone));
-            bone.getRotation().set(snapshot.getRotation());
-            bone.getPosition().set(snapshot.getPosition());
-            bone.getScale().set(snapshot.getScale());
-        });
-        Vec3d mouth = locator.getModelSpacePosition();
-        Quaternionf orientation = locator.getModelSpaceYXZQuaternion();
-        Vec3d forward = VectorUtils.rotateVectorWithQuaternion(new Vec3d(0D, 0D, -1D), orientation);
-        Vec3d up = VectorUtils.rotateVectorWithQuaternion(new Vec3d(0D, 1D, 0D), orientation);
-        previousPose.forEach((bone, snapshot) -> {
-            bone.getRotation().set(snapshot.getRotation());
-            bone.getPosition().set(snapshot.getPosition());
-            bone.getScale().set(snapshot.getScale());
-        });
-
-        // Model coordinates are in pixels, with X and Z opposite to entity coordinates.
-        Quaternionf yaw = QuaternionUtils.createYXZQuaternion(0D, -Math.toRadians(this.creature.getModelYaw()), 0D);
-        Vec3d origin = this.creature.asEntityLivingBase().getPositionVector().add(VectorUtils.rotateVectorWithQuaternion(
-                new Vec3d(-mouth.x, mouth.y, -mouth.z).scale(this.creature.getAnimationScale() / 16D), yaw)
-        );
-        Vec3d direction = VectorUtils.rotateVectorWithQuaternion(new Vec3d(-forward.x, forward.y, -forward.z), yaw);
-        Vec3d worldUp = VectorUtils.rotateVectorWithQuaternion(new Vec3d(-up.x, up.y, -up.z), yaw);
-        return new RiftLibRay.RayPose(origin, direction, worldUp);
+        return this.getRayPose(locator, pose, this.creature.getPositionVector(), this.creature.getModelYaw());
     }
 
     /** Locate a move's source without reading or changing its firing direction. */
@@ -92,13 +68,8 @@ public class CreatureLookHelper implements ICreatureLookHelper {
     public Vec3d getSourceLocatorPosition(@NotNull String locatorName, float partialTicks) {
         AnimatedLocator locator = this.creature.getAnimatedLocator(locatorName);
         if (locator == null) return null;
-        Vec3d position = new Vec3d(
-                MathUtil.slopeResult(partialTicks, true, 0D, 1D, this.creature.prevPosX, this.creature.posX),
-                MathUtil.slopeResult(partialTicks, true, 0D, 1D, this.creature.prevPosY, this.creature.posY),
-                MathUtil.slopeResult(partialTicks, true, 0D, 1D, this.creature.prevPosZ, this.creature.posZ)
-        );
         Vec3d modelPosition = locator.getModelSpacePosition();
-        return position.add(VectorUtils.rotateVectorWithQuaternion(
+        return this.getInterpolatedPosition(partialTicks).add(VectorUtils.rotateVectorWithQuaternion(
                 new Vec3d(-modelPosition.x, modelPosition.y, -modelPosition.z).scale(this.creature.getAnimationScale() / 16D),
                 QuaternionUtils.createYXZQuaternion(0D, -Math.toRadians(this.creature.getModelYaw(partialTicks)), 0D)
         ));
@@ -108,10 +79,11 @@ public class CreatureLookHelper implements ICreatureLookHelper {
      * Keep camera framing independent of the live animation's head sway and windup.
      * */
     @Nullable
-    public Vec3d getRiddenAimSourceLocatorPosition(@NotNull String moveName, float partialTicks) {
+    public Vec3d getRiddenAimFocusPosition(@NotNull String moveName, float partialTicks, @NotNull Vec3d forward) {
         CreatureMoveBuilder move = getRiddenAimMove(moveName);
         if (move == null || move.getRiddenAimLocator() == null) return null;
-        if (this.creature.getBoneSnapshotCollection().isEmpty()) return null;
+        AnimatedLocator locator = this.creature.getAnimatedLocator(move.getRiddenAimLocator());
+        if (locator == null || this.creature.getBoneSnapshotCollection().isEmpty()) return null;
         AnimatedGeoModel<?> model = ServerModelRegistry.getServerModel(this.creature.getAnimationAnimatable());
         if (model == null) return null;
         ChargeupPhase phase = move.getMoveChargeupBuilder() == null ? null : ChargeupPhase.RELEASING;
@@ -124,12 +96,21 @@ public class CreatureLookHelper implements ICreatureLookHelper {
         if (rider == null) return null;
         double previousPitch = this.creature.getAnimationVariable("head_attack_pitch");
         double previousYaw = this.creature.getAnimationVariable("head_attack_yaw");
+        double previousSwing = this.creature.getAnimationVariable("head_attack_swing");
+        double previousUpward = this.creature.getAnimationVariable("head_attack_upward");
         float[] bounds = getRiddenAimPitchBounds(moveName);
         double pitch = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationPitch, rider.rotationPitch);
         double yawChange = MathHelper.wrapDegrees(rider.rotationYaw - rider.prevRotationYaw);
         double yaw = MathUtil.slopeResult(partialTicks, true, 0D, 1D, rider.prevRotationYaw, rider.prevRotationYaw + yawChange);
+        boolean burst = phase == null && "straightCreatureRaySource".equals(move.getRiddenAimLocator());
+        // Starting a mounted shot aligns the body to the rider before capturing the attack pose.
+        double modelYaw = burst ? yaw : this.creature.getModelYaw(partialTicks);
+        if (burst) {
+            this.creature.setAnimationVariable("head_attack_swing", MathUtil.slopeResult(pitch, true, HEAD_PITCH_MIN, 0D, -1D, 1D));
+            this.creature.setAnimationVariable("head_attack_upward", pitch < 0D ? 1D : 0D);
+        }
         this.creature.setAnimationVariable("head_attack_pitch", Math.clamp(pitch, bounds[0], bounds[1]));
-        this.creature.setAnimationVariable("head_attack_yaw", MathHelper.wrapDegrees(yaw - this.creature.getModelYaw(partialTicks)));
+        this.creature.setAnimationVariable("head_attack_yaw", MathHelper.wrapDegrees(yaw - modelYaw));
         // Uncharged rays can fire after a windup that moves the source, as with tail scrapes.
         double sourceTick = 0D;
         if (phase == null) {
@@ -137,6 +118,11 @@ public class CreatureLookHelper implements ICreatureLookHelper {
                     .filter(event -> event.getStartTick() >= 0D && event.getStartTick() <= animation.animationLength
                             && event.instruction.contains("moveHitEffect"))
                     .mapToDouble(EventKeyFrame::getStartTick).min().orElse(0D);
+            if (burst) {
+                // The server fires on the first animation update that reaches the hit keyframe.
+                double speed = RiftParalysisEffect.getSpeedMultiplier(this.creature);
+                sourceTick = Math.min(animation.animationLength, Math.ceil(sourceTick / speed) * speed);
+            }
         }
         // RiftLibrary samples keyframes in ticks, but query.anim_time reads the live controller's seconds.
         double previousAnimTime = this.creature.getAnimationData().animTime;
@@ -145,21 +131,14 @@ public class CreatureLookHelper implements ICreatureLookHelper {
         this.creature.getAnimationData().animTime = previousAnimTime;
         this.creature.setAnimationVariable("head_attack_pitch", previousPitch);
         this.creature.setAnimationVariable("head_attack_yaw", previousYaw);
-        Map<IBone, BoneSnapshot> previousPose = new HashMap<>();
-        pose.forEach((name, snapshot) -> {
-            IBone bone = this.creature.getBoneSnapshotCollection().get(name).getLeft();
-            previousPose.put(bone, new BoneSnapshot(bone));
-            bone.getRotation().set(snapshot.getRotation());
-            bone.getPosition().set(snapshot.getPosition());
-            bone.getScale().set(snapshot.getScale());
-        });
-        Vec3d position = getSourceLocatorPosition(move.getRiddenAimLocator(), partialTicks);
-        previousPose.forEach((bone, snapshot) -> {
-            bone.getRotation().set(snapshot.getRotation());
-            bone.getPosition().set(snapshot.getPosition());
-            bone.getScale().set(snapshot.getScale());
-        });
-        return position;
+        if (burst) {
+            this.creature.setAnimationVariable("head_attack_swing", previousSwing);
+            this.creature.setAnimationVariable("head_attack_upward", previousUpward);
+        }
+
+        RiftLibRay.RayPose source = this.getRayPose(locator, pose, this.getInterpolatedPosition(partialTicks), modelYaw);
+        Vec3d direction = burst ? source.direction() : forward;
+        return source.origin().add(direction.scale(move.getRiddenAimDistance()));
     }
 
     /**
@@ -488,6 +467,48 @@ public class CreatureLookHelper implements ICreatureLookHelper {
             else upperPitch = pitch;
         }
         data.setAnimationVariable("head_attack_pitch", (lowerPitch + upperPitch) / 2f);
+    }
+
+    @NotNull
+    private RiftLibRay.RayPose getRayPose(
+            @NotNull AnimatedLocator locator, @NotNull Map<String, BoneSnapshot> pose,
+            @NotNull Vec3d position, double modelYaw
+    ) {
+        Map<IBone, BoneSnapshot> previousPose = new HashMap<>();
+        pose.forEach((name, snapshot) -> {
+            IBone bone = this.creature.getBoneSnapshotCollection().get(name).getLeft();
+            previousPose.put(bone, new BoneSnapshot(bone));
+            bone.getRotation().set(snapshot.getRotation());
+            bone.getPosition().set(snapshot.getPosition());
+            bone.getScale().set(snapshot.getScale());
+        });
+        Vec3d mouth = locator.getModelSpacePosition();
+        Quaternionf orientation = locator.getModelSpaceYXZQuaternion();
+        Vec3d forward = VectorUtils.rotateVectorWithQuaternion(new Vec3d(0D, 0D, -1D), orientation);
+        Vec3d up = VectorUtils.rotateVectorWithQuaternion(new Vec3d(0D, 1D, 0D), orientation);
+        previousPose.forEach((bone, snapshot) -> {
+            bone.getRotation().set(snapshot.getRotation());
+            bone.getPosition().set(snapshot.getPosition());
+            bone.getScale().set(snapshot.getScale());
+        });
+
+        // Model coordinates are in pixels, with X and Z opposite to entity coordinates.
+        Quaternionf yaw = QuaternionUtils.createYXZQuaternion(0D, -Math.toRadians(modelYaw), 0D);
+        Vec3d origin = position.add(VectorUtils.rotateVectorWithQuaternion(
+                new Vec3d(-mouth.x, mouth.y, -mouth.z).scale(this.creature.getAnimationScale() / 16D), yaw)
+        );
+        Vec3d direction = VectorUtils.rotateVectorWithQuaternion(new Vec3d(-forward.x, forward.y, -forward.z), yaw);
+        Vec3d worldUp = VectorUtils.rotateVectorWithQuaternion(new Vec3d(-up.x, up.y, -up.z), yaw);
+        return new RiftLibRay.RayPose(origin, direction, worldUp);
+    }
+
+    @NotNull
+    private Vec3d getInterpolatedPosition(float partialTicks) {
+        return new Vec3d(
+                MathUtil.slopeResult(partialTicks, true, 0D, 1D, this.creature.prevPosX, this.creature.posX),
+                MathUtil.slopeResult(partialTicks, true, 0D, 1D, this.creature.prevPosY, this.creature.posY),
+                MathUtil.slopeResult(partialTicks, true, 0D, 1D, this.creature.prevPosZ, this.creature.posZ)
+        );
     }
 
     private record ScratchStrikePose(

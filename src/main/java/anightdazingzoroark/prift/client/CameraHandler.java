@@ -323,11 +323,10 @@ public class CameraHandler {
         Vec3d focusPosition = cameraAnchor.add(forward.scale(focusDistance));
         CreatureMoveBuilder move = riddenCreature.getCreatureLookHelper().getRiddenAimMove(this.aimSettings.moveName());
         if (move != null && move.getRiddenAimLocator() != null) {
-            Vec3d source = riddenCreature.getCreatureLookHelper().getRiddenAimSourceLocatorPosition(this.aimSettings.moveName(), (float) partialTicks);
-            if (source != null) {
-                Vec3d sourceFocus = source.add(forward.scale(move.getRiddenAimDistance()));
-                focusPosition = this.interpolateVector(focusPosition, sourceFocus, transition);
-            }
+            Vec3d sourceFocus = riddenCreature.getCreatureLookHelper().getRiddenAimFocusPosition(
+                    this.aimSettings.moveName(), (float) partialTicks, forward
+            );
+            if (sourceFocus != null) focusPosition = this.interpolateVector(focusPosition, sourceFocus, transition);
         }
         if (move != null && move.getRiddenAimingType() == RiddenAimingType.CHARGE) {
             Vec3d direction = new Vec3d(forward.x, 0D, forward.z).normalize();
