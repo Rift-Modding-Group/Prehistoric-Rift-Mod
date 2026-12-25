@@ -28,6 +28,7 @@ public class SpinosaurusBuilder extends RiftCreatureBuilder {
                         .setTameFactor(0.33f)
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.SLOW)
+                        .setOwnerFollowDistance(10f)
                         .setControllerRideLocator("controllerPos")
                 )
                 .setFleeBehavior(

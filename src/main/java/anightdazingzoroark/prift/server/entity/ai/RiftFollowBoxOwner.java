@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.server.entity.ai;
 
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums.BaseDeploymentBehavior;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums.CreatureDeployment;
+import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAIBase;
@@ -16,10 +17,16 @@ public class RiftFollowBoxOwner extends EntityAIBase {
     private final RiftCreature creature;
     @Nullable
     private EntityLivingBase owner;
+    private final double startDistanceSq;
+    private final double stopDistanceSq;
     private int recalculatePath;
 
-    public RiftFollowBoxOwner(@NotNull RiftCreature creature) {
+    public RiftFollowBoxOwner(@NotNull RiftCreature creature, @NotNull CreatureDomesticationBuilder domestication) {
         this.creature = creature;
+        double start = domestication.getOwnerFollowStartDistance();
+        double stop = domestication.getOwnerFollowDistance();
+        this.startDistanceSq = start * start;
+        this.stopDistanceSq = stop * stop;
         this.setMutexBits(3);
     }
 
@@ -36,12 +43,12 @@ public class RiftFollowBoxOwner extends EntityAIBase {
 
     @Override
     public boolean shouldExecute() {
-        return this.canFollow() && this.creature.getDistanceSq(this.owner) >= 100D;
+        return this.canFollow() && this.creature.getDistanceSq(this.owner) >= this.startDistanceSq;
     }
 
     @Override
     public boolean shouldContinueExecuting() {
-        return this.canFollow() && this.creature.getDistanceSq(this.owner) > 16D;
+        return this.canFollow() && this.creature.getDistanceSq(this.owner) > this.stopDistanceSq;
     }
 
     @Override

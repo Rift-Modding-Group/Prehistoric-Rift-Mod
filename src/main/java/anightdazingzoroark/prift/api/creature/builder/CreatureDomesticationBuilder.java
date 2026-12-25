@@ -16,6 +16,7 @@ public class CreatureDomesticationBuilder {
     //can be left alone
     private float tameFactor = 1f;
     private int inventorySize = 27;
+    private float ownerFollowDistance = 4f;
     private String controllerRideLocator;
     @Nullable
     private PlatformSaddle platformSaddle;
@@ -101,6 +102,28 @@ public class CreatureDomesticationBuilder {
     @Nullable
     public PlatformSaddle getPlatformSaddle() {
         return this.platformSaddle;
+    }
+
+    /**
+     * Distance in blocks from the creature's position to its owner at which following stops.
+     * Defaults to four blocks. Following resumes six blocks farther away.
+     * */
+    @NotNull
+    public CreatureDomesticationBuilder setOwnerFollowDistance(float distance) {
+        this.checkIfLocked();
+        if (distance <= 0f) {
+            throw new IllegalArgumentException("Owner follow distance must be positive!");
+        }
+        this.ownerFollowDistance = distance;
+        return this;
+    }
+
+    public float getOwnerFollowDistance() {
+        return this.ownerFollowDistance;
+    }
+
+    public float getOwnerFollowStartDistance() {
+        return this.ownerFollowDistance + 6f;
     }
 
     public record PlatformSaddle(@NotNull String locator, int maxX, int maxY, int maxZ, int initialX, int initialY, int initialZ) {

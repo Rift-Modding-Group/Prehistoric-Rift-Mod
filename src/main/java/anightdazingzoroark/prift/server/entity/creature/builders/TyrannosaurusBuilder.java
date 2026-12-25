@@ -28,6 +28,7 @@ public class TyrannosaurusBuilder extends RiftCreatureBuilder {
                         .setTameFactor(0.33f)
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.SLOW)
+                        .setOwnerFollowDistance(9f)
                         .setControllerRideLocator("controllerPos")
                 )
                 .setRetaliateWhenAttacked()

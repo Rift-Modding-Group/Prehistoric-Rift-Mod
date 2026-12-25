@@ -39,6 +39,7 @@ public class ApatosaurusBuilder extends RiftCreatureBuilder {
                         .setTameFactor(0.33f)
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)
                         .setLevelupRate(RiftCreatureEnums.LevelupRate.VERY_SLOW)
+                        .setOwnerFollowDistance(10f)
                         .setControllerRideLocator("controllerPos")
                         .setPlatformSaddle("platformCenter", 10, 7, 11, 4, 1, 5)
                 )

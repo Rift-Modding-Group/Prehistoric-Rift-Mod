@@ -44,6 +44,7 @@ import anightdazingzoroark.prift.api.creature.config.RiftCreatureConfig;
 import anightdazingzoroark.prift.api.creature.builder.CreaturePhaseBuilder;
 import anightdazingzoroark.prift.server.entity.ai.RiftFollowHerdLeader;
 import anightdazingzoroark.prift.server.entity.ai.RiftFollowBoxOwner;
+import anightdazingzoroark.prift.server.entity.ai.RiftFollowOwner;
 import anightdazingzoroark.prift.server.entity.ai.RiftCreatureLookHelper;
 import anightdazingzoroark.prift.server.entity.ai.RiftGoToLandFromWater;
 import anightdazingzoroark.prift.server.entity.ai.RiftWander;
@@ -604,27 +605,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (this.getPhaseConfiguration().isHerder()) {
             this.tasks.addTask(3, new RiftFollowHerdLeader(this));
         }
-        if (this.getPhaseConfiguration().getDomestication() != null) {
-            this.tasks.addTask(3, new RiftFollowBoxOwner(this));
-            this.tasks.addTask(3, new EntityAIFollowOwner(this, 1D, 10f, 4f) {
-                @Override
-                public boolean shouldExecute() {
-                    return !RiftCreature.this.getIsSleeping() && !RiftCreature.this.isBeingRidden()
-                            && RiftCreature.this.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE
-                            && RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.isStaggered()
-                            && !RiftCreature.this.isBoxSitting() && !RiftCreature.this.isEntityOnPlatform(RiftCreature.this.getOwner())
-                            && super.shouldExecute();
-                }
-
-                @Override
-                public boolean shouldContinueExecuting() {
-                    return !RiftCreature.this.getIsSleeping() && !RiftCreature.this.isBeingRidden()
-                            && RiftCreature.this.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE
-                            && RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.isStaggered()
-                            && !RiftCreature.this.isBoxSitting() && !RiftCreature.this.isEntityOnPlatform(RiftCreature.this.getOwner())
-                            && super.shouldContinueExecuting();
-                }
-            });
+        CreatureDomesticationBuilder domestication = this.getPhaseConfiguration().getDomestication();
+        if (domestication != null) {
+            this.tasks.addTask(3, new RiftFollowBoxOwner(this, domestication));
+            this.tasks.addTask(3, new RiftFollowOwner(this, domestication));
         }
         this.tasks.addTask(4, new RiftWander(this));
         this.tasks.addTask(5, new EntityAILookIdle(this) {
@@ -955,8 +939,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     AxisAlignedBB fleeBounds = this.getEntityBoundingBox().grow(this.creatureType.getFleeSearchDistance());
                     nearbyFleeThreat = !this.world.getEntitiesWithinAABB(EntityLivingBase.class, fleeBounds, this::shouldFleeFrom).isEmpty();
                 }
+                CreatureDomesticationBuilder domestication = this.getPhaseConfiguration().getDomestication();
+                double followStart = domestication == null ? 10D : domestication.getOwnerFollowStartDistance();
+                double landingRange = domestication == null ? 6D : domestication.getOwnerFollowDistance() + 2D;
                 boolean ownerNeedsFlight = owner != null && owner.isEntityAlive() && owner.world == this.world
-                        && (this.getDistanceSq(owner) > 100D || owner.posY - this.posY > 3D);
+                        && (this.getDistanceSq(owner) > followStart * followStart || owner.posY - this.posY > 3D);
                 boolean urgentFlight = attackTarget != null && attackTarget.isEntityAlive()
                         || this.getRevengeTarget() != null && this.getRevengeTarget().isEntityAlive()
                         || RiftAvoidStinkBomb.shouldSprintAway(this)
@@ -968,7 +955,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     if (!this.isFlying()) this.setFlying(true);
                 }
                 else if (this.isTamed() && this.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.PARTY) {
-                    if (this.isFlying() && owner != null && owner.world == this.world && owner.onGround && this.getDistanceSq(owner) <= 36D) {
+                    if (this.isFlying() && owner != null && owner.world == this.world && owner.onGround
+                            && this.getDistanceSq(owner) <= landingRange * landingRange) {
                         if (this.onGround || this.world.collidesWithAnyBlock(this.getEntityBoundingBox().offset(0D, -0.15D, 0D))) {
                             this.setFlying(false);
                         }
