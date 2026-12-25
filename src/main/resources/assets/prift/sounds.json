@@ -859,6 +859,35 @@
     "subtitle": "sounds.subtitle.spinosaurus_roar"
   },
 
+  "prift.cryodrakon.idle": {
+    "category": "hostile",
+    "sounds": [
+      "prift:entities/cryodrakon/cryodrakon_idle"
+    ],
+    "subtitle": "sounds.subtitle.cryodrakon_idle"
+  },
+  "prift.cryodrakon.hurt": {
+    "category": "hostile",
+    "sounds": [
+      "prift:entities/cryodrakon/cryodrakon_hurt"
+    ],
+    "subtitle": "sounds.subtitle.cryodrakon_hurt"
+  },
+  "prift.cryodrakon.death": {
+    "category": "hostile",
+    "sounds": [
+      "prift:entities/cryodrakon/cryodrakon_death"
+    ],
+    "subtitle": "sounds.subtitle.cryodrakon_death"
+  },
+  "prift.cryodrakon.sprint_loop": {
+    "category": "hostile",
+    "sounds": [
+      "prift:entities/cryodrakon/cryodrakon_sprint_loop"
+    ],
+    "subtitle": "sounds.subtitle.cryodrakon_sprint_loop"
+  },
+
   "prift.creature.flop": {
     "category": "neutral",
     "sounds": [

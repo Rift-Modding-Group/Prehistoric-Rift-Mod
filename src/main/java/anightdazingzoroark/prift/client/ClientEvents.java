@@ -17,10 +17,11 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilde
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreatureLeapHelper;
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimTarget;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.server.entity.creature.builders.CryodrakonBuilder;
+import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureGuiData;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureGuiFactory;
 import anightdazingzoroark.prift.server.entity.largeWeapon.RiftLargeWeapon;
-import anightdazingzoroark.prift.server.entity.creature.RiftCreatureSprintHelper;
 import anightdazingzoroark.prift.server.message.*;
 import com.cleanroommc.client.input.mouse.MouseTurnEvent;
 import com.cleanroommc.modularui.factory.GuiManager;
@@ -34,6 +35,10 @@ import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.client.GuiIngameForge;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
@@ -52,7 +57,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.input.Keyboard;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 @SideOnly(Side.CLIENT)
 public class ClientEvents {
@@ -79,10 +86,12 @@ public class ClientEvents {
     @NotNull
     private RiftCreatureRenderer.FadeState riderAimVisibility = new RiftCreatureRenderer.FadeState(false, 1f);
     private int translucentRiderId = -1;
+    @NotNull
+    private final Map<RiftCreature, CryodrakonFlightSound> flightSounds = new IdentityHashMap<>();
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRidingMouseTurn(@NotNull MouseTurnEvent event) {
-        if (RiftStunnedEffect.isStunned(event.getPlayer())) {
+        if (RiftStunnedEffect.blocksActions(event.getPlayer())) {
             event.setCanceled(true);
             return;
         }
@@ -151,7 +160,7 @@ public class ClientEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL, receiveCanceled = true)
     public void onKeyInput(InputEvent.KeyInputEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft.player == null || RiftStunnedEffect.isStunned(minecraft.player)) return;
+        if (minecraft.player == null || RiftStunnedEffect.blocksActions(minecraft.player)) return;
 
         if (minecraft.currentScreen == null && minecraft.player.getRidingEntity() instanceof RiftLargeWeapon
                 && Keyboard.getEventKeyState() && Keyboard.getEventKey() == minecraft.gameSettings.keyBindAttack.getKeyCode()) {
@@ -283,6 +292,15 @@ public class ClientEvents {
         if (event.phase != TickEvent.Phase.END) return;
 
         Minecraft minecraft = Minecraft.getMinecraft();
+        this.flightSounds.entrySet().removeIf(entry -> {
+            RiftCreature creature = entry.getKey();
+            CryodrakonFlightSound sound = entry.getValue();
+            if (sound.isDonePlaying()) return true;
+            if (minecraft.world == creature.world && minecraft.world.getEntityByID(creature.getEntityId()) == creature
+                    && creature.isEntityAlive() && !creature.isSilent()) return false;
+            sound.stop();
+            return true;
+        });
         RiftCreature riddenCreature = this.updateRidingState(minecraft);
 
         if (riddenCreature != null) {
@@ -379,7 +397,7 @@ public class ClientEvents {
     public void onRidingMouseInput(MouseEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft.player == null || minecraft.currentScreen != null) return;
-        if (RiftStunnedEffect.isStunned(minecraft.player)) {
+        if (RiftStunnedEffect.blocksActions(minecraft.player)) {
             event.setCanceled(true);
             return;
         }
@@ -574,14 +592,14 @@ public class ClientEvents {
             else if (this.riddenSprintStartTick >= 0) {
                 this.riddenSprintCooldownDisplayTicks = Math.clamp(
                         currentTick - this.riddenSprintStartTick + 1,
-                        1, RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS
+                        1, riddenCreature.getPhaseConfiguration().getMaxSprintTicks()
                 );
                 this.riddenSprintStartTick = -1;
             }
 
             int sprintTicks = this.riddenSprintStartTick < 0 ? 0 : Math.clamp(
                     currentTick - this.riddenSprintStartTick + 1,
-                    0, RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS
+                    0, riddenCreature.getPhaseConfiguration().getMaxSprintTicks()
             );
             int sprintCooldownTicks = riddenCreature.getSprintCooldown();
             if (sprintTicks == 0 && sprintCooldownTicks == 0) this.riddenSprintCooldownDisplayTicks = 0;
@@ -689,7 +707,7 @@ public class ClientEvents {
     //-----helpers-----
     @SubscribeEvent
     public void onMovementInput(@NotNull InputUpdateEvent event) {
-        if (!RiftStunnedEffect.isStunned(event.getEntityPlayer())) return;
+        if (!RiftStunnedEffect.blocksActions(event.getEntityPlayer())) return;
         event.getMovementInput().moveForward = 0f;
         event.getMovementInput().moveStrafe = 0f;
         event.getMovementInput().jump = false;
@@ -732,7 +750,7 @@ public class ClientEvents {
     private RiftCreature updateRidingState(Minecraft minecraft) {
         RiftCreature riddenCreature = minecraft.player != null
                 && minecraft.player.getRidingEntity() instanceof RiftCreature creature
-                && !RiftStunnedEffect.isStunned(minecraft.player) && !RiftStunnedEffect.isStunned(creature)
+                && !RiftStunnedEffect.blocksActions(minecraft.player) && !RiftStunnedEffect.blocksActions(creature)
                 && creature.getControllingPassenger() == minecraft.player ? creature : null;
         int currentRiddenCreatureId = riddenCreature == null ? -1 : riddenCreature.getEntityId();
 
@@ -747,8 +765,10 @@ public class ClientEvents {
             this.ridingLeapAimActive = false;
             this.riddenLeapCooldownDisplayChargeTicks = 0;
             this.riddenSprintStartTick = -1;
-            this.riddenSprintCooldownDisplayTicks = riddenCreature != null && riddenCreature.getSprintCooldown() > 0
-                    ? RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS : 0;
+            this.riddenSprintCooldownDisplayTicks = 0;
+            if (riddenCreature != null && riddenCreature.getSprintCooldown() > 0) {
+                this.riddenSprintCooldownDisplayTicks = riddenCreature.getPhaseConfiguration().getMaxSprintTicks();
+            }
         }
 
         if (riddenCreature != null) {
@@ -756,5 +776,41 @@ public class ClientEvents {
             this.selectedRidingMove = moveCount == 0 ? 0 : Math.clamp(this.selectedRidingMove, 0, moveCount - 1);
         }
         return riddenCreature;
+    }
+
+    @SubscribeEvent
+    public void onEntityJoinWorld(@NotNull EntityJoinWorldEvent event) {
+        // A short invasion dive can already be under way when the spawn packet arrives.
+        this.updateFlightSound(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public void onLivingUpdate(@NotNull LivingEvent.LivingUpdateEvent event) {
+        this.updateFlightSound(event.getEntityLiving());
+    }
+
+    private void updateFlightSound(@NotNull Entity entity) {
+        if (!(entity instanceof RiftCreature creature) || !creature.world.isRemote
+                || !(creature.getCreatureType() instanceof CryodrakonBuilder)) return;
+        Minecraft minecraft = Minecraft.getMinecraft();
+        CryodrakonFlightSound.Mode mode = CryodrakonFlightSound.mode(creature.getCometPose(), creature.isSprinting());
+        CryodrakonFlightSound current = this.flightSounds.get(creature);
+        if (current != null) {
+            // Let the audio engine start its source, then recover if a reload dropped the loop.
+            if (current.mode == mode && !current.isDonePlaying() && (creature.ticksExisted - current.startTick < 5
+                    || minecraft.getSoundHandler().isSoundPlaying(current))) return;
+            current.stop();
+            this.flightSounds.remove(creature);
+        }
+        if (mode == CryodrakonFlightSound.Mode.SILENT || !creature.isEntityAlive() || creature.isSilent()) return;
+        if (minecraft.gameSettings.getSoundLevel(SoundCategory.MASTER) <= 0f
+                || minecraft.gameSettings.getSoundLevel(creature.getSoundCategory()) <= 0f) return;
+        Entity listener = minecraft.getRenderViewEntity();
+        if (listener == null || mode.volumeAt(listener.getDistance(creature)) <= 0f) return;
+        SoundEvent sound = RiftSounds.getCreatureSound(creature.getCreatureType().getName(), "sprint_loop");
+        if (sound == null) return;
+        CryodrakonFlightSound loop = new CryodrakonFlightSound(creature, sound, mode);
+        this.flightSounds.put(creature, loop);
+        minecraft.getSoundHandler().playSound(loop);
     }
 }

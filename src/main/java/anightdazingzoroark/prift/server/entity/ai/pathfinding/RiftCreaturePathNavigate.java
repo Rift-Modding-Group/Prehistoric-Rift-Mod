@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.server.spawning.RiftInvasion;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.util.RiftUtil;
@@ -103,6 +104,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         float range = super.getPathSearchRange();
         Entity target = this.entity.getAttackTarget();
         if (target != null && target.isEntityAlive()) {
+            // A player may have teleported since the previous invasion tick.
+            if (this.creature.isInvader() && this.creature.getDistanceSq(target) > RiftInvasion.PURSUIT_RANGE_SQ) return range;
             // The search budget covers cumulative Manhattan travel, including the descent.
             double travel = Math.abs(target.posX - this.entity.posX)
                     + Math.abs(target.getEntityBoundingBox().minY - this.entity.getEntityBoundingBox().minY)

@@ -1,6 +1,6 @@
 package anightdazingzoroark.prift.server.message;
 
-import anightdazingzoroark.prift.server.effect.RiftEffects;
+import anightdazingzoroark.prift.server.effect.RiftStunnedEffect;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiddenLeapRequest;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.largeWeapon.RiftLargeWeapon;
@@ -41,13 +41,14 @@ public class RiftRidingActionMessage extends RiftLibMessage<RiftRidingActionMess
 
     @Override
     public void executeOnServer(MinecraftServer server, RiftRidingActionMessage message, EntityPlayer player, MessageContext messageContext) {
-        if (player.isPotionActive(RiftEffects.STUNNED)) return;
+        if (RiftStunnedEffect.blocksActions(player)) return;
         if (message.action < 0 || message.action >= Action.values().length) return;
         if (player.getRidingEntity() instanceof RiftLargeWeapon weapon) {
             if (Action.values()[message.action] == Action.FIRE_LARGE_WEAPON) weapon.launchProjectile(player, false);
             return;
         }
-        if (!(player.getRidingEntity() instanceof RiftCreature creature) || creature.getControllingPassenger() != player) {
+        if (!(player.getRidingEntity() instanceof RiftCreature creature) || creature.getControllingPassenger() != player
+                || RiftStunnedEffect.blocksActions(creature)) {
             return;
         }
 

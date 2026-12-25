@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
@@ -27,6 +28,7 @@ import anightdazingzoroark.riftlib.sounds.RiftLibSoundHelper;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.MultiPartEntityPart;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
@@ -85,8 +87,15 @@ public class IceBeamBuilder extends CreatureMoveBuilder {
                                             .setHitHandler((rayCreator, rayOrigin, rayHitResult) -> {
                                                 if (rayCreator instanceof ICreature source) {
                                                     for (Entity hitEntity : rayHitResult.hitEntities()) {
-                                                        if (source.isRelatedToEntity(hitEntity)) continue;
-                                                        if (hitEntity instanceof EntityLivingBase) source.attackEntityAsMob(hitEntity);
+                                                        Entity target = hitEntity;
+                                                        if (hitEntity instanceof MultiPartEntityPart part && part.parent instanceof Entity parent) {
+                                                            target = parent;
+                                                        }
+                                                        if (target == rayCreator || source.isRelatedToEntity(target)) continue;
+                                                        if (target instanceof EntityLivingBase && source.attackEntityAsMob(hitEntity)
+                                                                && source.getRNG().nextInt(10) == 0) {
+                                                            PrehistoricRiftAPI.applyFreeze(target, 60);
+                                                        }
                                                     }
                                                 }
                                                 World world = rayCreator.world;
@@ -129,7 +138,7 @@ public class IceBeamBuilder extends CreatureMoveBuilder {
         public Rule() {
             super("ice_beam", MoveCategory.RANGED);
             this.setPriorityPredicate((creature, target) -> target != null && target.isEntityAlive())
-                    .addDetectionRule(new HitboxDistanceFromUserDetectionRule(4D));
+                    .addDetectionRule(new HitboxDistanceFromUserDetectionRule(6D));
         }
     }
 }

@@ -1,12 +1,19 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
+import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.util.MathUtil;
+import anightdazingzoroark.prift.api.util.TriConsumer;
+import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
 import anightdazingzoroark.riftlib.model.AnimatedBoundingBox;
-import net.minecraft.entity.Entity;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,14 +22,14 @@ import java.util.List;
  * Everything relating to managing a creature's sprint happens here.
  */
 public class RiftCreatureSprintHelper {
-    public static final int MAXIMUM_SPRINT_TICKS = 60;
-
     @NotNull
     private final RiftCreature creature;
     @NotNull
     private final List<EntityLivingBase> hitEntities = new ArrayList<>();
     private int sprintTicks;
     private boolean riddenSprint;
+    private boolean sprintedInFlight;
+    private boolean touchingSolidBlock;
 
     public RiftCreatureSprintHelper(@NotNull RiftCreature creature) {
         this.creature = creature;
@@ -42,6 +49,10 @@ public class RiftCreatureSprintHelper {
      * Advances either controller's sprint through the same hit detection and duration tracking.
      */
     public void updateSprint(@NotNull UpdatePhase phase) {
+        // Landing can clear the flight flag during movement, before the server checks impacts.
+        if (!this.creature.world.isRemote && this.creature.isSprinting() && this.creature.isFlying()) {
+            this.sprintedInFlight = true;
+        }
         if (phase == UpdatePhase.TRAVEL) {
             if (this.creature.isSprinting() && this.creature.isBeingRidden() && this.creature.riderCanControl()
                     && this.creature.getControllingPassenger() instanceof EntityPlayer
@@ -62,7 +73,11 @@ public class RiftCreatureSprintHelper {
         }
         if (!this.creature.isSprinting()) return;
 
-        this.sprintTicks++;
+        int elapsedTicks = ++this.sprintTicks;
+        // An escape sprint should not damage or freeze anything in the flight path.
+        if (RiftAvoidStinkBomb.shouldSprintAway(this.creature)) return;
+        TriConsumer<ICreature, Integer, RayTraceResult> effect = this.creature.getPhaseConfiguration().getOnSprintHitEffect();
+        RayTraceResult blockHit = null;
         List<EntityLivingBase> newlyHitEntities = new ArrayList<>();
         List<AnimatedBoundingBox> frontZones = this.creature.getAnimationData().getAnimatedBoundingBoxesByTag().get("frontZone");
 
@@ -71,6 +86,7 @@ public class RiftCreatureSprintHelper {
             for (AnimatedBoundingBox frontZone : frontZones) {
                 AxisAlignedBB frontBounds = this.creature.getAnimationData().getWorldSpaceAABB(frontZone.getName());
                 if (frontBounds == null) continue;
+                if (effect != null) blockHit = this.findBlockHit(frontBounds, blockHit);
 
                 for (EntityLivingBase hitEntity : this.creature.world.getEntitiesWithinAABB(EntityLivingBase.class, frontBounds)) {
                     if (hitEntity == this.creature
@@ -86,8 +102,23 @@ public class RiftCreatureSprintHelper {
             }
         }
 
+        // Resolve terrain contact before a custom hit effect can change the terrain.
+        boolean breakBlocks = this.creature.getPhaseConfiguration().getBreakBlocksOnSprint();
+        boolean hitBreakableBlocks = this.riddenSprint && breakBlocks && this.creature.hasBreakableBlocksInFront();
+        if (effect != null) {
+            // Vanilla stops the body flush against walls, ceilings and landing surfaces.
+            boolean verticalImpact = this.creature.collidedVertically
+                    && (!this.creature.onGround || this.sprintedInFlight || this.creature.posY < this.creature.prevPosY);
+            if (this.creature.collidedHorizontally || verticalImpact) {
+                AxisAlignedBB bounds = this.creature.getEntityBoundingBox();
+                if (this.creature.collidedHorizontally) bounds = bounds.grow(1E-5D, 0D, 1E-5D);
+                if (verticalImpact) bounds = bounds.expand(0D, this.creature.onGround ? -1E-5D : 1E-5D, 0D);
+                blockHit = this.findBlockHit(bounds, blockHit);
+            }
+        }
+
         //deal damage to and knock back aforementioned hit entities
-        for (Entity hitEntity : newlyHitEntities) {
+        for (EntityLivingBase hitEntity : newlyHitEntities) {
             this.creature.attackEntityFromSprint(hitEntity);
 
             double displacementX = hitEntity.posX - this.creature.posX;
@@ -105,21 +136,52 @@ public class RiftCreatureSprintHelper {
                     displacementZ / horizontalDisplacement * 2D
             );
             hitEntity.velocityChanged = true;
+            if (effect != null) {
+                effect.accept(this.creature, elapsedTicks, new RayTraceResult(hitEntity, hitEntity.getEntityBoundingBox().getCenter()));
+            }
         }
         this.hitEntities.addAll(newlyHitEntities);
 
+        if (effect != null && blockHit != null && !this.touchingSolidBlock) effect.accept(this.creature, elapsedTicks, blockHit);
+        this.touchingSolidBlock = blockHit != null;
+
+        boolean stopSprint = this.sprintedInFlight && this.creature.onGround && this.creature.collidedVertically;
+        // Stop at the original contact even if the custom effect removed the obstacle.
+        if (!breakBlocks && blockHit != null) stopSprint = true;
         if (this.riddenSprint) {
-            boolean hitBreakableBlocks = this.creature.hasBreakableBlocksInFront();
             if (hitBreakableBlocks) this.creature.breakBlocksInFrontInPathing();
-            if (!newlyHitEntities.isEmpty() || hitBreakableBlocks || !this.canContinueSprinting()) {
-                this.endSprint();
+            stopSprint |= !newlyHitEntities.isEmpty() || hitBreakableBlocks || !this.canContinueSprinting();
+        }
+        if (stopSprint) this.endSprint(true);
+    }
+
+    @Nullable
+    private RayTraceResult findBlockHit(@NotNull AxisAlignedBB bounds, @Nullable RayTraceResult closest) {
+        Vec3d center = this.creature.getEntityBoundingBox().getCenter();
+        BlockPos minimum = new BlockPos(bounds.minX, bounds.minY - 1D, bounds.minZ);
+        BlockPos maximum = new BlockPos(Math.ceil(bounds.maxX) - 1D, Math.ceil(bounds.maxY) - 1D, Math.ceil(bounds.maxZ) - 1D);
+        List<AxisAlignedBB> collisions = new ArrayList<>();
+        for (BlockPos pos : BlockPos.getAllInBoxMutable(minimum, maximum)) {
+            IBlockState state = this.creature.world.getBlockState(pos);
+            if (!state.getMaterial().isSolid()) continue;
+            collisions.clear();
+            state.addCollisionBoxToList(this.creature.world, pos, bounds, collisions, this.creature, false);
+            for (AxisAlignedBB collision : collisions) {
+                RayTraceResult hit = collision.calculateIntercept(center, collision.getCenter());
+                if (hit == null) continue;
+                if (closest == null || center.squareDistanceTo(hit.hitVec) < center.squareDistanceTo(closest.hitVec)) {
+                    closest = new RayTraceResult(hit.hitVec, hit.sideHit, pos.toImmutable());
+                }
             }
         }
+        return closest;
     }
 
     public void beginSprint(boolean sprinting, boolean riddenSprint) {
         this.sprintTicks = 0;
         this.hitEntities.clear();
+        this.sprintedInFlight = false;
+        this.touchingSolidBlock = false;
         this.riddenSprint = sprinting && riddenSprint;
         if (this.riddenSprint) this.creature.rotationYaw = this.creature.renderYawOffset;
         this.creature.setSprinting(sprinting);
@@ -127,11 +189,12 @@ public class RiftCreatureSprintHelper {
 
     public boolean canContinueSprinting() {
         return this.creature.isSprinting()
-                && this.sprintTicks < MAXIMUM_SPRINT_TICKS && !this.creature.collidedHorizontally;
+                && this.sprintTicks < this.creature.getPhaseConfiguration().getMaxSprintTicks() && !this.creature.collidedHorizontally;
     }
 
     /**
-     * Interruptions charge a cooldown for an advanced rider sprint; AI cooldowns belong to its move ticker.
+     * Ordinary interruptions charge a cooldown for an advanced rider sprint. AI cooldowns
+     * normally belong to the move ticker, except when a landing ends the sprint immediately.
      * */
     public void endSprint() {
         this.endSprint(this.riddenSprint && this.sprintTicks > 0);
@@ -150,8 +213,8 @@ public class RiftCreatureSprintHelper {
 
     public int getRiddenSprintCooldown(int sprintTicks) {
         return (int) Math.ceil(MathUtil.slopeResult(
-                Math.clamp(sprintTicks, 0, MAXIMUM_SPRINT_TICKS), true,
-                0, MAXIMUM_SPRINT_TICKS,
+                sprintTicks, true,
+                0, this.creature.getPhaseConfiguration().getMaxSprintTicks(),
                 0D, Math.max(0, this.creature.getPhaseConfiguration().getSprintCooldown())
         ));
     }

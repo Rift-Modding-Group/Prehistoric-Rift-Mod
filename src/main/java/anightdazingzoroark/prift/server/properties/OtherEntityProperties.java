@@ -3,7 +3,9 @@ package anightdazingzoroark.prift.server.properties;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.server.effect.RiftEffects;
+import anightdazingzoroark.prift.server.effect.RiftStunnedEffect;
 import anightdazingzoroark.prift.server.entity.RiftDamage;
+import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.util.RiftUtil;
 import anightdazingzoroark.riftlib.RiftLibMod;
@@ -19,9 +21,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldServer;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
@@ -37,6 +41,8 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
     public static final String HYPNOTIZED_SUMMON = "prift:hypnotized_summon";
     public static final String ALLY_EXPIRATION = "prift:ally_call_expiration";
     private boolean hasAquaRing;
+    @Nullable
+    private Vec3d frozenPosition;
     @Nullable
     private Set<EntityLiving> hypnotizedMobs;
 
@@ -57,6 +63,7 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         this.register(new IntegerPropertyValue("BleedingStrength", 0));
         this.register(new IntegerPropertyValue("BleedingDuration", 0));
         this.register(new IntegerPropertyValue("SnowedDuration", 0));
+        this.register(new IntegerPropertyValue("FreezeDuration", 0));
         this.register(new IntegerPropertyValue("AquaRingDuration", 0));
         this.register(new IntegerPropertyValue("GlacialShieldDuration", 0));
         this.register(new IntegerPropertyValue("GlacialShieldHitFlashTicks", 0), false);
@@ -140,10 +147,25 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
 
         }
         else {
-            //stun ai disabling flag
+            // Correct external pushes after movement without suspending damage and effect timers.
+            int freezeTicks = this.get("FreezeDuration");
+            if (freezeTicks > 0) {
+                EntityLivingBase living = this.getEntityHolder();
+                if (this.frozenPosition == null || living.isRiding()) this.frozenPosition = living.getPositionVector();
+                else if (living.getPositionVector().squareDistanceTo(this.frozenPosition) > 1E-6D) {
+                    living.setPositionAndUpdate(this.frozenPosition.x, this.frozenPosition.y, this.frozenPosition.z);
+                }
+                living.motionX = 0D;
+                living.motionY = 0D;
+                living.motionZ = 0D;
+                if (freezeTicks == 1) this.setFreeze(0);
+                else this.set("FreezeDuration", freezeTicks - 1, false);
+            }
+
+            // Stun and freeze share AI suppression. Only restore AI that we disabled.
             boolean stunned = this.getEntityHolder().isPotionActive(RiftEffects.STUNNED);
             if ((boolean) this.get("Stunned") != stunned) this.set("Stunned", stunned);
-            if ((boolean) this.get("StunDisabledAI") && !stunned && this.getEntityHolder() instanceof EntityLiving mob) {
+            if ((boolean) this.get("StunDisabledAI") && !stunned && !this.isFrozen() && this.getEntityHolder() instanceof EntityLiving mob) {
                 mob.setNoAI(false);
                 this.set("StunDisabledAI", false, false);
             }
@@ -170,7 +192,7 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
                     mob.getNavigator().clearPath();
                     mob.setAttackTarget(target);
                 }
-                if (target == null && !stunned) {
+                if (target == null && !stunned && !this.isFrozen()) {
                     if (mob.getDistanceSq(hypnotizer) <= 16D) mob.getNavigator().clearPath();
                     else if (mob.getNavigator().noPath()) mob.getNavigator().tryMoveToEntityLiving(hypnotizer, 1D);
                 }
@@ -264,7 +286,20 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
     }
 
     public void setStinkBombed(boolean value) {
+        if (value && this.getEntityHolder() instanceof RiftCreature creature && creature.isInvader()
+                && !creature.getEntityData().hasKey(RiftAvoidStinkBomb.INVASION_ORIGIN)) {
+            NBTTagCompound origin = new NBTTagCompound();
+            origin.setDouble("X", creature.posX);
+            origin.setDouble("Y", creature.posY);
+            origin.setDouble("Z", creature.posZ);
+            creature.getEntityData().setTag(RiftAvoidStinkBomb.INVASION_ORIGIN, origin);
+        }
         this.set("StinkBombed", value);
+        if (value && this.getEntityHolder() instanceof EntityLiving mob) {
+            mob.setAttackTarget(null);
+            mob.setRevengeTarget(null);
+            mob.getNavigator().clearPath();
+        }
     }
 
     public boolean hasStinkBombGoal() {
@@ -303,6 +338,24 @@ public class OtherEntityProperties extends AbstractEntityProperties<EntityLiving
         if (duration > 0 && !this.getEntityHolder().world.isRemote) {
             if (this.getEntityHolder() instanceof RiftCreature creature) creature.interruptMoveUse();
         }
+    }
+
+    public boolean isFrozen() {
+        return (int) this.get("FreezeDuration") > 0 && this.getEntityHolder().isEntityAlive();
+    }
+
+    public void setFreeze(int duration) {
+        EntityLivingBase living = this.getEntityHolder();
+        if (living.world.isRemote) return;
+        if (duration <= 0) {
+            this.set("FreezeDuration", 0);
+            this.frozenPosition = null;
+            return;
+        }
+        if (!this.isFrozen()) this.frozenPosition = living.getPositionVector();
+        this.set("FreezeDuration", Math.max(duration, (int) this.get("FreezeDuration")));
+        RiftStunnedEffect.stopActions(living);
+        living.velocityChanged = true;
     }
 
     //-----glacial shield-----

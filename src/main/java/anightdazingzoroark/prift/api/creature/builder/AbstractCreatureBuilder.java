@@ -11,11 +11,13 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.util.CreatureMoveUtil;
 import anightdazingzoroark.prift.api.util.QuadConsumer;
+import anightdazingzoroark.prift.api.util.TriConsumer;
 import anightdazingzoroark.riftlib.particle.ParticleBuilder;
 import anightdazingzoroark.riftlib.util.TriFunction;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.RayTraceResult;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -103,6 +105,10 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     private Integer leapBasePower;
     private Integer leapCooldown;
     private Integer sprintBasePower;
+    private Integer maxSprintTicks;
+    private Boolean breakBlocksOnSprint;
+    @Nullable
+    private TriConsumer<ICreature, Integer, RayTraceResult> onSprintHitEffect;
     private Integer burrowBasePower;
     private Integer burrowCooldown;
     private Integer sprintCooldown;
@@ -743,6 +749,55 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
     public int getSprintBasePower() {
         if (this.sprintBasePower == null && this.defaultPhase != null) return this.defaultPhase.getSprintBasePower();
         return this.sprintBasePower == null ? 10 : this.sprintBasePower;
+    }
+
+    /**
+     * Sets the time limit for AI and ridden sprints. Defaults to 60 ticks.
+     * */
+    @NotNull
+    public T setMaxSprintTicks(int ticks) {
+        this.checkIfLocked();
+        if (ticks < 1) throw new IllegalArgumentException("Sprint duration must be positive");
+        this.maxSprintTicks = ticks;
+        return this.getThis();
+    }
+
+    public int getMaxSprintTicks() {
+        if (this.maxSprintTicks == null && this.defaultPhase != null) return this.defaultPhase.getMaxSprintTicks();
+        return this.maxSprintTicks == null ? 60 : this.maxSprintTicks;
+    }
+
+    /**
+     * Controls automatic block breaking during sprints. Custom impact effects still run.
+     * */
+    @NotNull
+    public T setBreakBlocksOnSprint(boolean value) {
+        this.checkIfLocked();
+        this.breakBlocksOnSprint = value;
+        return this.getThis();
+    }
+
+    public boolean getBreakBlocksOnSprint() {
+        if (this.breakBlocksOnSprint == null && this.defaultPhase != null) return this.defaultPhase.getBreakBlocksOnSprint();
+        return this.breakBlocksOnSprint == null || this.breakBlocksOnSprint;
+    }
+
+    /**
+     * Runs on the server once per living target after damage and knockback, and once
+     * per continuous solid block contact. Receives the creature, elapsed sprint ticks
+     * including the impact tick, and the hit result.
+     */
+    @NotNull
+    public T setOnSprintHitEffect(@NotNull TriConsumer<ICreature, Integer, RayTraceResult> effect) {
+        this.checkIfLocked();
+        this.onSprintHitEffect = effect;
+        return this.getThis();
+    }
+
+    @Nullable
+    public TriConsumer<ICreature, Integer, RayTraceResult> getOnSprintHitEffect() {
+        if (this.onSprintHitEffect == null && this.defaultPhase != null) return this.defaultPhase.getOnSprintHitEffect();
+        return this.onSprintHitEffect;
     }
 
     /** Set the power of the Neutral burrow emergence attack. Defaults to 10. */

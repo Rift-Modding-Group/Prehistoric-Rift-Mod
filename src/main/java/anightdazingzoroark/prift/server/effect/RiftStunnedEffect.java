@@ -55,34 +55,40 @@ public class RiftStunnedEffect extends Potion {
         OtherEntityProperties properties = OtherEntityProperties.get(entity);
         if (!entity.world.isRemote && properties != null) properties.set("Stunned", false);
         if (!entity.world.isRemote && entity instanceof EntityLiving mob && properties != null
-                && (boolean) properties.get("StunDisabledAI")) {
+                && !properties.isFrozen() && (boolean) properties.get("StunDisabledAI")) {
             mob.setNoAI(false);
             properties.set("StunDisabledAI", false, false);
         }
     }
 
-    public static boolean isStunned(@NotNull EntityLivingBase entity) {
-        if (!entity.world.isRemote) return entity.isPotionActive(RiftEffects.STUNNED);
+    public static boolean blocksActions(@NotNull EntityLivingBase entity) {
         OtherEntityProperties properties = OtherEntityProperties.get(entity);
+        if (properties != null && properties.isFrozen()) return true;
+        if (!entity.world.isRemote) return entity.isPotionActive(RiftEffects.STUNNED);
         return properties != null && (boolean) properties.get("Stunned");
     }
 
     public static void stopActions(@NotNull EntityLivingBase entity) {
-        entity.stopActiveHand();
+        OtherEntityProperties properties = OtherEntityProperties.get(entity);
+        boolean frozen = properties != null && properties.isFrozen();
+        if (frozen) {
+            if (entity.isHandActive()) entity.resetActiveHand();
+            entity.motionY = 0D;
+        }
+        else entity.stopActiveHand();
         entity.setSprinting(false);
         entity.setJumping(false);
         entity.moveForward = 0f;
         entity.moveStrafing = 0f;
         entity.moveVertical = 0f;
-        // Airborne leaps retain their trajectory until gravity or collisions stop them.
-        if (!(entity instanceof RiftCreature creature && creature.isLeaping())) {
+        // Stun preserves airborne leaps. Freeze holds the entity in place until it thaws.
+        if (frozen || !(entity instanceof RiftCreature creature && creature.isLeaping())) {
             entity.motionX = 0D;
             entity.motionZ = 0D;
         }
         if (entity.world.isRemote) return;
 
         if (entity instanceof EntityLiving mob) {
-            OtherEntityProperties properties = OtherEntityProperties.get(mob);
             if (!mob.isAIDisabled() && properties != null) {
                 properties.set("StunDisabledAI", true, false);
                 mob.setNoAI(true);

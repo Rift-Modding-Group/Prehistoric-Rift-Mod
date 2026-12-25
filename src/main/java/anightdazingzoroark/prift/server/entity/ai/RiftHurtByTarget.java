@@ -20,6 +20,7 @@ public class RiftHurtByTarget extends EntityAIHurtByTarget {
 
     @Override
     public boolean shouldExecute() {
+        if (this.creature.isInvader()) return false;
         if (this.creature.isBaby() || this.creature.isTamed() || this.creature.getIsSleeping() || this.creature.isBeingRidden()) return false;
 
         EntityLivingBase revengeTarget = this.creature.getRevengeTarget();

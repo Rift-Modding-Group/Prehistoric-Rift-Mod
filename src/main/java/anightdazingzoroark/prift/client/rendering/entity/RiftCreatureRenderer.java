@@ -13,7 +13,10 @@ import anightdazingzoroark.riftlib.geo.GeoCube;
 import anightdazingzoroark.riftlib.geo.GeoLocator;
 import anightdazingzoroark.riftlib.geo.GeoQuad;
 import anightdazingzoroark.riftlib.geo.GeoVertex;
+import anightdazingzoroark.riftlib.model.AnimatedLocator;
 import anightdazingzoroark.riftlib.util.MatrixStack;
+import anightdazingzoroark.riftlib.util.VectorUtils;
+import anightdazingzoroark.prift.server.entity.creature.RiftCometDive;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.client.CameraHandler;
 import anightdazingzoroark.prift.server.entity.model.CreatureModel;
@@ -23,9 +26,12 @@ import anightdazingzoroark.riftlib.renderers.geo.GeoLocatorItemRenderHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.culling.ICamera;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Quaternionf;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL14;
@@ -125,6 +131,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
 
     @Override
     public void doRender(@NotNull RiftCreature creature, double x, double y, double z, float entityYaw, float partialTicks) {
+        if (creature.getCometPose() == RiftCometDive.Pose.WINK) return;
         boolean outlines = this.renderOutlines;
         if (outlines) {
             int color = this.getTeamColor(creature);
@@ -254,7 +261,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
             GlStateManager.depthMask(true);
         }
         this.renderingGlowingTexture = switch (animatable.getCreatureType().getName()) {
-            case "saurophaganax" -> true;
+            case "saurophaganax", "cryodrakon" -> true;
             case "direbear" -> animatable.getPhase().equals("rage");
             default -> false;
         };
@@ -279,6 +286,26 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
         else GlStateManager.disableRescaleNormal();
         GlStateManager.resetColor();
         GlStateManager.color(color.get(0), color.get(1), color.get(2), color.get(3));
+
+        // RiftLibrary has already applied yaw. Tilt the emitters about the same local X axis as the model.
+        Float pitch = animatable.getAquaticBodyPitch(partialTicks);
+        if (animatable.isFlying() && pitch != null) {
+            float yaw = animatable.isBeingRidden() ? animatable.getRenderYaw(partialTicks)
+                    : animatable.getAnimationData().getModelYaw(partialTicks);
+            float modelYaw = (float) Math.toRadians(180f - yaw);
+            Quaternionf tilt = new Quaternionf().rotationY(modelYaw).rotateX((float) Math.toRadians(-pitch)).rotateY(-modelYaw);
+            Vec3d origin = new Vec3d(
+                    MathUtil.slopeResult(partialTicks, true, 0D, 1D, animatable.prevPosX, animatable.posX),
+                    MathUtil.slopeResult(partialTicks, true, 0D, 1D, animatable.prevPosY, animatable.posY),
+                    MathUtil.slopeResult(partialTicks, true, 0D, 1D, animatable.prevPosZ, animatable.posZ)
+            );
+            for (AnimatedLocator locator : animatable.getAnimationData().getAnimatedLocators().values()) {
+                Vec3d offset = locator.getWorldSpacePosition().subtract(origin);
+                Vec3d position = origin.add(VectorUtils.rotateVectorWithQuaternion(offset, tilt));
+                locator.setWorldSpacePosition(position.x, position.y, position.z);
+                locator.setWorldSpaceYXZQuaternion(tilt.mul(locator.getWorldSpaceYXZQuaternion(), new Quaternionf()).normalize());
+            }
+        }
     }
 
     @Override
@@ -346,6 +373,12 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
 
     public static boolean isRenderingAimAttachment() {
         return renderingAimAttachment;
+    }
+
+    @Override
+    public boolean shouldRender(@NotNull RiftCreature creature, @NotNull ICamera camera, double x, double y, double z) {
+        // Skip vanilla's shadow and fire passes as well as the model while the comet is hidden.
+        return creature.getCometPose() != RiftCometDive.Pose.WINK && super.shouldRender(creature, camera, x, y, z);
     }
 
     public record DepthPass(int framebuffer, int depthBuffer, int width, int height, int format, int samples) {

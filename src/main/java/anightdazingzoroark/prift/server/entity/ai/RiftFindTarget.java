@@ -29,6 +29,7 @@ public class RiftFindTarget extends EntityAITarget {
 
     @Override
     public boolean shouldExecute() {
+        if (this.creature.isInvader()) return false;
         if (this.creature.isBaby() || this.creature.getIsSleeping() || this.creature.isBeingRidden()) return false;
         if (this.creature.isTamed() && this.creature.getTameTargeting() != RiftCreatureEnums.TameTargeting.AGGRESSIVE) {
             return false;

@@ -3,6 +3,9 @@ package anightdazingzoroark.prift.server.item;
 import anightdazingzoroark.prift.api.projectile.IProjectile;
 import anightdazingzoroark.prift.api.projectile.ProjectileBuilder;
 import anightdazingzoroark.prift.api.projectile.ProjectileTrail;
+import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
+import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.server.entity.creature.builders.CryodrakonBuilder;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.prift.util.RiftUtil;
@@ -37,6 +40,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class RiftStinkBomb extends RiftThrowableItem {
+    private static final int SPRINT_DELAY_TICKS = 3 * 20;
+
     public RiftStinkBomb() {
         super();
         this.setMaxStackSize(16);
@@ -106,12 +111,17 @@ public class RiftStinkBomb extends RiftThrowableItem {
         else if (entity instanceof EntityLiving entityLiving && (!(entity instanceof EntityTameable tameable) || !tameable.isTamed())
                 && !RiftUtil.entityInTargetGroup(entity, "human") && canHitFromHitbox
         ) {
-            OtherEntityProperties otherEntityProperties = OtherEntityProperties.get(entityLiving);
-            if (otherEntityProperties != null) {
-                otherEntityProperties.setStinkBombed(true);
-                entityLiving.setAttackTarget(null);
-                entityLiving.setRevengeTarget(null);
-                entityLiving.getNavigator().clearPath();
+            if (entityLiving instanceof RiftCreature creature && creature.isInvader()
+                    && creature.getCreatureType() instanceof CryodrakonBuilder) {
+                // Leave combat and navigation untouched until the first bomb takes effect.
+                if (!creature.getEntityData().hasKey(RiftAvoidStinkBomb.INVASION_FLEE_AT)
+                        && !creature.getEntityData().hasKey(RiftAvoidStinkBomb.INVASION_ORIGIN)) {
+                    creature.getEntityData().setLong(RiftAvoidStinkBomb.INVASION_FLEE_AT, creature.world.getTotalWorldTime() + SPRINT_DELAY_TICKS);
+                }
+            }
+            else {
+                OtherEntityProperties properties = OtherEntityProperties.get(entityLiving);
+                if (properties != null) properties.setStinkBombed(true);
             }
         }
 

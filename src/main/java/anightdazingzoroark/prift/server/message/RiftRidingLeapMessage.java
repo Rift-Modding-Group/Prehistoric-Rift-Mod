@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.server.message;
 
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiddenLeapRequest;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.CreatureLeapPlan;
+import anightdazingzoroark.prift.server.effect.RiftStunnedEffect;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimTarget;
 import anightdazingzoroark.riftlib.message.RiftLibMessage;
@@ -103,6 +104,7 @@ public class RiftRidingLeapMessage extends RiftLibMessage<RiftRidingLeapMessage>
         if (message.response || !(player instanceof EntityPlayerMP serverPlayer)
                 || !(player.getRidingEntity() instanceof RiftCreature creature)
                 || creature.getEntityId() != message.creatureId || creature.getControllingPassenger() != player
+                || RiftStunnedEffect.blocksActions(player) || RiftStunnedEffect.blocksActions(creature)
         ) {
             return;
         }

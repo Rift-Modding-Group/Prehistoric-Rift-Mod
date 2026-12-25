@@ -1,6 +1,38 @@
 {
   "format_version": "1.8.0",
   "animations": {
+    "animation.move_graphic.ice_blade_left": {
+      "animation_length": 0.75,
+      "bones": {
+        "blade": {
+          "rotation": [0, 180, 0],
+          "scale": {
+            "0.0": [0, 0, 0],
+            "0.1": [0.2, 0.7, 0.7],
+            "0.25": [1, 1, 1],
+            "0.5": [1, 1, 1],
+            "0.65": [0.22, 0.5, 0.5],
+            "0.75": [0, 0, 0]
+          }
+        }
+      }
+    },
+    "animation.move_graphic.ice_blade_right": {
+      "animation_length": 0.75,
+      "bones": {
+        "blade": {
+          "rotation": [0, 0, 0],
+          "scale": {
+            "0.0": [0, 0, 0],
+            "0.1": [0.2, 0.7, 0.7],
+            "0.25": [1, 1, 1],
+            "0.5": [1, 1, 1],
+            "0.65": [0.22, 0.5, 0.5],
+            "0.75": [0, 0, 0]
+          }
+        }
+      }
+    },
     "animation.move_graphic.sawblade_jaw": {
       "animation_length": 0.5,
       "bones": {

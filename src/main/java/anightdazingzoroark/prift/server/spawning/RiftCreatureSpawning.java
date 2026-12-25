@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.spawning;
 import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureConfig;
+import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.ServerProxy;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
@@ -43,6 +44,12 @@ public class RiftCreatureSpawning {
     private static final Pattern HEIGHT_TOKEN = Pattern.compile("\\G\\s*(MAX_WORLD_HEIGHT|SEA_LEVEL|(?:\\d+(?:\\.\\d*)?|\\.\\d+)|[()+*/-])");
     private final Map<WorldServer, Queue<ChunkPos>> pendingChunks = new HashMap<>();
 
+    public static int spawnLevel(double x, double z, int maxLevel, boolean invader) {
+        double level = MathUtil.slopeResult(Math.hypot(x, z), false, 0D, 1024D, 1D, 2D);
+        int localLevel = (int) Math.round(Math.clamp(level, 1D, Math.min(10, maxLevel)));
+        return invader ? localLevel + RiftInvasion.LEVEL_BONUS : localLevel;
+    }
+
     @SubscribeEvent
     public void onChunkLoad(@NotNull ChunkEvent.Load event) {
         if (event.getWorld() instanceof WorldServer world) {
@@ -63,6 +70,10 @@ public class RiftCreatureSpawning {
         if (!world.getGameRules().getBoolean("doMobSpawning")) {
             if (chunks != null) chunks.clear();
             return;
+        }
+        //tick invasions
+        if (world.provider.getDimension() == 0 && world.getTotalWorldTime() % 100L == 0L) {
+            RiftInvasion.tick(world);
         }
         if (world.playerEntities.isEmpty()) return;
         if (chunks != null && !chunks.isEmpty() && world.getTotalWorldTime() % 20 == 0) {

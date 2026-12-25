@@ -14,6 +14,10 @@ public class RiftGeneralConfig {
     @Config.Comment("Settings specific to creature spawning in the mod")
     public static final Spawning spawning = new Spawning();
 
+    @Config.Name("Invasions")
+    @Config.Comment("One invasion is scheduled across all dimensions.")
+    public static final Invasions invasions = new Invasions();
+
     @Config.Name("World Generation Settings")
     @Config.Comment("Settings specific to world generation in the mod")
     public static final WorldGen worldGen = new WorldGen();
@@ -85,6 +89,17 @@ public class RiftGeneralConfig {
 
         @Config.Name("Log Creature Spawns")
         public boolean logSpawns = false;
+    }
+
+    public static class Invasions {
+        @Config.Name("Days Between Invasions")
+        @Config.Comment("Minecraft days between invasions, measured by the Overworld calendar.")
+        @Config.RangeInt(min = 1)
+        public int intervalDays = 30;
+
+        @Config.Name("Invading Creatures")
+        @Config.Comment("Creature IDs eligible to invade. Leave empty to disable invasions.")
+        public String[] creatures = {RiftInitialize.MODID + ":cryodrakon"};
     }
 
     public static class WorldGen {

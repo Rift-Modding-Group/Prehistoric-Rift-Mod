@@ -128,7 +128,7 @@ public class RiftCreatureChargeHelper {
         Map<BlockPos, Double> blocks = new HashMap<>();
         double firstContact = 2D;
         List<AnimatedBoundingBox> zones = this.creature.getAnimationData().getAnimatedBoundingBoxesByTag().get("frontZone");
-        if (!this.creature.world.isRemote && zones != null) {
+        if (!this.creature.world.isRemote && move.getMakesContact() && zones != null) {
             for (AnimatedBoundingBox zone : zones) {
                 AxisAlignedBB bounds = this.creature.getAnimationData().getWorldSpaceAABB(zone.getName());
                 if (bounds == null) continue;

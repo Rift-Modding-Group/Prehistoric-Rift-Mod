@@ -1,0 +1,15 @@
+{
+  "pools": [
+    {
+      "name": "prift:cryodrakon_shard",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "prift:cryodrakon_shard",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

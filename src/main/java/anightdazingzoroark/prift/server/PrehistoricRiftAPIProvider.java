@@ -42,6 +42,13 @@ public class PrehistoricRiftAPIProvider implements PrehistoricRiftAPI.Provider {
     }
 
     @Override
+    public void applyFreeze(@Nullable Entity entity, int duration) {
+        if (!(entity instanceof EntityLivingBase living) || living.world.isRemote || !living.isEntityAlive()) return;
+        OtherEntityProperties properties = OtherEntityProperties.get(living);
+        if (properties != null) properties.setFreeze(duration);
+    }
+
+    @Override
     public void applyParalysis(@Nullable Entity entity, int duration, int amplifier) {
         applyPotionEffect(entity, RiftEffects.PARALYSIS, duration, amplifier, true);
     }

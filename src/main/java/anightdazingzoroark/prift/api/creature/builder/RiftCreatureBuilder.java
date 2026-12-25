@@ -8,6 +8,7 @@ import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyV
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.math.RayTraceResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Collections;
 import java.util.Map;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.BiFunction;
@@ -33,6 +35,8 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
     @Nullable
     private BiPredicate<ICreature, EntityLivingBase> fleePredicate;
     private boolean setPanicOnHit;
+    @Nullable
+    private CometDive cometDive;
 
     @Nullable
     private Breeding breeding;
@@ -201,4 +205,22 @@ public class RiftCreatureBuilder extends AbstractCreatureBuilder<RiftCreatureBui
     public Map<String, BiFunction<ICreature, DamageSource, Double>> getHitboxInformation() {
         return this.hitboxTagDamageInfo;
     }
+
+    /**
+     * Enables a crash landing on invasion and a single telegraphed dive at low health in the wild.
+     * Mostly for the Cryodrakon
+     * */
+    @NotNull
+    public RiftCreatureBuilder setCometDive(float healthFraction, int radius, @NotNull BiConsumer<ICreature, RayTraceResult> onImpact) {
+        this.checkIfLocked();
+        this.cometDive = new CometDive(healthFraction, radius, onImpact);
+        return this;
+    }
+
+    @Nullable
+    public CometDive getCometDive() {
+        return this.cometDive;
+    }
+
+    public record CometDive(float healthFraction, int radius, @NotNull BiConsumer<ICreature, RayTraceResult> onImpact) {}
 }

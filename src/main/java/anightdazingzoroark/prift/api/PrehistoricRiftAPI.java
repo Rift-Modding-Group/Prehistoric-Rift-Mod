@@ -57,6 +57,11 @@ public class PrehistoricRiftAPI {
         provider.applySnowed(entity, duration);
     }
 
+    /** Encases a living entity in ice for the given number of ticks. Zero clears the freeze. */
+    public static void applyFreeze(@Nullable Entity entity, int duration) {
+        provider.applyFreeze(entity, duration);
+    }
+
     /**
      * Applies level I paralysis for the given number of ticks.
      * */
@@ -151,6 +156,8 @@ public class PrehistoricRiftAPI {
 
         void applySnowed(@Nullable Entity entity, int duration);
 
+        void applyFreeze(@Nullable Entity entity, int duration);
+
         void applyParalysis(@Nullable Entity entity, int duration, int amplifier);
 
         void applyDefenseDown(@Nullable Entity entity, int duration, int amplifier);
@@ -179,6 +186,11 @@ public class PrehistoricRiftAPI {
 
         @Override
         public void applyBleed(@Nullable Entity entity, int duration, int amplifier) {
+            throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
+        }
+
+        @Override
+        public void applyFreeze(@Nullable Entity entity, int duration) {
             throw new IllegalStateException("Prehistoric Rift has not initialized its API provider");
         }
 

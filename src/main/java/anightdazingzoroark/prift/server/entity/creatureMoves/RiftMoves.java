@@ -93,6 +93,8 @@ public class RiftMoves {
         CreatureMoveRegistry.registerMove("discharge", new DischargeBuilder(), new DischargeBuilder.Rule());
         CreatureMoveRegistry.registerMove("light_blast", new LightBlastBuilder(), new LightBlastBuilder.Rule());
         CreatureMoveRegistry.registerMove("ice_beam", new IceBeamBuilder(), new IceBeamBuilder.Rule());
+        CreatureMoveRegistry.registerMove("ice_blade", new IceBladeBuilder(), new IceBladeBuilder.Rule());
+        CreatureMoveRegistry.registerMove("icicle_sheet", new IcicleSheetBuilder(), new IcicleSheetBuilder.Rule());
         CreatureMoveRegistry.registerMove("leaf_dart", new LeafDartBuilder(), new LeafDartBuilder.Rule());
         CreatureMoveRegistry.registerMove("acid_water", new AcidWaterBuilder(), new AcidWaterBuilder.Rule());
         CreatureMoveRegistry.registerMove("bubble_bomb", new BubbleBombBuilder(), new BubbleBombBuilder.Rule());

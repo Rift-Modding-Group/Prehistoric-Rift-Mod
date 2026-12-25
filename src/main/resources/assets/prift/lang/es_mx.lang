@@ -59,6 +59,8 @@ entity.pteranodon.name=Pteranodon
 entity.pteranodon.spawn_description=Un veloz piscívoro volador que huye de los depredadores y rara vez aterriza.
 entity.spinosaurus.name=Spinosaurus
 entity.spinosaurus.spawn_description=Un depredador alfa amfibio con un velo en su lomo. Los montículos que lo rodean abastecen electricidad, la cual puede soltar o redirigir a partes de su cuerpo en sus ataques.
+entity.cryodrakon.name=Cryodrakon
+entity.cryodrakon.spawn_description=Un invasor aéreo que alcanza la velocidad del sonido gracias a los chorros de energía gélida que emiten sus alas.
 
 type.creature.dinosaur=Dinosaurio
 type.creature.dinosaur_plural=Dinosaurios
@@ -130,6 +132,7 @@ item.tenontosaurus_feather.name=Pluma de Tenontosaurus
 item.direbear_fur.name=Pelo de Direbear
 item.coelophysis_head.name=Cabeza de Coelophysis
 item.pteranodon_crest.name=Cresta de Pteranodon
+item.cryodrakon_shard.name=Fragmento de ala de Cryodrakon
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift
@@ -165,6 +168,10 @@ sounds.subtitle.dodo_death=Dodo muere
 sounds.subtitle.triceratops_idle=Triceratops brama
 sounds.subtitle.triceratops_hurt=Triceratops herido
 sounds.subtitle.triceratops_death=Triceratops muere
+sounds.subtitle.cryodrakon_idle=Cryodrakon grazna
+sounds.subtitle.cryodrakon_hurt=Cryodrakon recibe daño
+sounds.subtitle.cryodrakon_death=Cryodrakon muere
+sounds.subtitle.cryodrakon_sprint_loop=Rugen las alas del Cryodrakon
 sounds.subtitle.direbear_idle=Direbear gruñe
 sounds.subtitle.direbear_roar=Direbear ruge
 sounds.subtitle.direbear_hurt=Direbear herido
@@ -242,6 +249,8 @@ party.warning.creature_died=%s. ¡Ponla en una caja de criaturas para revivirla!
 party.warning.base_creature_behavior=Comportamiento de %s habilitado a %s.
 
 reminder.incorrect_taming_method=¡Eso no es como tameas a una criatura, tonto! Debes lucharla hasta que esté baja su salud, y luego lanzarle bombas tranquilizantes hasta que se duerma, y alimentarle para tamearla al fin!
+reminder.invasion=Ha aparecido un %s en algún lugar...
+reminder.invasion_ended=El %s invasor se ha ido...
 reminder.taming_finished=¡Has tameado a %s!
 reminder.level_up=¡%s ha alcanzado el nivel %s!
 
@@ -608,10 +617,18 @@ move.creature.electro_beam=Rayo electrico
 move.creature.electro_beam.description=Exhala una corriente continua de electricidad hacia un objetivo.
 move.creature.thunder_fist=Puño electrico
 move.creature.thunder_fist.description=El usuario da un puñetazo con un puño envuelto en electricidad para atacar a un objetivo.
+move.creature.ice_blade=Espada de hielo
+move.creature.ice_blade.description=El usuario forma una espada afilada de hielo para atacar a su objetivo
+move.creature.icicle_sheet=Lluvia de carámbanos
+move.creature.icicle_sheet.description=El usuario se embiste adelante mientras dejando caer carámbanos devastadores al suelo.
 
 priftcommands.bleed.usage=/priftbleed <jugador|entidad> <segundos> [fuerza]
 priftcommands.bleed.successful=Se aplicó sangrado a %s
 priftcommands.bleed.cannot_bleed=No se pudo aplicar sangrado a %s
+priftcommands.invade.usage=/priftinvade
+priftcommands.invade.no_invaders=No hay criaturas invasoras válidas en la configuración.
+priftcommands.invade.no_players=Se necesita un jugador vivo en modo supervivencia, aventura o creativo para iniciar una invasión.
+priftcommands.invade.spawn_failed=No se pudo generar un invasor cerca del jugador seleccionado.
 priftcommands.levelupcreature.usage=/priftlevelupcreature <criatura> <nivel>
 priftcommands.levelupcreature.successful=Se estableció el nivel de %s en %s
 priftcommands.levelupcreature.baby=Solo las criaturas adultas pueden subir de nivel.
@@ -685,6 +702,7 @@ journal.entry.direbear=Un Direbear dormido sueña con el bosque tal como era hac
 journal.entry.coelophysis=A los Coelophysis les gusta coleccionar pequeñas piedras brillantes. Dos que encuentren la misma piedrita pueden pasar toda la tarde discutiendo por ella.
 journal.entry.pteranodon=Según los marineros, un Pteranodon que da tres vueltas alrededor de un barco busca un viento perdido. Nadie se pone de acuerdo sobre adónde van los vientos cuando se pierden.
 journal.entry.spinosaurus=Una sola descarga de un Spinosaurus puede hacer que todo un cardumen salte fuera del agua. Si el pescador tiene suerte, la cena le cae directo en la lancha.
+journal.entry.cryodrakon=La primera señal fue una estela azul sobre el paso de montaña. La escarcha cubrió las ventanas. Solo entonces oímos el trueno. Ahora sé por qué los aldeanos llaman a Cryodrakon el Cometa de la Desesperación.
 
 journal.search_tooltip=Buscar
 journal.back_to_index_tooltip=Volver al índice

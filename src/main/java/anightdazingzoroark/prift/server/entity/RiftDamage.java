@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.entity;
 import anightdazingzoroark.prift.api.creature.Element;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EntityDamageSource;
 import net.minecraft.util.EntityDamageSourceIndirect;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,6 +29,21 @@ public class RiftDamage {
             @Nullable Entity trueSource, @NotNull Element element, boolean makesContact
     ) {
         return new RiftElementDamageSource(damageType, immediateSource, trueSource, element, makesContact);
+    }
+
+    public static class CometDamageSource extends EntityDamageSource {
+        public CometDamageSource(@NotNull Entity attacker) {
+            super("mob", attacker);
+            this.setDamageBypassesArmor();
+            this.setDamageIsAbsolute();
+            // Vanilla uses this flag to skip totems. The impact filters out creative and spectator players.
+            this.setDamageAllowedInCreativeMode();
+        }
+
+        @Override
+        public boolean isDifficultyScaled() {
+            return false;
+        }
     }
 
     public static class RiftElementDamageSource extends EntityDamageSourceIndirect {

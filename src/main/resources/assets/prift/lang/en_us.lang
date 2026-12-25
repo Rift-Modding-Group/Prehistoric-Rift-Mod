@@ -59,6 +59,8 @@ entity.pteranodon.name=Pteranodon
 entity.pteranodon.spawn_description=A swift flying piscivore that flees from predators and rarely lands.
 entity.spinosaurus.name=Spinosaurus
 entity.spinosaurus.spawn_description=An amphibious apex predator with a sail on its back. The mounds that surround it store electricity, which it can release or redirect to parts of its body in its attacks.
+entity.cryodrakon.name=Cryodrakon
+entity.cryodrakon.spawn_description=An airborne invader that uses freezing jets from its wings to reach the speed of sound.
 
 type.creature.dinosaur=Dinosaur
 type.creature.dinosaur_plural=Dinosaurs
@@ -130,6 +132,7 @@ item.tenontosaurus_feather.name=Tenontosaurus Feather
 item.direbear_fur.name=Direbear Fur
 item.coelophysis_head.name=Coelophysis Head
 item.pteranodon_crest.name=Pteranodon Membrane
+item.cryodrakon_shard.name=Cryodrakon Wing Shard
 item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items
@@ -165,6 +168,10 @@ sounds.subtitle.dodo_death=Dodo dies
 sounds.subtitle.triceratops_idle=Triceratops bellows
 sounds.subtitle.triceratops_hurt=Triceratops hurts
 sounds.subtitle.triceratops_death=Triceratops dies
+sounds.subtitle.cryodrakon_idle=Cryodrakon croaks
+sounds.subtitle.cryodrakon_hurt=Cryodrakon hurts
+sounds.subtitle.cryodrakon_death=Cryodrakon dies
+sounds.subtitle.cryodrakon_sprint_loop=Cryodrakon's wings roar
 sounds.subtitle.direbear_idle=Direbear growls
 sounds.subtitle.direbear_roar=Direbear roars
 sounds.subtitle.direbear_hurt=Direbear hurts
@@ -242,6 +249,8 @@ party.warning.creature_died=%s. Put it in a Creature Box to revive it!
 party.warning.base_creature_behavior=%s behavior now set to %s.
 
 reminder.incorrect_taming_method=That's not how you tame this creature, silly! You must fight this creature until it's at low health, then throw tranq bombs until it sleeps, and feed it to finally tame it!
+reminder.invasion=A %s has appeared somewhere...
+reminder.invasion_ended=The invading %s has gone away...
 reminder.taming_finished=Congratulations! You have tamed %s!
 reminder.level_up=%s has reached level %s!
 
@@ -607,10 +616,18 @@ move.creature.electro_beam=Electro Beam
 move.creature.electro_beam.description=Breathes a sustained stream of electricity at a target.
 move.creature.thunder_fist=Thunder Fist
 move.creature.thunder_fist.description=The user punches with a fist coated in electricity to attack a target.
+move.creature.ice_blade=Ice Blade
+move.creature.ice_blade.description=The user forms a sharp blade of ice which it uses to attack a target.
+move.creature.icicle_sheet=Icicle Sheet
+move.creature.icicle_sheet.description=The user rushes forward while dropping devastating icicles below.
 
 priftcommands.bleed.usage=/priftbleed <player|entity> <seconds> [strength]
 priftcommands.bleed.successful=Applied bleed to %s
 priftcommands.bleed.cannot_bleed=Could not apply bleed to %s
+priftcommands.invade.usage=/priftinvade
+priftcommands.invade.no_invaders=No valid invading creatures are configured.
+priftcommands.invade.no_players=An invasion requires a living player in Survival, Adventure, or Creative mode.
+priftcommands.invade.spawn_failed=Could not spawn an invader near the selected player.
 priftcommands.levelupcreature.usage=/priftlevelupcreature <creature> <level>
 priftcommands.levelupcreature.successful=Set %s to level %s
 priftcommands.levelupcreature.baby=Only adult creatures can level up.
@@ -683,6 +700,7 @@ journal.entry.direbear=A sleeping Direbear dreams of the forest as it was long a
 journal.entry.coelophysis=Coelophysis are fond of collecting small, shiny stones. Two that discover the same pebble may spend the whole afternoon arguing over it.
 journal.entry.pteranodon=According to sailors, a Pteranodon that circles a ship three times is searching for a lost wind. No one agrees on where the winds go when they are lost.
 journal.entry.spinosaurus=A single jolt from a Spinosaurus can send a whole school of fish leaping out of the water. If a fisherman is lucky, dinner lands right in the boat.
+journal.entry.cryodrakon=The first sign was a blue streak above the pass. Frost crept across the windows. Only then did we hear the thunder. Now I know why the villagers call Cryodrakon the Comet of Despair.
 journal.introduction=The journal contains the creatures you have encountered.
 
 journal.search_tooltip=Search

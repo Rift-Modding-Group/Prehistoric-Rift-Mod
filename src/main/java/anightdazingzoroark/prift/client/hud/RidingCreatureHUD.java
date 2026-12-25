@@ -9,7 +9,6 @@ import anightdazingzoroark.prift.client.RiftControls;
 import anightdazingzoroark.prift.client.ui.widgets.MoveIconTextures;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreatureLeapHelper;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
-import anightdazingzoroark.prift.server.entity.creature.RiftCreatureSprintHelper;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureMoveStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -329,12 +328,12 @@ public class RidingCreatureHUD {
             int maximumSprintCooldown = creature.getSprintHelper().getRiddenSprintCooldown(this.sprintCooldownDisplayTicks);
             double sprintProgress;
             if (this.sprintTicks > 0) {
-                sprintProgress = (double) this.sprintTicks / RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS;
+                sprintProgress = (double) this.sprintTicks / creature.getPhaseConfiguration().getMaxSprintTicks();
             }
             else if (this.sprintCooldownTicks > 0 && maximumSprintCooldown > 0) {
                 double sprintDisplayProgress = MathUtil.slopeResult(
                         this.sprintCooldownDisplayTicks, true,
-                        0, RiftCreatureSprintHelper.MAXIMUM_SPRINT_TICKS,
+                        0, creature.getPhaseConfiguration().getMaxSprintTicks(),
                         0D, 1D
                 );
                 sprintProgress = MathUtil.slopeResult(

@@ -3,6 +3,32 @@
 	"riftlibrary:geometry": [
 		{
 			"description": {
+				"identifier": "geometry.ice_blade",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 5,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [0, 0, 0]
+			},
+			"bones": [
+				{
+					"name": "blade",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-4, -5, -2], "size": [16, 10, 4], "uv": [0, 0]},
+						{"origin": [12, -4, -1.5], "size": [8, 8, 3], "uv": [0, 14]},
+						{"origin": [20, -3, -1], "size": [5, 6, 2], "uv": [23, 14]},
+						{"origin": [25, -2, -0.5], "size": [4, 4, 1], "uv": [38, 14]},
+						{"origin": [29, -1, -0.5], "size": [4, 2, 1], "uv": [49, 14]},
+						{"origin": [-7, -1.5, -2.5], "size": [22, 3, 5], "uv": [0, 26]},
+						{"origin": [-8, 0, -1.5], "size": [14, 4, 3], "pivot": [-8, 0, 0], "rotation": [0, 0, -24], "uv": [0, 35]},
+						{"origin": [-5, -4, -1.5], "size": [9, 3, 3], "pivot": [-5, -1, 0], "rotation": [0, 0, 29], "uv": [35, 35]}
+					]
+				}
+			]
+		},
+		{
+			"description": {
 				"identifier": "geometry.sawblade",
 				"texture_width": 32,
 				"texture_height": 32,

@@ -166,6 +166,8 @@ public interface ICreature {
     @Nullable
     RayTraceResult getCrosshairTargets();
 
+    boolean isSprinting();
+
     boolean canSprintToAttack();
 
     void prepareRush(double speedMultiplier, int maximumTicks);
@@ -175,6 +177,11 @@ public interface ICreature {
     void prepareRush(double speedMultiplier, int maximumTicks, boolean includeKnockback, @Nullable Consumer<ICreature> impactEffect);
 
     void prepareRush(double speedMultiplier, int maximumTicks, boolean includeKnockback, boolean stopOnImpact, @Nullable Consumer<ICreature> impactEffect);
+
+    void prepareRush(
+            double speedMultiplier, int maximumTicks, boolean includeKnockback, boolean stopOnImpact,
+            boolean straightAndLevelFlight, @Nullable Consumer<ICreature> impactEffect
+    );
 
     void finishMoveUse();
 
