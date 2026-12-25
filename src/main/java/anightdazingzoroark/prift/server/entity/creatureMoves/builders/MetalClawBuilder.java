@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.builders;
 
+import anightdazingzoroark.prift.api.PrehistoricRiftAPI;
 import anightdazingzoroark.prift.api.creature.CreatureMoveGraphic;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
@@ -7,9 +8,7 @@ import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeomet
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
-import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.SoundCategory;
 
 import java.util.List;
@@ -42,14 +41,10 @@ public class MetalClawBuilder extends StandardMeleeBuilder {
                             SoundCategory.NEUTRAL, 1f, 1f
                     );
 
-                    creature.createOffenseHitboxesByTag(CLAW_ATTACK.hitboxTag(), 4, hitEntity -> {
-                        if (creature.getEntityWorld().rand.nextInt(4) != 0) return;
-                        if (!(hitEntity instanceof EntityLivingBase hitLiving)) return;
-
-                        OtherEntityProperties otherEntityProperties = OtherEntityProperties.get(hitLiving);
-                        if (otherEntityProperties == null) return;
-                        otherEntityProperties.setBleeding(0, 200);
-                    });
+                    creature.createOffenseHitboxesByTag(CLAW_ATTACK.hitboxTag(), 4);
+                })
+                .setOnHitTargetEffect((creature, target, damage) -> {
+                    if (creature.getEntityWorld().rand.nextInt(4) == 0) PrehistoricRiftAPI.applyBleed(target, 200, 0);
                 })
                 .setRiddenAimingType(CreatureMoveBuilder.RiddenAimingType.TARGETED_MELEE)
                 .setRiddenCrosshairType(CreatureMoveBuilder.RiddenCrosshairType.WIDE);
