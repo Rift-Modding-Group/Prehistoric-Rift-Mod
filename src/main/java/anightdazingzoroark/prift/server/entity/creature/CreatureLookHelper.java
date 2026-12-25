@@ -176,7 +176,7 @@ public class CreatureLookHelper implements ICreatureLookHelper {
     }
 
     /**
-     * Capture a straight ray's aim from its live locator to the AI target, or from the rider's look.
+     * Capture a straight ray's aim from the AI target or the rider's look.
      * Animations distribute the shared head_attack_pitch and head_attack_yaw across their own bones.
      */
     private void captureRayLook(@Nullable Entity target, @NotNull String locatorName, boolean initialize) {
@@ -197,11 +197,14 @@ public class CreatureLookHelper implements ICreatureLookHelper {
         else {
             AnimatedLocator locator = this.creature.getAnimatedLocator(locatorName);
             if (locator == null || target == null || !target.isEntityAlive()) return;
-            Vec3d origin = getRayPose(locator, Map.of()).origin();
-            Vec3d direction = target.getPositionVector().add(0D, target.height * 0.5D, 0D).subtract(origin);
-            if (direction.lengthSquared() <= 1E-12D) return;
-            pitch = Math.toDegrees(Math.atan2(-direction.y, Math.hypot(direction.x, direction.z)));
-            yaw = MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(-direction.x, direction.z)) - this.creature.getModelYaw());
+            Vec3d direction = getAiRayLookDirection(
+                    this.creature.getPositionEyes(1f), getRayPose(locator, Map.of()).origin(),
+                    target.getPositionVector().add(0D, target.height * 0.5D, 0D)
+            );
+            double horizontal = Math.hypot(direction.x, direction.z);
+            pitch = Math.toDegrees(Math.atan2(-direction.y, horizontal));
+            if (horizontal < 0.01D) yaw = 0D;
+            else yaw = MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(-direction.x, direction.z)) - this.creature.getModelYaw());
         }
         float[] bounds = getRiddenAimPitchBounds(this.creature.getCurrentMove());
         pitch = Math.clamp(pitch, bounds[0], bounds[1]);
@@ -216,6 +219,17 @@ public class CreatureLookHelper implements ICreatureLookHelper {
         }
         this.creature.setAnimationVariable("head_attack_yaw", yaw);
         this.creature.setAnimationVariable("head_attack_pitch", pitch);
+    }
+
+    @NotNull
+    public static Vec3d getAiRayLookDirection(@NotNull Vec3d eyes, @NotNull Vec3d locator, @NotNull Vec3d target) {
+        // The animated muzzle can swing past a close target and reverse the next yaw correction.
+        // Anchor the pose at the eyes inside its reach, then ease back to the actual firing line.
+        double reach = eyes.distanceTo(locator);
+        double distance = Math.hypot(target.x - eyes.x, target.z - eyes.z);
+        if (distance >= 1.5D * reach) return target.subtract(locator);
+        double weight = MathUtil.slopeResult(distance, true, reach, 1.5D * reach, 0D, 1D);
+        return target.subtract(eyes.add(locator.subtract(eyes).scale(weight)));
     }
 
     public float @NotNull [] getRiddenAimPitchBounds(@Nullable String moveName) {
