@@ -7,6 +7,7 @@ import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSprintBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCategory;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
@@ -49,6 +50,17 @@ public class CryodrakonBuilder extends RiftCreatureBuilder {
                 .setHitboxInformation()
                 .setDaysUntilAdult(7)
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk().setCanFly().setCanSprint())
+                .setSprint(new CreatureSprintBuilder()
+                        .setMaxSprintTicks(300)
+                        .setBreakBlocksOnSprint(false)
+                        .setOnSprintHitEffect((creature, sprintTicks, hit) -> {
+                            int maxTicks = creature.getPhaseConfiguration().getSprint().getMaxSprintTicks();
+                            int radius = (int) Math.round(MathUtil.slopeResult(sprintTicks, true, 0D, maxTicks, MIN_IMPACT_RADIUS, MAX_IMPACT_RADIUS));
+                            double centerDepth = MathUtil.slopeResult(sprintTicks, true, 0D, maxTicks, 2D, 4D);
+                            double particleScale = MathUtil.slopeResult(sprintTicks, true, 0D, maxTicks, 1D, 4D);
+                            impact(creature, hit, radius, centerDepth, particleScale);
+                        })
+                )
                 .setDomestication(new CreatureDomesticationBuilder()
                         .setTameFactor(0.15f)
                         .setTamingMethod(RiftCreatureEnums.TamingMethod.TRANQ_THEN_FEED)
@@ -58,15 +70,6 @@ public class CryodrakonBuilder extends RiftCreatureBuilder {
                 .addBlockBreakLevel("shovel", 0)
                 .addBlockBreakLevel("axe", 2)
                 .setBlockBreakAnimations("peck")
-                .setMaxSprintTicks(300)
-                .setBreakBlocksOnSprint(false)
-                .setOnSprintHitEffect((creature, sprintTicks, hit) -> {
-                    int maxTicks = creature.getPhaseConfiguration().getMaxSprintTicks();
-                    int radius = (int) Math.round(MathUtil.slopeResult(sprintTicks, true, 0D, maxTicks, MIN_IMPACT_RADIUS, MAX_IMPACT_RADIUS));
-                    double centerDepth = MathUtil.slopeResult(sprintTicks, true, 0D, maxTicks, 2D, 4D);
-                    double particleScale = MathUtil.slopeResult(sprintTicks, true, 0D, maxTicks, 1D, 4D);
-                    impact(creature, hit, radius, centerDepth, particleScale);
-                })
                 .setCometDive(0.33f, COMET_RADIUS, (creature, hit) ->
                         impact(creature, hit, COMET_RADIUS, 4D, 4D))
                 .setSetupAnimations(Map.of("ground", creature -> !creature.isFlying(), "flight", ICreature::isFlying))

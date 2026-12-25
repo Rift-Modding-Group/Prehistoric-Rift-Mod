@@ -585,6 +585,7 @@ public class ClientEvents {
                 );
             }
 
+            int maxSprintTicks = riddenCreature.getPhaseConfiguration().getSprint().getMaxSprintTicks();
             int currentTick = minecraft.player.ticksExisted;
             if (riddenCreature.isSprinting()) {
                 if (this.riddenSprintStartTick < 0) this.riddenSprintStartTick = currentTick;
@@ -592,14 +593,14 @@ public class ClientEvents {
             else if (this.riddenSprintStartTick >= 0) {
                 this.riddenSprintCooldownDisplayTicks = Math.clamp(
                         currentTick - this.riddenSprintStartTick + 1,
-                        1, riddenCreature.getPhaseConfiguration().getMaxSprintTicks()
+                        1, maxSprintTicks
                 );
                 this.riddenSprintStartTick = -1;
             }
 
             int sprintTicks = this.riddenSprintStartTick < 0 ? 0 : Math.clamp(
                     currentTick - this.riddenSprintStartTick + 1,
-                    0, riddenCreature.getPhaseConfiguration().getMaxSprintTicks()
+                    0, maxSprintTicks
             );
             int sprintCooldownTicks = riddenCreature.getSprintCooldown();
             if (sprintTicks == 0 && sprintCooldownTicks == 0) this.riddenSprintCooldownDisplayTicks = 0;
@@ -767,7 +768,7 @@ public class ClientEvents {
             this.riddenSprintStartTick = -1;
             this.riddenSprintCooldownDisplayTicks = 0;
             if (riddenCreature != null && riddenCreature.getSprintCooldown() > 0) {
-                this.riddenSprintCooldownDisplayTicks = riddenCreature.getPhaseConfiguration().getMaxSprintTicks();
+                this.riddenSprintCooldownDisplayTicks = riddenCreature.getPhaseConfiguration().getSprint().getMaxSprintTicks();
             }
         }
 

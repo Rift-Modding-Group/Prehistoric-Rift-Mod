@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
 import anightdazingzoroark.prift.api.creature.ICreature;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSprintBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.api.util.TriConsumer;
 import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
@@ -76,7 +77,8 @@ public class RiftCreatureSprintHelper {
         int elapsedTicks = ++this.sprintTicks;
         // An escape sprint should not damage or freeze anything in the flight path.
         if (RiftAvoidStinkBomb.shouldSprintAway(this.creature)) return;
-        TriConsumer<ICreature, Integer, RayTraceResult> effect = this.creature.getPhaseConfiguration().getOnSprintHitEffect();
+        CreatureSprintBuilder sprint = this.creature.getPhaseConfiguration().getSprint();
+        TriConsumer<ICreature, Integer, RayTraceResult> effect = sprint.getOnSprintHitEffect();
         RayTraceResult blockHit = null;
         List<EntityLivingBase> newlyHitEntities = new ArrayList<>();
         List<AnimatedBoundingBox> frontZones = this.creature.getAnimationData().getAnimatedBoundingBoxesByTag().get("frontZone");
@@ -103,7 +105,7 @@ public class RiftCreatureSprintHelper {
         }
 
         // Resolve terrain contact before a custom hit effect can change the terrain.
-        boolean breakBlocks = this.creature.getPhaseConfiguration().getBreakBlocksOnSprint();
+        boolean breakBlocks = sprint.getBreakBlocksOnSprint();
         boolean hitBreakableBlocks = this.riddenSprint && breakBlocks && this.creature.hasBreakableBlocksInFront();
         if (effect != null) {
             // Vanilla stops the body flush against walls, ceilings and landing surfaces.
@@ -189,7 +191,7 @@ public class RiftCreatureSprintHelper {
 
     public boolean canContinueSprinting() {
         return this.creature.isSprinting()
-                && this.sprintTicks < this.creature.getPhaseConfiguration().getMaxSprintTicks() && !this.creature.collidedHorizontally;
+                && this.sprintTicks < this.creature.getPhaseConfiguration().getSprint().getMaxSprintTicks() && !this.creature.collidedHorizontally;
     }
 
     /**
@@ -212,10 +214,11 @@ public class RiftCreatureSprintHelper {
     }
 
     public int getRiddenSprintCooldown(int sprintTicks) {
+        CreatureSprintBuilder sprint = this.creature.getPhaseConfiguration().getSprint();
         return (int) Math.ceil(MathUtil.slopeResult(
                 sprintTicks, true,
-                0, this.creature.getPhaseConfiguration().getMaxSprintTicks(),
-                0D, Math.max(0, this.creature.getPhaseConfiguration().getSprintCooldown())
+                0, sprint.getMaxSprintTicks(),
+                0D, Math.max(0, sprint.getSprintCooldown())
         ));
     }
 
@@ -232,7 +235,7 @@ public class RiftCreatureSprintHelper {
     }
 
     public void resetCooldown() {
-        this.setCooldown(this.creature.getPhaseConfiguration().getSprintCooldown());
+        this.setCooldown(this.creature.getPhaseConfiguration().getSprint().getSprintCooldown());
     }
 
     /**

@@ -1664,7 +1664,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     //this method is to be used when attacking from sprinting. sprinting is considered
     //a physical move that makes contact
     public void attackEntityFromSprint(Entity entityIn) {
-        this.attackEntityFromMovement(entityIn, this.getPhaseConfiguration().getSprintBasePower());
+        this.attackEntityFromMovement(entityIn, this.getPhaseConfiguration().getSprint().getSprintBasePower());
     }
 
     //this method is to be used when a leap attack makes contact with its target

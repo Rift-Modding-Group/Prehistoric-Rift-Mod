@@ -325,15 +325,16 @@ public class RidingCreatureHUD {
 
         //---ctrl for sprinting---
         if (creature.getNavigationBuilder().getCanSprint()) {
+            int maxSprintTicks = creature.getPhaseConfiguration().getSprint().getMaxSprintTicks();
             int maximumSprintCooldown = creature.getSprintHelper().getRiddenSprintCooldown(this.sprintCooldownDisplayTicks);
             double sprintProgress;
             if (this.sprintTicks > 0) {
-                sprintProgress = (double) this.sprintTicks / creature.getPhaseConfiguration().getMaxSprintTicks();
+                sprintProgress = (double) this.sprintTicks / maxSprintTicks;
             }
             else if (this.sprintCooldownTicks > 0 && maximumSprintCooldown > 0) {
                 double sprintDisplayProgress = MathUtil.slopeResult(
                         this.sprintCooldownDisplayTicks, true,
-                        0, creature.getPhaseConfiguration().getMaxSprintTicks(),
+                        0, maxSprintTicks,
                         0D, 1D
                 );
                 sprintProgress = MathUtil.slopeResult(
