@@ -176,6 +176,10 @@ public class RiftGeneralConfig {
     }
 
     public static class Other {
+        @Config.Name("Let Arthropods drop Hemolymph and Chitin")
+        @Config.Comment("Arthropods outside Prehistoric Rift drop 1–3 chitin and 1–3 hemolymph. Burning arthropods drop cooked hemolymph.")
+        public boolean dropHemolymph = true;
+
         @Config.Name("Show Discord join message when opening a world")
         @Config.Comment({
                 "Send to anyone who joins the world in chat a message",

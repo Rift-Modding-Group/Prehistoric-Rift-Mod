@@ -13,16 +13,20 @@ import anightdazingzoroark.prift.server.effect.RiftStunnedEffect;
 import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
 import anightdazingzoroark.prift.server.entity.RiftVineCage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.server.item.RiftItems;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
 import anightdazingzoroark.prift.util.RiftUtil;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EnumCreatureAttribute;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.MobEffects;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumHand;
@@ -236,18 +240,36 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void livingDropsEvent(@NotNull LivingDropsEvent event) {
+        EntityLivingBase victim = event.getEntityLiving();
+
         //prevent loot exploits by making hypnotized mobs not drop anything
-        if (PrehistoricRiftAPI.isHypnotized(event.getEntityLiving())) {
+        if (PrehistoricRiftAPI.isHypnotized(victim)) {
             event.setCanceled(true);
+            return;
         }
+
         //to reduce potential lag, mobs killed by wild creatures will not drop items
-        else if (event.getSource().getTrueSource() instanceof RiftCreature creature
+        if (event.getSource().getTrueSource() instanceof RiftCreature creature
                 && !creature.isTamed() && RiftGeneralConfig.creatures.creatureKillNoLoot
+                && !(victim instanceof EntityPlayer)
+                && !(victim instanceof EntityTameable tameable && tameable.isTamed())
         ) {
-            Entity attacked = event.getEntity();
-            boolean tameableFlag = attacked instanceof EntityTameable tameable && tameable.isTamed();
-            boolean playerFlag = attacked instanceof EntityPlayer;
-            event.setCanceled(!tameableFlag && !playerFlag);
+            event.setCanceled(true);
+            return;
+        }
+
+        //manage hemolymph and chitin drops
+        if (RiftGeneralConfig.other.dropHemolymph && !(victim instanceof RiftCreature)
+                && victim.getCreatureAttribute() == EnumCreatureAttribute.ARTHROPOD
+                && victim.world.getGameRules().getBoolean("doMobLoot")
+        ) {
+            Item hemolymph = victim.isBurning() ? RiftItems.COOKED_HEMOLYMPH : RiftItems.RAW_HEMOLYMPH;
+            for (Item item : new Item[]{RiftItems.CHITIN, hemolymph}) {
+                ItemStack stack = new ItemStack(item, victim.getRNG().nextInt(1, 4));
+                EntityItem drop = new EntityItem(victim.world, victim.posX, victim.posY, victim.posZ, stack);
+                drop.setDefaultPickupDelay();
+                event.getDrops().add(drop);
+            }
         }
     }
 
