@@ -15,7 +15,7 @@ public class RiftGeneralConfig {
     public static final Spawning spawning = new Spawning();
 
     @Config.Name("Invasions")
-    @Config.Comment("One invasion is scheduled across all dimensions.")
+    @Config.Comment("All eligible dimensions share one invasion schedule.")
     public static final Invasions invasions = new Invasions();
 
     @Config.Name("World Generation Settings")
@@ -99,7 +99,13 @@ public class RiftGeneralConfig {
 
         @Config.Name("Invading Creatures")
         @Config.Comment("Creature IDs eligible to invade. Leave empty to disable invasions.")
-        public String[] creatures = {RiftInitialize.MODID + ":cryodrakon"};
+        public String[] creatures = {"prift:cryodrakon"};
+
+        @Config.Name("Dimension Blacklist")
+        @Config.Comment({
+                "Dimension IDs where invasions cannot start."
+        })
+        public int[] dimensionBlacklist = {};
     }
 
     public static class WorldGen {

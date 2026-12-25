@@ -3,7 +3,7 @@ package anightdazingzoroark.prift.server.spawning;
 import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.server.config.RiftGeneralConfig;
-import anightdazingzoroark.prift.server.entity.creature.RiftCometDive;
+import anightdazingzoroark.prift.server.entity.creature.RiftCometDiveHelper.Flight;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
 import net.minecraft.block.material.Material;
@@ -70,20 +70,29 @@ public class RiftInvasion extends WorldSavedData {
                 .distinct().toList();
         if (species.isEmpty()) return StartResult.NO_INVADERS;
         PlayerList players = overworld.getMinecraftServer().getPlayerList();
-        List<EntityPlayerMP> candidates = players.getPlayers().stream().filter(RiftInvasion::canTriggerInvasion).toList();
+        List<EntityPlayerMP> candidates = players.getPlayers().stream()
+                .filter(RiftInvasion::canTriggerInvasion)
+                .filter(player -> {
+                    int dimensionId = player.world.provider.getDimension();
+                    for (int blockedId : RiftGeneralConfig.invasions.dimensionBlacklist) {
+                        if (blockedId == dimensionId) return false;
+                    }
+                    return true;
+                })
+                .toList();
         if (candidates.isEmpty()) return StartResult.NO_PLAYERS;
         EntityPlayerMP player = candidates.get(overworld.rand.nextInt(candidates.size()));
         WorldServer world = player.getServerWorld();
         String name = species.get(world.rand.nextInt(species.size()));
         RiftCreature invader = RiftCreatureRegistry.createCreature(world, name);
-        RiftCometDive arrival = null;
+        Flight arrival = null;
         if (invader.getCreatureType().getCometDive() != null) {
             for (int attempt = 0; attempt < 32; attempt++) {
                 double angle = world.rand.nextDouble() * Math.TAU;
                 double radius = world.rand.nextInt(12, 21);
                 BlockPos site = new BlockPos(player.posX + Math.cos(angle) * radius, player.posY,
                         player.posZ + Math.sin(angle) * radius);
-                RiftCometDive candidate = RiftCometDive.plan(invader, new Vec3d(site).add(0.5D, 1D, 0.5D), null);
+                Flight candidate = invader.getCometDiveHelper().plan(invader, new Vec3d(site).add(0.5D, 1D, 0.5D), null);
                 if (candidate == null || Math.abs(candidate.landing.y - player.posY) > 12D) continue;
                 if (arrival == null || candidate.apex.y - candidate.landing.y > arrival.apex.y - arrival.landing.y) {
                     arrival = candidate;
@@ -170,5 +179,5 @@ public class RiftInvasion extends WorldSavedData {
         STARTED, NO_INVADERS, NO_PLAYERS, SPAWN_FAILED
     }
 
-    public record Spawn(@NotNull UUID player, @Nullable RiftCometDive arrival) implements IEntityLivingData {}
+    public record Spawn(@NotNull UUID player, @Nullable Flight arrival) implements IEntityLivingData {}
 }

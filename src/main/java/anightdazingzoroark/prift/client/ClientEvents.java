@@ -790,8 +790,7 @@ public class ClientEvents {
     }
 
     private void updateFlightSound(@NotNull Entity entity) {
-        if (!(entity instanceof RiftCreature creature) || !creature.world.isRemote
-                || !(creature.getCreatureType() instanceof CryodrakonBuilder)) return;
+        if (!(entity instanceof RiftCreature creature) || !creature.world.isRemote || !creature.getCreatureType().getName().equals("cryodrakon")) return;
         Minecraft minecraft = Minecraft.getMinecraft();
         CryodrakonFlightSound.Mode mode = CryodrakonFlightSound.mode(creature.getCometPose(), creature.isSprinting());
         CryodrakonFlightSound current = this.flightSounds.get(creature);

@@ -1,8 +1,8 @@
 package anightdazingzoroark.prift.client;
 
 import anightdazingzoroark.prift.api.util.MathUtil;
-import anightdazingzoroark.prift.server.entity.creature.RiftCometDive;
-import anightdazingzoroark.prift.server.entity.creature.RiftCometDive.Pose;
+import anightdazingzoroark.prift.server.entity.creature.RiftCometDiveHelper;
+import anightdazingzoroark.prift.server.entity.creature.RiftCometDiveHelper.Pose;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.riftlib.sounds.RiftLibLoopingSound;
 import net.minecraft.client.Minecraft;
@@ -61,8 +61,8 @@ public class CryodrakonFlightSound extends RiftLibLoopingSound {
     public static float pitchAt(@NotNull Pose pose, int elapsedTicks) {
         // Keep the same loop running as the wings fold and the launch accelerates.
         return switch (pose) {
-            case WINDUP -> MathUtil.slopeResult(elapsedTicks, true, 0f, RiftCometDive.WINDUP_TICKS, 0.7f, 1.3f);
-            case ASCENT -> MathUtil.slopeResult(elapsedTicks - RiftCometDive.WINDUP_TICKS, true, 0f, 5f, 1.3f, 1.6f);
+            case WINDUP -> MathUtil.slopeResult(elapsedTicks, true, 0f, RiftCometDiveHelper.WINDUP_TICKS, 0.7f, 1.3f);
+            case ASCENT -> MathUtil.slopeResult(elapsedTicks - RiftCometDiveHelper.WINDUP_TICKS, true, 0f, 5f, 1.3f, 1.6f);
             default -> 1f;
         };
     }

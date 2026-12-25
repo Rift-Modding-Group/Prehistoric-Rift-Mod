@@ -17,7 +17,7 @@ import anightdazingzoroark.riftlib.model.AnimatedLocator;
 import anightdazingzoroark.riftlib.util.MatrixStack;
 import anightdazingzoroark.riftlib.util.VectorUtils;
 import anightdazingzoroark.prift.server.entity.creature.CreatureAnimationData;
-import anightdazingzoroark.prift.server.entity.creature.RiftCometDive;
+import anightdazingzoroark.prift.server.entity.creature.RiftCometDiveHelper;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.client.CameraHandler;
 import anightdazingzoroark.prift.server.entity.model.CreatureModel;
@@ -132,7 +132,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
 
     @Override
     public void doRender(@NotNull RiftCreature creature, double x, double y, double z, float entityYaw, float partialTicks) {
-        if (creature.getCometPose() == RiftCometDive.Pose.WINK) return;
+        if (creature.getCometPose() == RiftCometDiveHelper.Pose.WINK) return;
         boolean outlines = this.renderOutlines;
         if (outlines) {
             int color = this.getTeamColor(creature);
@@ -378,7 +378,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     @Override
     public boolean shouldRender(@NotNull RiftCreature creature, @NotNull ICamera camera, double x, double y, double z) {
         // Skip vanilla's shadow and fire passes as well as the model while the comet is hidden.
-        return creature.getCometPose() != RiftCometDive.Pose.WINK && super.shouldRender(creature, camera, x, y, z);
+        return creature.getCometPose() != RiftCometDiveHelper.Pose.WINK && super.shouldRender(creature, camera, x, y, z);
     }
 
     public record DepthPass(int framebuffer, int depthBuffer, int width, int height, int format, int samples) {

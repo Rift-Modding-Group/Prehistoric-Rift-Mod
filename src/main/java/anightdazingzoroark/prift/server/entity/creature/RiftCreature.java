@@ -53,7 +53,7 @@ import anightdazingzoroark.prift.server.entity.creature.info.CreatureAcquisition
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureMoveStorage;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureStatsStorage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureChargeHelper.RushState;
-import anightdazingzoroark.prift.server.entity.creature.RiftCometDive.Pose;
+import anightdazingzoroark.prift.server.entity.creature.RiftCometDiveHelper.Pose;
 import anightdazingzoroark.prift.server.dataSerializers.RiftDataSerializers;
 import anightdazingzoroark.prift.server.entity.ai.RiftFindTarget;
 import anightdazingzoroark.prift.server.entity.ai.RiftUnmountedUseMove;
@@ -82,7 +82,6 @@ import anightdazingzoroark.prift.server.properties.PlayerJournalProperties;
 import anightdazingzoroark.prift.server.properties.PlayerCreatureBoxProperties;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
-import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder.CometDive;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.ProjectileAimUtil;
 import anightdazingzoroark.prift.server.entity.creatureMoves.aiming.RiddenAimArea;
@@ -245,6 +244,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @NotNull
     private final RiftCreatureSprintHelper sprintHelper;
     @NotNull
+    private final RiftCometDiveHelper cometDiveHelper = new RiftCometDiveHelper();
+    @NotNull
     private final RiftCreatureChargeHelper chargeHelper;
     @NotNull
     private final RiftCreatureBurrowHelper burrowHelper = new RiftCreatureBurrowHelper(this);
@@ -288,11 +289,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private RiftCreatureHerdHelper herdHelper;
     private int recentlyHitTimer;
     private long temporaryAllyExpiration;
-    @Nullable
-    private RiftCometDive cometDive;
-    private float cometYaw;
-    private boolean usedCometDive;
-    private int cometRetryTicks;
     private long invasionExpiresAt;
     @Nullable
     private UUID invasionTarget;
@@ -484,14 +480,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (livingdata instanceof RiftInvasion.Spawn invasion) {
             this.invasionExpiresAt = this.world.getTotalWorldTime() + RiftInvasion.LIFETIME;
             this.invasionTarget = invasion.player();
-            this.cometDive = invasion.arrival();
-            if (this.cometDive != null) {
-                this.cometYaw = this.cometDive.descentYaw();
-                this.applyCometYaw();
-                this.setProperty(RiftCometDive.POSE, Pose.ARRIVAL.ordinal(), true);
-                this.setProperty(RiftCometDive.PITCH, this.cometDive.descentPitch(), true);
-                this.setSprinting(true);
-            }
+            this.cometDiveHelper.startArrival(this, invasion.arrival());
             this.enablePersistence();
             this.herdHelper = null;
             if (this.getNavigationBuilder().getCanFly()) this.setFlying(true);
@@ -788,7 +777,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     this.getEntityData().removeTag(RiftAvoidStinkBomb.INVASION_FLEE_AT);
                     properties.setStinkBombed(true);
                 }
-                if (this.cometDive == null && !this.getIsSleeping() && !RiftStunnedEffect.blocksActions(this)
+                if (!this.cometDiveHelper.isActive() && !this.getIsSleeping() && !RiftStunnedEffect.blocksActions(this)
                         && (properties == null || !properties.isStinkBombed())) {
                     EntityPlayer focus = null;
                     if (this.invasionTarget != null) focus = this.world.getPlayerEntityByUUID(this.invasionTarget);
@@ -853,7 +842,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     this.getNavigator().clearPath();
                 }
             }
-            if (this.cometDive == null || this.getCometPose() == Pose.LANDING) {
+            if (!this.cometDiveHelper.isActive() || this.getCometPose() == Pose.LANDING) {
                 this.sprintHelper.updateSprint(RiftCreatureSprintHelper.UpdatePhase.TICK);
             }
 
@@ -1016,48 +1005,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 }
             }
 
-            CometDive comet = this.creatureType.getCometDive();
-            if (comet != null && (this.cometDive != null || RiftCometDive.canLaunch(comet, this.getHealth(),
-                    this.getMaxHealth(), this.isTamed(), this.usedCometDive))) {
-                OtherEntityProperties properties = OtherEntityProperties.get(this);
-                boolean canDive = !this.isTamed() && !this.isTemporaryAlly() && !this.isBeingRidden()
-                        && !this.getEntityData().getBoolean(OtherEntityProperties.HYPNOTIZED_SUMMON)
-                        && this.isEntityAlive() && !this.isAIDisabled() && !this.getIsSleeping() && !this.isStaggered()
-                        && !RiftStunnedEffect.blocksActions(this) && !this.isLeaping() && !this.bodyTouchingLiquid()
-                        && (properties == null || !properties.isStinkBombed() && !properties.isSnowed());
-                if (this.cometRetryTicks > 0) this.cometRetryTicks--;
-                if (this.cometDive == null && this.cometRetryTicks == 0 && canDive && !this.isMoveUseBlocked()) {
-                    EntityLivingBase target = this.getAttackTarget();
-                    if (this.isInvader() && this.invasionTarget != null) target = this.world.getPlayerEntityByUUID(this.invasionTarget);
-                    if (target == null || !target.isEntityAlive()) target = this.getRevengeTarget();
-                    if (target != null && target.isEntityAlive() && target.world == this.world
-                            && this.getDistanceSq(target) <= RiftInvasion.PURSUIT_RANGE_SQ) {
-                        this.cometDive = RiftCometDive.plan(this, target.getPositionVector(), target.getUniqueID());
-                    }
-                    if (this.cometDive == null) this.cometRetryTicks = 10;
-                    else {
-                        this.cometYaw = this.renderYawOffset;
-                        this.usedCometDive = true;
-                        this.interruptMoveUse();
-                        this.setBreakingBlocks(false);
-                        this.sprintHelper.endSprint(false);
-                        this.setFlying(true);
-                    }
-                }
-                if (this.cometDive != null && (!canDive || !RiftCometDive.tick(this, this.cometDive, comet))) {
-                    if (this.getCometPose() == Pose.LANDING) this.setFlying(false);
-                    else this.sprintHelper.endSprint(true);
-                    this.cometDive = null;
-                    this.setProperty(RiftCometDive.PITCH, 0, true);
-                    this.setProperty(RiftCometDive.POSE, Pose.NORMAL.ordinal(), true);
-                }
-                if (this.cometDive != null) {
-                    // Face the approach while hidden, then hold the committed line through impact.
-                    Pose pose = this.getCometPose();
-                    if (pose == Pose.WINK || pose == Pose.SPRINT) this.cometYaw = this.cometDive.descentYaw();
-                    this.applyCometYaw();
-                }
-            }
+            this.getCometDiveHelper().updateCometDive(this, this.invasionTarget);
 
             //tick fall impacts
             if (this.isBaby() || this.getIsSleeping() || !this.getPhaseConfiguration().getFallCreatesImpact() || this.bodyTouchingLiquid()) {
@@ -1341,8 +1289,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
         }
         this.previousAquaticBodyPitch = this.aquaticBodyPitch;
-        if (this.isFlying() && this.getCometPose() != Pose.NORMAL && this.hasProperty(RiftCometDive.PITCH)
-                && this.getProperty(RiftCometDive.PITCH).getValue() instanceof Integer cometPitch) {
+        if (this.isFlying() && this.getCometPose() != Pose.NORMAL && this.hasProperty(RiftCometDiveHelper.PITCH)
+                && this.getProperty(RiftCometDiveHelper.PITCH).getValue() instanceof Integer cometPitch) {
             this.aquaticBodyPitch = cometPitch;
         }
         else {
@@ -2014,7 +1962,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     @Nullable
     protected SoundEvent getAmbientSound() {
-        if (this.getIsSleeping() || this.cometDive != null) return null;
+        if (this.getIsSleeping() || this.cometDiveHelper.isActive()) return null;
         return RiftSounds.getCreatureSound(this.creatureType.getName(), "idle");
     }
 
@@ -2462,7 +2410,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean isMoveUseBlocked() {
-        if (this.cometDive != null || this.isBaby() || this.isEnteringPhase() || this.getPregnancyTicks() > 0) return true;
+        if (this.cometDiveHelper.isActive() || this.isBaby() || this.isEnteringPhase() || this.getPregnancyTicks() > 0) return true;
         OtherEntityProperties properties = OtherEntityProperties.get(this);
         return RiftStunnedEffect.blocksActions(this) || properties != null && properties.isSnowed();
     }
@@ -3493,7 +3441,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void travel(float strafe, float vertical, float forward) {
-        if (this.cometDive != null || this.isBurrowing()) {
+        if (this.cometDiveHelper.isActive() || this.isBurrowing()) {
             this.motionX = 0D;
             this.motionY = 0D;
             this.motionZ = 0D;
@@ -4286,10 +4234,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (burrowOrigin != null) compound.setTag("Pos", this.newDoubleNBTList(burrowOrigin.x, burrowOrigin.y, burrowOrigin.z));
         compound.setBoolean("TemporaryAlly", this.isTemporaryAlly());
         compound.setLong("TemporaryAllyExpiration", this.temporaryAllyExpiration);
-        if (this.usedCometDive) compound.setBoolean("UsedCometDive", true);
-        if (this.cometDive != null && this.getCometPose() != Pose.LANDING) {
-            compound.setTag("CometDive", RiftCometDive.save(this.cometDive));
-        }
+        this.cometDiveHelper.writeToNBT(this, compound);
         if (this.isInvader()) {
             compound.setLong("InvasionExpiresAt", this.invasionExpiresAt);
             if (this.invasionTarget != null) compound.setUniqueId("InvasionTarget", this.invasionTarget);
@@ -4326,7 +4271,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (this.world != null) this.dimension = this.world.provider.getDimension();
         this.dataManager.set(TEMPORARY_ALLY, compound.getBoolean("TemporaryAlly"));
         this.temporaryAllyExpiration = compound.getLong("TemporaryAllyExpiration");
-        this.usedCometDive = compound.getBoolean("UsedCometDive");
         this.invasionExpiresAt = this.isTamed() ? 0L : compound.getLong("InvasionExpiresAt");
         if (this.isInvader() && compound.hasUniqueId("InvasionTarget")) this.invasionTarget = compound.getUniqueId("InvasionTarget");
         else this.invasionTarget = null;
@@ -4360,13 +4304,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (!sleeping) this.sleepCause = null;
         this.setIsSleeping(sleeping);
         this.setFlying(!sleeping && !this.isStaggered() && compound.getBoolean("Flying"));
-        this.cometDive = null;
-        if (this.isFlying() && !this.isTamed() && this.creatureType.getCometDive() != null && compound.hasKey("CometDive", 10)) {
-            this.cometDive = RiftCometDive.restore(compound.getCompoundTag("CometDive"), this.getPositionVector());
-            // Vanilla saves the locked heading in the entity's rotation.
-            this.cometYaw = this.rotationYaw;
-            this.applyCometYaw();
-        }
+        this.cometDiveHelper.readFromNBT(this, compound);
 
         //domestication state
         this.setTamingProgress(compound.getFloat("TamingProgress"));
@@ -5137,16 +5075,14 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @NotNull
-    public Pose getCometPose() {
-        if (!this.hasProperty(RiftCometDive.POSE)) return Pose.NORMAL;
-        return Pose.values()[(int) this.getProperty(RiftCometDive.POSE).getValue()];
+    public RiftCometDiveHelper getCometDiveHelper() {
+        return this.cometDiveHelper;
     }
 
-    private void applyCometYaw() {
-        // Keep AI steering out of the pitch flip, even while tracking the landing site.
-        this.rotationYaw = this.prevRotationYaw = this.cometYaw;
-        this.renderYawOffset = this.prevRenderYawOffset = this.cometYaw;
-        this.rotationYawHead = this.prevRotationYawHead = this.cometYaw;
+    @NotNull
+    public Pose getCometPose() {
+        if (!this.hasProperty(RiftCometDiveHelper.POSE)) return Pose.NORMAL;
+        return Pose.values()[(int) this.getProperty(RiftCometDiveHelper.POSE).getValue()];
     }
 
     // RiftLibrary applies yaw before caching the seat for both the camera and the passenger renderer.
