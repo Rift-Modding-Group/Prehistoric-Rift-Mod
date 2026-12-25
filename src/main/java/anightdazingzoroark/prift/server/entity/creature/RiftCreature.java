@@ -113,6 +113,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockFence;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.*;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -341,7 +342,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.navigator = new RiftCreaturePathNavigate(this, worldIn);
         this.applyCreatureTypeSettings();
         this.animData = new CreatureAnimationData(this);
-        this.dynamicRidePosList = new DynamicRidePosList(this, this.animData);
+        this.dynamicRidePosList = new CreatureRidePosList();
         this.combatTracker = new CombatTracker(this) {
             @Override
             @NotNull
@@ -414,7 +415,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.creatureGear.setSize(this.getGearSlotCount());
         this.applyCreatureTypeSettings();
         this.animData = new CreatureAnimationData(this);
-        this.dynamicRidePosList = new DynamicRidePosList(this, this.animData);
+        this.dynamicRidePosList = new CreatureRidePosList();
         this.onCreatureTypeChanged();
 
         if (this.world != null && !this.world.isRemote) {
@@ -4487,8 +4488,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @Override
-    public void applyRidePosition(Entity passenger, Vec3d ridePos) {
-        if (passenger == this.getControllingPassenger()) super.updatePassenger(passenger);
+    public void applyRidePosition(@NotNull Entity passenger, @NotNull Vec3d ridePos) {
+        // Keep the same seat when a climb or dive passes through level travel.
+        if (passenger == this.getControllingPassenger() && !this.isFlying() && !this.isInSwimmableBlock()
+                && this.getAquaticBodyPitch(1f) == null) {
+            super.updatePassenger(passenger);
+        }
         else IDynamicRideUser.super.applyRidePosition(passenger, ridePos);
     }
 
@@ -5142,5 +5147,28 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.rotationYaw = this.prevRotationYaw = this.cometYaw;
         this.renderYawOffset = this.prevRenderYawOffset = this.cometYaw;
         this.rotationYawHead = this.prevRotationYawHead = this.cometYaw;
+    }
+
+    // RiftLibrary applies yaw before caching the seat for both the camera and the passenger renderer.
+    private class CreatureRidePosList extends DynamicRidePosList {
+        private CreatureRidePosList() {
+            super(RiftCreature.this, RiftCreature.this.animData);
+        }
+
+        @Override
+        @Nullable
+        public Vec3d getControllerWorldPos() {
+            Vec3d seat = super.getControllerWorldPos();
+            if (seat == null) return null;
+
+            RiftCreature creature = RiftCreature.this;
+            float partialTicks = creature.world.isRemote ? Minecraft.getMinecraft().getRenderPartialTicks() : 1f;
+            Float pitch = creature.getAquaticBodyPitch(partialTicks);
+            if (pitch == null) return seat;
+
+            Vec3d origin = creature.getPositionVector();
+            Quaternionf tilt = CreatureAnimationData.bodyTilt(creature.animData.getModelYaw(), pitch);
+            return origin.add(VectorUtils.rotateVectorWithQuaternion(seat.subtract(origin), tilt));
+        }
     }
 }

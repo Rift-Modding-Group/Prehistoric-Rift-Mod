@@ -9,6 +9,7 @@ import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Quaternionf;
 
 //anim data specifically for rift creatures
 public class CreatureAnimationData extends AnimationDataEntityLiving {
@@ -94,5 +95,12 @@ public class CreatureAnimationData extends AnimationDataEntityLiving {
         }
         this.lastLookPitch = super.getHeadPitch(partialTicks);
         return this.lastLookPitch;
+    }
+
+    // Rotate a yawed world-space offset about the model's local X axis.
+    @NotNull
+    public static Quaternionf bodyTilt(float yaw, float pitch) {
+        float modelYaw = (float) Math.toRadians(180f - yaw);
+        return new Quaternionf().rotationY(modelYaw).rotateX((float) Math.toRadians(-pitch)).rotateY(-modelYaw);
     }
 }

@@ -16,6 +16,7 @@ import anightdazingzoroark.riftlib.geo.GeoVertex;
 import anightdazingzoroark.riftlib.model.AnimatedLocator;
 import anightdazingzoroark.riftlib.util.MatrixStack;
 import anightdazingzoroark.riftlib.util.VectorUtils;
+import anightdazingzoroark.prift.server.entity.creature.CreatureAnimationData;
 import anightdazingzoroark.prift.server.entity.creature.RiftCometDive;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.client.CameraHandler;
@@ -292,8 +293,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
         if (animatable.isFlying() && pitch != null) {
             float yaw = animatable.isBeingRidden() ? animatable.getRenderYaw(partialTicks)
                     : animatable.getAnimationData().getModelYaw(partialTicks);
-            float modelYaw = (float) Math.toRadians(180f - yaw);
-            Quaternionf tilt = new Quaternionf().rotationY(modelYaw).rotateX((float) Math.toRadians(-pitch)).rotateY(-modelYaw);
+            Quaternionf tilt = CreatureAnimationData.bodyTilt(yaw, pitch);
             Vec3d origin = new Vec3d(
                     MathUtil.slopeResult(partialTicks, true, 0D, 1D, animatable.prevPosX, animatable.posX),
                     MathUtil.slopeResult(partialTicks, true, 0D, 1D, animatable.prevPosY, animatable.posY),
