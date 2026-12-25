@@ -69,6 +69,7 @@ public class RiftItems {
     public static Item COOKED_MEGAPIRANHA;
     public static Item RAW_HEMOLYMPH;
     public static Item COOKED_HEMOLYMPH;
+    public static Item CHITIN;
 
     public static Item getTributeItem(@NotNull String creatureName) {
         return TRIBUTE_ITEMS.get(creatureName);
@@ -137,6 +138,7 @@ public class RiftItems {
         COOKED_MEGAPIRANHA = registerItem(new ItemFood(6, 0.6f, true), "cooked_megapiranha", true);
         RAW_HEMOLYMPH = registerItem(new ItemFood(3, 0.3f, false), "raw_hemolymph", true);
         COOKED_HEMOLYMPH = registerItem(new ItemFood(6, 0.6f, false), "cooked_hemolymph", true);
+        CHITIN = registerItem(new Item(), "chitin", true);
 
         for (Map.Entry<String, RiftCreatureBuilder> creatureEntry : RiftCreatureRegistry.getCreatureBuilders().entrySet()) {
             String creatureName = creatureEntry.getKey();
