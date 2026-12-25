@@ -9,6 +9,7 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilde
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
+import anightdazingzoroark.prift.api.creature.config.RiftCreatureFood;
 
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,15 @@ public class GallimimusBuilder extends RiftCreatureBuilder {
                 .addDefaultFoodItemWhitelistEntry("fruit")
                 .addDefaultFoodItemWhitelistEntry("vegetable")
                 .addDefaultFoodItemWhitelistEntry("grass")
+                .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("prift:raw_hemolymph")
+                        .setPercentHealed(0.025f).setTamingEffectiveness(0.05f, 0.1f).build()
+                )
+                .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("prift:cooked_hemolymph")
+                        .setPercentHealed(0.05f).setTamingEffectiveness(0.05f, 0.1f).build()
+                )
+                .addDefaultFoodItemWhitelistEntry(new RiftCreatureFood.Builder("minecraft:spider_eye")
+                        .setPercentHealed(0.05f).setTamingEffectiveness(0.05f, 0.1f).build()
+                )
                 .setSpawnRules(
                         new CreatureSpawnRuleBuilder()
                                 .setCategory(CreatureSpawnRuleBuilder.SpawnCategory.LAND)
