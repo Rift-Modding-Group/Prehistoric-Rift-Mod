@@ -42,6 +42,7 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuild
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureFood;
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureConfig;
 import anightdazingzoroark.prift.api.creature.builder.CreaturePhaseBuilder;
+import anightdazingzoroark.prift.server.entity.ai.IdleAiRate;
 import anightdazingzoroark.prift.server.entity.ai.RiftFollowHerdLeader;
 import anightdazingzoroark.prift.server.entity.ai.RiftFollowBoxOwner;
 import anightdazingzoroark.prift.server.entity.ai.RiftFollowOwner;
@@ -52,6 +53,7 @@ import anightdazingzoroark.prift.server.entity.ai.RiftHurtByTarget;
 import anightdazingzoroark.prift.server.entity.ai.RiftOwnerMountTarget;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureAcquisitionInfo;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureMoveStorage;
+import anightdazingzoroark.prift.server.entity.creature.info.CreatureMoveStorage.ActiveMove;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureStatsStorage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureChargeHelper.RushState;
 import anightdazingzoroark.prift.server.entity.creature.RiftCometDiveHelper.Pose;
@@ -230,6 +232,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private static final DataParameter<RushState> RUSH_STATE = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.RUSH_STATE);
     private static final DataParameter<NBTTagCompound> PROPERTIES = EntityDataManager.createKey(RiftCreature.class, DataSerializers.COMPOUND_TAG);
     private static final DataParameter<com.google.common.base.Optional<UUID>> PLATFORM_SHIP_ID = EntityDataManager.createKey(RiftCreature.class, DataSerializers.OPTIONAL_UNIQUE_ID);
+    private static final DataParameter<ActiveMove> ACTIVE_MOVE = EntityDataManager.createKey(RiftCreature.class, RiftDataSerializers.ACTIVE_MOVE);
+
+    private int ageInTicks;
 
     //--custom property values, which can be called and manipulated from a creature builder--
     @NotNull
@@ -321,7 +326,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private int aiGroundRestTicks;
     private int aiLandingAttemptTicks;
     private boolean aiLandingRequested;
+    private long nextFlightThreatSearch;
     private int takeoffLiftTicks;
+
+    @NotNull
+    private IdleAiRate nearbyPlayerRate = IdleAiRate.FULL;
+    private long nextPlayerDistanceCheck;
 
     public RiftCreature(World worldIn) {
         this(worldIn, RiftCreatureRegistry.PLACEHOLDER_CREATURE);
@@ -352,6 +362,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         };
 
         if (worldIn != null && !worldIn.isRemote) {
+            this.bindMoveSync(this.getCreatureMoves());
             this.herdHelper = this.canDoHerding() ? new RiftCreatureHerdHelper(this) : null;
             this.initCreatureAI();
         }
@@ -440,6 +451,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.dataManager.register(CreatureGearInventoryHandler.PLATFORM_EQUIPPED, false);
         this.dataManager.register(PLATFORM_SHIP_ID, com.google.common.base.Optional.absent());
         this.dataManager.register(CREATURE_MOVES, new CreatureMoveStorage());
+        this.dataManager.register(ACTIVE_MOVE, this.getCreatureMoves().getActiveMove());
         this.dataManager.register(CREATURE_STATS, new CreatureStatsStorage());
         this.dataManager.register(LEAPING, false);
         this.dataManager.register(FLYING, false);
@@ -575,12 +587,20 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 this::shouldFleeFrom, this.creatureType.getFleeSearchDistance(),
                 1D, 1D
         ) {
+            private long nextThreatSearch;
+
             @Override
             public boolean shouldExecute() {
+                if (RiftCreature.this.isTamed() || RiftCreature.this.isInvader() || RiftCreature.this.isStaggered()) return false;
+                long now = RiftCreature.this.world.getTotalWorldTime();
+                if (now < this.nextThreatSearch) return false;
                 RiftCreatureConfig config = RiftCreature.this.getCreatureConfig();
                 if (RiftCreature.this.creatureType.getFleePredicate() == null
                         && (config.fleeWhitelist == null || config.fleeWhitelist.isEmpty())) return false;
-                return !RiftCreature.this.isTamed() && !RiftCreature.this.isStaggered() && super.shouldExecute();
+                if (!RiftCreature.this.getIdleAiRate().allowsTask(now, RiftCreature.this.getEntityId(), 6)) return false;
+                if (super.shouldExecute()) return true;
+                this.nextThreatSearch = now + 6 - Math.floorMod(now + RiftCreature.this.getEntityId(), 6);
+                return false;
             }
 
             @Override
@@ -616,7 +636,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         this.tasks.addTask(5, new EntityAILookIdle(this) {
             @Override
             public boolean shouldExecute() {
-                return !RiftCreature.this.getPhaseConfiguration().getPreventLookingAround()
+                return RiftCreature.this.canStartIdleTask()
+                        && !RiftCreature.this.getPhaseConfiguration().getPreventLookingAround()
                         && RiftCreature.this.getAttackTarget() == null && !RiftCreature.this.getIsSleeping()
                         && !RiftCreature.this.isBeingRidden() && !RiftCreature.this.isStaggered()
                         && RiftCreature.this.getRNG().nextFloat() < 0.15f
@@ -818,9 +839,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
             this.getCreatureMoveHelper().getLeapHelper().updateLeap(RiftCreatureLeapHelper.UpdatePhase.TICK);
 
-            //refresh AI posing through its own parameter throughout windup, flight, and landing
-            if (!this.isBeingRidden()) this.dataManager.setDirty(LEAPING);
-
             if (this.isBeingRidden()) {
                 if (!this.isSaddled()) this.removePassengers();
                 else {
@@ -935,12 +953,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     && !this.isBoxSitting() && !this.bodyTouchingLiquid()) {
                 EntityLivingBase attackTarget = this.getAttackTarget();
                 EntityLivingBase owner = this.isTamed() ? this.getOwner() : null;
-                boolean nearbyFleeThreat = false;
-                if ((!this.isFlying() || this.aiLandingRequested) && !this.isTamed()
-                        && this.creatureType.getFleeSearchDistance() > 0f) {
-                    AxisAlignedBB fleeBounds = this.getEntityBoundingBox().grow(this.creatureType.getFleeSearchDistance());
-                    nearbyFleeThreat = !this.world.getEntitiesWithinAABB(EntityLivingBase.class, fleeBounds, this::shouldFleeFrom).isEmpty();
-                }
                 CreatureDomesticationBuilder domestication = this.getPhaseConfiguration().getDomestication();
                 double followStart = domestication == null ? 10D : domestication.getOwnerFollowStartDistance();
                 double landingRange = domestication == null ? 6D : domestication.getOwnerFollowDistance() + 2D;
@@ -949,8 +961,23 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 boolean urgentFlight = attackTarget != null && attackTarget.isEntityAlive()
                         || this.getRevengeTarget() != null && this.getRevengeTarget().isEntityAlive()
                         || RiftAvoidStinkBomb.shouldSprintAway(this)
-                        || nearbyFleeThreat
                         || ownerNeedsFlight;
+                if (!urgentFlight && (!this.isFlying() || this.aiLandingRequested) && !this.isTamed()
+                        && this.creatureType.getFleeSearchDistance() > 0f && this.world.getTotalWorldTime() >= this.nextFlightThreatSearch) {
+                    long now = this.world.getTotalWorldTime();
+                    this.nextFlightThreatSearch = now + 5 - Math.floorMod(now + this.getEntityId(), 5);
+                    RiftCreatureConfig config = this.getCreatureConfig();
+                    if (this.getIdleAiRate().allowsTick(now, this.getEntityId(), 5)
+                            && (this.creatureType.getFleePredicate() != null || config.fleeWhitelist != null && !config.fleeWhitelist.isEmpty())) {
+                        AxisAlignedBB fleeBounds = this.getEntityBoundingBox().grow(this.creatureType.getFleeSearchDistance());
+                        for (EntityLivingBase candidate : this.world.getEntitiesWithinAABB(EntityLivingBase.class, fleeBounds)) {
+                            if (this.shouldFleeFrom(candidate)) {
+                                urgentFlight = true;
+                                break;
+                            }
+                        }
+                    }
+                }
                 if (urgentFlight) {
                     this.aiLandingRequested = false;
                     this.aiLandingAttemptTicks = 0;
@@ -1024,8 +1051,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 this.setPregnancyTicks(0);
             }
 
-            //set age
-            this.setAgeInTicks(this.getAgeInTicks() + 1);
+            // Keep exact age for server effects. Correct growth once a second and at adulthood.
+            this.ageInTicks++;
+            int adultAge = this.getAdultAgeTicks();
+            if (this.ageInTicks == adultAge || this.ageInTicks < adultAge && this.ageInTicks % 20 == 0) {
+                this.dataManager.set(AGE_TICKS, this.ageInTicks);
+            }
 
             //-----tick creature move storage-----
             CreatureMoveStorage creatureMoveStorage = this.getCreatureMoves();
@@ -1146,7 +1177,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 creatureMoveStorage.tickCurrentMove(this, this.getAttackTarget());
             }
             this.chargeHelper.updateCharge(RiftCreatureChargeHelper.UpdatePhase.TICK);
-            this.dataManager.setDirty(CREATURE_MOVES);
 
             //when out of stamina, creature will go into a staggered pose and recover after 10-20 seconds
             if (this.getStamina() <= 0f && !this.isStaggered()) {
@@ -1241,7 +1271,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             //tick platform related stuff
             if (Loader.isModLoaded("valkyrienskies")) CreaturePlatformUtils.tick(this);
         }
-        else if (this.getPregnancyTicks() > 0 && this.isEntityAlive() && this.ticksExisted % 3 == 0) {
+        else {
+            // Let the server confirm adulthood before changing size and gear slots.
+            if (this.ageInTicks != this.getAdultAgeTicks() - 1) this.ageInTicks++;
+            this.getCreatureMoves().tickCooldowns();
+        }
+
+        if (this.world.isRemote && this.getPregnancyTicks() > 0 && this.isEntityAlive() && this.ticksExisted % 3 == 0) {
             double angle = this.rand.nextDouble(Math.TAU);
             double radius = this.width * 0.6D;
             this.world.spawnParticle(
@@ -1727,10 +1763,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean shouldFleeFrom(@Nullable EntityLivingBase entity) {
-        if (this.isTamed() || this.isInvader() || entity == null || entity == this) return false;
+        if (entity == null || entity == this || this.isTamed() || this.isInvader()) return false;
         if (this.creatureType.getFleePredicate() != null && this.creatureType.getFleePredicate().test(this, entity)) return true;
 
         RiftCreatureConfig config = this.getCreatureConfig();
+        if (config.fleeWhitelist == null || config.fleeWhitelist.isEmpty()) return false;
         if (RiftUtil.entityMatchesTargetList(entity, config.fleeBlacklist)) return false;
         return RiftUtil.entityMatchesTargetList(entity, config.fleeWhitelist);
     }
@@ -2193,7 +2230,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     public boolean isRememberedPlayerTarget(@NotNull EntityPlayer player) {
-        return this.rememberedPlayerTargetUUIDs.stream().anyMatch(uuid -> player.getUniqueID().equals(uuid));
+        return this.rememberedPlayerTargetUUIDs.contains(player.getUniqueID());
     }
 
     //-----sprint management-----
@@ -2395,7 +2432,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 || this.isStaggered() || RiftStunnedEffect.blocksActions(this) || super.isMovementBlocked();
     }
 
-    private boolean isEnteringPhase() {
+    public boolean isEnteringPhase() {
         return this.hasProperty(PHASE_ENTRY) && Boolean.TRUE.equals(this.getProperty(PHASE_ENTRY).getValue());
     }
 
@@ -2449,7 +2486,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     if (move.getOnMoveEndEffect() != null) move.getOnMoveEndEffect().accept(this);
                 }
                 moves.resetCurrentMove(this);
-                this.dataManager.setDirty(CREATURE_MOVES);
             }
             this.setRushState(RushState.EMPTY);
             this.setUseBlockBreak(false);
@@ -2610,7 +2646,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             this.setStamina(Math.min(stamina, this.getMaxStamina()));
             this.setCreatureStats(stats);
             if (playEntry || this.isEnteringPhase()) this.setProperty(PHASE_ENTRY, playEntry, true);
-            this.dataManager.setDirty(CREATURE_MOVES);
             this.phaseAiUpdatePending = true;
         }
     }
@@ -2618,6 +2653,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void notifyDataManagerChange(@NotNull DataParameter<?> key) {
         super.notifyDataManagerChange(key);
+        if (this.world != null && this.world.isRemote) {
+            if (AGE_TICKS.equals(key)) this.ageInTicks = this.dataManager.get(AGE_TICKS);
+            // Full metadata and active moves may arrive in either order, including on first tracking.
+            if (CREATURE_MOVES.equals(key) || ACTIVE_MOVE.equals(key)) {
+                this.getCreatureMoves().setActiveMove(this.dataManager.get(ACTIVE_MOVE));
+            }
+        }
         if (AGE_TICKS.equals(key) && this.creatureGear != null && this.creatureGear.getSlots() == 0 && !this.isBaby()) {
             this.creatureGear.setSize(this.getGearSlotCount());
         }
@@ -2825,7 +2867,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 int index = animations.size() > 1 ? this.rand.nextInt(animations.size()) : 0;
                 this.animData.setVariable("chosenMove", index);
             }
-            this.dataManager.setDirty(CREATURE_MOVES);
         }
     }
 
@@ -2895,13 +2936,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             moveStorage.finishCurrentMoveChargeupPhase(this, ChargeupPhase.PREWINDUP);
         }
         if (moveBuilder.getOnMoveBeginEffect() != null) moveBuilder.getOnMoveBeginEffect().accept(this, null);
-        this.dataManager.setDirty(CREATURE_MOVES);
     }
 
     public void releaseMoveFromRider(@NotNull EntityPlayer rider) {
         if (this.world.isRemote || this.getControllingPassenger() != rider) return;
         this.getCreatureMoves().requestCurrentMoveRelease();
-        this.dataManager.setDirty(CREATURE_MOVES);
     }
 
     //-----ridden aiming management-----
@@ -3902,7 +3941,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public int getAgeInTicks() {
-        return this.dataManager.get(AGE_TICKS);
+        return this.ageInTicks;
     }
 
     @Override
@@ -3916,6 +3955,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void setAgeInTicks(int value) {
+        this.ageInTicks = value;
         this.dataManager.set(AGE_TICKS, value);
     }
 
@@ -4115,7 +4155,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void setMoves(@NotNull List<String> moves) {
         this.getCreatureMoves().setMoves(moves);
-        if (!this.world.isRemote) this.dataManager.setDirty(CREATURE_MOVES);
     }
 
     @Override
@@ -4124,8 +4163,20 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @Override
-    public void setCreatureMoves(CreatureMoveStorage value) {
+    public void setCreatureMoves(@NotNull CreatureMoveStorage value) {
+        CreatureMoveStorage previous = this.getCreatureMoves();
+        if (value == previous) return;
+        previous.setSyncListeners(() -> {}, move -> {});
         this.dataManager.set(CREATURE_MOVES, value);
+        if (this.world != null && !this.world.isRemote) this.bindMoveSync(value);
+    }
+
+    private void bindMoveSync(@NotNull CreatureMoveStorage moves) {
+        moves.setSyncListeners(
+                () -> this.dataManager.setDirty(CREATURE_MOVES),
+                move -> this.dataManager.set(ACTIVE_MOVE, move)
+        );
+        this.dataManager.set(ACTIVE_MOVE, moves.getActiveMove());
     }
 
     @Override
@@ -4319,11 +4370,13 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Override
     public void writeSpawnData(ByteBuf buffer) {
         ByteBufUtils.writeUTF8String(buffer, this.creatureType.getName());
+        buffer.writeInt(this.ageInTicks);
     }
 
     @Override
     public void readSpawnData(ByteBuf additionalData) {
         this.changeCreatureType(resolveCreatureBuilder(ByteBufUtils.readUTF8String(additionalData)));
+        this.ageInTicks = additionalData.readInt();
     }
 
     //-----dynamic ride pos related methods-----
@@ -4493,7 +4546,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             this.setAttackTarget(null);
             this.setUseBlockBreak(false);
             this.sprintHelper.endSprint();
-            this.dataManager.setDirty(CREATURE_MOVES);
         }
     }
 
@@ -5019,7 +5071,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             creatureMoveStorage.markCurrentMoveEndEffectFired();
         }
         creatureMoveStorage.resetCurrentMove(this);
-        this.dataManager.setDirty(CREATURE_MOVES);
         if (moveName.equals(this.riddenAimingMoveName)) {
             if (!this.isRiddenAiming()) {
                 this.riddenAimingMoveName = "";
@@ -5083,6 +5134,32 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public Pose getCometPose() {
         if (!this.hasProperty(RiftCometDiveHelper.POSE)) return Pose.NORMAL;
         return Pose.values()[(int) this.getProperty(RiftCometDiveHelper.POSE).getValue()];
+    }
+
+    @NotNull
+    public IdleAiRate getIdleAiRate() {
+        if (!RiftGeneralConfig.creatures.distanceBasedAI || this.world.isRemote || this.isTamed() || this.isInvader()) {
+            return IdleAiRate.FULL;
+        }
+
+        // Cache only distance. A hit, move or landing request takes effect immediately.
+        long now = this.world.getTotalWorldTime();
+        if (now >= this.nextPlayerDistanceCheck) {
+            this.nearbyPlayerRate = IdleAiRate.forPlayers(this, this.world.playerEntities);
+            this.nextPlayerDistanceCheck = now + 5 - Math.floorMod(now + this.getEntityId(), 5);
+        }
+        if (this.nearbyPlayerRate == IdleAiRate.FULL || this.isBeingRidden() || this.isRiding() || this.getLeashed()
+                || this.isTemporaryAlly() || this.getTamingProgress() > 0f || this.isInLove()
+                || this.getAttackTarget() != null || this.getRevengeTarget() != null
+                || this.getWasRecentlyHit() || this.hurtTime > 0 || !this.getCurrentMove().isEmpty()
+                || this.isLeaping() || this.isBurrowing() || this.fallDistance > 0f || this.isAiLandingRequested()) {
+            return IdleAiRate.FULL;
+        }
+        return this.nearbyPlayerRate;
+    }
+
+    public boolean canStartIdleTask() {
+        return this.getIdleAiRate().allowsTask(this.world.getTotalWorldTime(), this.getEntityId(), 3);
     }
 
     // RiftLibrary applies yaw before caching the seat for both the camera and the passenger renderer.

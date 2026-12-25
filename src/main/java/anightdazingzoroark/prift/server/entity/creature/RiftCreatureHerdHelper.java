@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -29,6 +30,10 @@ public class RiftCreatureHerdHelper {
 
     @NotNull
     private HerdState state;
+    private double backwardOffset;
+    private double lateralOffset;
+    private double formationDistance;
+    private long lastDiscoveryTime = Long.MIN_VALUE;
 
     public RiftCreatureHerdHelper(@NotNull RiftCreature initialMember) {
         this.state = new HerdState(initialMember);
@@ -37,71 +42,49 @@ public class RiftCreatureHerdHelper {
     public void onUpdate() {
         HerdState updatingState = this.state;
         long worldTime = updatingState.world.getTotalWorldTime();
+        if (updatingState.lastUpdateTime == worldTime) return;
+        updatingState.lastUpdateTime = worldTime;
         this.validateMembers(updatingState);
         if (updatingState.leader == null) return;
 
-        List<RiftCreature> memberSnapshot = new ArrayList<>(updatingState.members);
-        memberSnapshot.sort((first, second) -> this.compareLeadership(second, first));
-
-        for (RiftCreature member : memberSnapshot) {
-            if (member == updatingState.leader) continue;
-
-            double maximumLeaderDistanceSq = updatingState.retreating
+        // Membership changes replace the ordered list, so this snapshot is safe across splits and merges.
+        List<RiftCreature> memberSnapshot = updatingState.rankedMembers;
+        if (memberSnapshot.size() > 1) {
+            this.updateFormationDirection(updatingState, updatingState.leader);
+            double minimumLimitSq = updatingState.retreating
                     ? MAXIMUM_RETREAT_LEADER_DISTANCE_SQ : MAXIMUM_LEADER_DISTANCE_SQ;
-            RiftCreatureHerdHelper memberHerd = member.getHerd();
-            Vec3d followPosition = memberHerd == null ? null : memberHerd.getFollowPosition(member);
-            if (followPosition != null) {
-                double formationDistance = Math.sqrt(updatingState.leader.getDistanceSq(
-                        followPosition.x, followPosition.y, followPosition.z
-                ));
-                double followStartDistance = Math.max(2D, member.width);
-                double maximumLeaderDistance = formationDistance + Math.max(4D, followStartDistance + 2D);
-                maximumLeaderDistanceSq = Math.max(maximumLeaderDistanceSq, maximumLeaderDistance * maximumLeaderDistance);
-            }
-            if (member.getDistanceSq(updatingState.leader) <= maximumLeaderDistanceSq) continue;
-
-            this.removeMember(updatingState, member);
-        }
-
-        if (updatingState.leader == null) return;
-
-        if (updatingState.lastDiscoveryUpdateWorldTime != worldTime) {
-            updatingState.lastDiscoveryUpdateWorldTime = worldTime;
-            List<RiftCreature> discoveryMembers = new ArrayList<>();
-            List<List<RiftCreature>> nearbyCreaturesByMember = new ArrayList<>();
-
             for (RiftCreature member : memberSnapshot) {
-                RiftCreatureHerdHelper memberHerd = member.getHerd();
-                if (memberHerd == null || memberHerd.state != updatingState) continue;
-                if (Math.floorMod(worldTime + member.getEntityId(), (long) HERD_DISCOVERY_INTERVAL) != 0L) continue;
+                if (member == updatingState.leader) continue;
+                double distanceSq = member.getDistanceSq(updatingState.leader);
+                if (distanceSq <= minimumLimitSq) continue;
 
-                List<RiftCreature> nearbyCreatures = updatingState.world.getEntitiesWithinAABB(
-                        RiftCreature.class,
-                        member.getEntityBoundingBox().grow(HERD_DISCOVERY_RANGE),
-                        candidate -> candidate != null
-                                && candidate != member
-                                && candidate.isAddedToWorld()
-                                && candidate.isEntityAlive()
-                                && candidate.canDoHerding()
-                                && candidate.getCreatureType() == updatingState.creatureType
-                                && member.getDistanceSq(candidate) <= MAXIMUM_JOIN_DISTANCE_SQ
-                );
-                nearbyCreatures.sort((first, second) -> this.compareLeadership(second, first));
-                discoveryMembers.add(member);
-                nearbyCreaturesByMember.add(nearbyCreatures);
-            }
-
-            for (int memberIndex = 0; memberIndex < discoveryMembers.size(); memberIndex++) {
-                RiftCreature member = discoveryMembers.get(memberIndex);
-                List<RiftCreature> nearbyCreatures = nearbyCreaturesByMember.get(memberIndex);
-                for (RiftCreature nearbyCreature : nearbyCreatures) {
-                    member.mergeHerdWith(nearbyCreature);
-                }
+                RiftCreatureHerdHelper follower = member.getHerd();
+                if (follower == null || follower.state != updatingState) continue;
+                double limit = follower.formationDistance + Math.max(4D, member.width + 2D);
+                if (distanceSq > limit * limit) this.removeMember(updatingState, member);
             }
         }
 
-        if (updatingState.leader != null) {
-            this.setAllAttackTargets(updatingState, updatingState.leader.getAttackTarget());
+        if (updatingState.retreating) return;
+        for (RiftCreature member : memberSnapshot) {
+            if (Math.floorMod(worldTime + member.getEntityId(), (long) HERD_DISCOVERY_INTERVAL) != 0L) continue;
+            if (!member.getIdleAiRate().allowsTick(worldTime, member.getEntityId(), HERD_DISCOVERY_INTERVAL)) continue;
+            RiftCreatureHerdHelper memberHerd = member.getHerd();
+            if (memberHerd == null || memberHerd.state != updatingState || memberHerd.lastDiscoveryTime == worldTime) continue;
+            memberHerd.lastDiscoveryTime = worldTime;
+            List<RiftCreature> nearbyCreatures = updatingState.world.getEntitiesWithinAABB(
+                    RiftCreature.class,
+                    member.getEntityBoundingBox().grow(HERD_DISCOVERY_RANGE),
+                    candidate -> candidate != null
+                            && candidate.getCreatureType() == updatingState.creatureType
+                            && !updatingState.members.contains(candidate)
+                            && candidate.isAddedToWorld()
+                            && candidate.isEntityAlive()
+                            && member.getDistanceSq(candidate) <= MAXIMUM_JOIN_DISTANCE_SQ
+                            && candidate.canDoHerding()
+            );
+            if (nearbyCreatures.size() > 1) nearbyCreatures.sort((first, second) -> this.compareLeadership(second, first));
+            for (RiftCreature nearbyCreature : nearbyCreatures) member.mergeHerdWith(nearbyCreature);
         }
     }
 
@@ -141,12 +124,10 @@ public class RiftCreatureHerdHelper {
         if (availableSlots <= 0) return;
 
         RiftCreature receivingLeader = receivingState.leader;
-        List<RiftCreature> candidates = new ArrayList<>(donatingState.members);
-        candidates.removeIf(member -> member.getDistanceSq(receivingLeader) > MAXIMUM_JOIN_DISTANCE_SQ);
-        candidates.sort((first, second) -> this.compareLeadership(second, first));
         int transferredMembers = 0;
-        for (RiftCreature member : candidates) {
+        for (RiftCreature member : donatingState.rankedMembers) {
             if (transferredMembers >= availableSlots) break;
+            if (member.getDistanceSq(receivingLeader) > MAXIMUM_JOIN_DISTANCE_SQ) continue;
 
             RiftCreatureHerdHelper memberHerd = member.getHerd();
             if (memberHerd == null || memberHerd.state != donatingState || !donatingState.members.remove(member)) continue;
@@ -156,6 +137,7 @@ public class RiftCreatureHerdHelper {
             transferredMembers++;
         }
 
+        if (transferredMembers == 0) return;
         this.updateLeadership(receivingState);
         this.updateLeadership(donatingState);
     }
@@ -170,12 +152,12 @@ public class RiftCreatureHerdHelper {
     }
 
     public int getSize() {
-        return this.getMembers().size();
+        return this.state.members.size();
     }
 
     @NotNull
     public Set<RiftCreature> getMembers() {
-        return Collections.unmodifiableSet(this.state.members);
+        return this.state.memberView;
     }
 
     public boolean isRetreating() {
@@ -254,53 +236,32 @@ public class RiftCreatureHerdHelper {
             return null;
         }
 
-        int followerIndex = 0;
-        double maximumMemberWidth = currentLeader.width;
-        for (RiftCreature candidate : currentState.members) {
-            maximumMemberWidth = Math.max(maximumMemberWidth, candidate.width);
-            if (candidate != currentLeader && candidate.getEntityId() < member.getEntityId()) followerIndex++;
-        }
+        this.updateFormationDirection(currentState, currentLeader);
+        return new Vec3d(
+                currentLeader.posX + currentState.sinYaw * memberHerd.backwardOffset + currentState.cosYaw * memberHerd.lateralOffset,
+                currentLeader.posY,
+                currentLeader.posZ - currentState.cosYaw * memberHerd.backwardOffset + currentState.sinYaw * memberHerd.lateralOffset
+        );
+    }
 
-        int followerCount = currentState.members.size() - 1;
-        int row = 1;
-        int precedingFollowers = 0;
-        int rowCapacity = 2;
-        while (followerIndex >= precedingFollowers + rowCapacity) {
-            precedingFollowers += rowCapacity;
-            row++;
-            rowCapacity++;
-        }
-
-        int followersInRow = Math.min(rowCapacity, followerCount - precedingFollowers);
-        int positionInRow = followerIndex - precedingFollowers;
-        double spacing = Math.max(MINIMUM_FORMATION_SPACING, maximumMemberWidth + FORMATION_MEMBER_PADDING);
-        double backwardOffset = row * spacing;
-        double lateralOffset = (positionInRow - (followersInRow - 1) * 0.5D) * spacing;
-
-        if (currentState.formationLeader != currentLeader) {
-            currentState.formationLeader = currentLeader;
-            currentState.formationLeaderX = currentLeader.posX;
-            currentState.formationLeaderZ = currentLeader.posZ;
-            currentState.formationYaw = currentLeader.rotationYaw;
+    private void updateFormationDirection(@NotNull HerdState herd, @NotNull RiftCreature leader) {
+        if (herd.formationLeader != leader) {
+            herd.formationLeader = leader;
+            double yaw = Math.toRadians(leader.rotationYaw);
+            herd.sinYaw = Math.sin(yaw);
+            herd.cosYaw = Math.cos(yaw);
         }
         else {
-            double leaderDisplacementX = currentLeader.posX - currentState.formationLeaderX;
-            double leaderDisplacementZ = currentLeader.posZ - currentState.formationLeaderZ;
-            if (leaderDisplacementX * leaderDisplacementX + leaderDisplacementZ * leaderDisplacementZ
-                    >= FORMATION_DIRECTION_UPDATE_DISTANCE_SQ
-            ) {
-                currentState.formationLeaderX = currentLeader.posX;
-                currentState.formationLeaderZ = currentLeader.posZ;
-                currentState.formationYaw = Math.toDegrees(Math.atan2(-leaderDisplacementX, leaderDisplacementZ));
-            }
+            double dx = leader.posX - herd.formationLeaderX;
+            double dz = leader.posZ - herd.formationLeaderZ;
+            double distanceSq = dx * dx + dz * dz;
+            if (distanceSq < FORMATION_DIRECTION_UPDATE_DISTANCE_SQ) return;
+            double distance = Math.sqrt(distanceSq);
+            herd.sinYaw = -dx / distance;
+            herd.cosYaw = dz / distance;
         }
-        double leaderYaw = Math.toRadians(currentState.formationYaw);
-
-        return new Vec3d(
-                currentLeader.posX + Math.sin(leaderYaw) * backwardOffset + Math.cos(leaderYaw) * lateralOffset,
-                currentLeader.posY,
-                currentLeader.posZ - Math.cos(leaderYaw) * backwardOffset + Math.sin(leaderYaw) * lateralOffset
-        );
+        herd.formationLeaderX = leader.posX;
+        herd.formationLeaderZ = leader.posZ;
     }
 
     public boolean contains(@Nullable RiftCreature creature) {
@@ -372,16 +333,53 @@ public class RiftCreatureHerdHelper {
     private void updateLeadership(@NotNull HerdState updatedState) {
         if (updatedState.members.isEmpty()) {
             updatedState.leader = null;
+            updatedState.rankedMembers = List.of();
             return;
         }
 
-        RiftCreature electedLeader = null;
-        for (RiftCreature member : updatedState.members) {
-            if (electedLeader == null || this.compareLeadership(member, electedLeader) > 0) {
-                electedLeader = member;
+        // Each membership operation only adds or only removes members. A level change
+        // can also reorder an otherwise unchanged herd.
+        boolean reorder = updatedState.rankedMembers.size() != updatedState.members.size();
+        if (!reorder) {
+            for (int i = 1; i < updatedState.rankedMembers.size(); i++) {
+                if (this.compareLeadership(updatedState.rankedMembers.get(i - 1), updatedState.rankedMembers.get(i)) < 0) {
+                    reorder = true;
+                    break;
+                }
             }
         }
-        updatedState.leader = electedLeader;
+        if (reorder) {
+            List<RiftCreature> ranked = new ArrayList<>(updatedState.members);
+            ranked.sort((first, second) -> this.compareLeadership(second, first));
+            updatedState.rankedMembers = ranked;
+            updatedState.leader = ranked.getFirst();
+            if (updatedState.formationLeader != updatedState.leader) updatedState.formationLeader = null;
+        }
+
+        if (updatedState.members.size() > 1) {
+            double maximumWidth = 0D;
+            for (RiftCreature member : updatedState.members) maximumWidth = Math.max(maximumWidth, member.width);
+            double spacing = Math.max(MINIMUM_FORMATION_SPACING, maximumWidth + FORMATION_MEMBER_PADDING);
+            if (reorder || updatedState.spacing != spacing) {
+                updatedState.spacing = spacing;
+                // Formation slots follow entity ID order, independent of leadership rank.
+                List<RiftCreature> followers = new ArrayList<>(updatedState.members);
+                followers.remove(updatedState.leader);
+                followers.sort(Comparator.comparingInt(RiftCreature::getEntityId));
+                int start = 0;
+                for (int row = 1; start < followers.size(); row++) {
+                    int count = Math.min(row + 1, followers.size() - start);
+                    for (int index = 0; index < count; index++) {
+                        RiftCreatureHerdHelper follower = followers.get(start + index).getHerd();
+                        if (follower == null || follower.state != updatedState) continue;
+                        follower.backwardOffset = row * spacing;
+                        follower.lateralOffset = (index - (count - 1) * 0.5D) * spacing;
+                        follower.formationDistance = Math.hypot(follower.backwardOffset, follower.lateralOffset);
+                    }
+                    start += count;
+                }
+            }
+        }
         this.setAllAttackTargets(updatedState, updatedState.leader.getAttackTarget());
     }
 
@@ -393,7 +391,7 @@ public class RiftCreatureHerdHelper {
 
         targetState.settingAttackTargets = true;
         for (RiftCreature member : targetState.members) {
-            member.setAttackTarget(resolvedTarget);
+            if (member.getAttackTarget() != resolvedTarget) member.setAttackTarget(resolvedTarget);
         }
         targetState.settingAttackTargets = false;
     }
@@ -406,14 +404,20 @@ public class RiftCreatureHerdHelper {
         private final int maximumSize;
         @NotNull
         private final Set<RiftCreature> members = new HashSet<>();
+        @NotNull
+        private final Set<RiftCreature> memberView = Collections.unmodifiableSet(this.members);
+        @NotNull
+        private List<RiftCreature> rankedMembers;
+        private double spacing;
         @Nullable
         private RiftCreature leader;
         @Nullable
         private RiftCreature formationLeader;
         private double formationLeaderX;
         private double formationLeaderZ;
-        private double formationYaw;
-        private long lastDiscoveryUpdateWorldTime = Long.MIN_VALUE;
+        private double sinYaw;
+        private double cosYaw;
+        private long lastUpdateTime = Long.MIN_VALUE;
         private boolean settingAttackTargets;
         private boolean retreating;
         @Nullable
@@ -428,6 +432,7 @@ public class RiftCreatureHerdHelper {
             this.creatureType = initialMember.getCreatureType();
             this.maximumSize = initialMember.getPhaseConfiguration().getMaxHerdSize();
             this.members.add(initialMember);
+            this.rankedMembers = List.of(initialMember);
             this.leader = initialMember;
         }
     }

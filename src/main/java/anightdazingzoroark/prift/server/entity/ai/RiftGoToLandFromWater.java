@@ -13,6 +13,9 @@ public class RiftGoToLandFromWater extends EntityAIBase {
     private final RiftCreature creature;
     @Nullable
     protected BlockPos landBlockPos;
+    @Nullable
+    private BlockPos failedSearchOrigin;
+    private long retryTick;
 
     public RiftGoToLandFromWater(@NotNull RiftCreature creature) {
         this.creature = creature;
@@ -32,8 +35,17 @@ public class RiftGoToLandFromWater extends EntityAIBase {
         //cannot search if not in water
         if (!this.creature.bodyTouchingLiquid()) return false;
 
+        long now = this.creature.world.getTotalWorldTime();
+        BlockPos origin = this.creature.getPosition();
+        if (now < this.retryTick && origin.equals(this.failedSearchOrigin)) return false;
         this.landBlockPos = this.creature.findNearestLandBlock(DETECT_RANGE, false);
-        return this.landBlockPos != null;
+        if (this.landBlockPos == null) {
+            this.failedSearchOrigin = origin;
+            this.retryTick = now + 10;
+            return false;
+        }
+        this.failedSearchOrigin = null;
+        return true;
     }
 
 

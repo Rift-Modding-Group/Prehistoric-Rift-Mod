@@ -116,7 +116,8 @@ public class RiftFollowHerdLeader extends EntityAIBase {
 
             this.creature.getNavigator().clearPath();
         }
-
+        else if (this.pathLeader == this.leader && !this.creature.getNavigator().noPath()
+                && this.getReachedPathEndpoint(currentFollowPosition) != null) return;
         if (this.tryMoveToPosition(currentFollowPosition)) return;
         this.creature.getNavigator().clearPath();
     }

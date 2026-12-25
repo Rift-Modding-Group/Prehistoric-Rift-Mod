@@ -82,26 +82,17 @@ public class RiftUnmountedUseMove extends EntityAIBase {
         if (this.creature.isLeaping() && !this.isUsingLeapAttack()) return;
 
         //switch before the current ticker can request a pathfinding leap
-        if (!this.creature.isLeaping() && !this.creature.isBurrowing()) this.trySwitchToBestMove();
-
-        if (this.moveResultTicker != null) this.moveResultTicker.onUpdate();
-    }
-
-    private void trySwitchToBestMove() {
-        ImmutablePair<CreatureMoveSelectorBuilder.MoveRule, Integer> newMoveRulePair = this.createMoveRule();
-        if (newMoveRulePair == null
-                || (this.moveResultTicker != null && !this.moveResultTicker.isOverridableWhileUsed())
-                || newMoveRulePair.getLeft().equals(this.moveRulePair.getLeft())
-        ) {
-            return;
+        if (this.moveResultTicker == null) return;
+        if (this.moveResultTicker.isOverridableWhileUsed() && !this.creature.isLeaping() && !this.creature.isBurrowing()) {
+            ImmutablePair<CreatureMoveSelectorBuilder.MoveRule, Integer> next = this.createMoveRule();
+            if (next != null && !next.getLeft().equals(this.moveRulePair.getLeft())) {
+                this.moveResultTicker.onEndTicker();
+                this.moveRulePair = next;
+                CreatureMoveSelectorBuilder.MoveRule rule = next.getLeft();
+                this.moveResultTicker = MoveResult.createTicker(rule.moveResult(), this.creature, rule.moveRuleBuilder());
+            }
         }
-
-        if (this.moveResultTicker != null) this.moveResultTicker.onEndTicker();
-        this.moveRulePair = newMoveRulePair;
-        CreatureMoveSelectorBuilder.MoveRule moveRule = this.moveRulePair.getLeft();
-        this.moveResultTicker = MoveResult.createTicker(
-                moveRule.moveResult(), this.creature, moveRule.moveRuleBuilder()
-        );
+        this.moveResultTicker.onUpdate();
     }
 
     @Nullable

@@ -58,7 +58,7 @@ public class RiftMate extends EntityAIBase {
     public void updateTask() {
         if (this.mate == null || !this.creature.canMateWith(this.mate)) return;
         this.creature.getLookHelper().setLookPositionWithEntity(this.mate, 10f, this.creature.getVerticalFaceSpeed());
-        this.creature.getNavigator().tryMoveToEntityLiving(this.mate, 1D);
+        if (this.ticks % 5 == 0) this.creature.getNavigator().tryMoveToEntityLiving(this.mate, 1D);
         if (++this.ticks < 20 || this.creature.getDistanceSq(this.mate) > 24D) return;
 
         World world = this.creature.world;

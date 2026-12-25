@@ -144,6 +144,7 @@ public class RiftWander extends EntityAIWander {
 
     @Override
     public boolean shouldExecute() {
+        if (!this.creature.canStartIdleTask()) return false;
         int executionChance = 120;
         if (this.creature.isInSwimmableBlock() || this.creature.isFlying()) executionChance = 1;
         this.setExecutionChance(executionChance);

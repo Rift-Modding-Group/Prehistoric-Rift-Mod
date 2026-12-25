@@ -14,6 +14,7 @@ import net.minecraft.pathfinding.PathNavigate;
 import net.minecraft.pathfinding.Path;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Objects;
 
 public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
@@ -21,12 +22,15 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
     private final String selectedMoveName;
     @NotNull
     private final CreatureMoveBuilder selectedMoveBuilder;
+    @NotNull
+    private final List<DetectionRule> detectionRules;
     private boolean wasRotatingWhileCharging;
     private boolean hasExecutedMove; //flag to set to true when a move is currently being used by a creature
 
     //---pathing related stuff---
     private int repathCooldown;
-    private boolean hasLastTargetPos;
+    private int lastTargetId = -1;
+    private int failedPathCooldown;
     private double lastTargetX;
     private double lastTargetY;
     private double lastTargetZ;
@@ -39,6 +43,7 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
     public UseMoveMoveResultTicker(@NotNull RiftCreature creature, @NotNull MoveRuleBuilder moveRuleBuilder) {
         super(creature, moveRuleBuilder);
         this.selectedMoveName = moveRuleBuilder.getMoveName();
+        this.detectionRules = moveRuleBuilder.getDetectionRules();
         this.selectedMoveBuilder = Objects.requireNonNull(this.creature.getCreatureMoves().getUsableMoveBuilder(moveRuleBuilder.getMoveName()));
         this.selectedMoveUsedDueToFrustration = this.moveRuleBuilder.getUseWhenFrustrated() && this.creature.atFrustrationThreshold();
     }
@@ -57,7 +62,7 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
         else if (this.moveRuleBuilder.getDontPathToTarget()
                 && this.selectedMoveBuilder.getRequireFindTargetToUse()
                 && targetAvailability
-                && !CreatureMoveHelper.targetMatchesAnyDetectionRule(this.moveRuleBuilder, this.creature, target)
+                && !CreatureMoveHelper.targetMatchesAnyDetectionRule(this.detectionRules, this.creature, target)
         ) {
             return false;
         }
@@ -149,7 +154,7 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
                 this.lastPrevRotationPitch = this.creature.prevRotationPitch;
             }
 
-            boolean targetWithinRange = CreatureMoveHelper.targetMatchesAnyDetectionRule(this.moveRuleBuilder, this.creature, target);
+            boolean targetWithinRange = CreatureMoveHelper.targetMatchesAnyDetectionRule(this.detectionRules, this.creature, target);
             //execute move when target is in range
             if (targetWithinRange) {
                 // Use the same target-facing heading as prediction, without adding saved neck yaw twice.
@@ -208,21 +213,27 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
                 if (this.repathCooldown > 0) this.repathCooldown--;
                 PathNavigate creatureNavigation = this.creature.getCreaturePathNavigate();
 
-                boolean targetMoved = !this.hasLastTargetPos || target.getDistanceSq(this.lastTargetX, this.lastTargetY, this.lastTargetZ) > 1D;
+                boolean targetChanged = target.getEntityId() != this.lastTargetId;
+                boolean targetMoved = targetChanged || target.getDistanceSq(this.lastTargetX, this.lastTargetY, this.lastTargetZ) > 1D;
+                if (targetMoved) this.failedPathCooldown = 0;
+                else if (this.failedPathCooldown > 0) this.failedPathCooldown--;
                 boolean staleAttackApproach = creatureNavigation.getPath() instanceof AttackApproachPath attackPath
                         && !AttackApproachPath.isTargetPositionCurrent(attackPath, target.getPositionVector());
-                boolean shouldRepath = staleAttackApproach
-                        || this.repathCooldown <= 0 && (creatureNavigation.noPath() || targetMoved);
+                boolean shouldRepath = targetChanged || staleAttackApproach
+                        || this.repathCooldown <= 0 && this.failedPathCooldown <= 0 && (creatureNavigation.noPath() || targetMoved);
 
                 //---when target moved or path ended, try to repath---
                 if (shouldRepath) {
-                    this.rememberTargetPos(target);
-                    this.repathCooldown = 4 + this.creature.world.rand.nextInt(7);
+                    this.lastTargetId = target.getEntityId();
+                    this.lastTargetX = target.posX;
+                    this.lastTargetY = target.posY;
+                    this.lastTargetZ = target.posZ;
+                    this.repathCooldown = 4 + this.creature.getRNG().nextInt(7);
                     Path approachPath = null;
                     if (staleAttackApproach) creatureNavigation.clearPath();
                     // Moving prey needs a chase route, rather than a fixed attack position left behind it.
                     if (!staleAttackApproach && !targetMoved) {
-                        for (DetectionRule detection : this.moveRuleBuilder.getDetectionRules()) {
+                        for (DetectionRule detection : this.detectionRules) {
                             if (!(detection instanceof AnimatedHitboxDetectionRule animated)) continue;
                             approachPath = AttackApproachPath.findPath(this.creature, target, animated);
                             if (approachPath != null) break;
@@ -233,7 +244,11 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
                         creatureNavigation.clearPath();
                     }
                     if (approachPath == null || !creatureNavigation.setPath(approachPath, 1D)) {
-                        creatureNavigation.tryMoveToEntityLiving(target, 1D);
+                        // Allow the first normal retry to plan an attack position. Back off only
+                        // when that also fails, keeping direct movement and range checks live.
+                        if (!creatureNavigation.tryMoveToEntityLiving(target, 1D) && !targetMoved && !staleAttackApproach) {
+                            this.failedPathCooldown = this.repathCooldown + 8;
+                        }
                     }
                     else this.creature.setUnableToPathToTarget(false);
                 }
@@ -245,7 +260,6 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
                         this.creature.getCreatureMoveHelper().stopMovement();
                     }
                     else this.creature.getMoveHelper().setMoveTo(target.posX, target.posY, target.posZ, 1D);
-                    this.rememberTargetPos(target);
                 }
             }
         }
@@ -288,12 +302,5 @@ public class UseMoveMoveResultTicker extends AbstractMoveResultTicker {
     @Override
     public boolean isOverridableWhileUsed() {
         return !this.hasExecutedMove;
-    }
-
-    private void rememberTargetPos(@NotNull EntityLivingBase target) {
-        this.hasLastTargetPos = true;
-        this.lastTargetX = target.posX;
-        this.lastTargetY = target.posY;
-        this.lastTargetZ = target.posZ;
     }
 }

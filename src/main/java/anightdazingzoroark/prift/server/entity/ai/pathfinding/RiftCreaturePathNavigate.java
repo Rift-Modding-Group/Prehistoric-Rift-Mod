@@ -62,6 +62,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
     private BlockPos cachedWalkingPathTarget;
     private long cachedWalkingPathTime = Long.MIN_VALUE;
     private boolean cachedWalkingPathResult;
+    private boolean supportCheckPending;
     private boolean cachedSafeDownwardWalkingPathResult;
     @Nullable
     private Path cachedCompleteWalkingPath;
@@ -689,6 +690,11 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
                     && canFlyDirectly(this.world, this.creature.getEntityBoundingBox(), targetPos);
         }
         this.updateWalkingPathCache(target);
+        // Downward-route and blocked-leap checks do not need a support probe every quarter block.
+        if (this.supportCheckPending) {
+            this.cachedWalkingPathResult = this.directRouteHasSupport(target);
+            this.supportCheckPending = false;
+        }
         return this.cachedWalkingPathResult;
     }
 
@@ -1393,7 +1399,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         BlockPos origin = new BlockPos(this.creature);
         BlockPos destination = new BlockPos(target);
         long worldTime = this.world.getTotalWorldTime();
-        boolean cacheExpired = worldTime - this.cachedWalkingPathTime >= WALKING_PATH_CACHE_TICKS;
+        boolean cacheExpired = worldTime < this.cachedWalkingPathTime || worldTime - this.cachedWalkingPathTime >= WALKING_PATH_CACHE_TICKS;
         if (cacheExpired || !origin.equals(this.cachedWalkingPathOrigin) || !destination.equals(this.cachedWalkingPathTarget)) {
             this.cachedWalkingPathOrigin = origin;
             this.cachedWalkingPathTarget = destination;
@@ -1404,6 +1410,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
     private void updateWalkingPathResults(Entity target) {
         this.cachedWalkingPathResult = false;
+        this.supportCheckPending = false;
         this.cachedSafeDownwardWalkingPathResult = false;
         this.cachedCompleteWalkingPath = null;
         if (!this.canNavigate()) return;
@@ -1429,7 +1436,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         //only a path that reaches the target node proves that walking down is possible
         this.cachedSafeDownwardWalkingPathResult = this.pathIsSafe(path);
         if (this.cachedSafeDownwardWalkingPathResult) this.cachedCompleteWalkingPath = path;
-        this.cachedWalkingPathResult = this.pathIsStraight(path) && this.directRouteHasSupport(target);
+        this.supportCheckPending = this.pathIsStraight(path);
     }
 
     private boolean pathIsStraight(Path path) {

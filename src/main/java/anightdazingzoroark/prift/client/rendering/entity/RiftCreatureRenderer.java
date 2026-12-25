@@ -73,6 +73,9 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     private boolean renderingTranslucentAim;
     private boolean renderingCloak;
     private boolean renderingGlowingTexture;
+    private final FloatBuffer colorBuffer = BufferUtils.createFloatBuffer(4);
+    private final FloatBuffer aimMatrixBuffer = BufferUtils.createFloatBuffer(16);
+    private final float[] aimMatrixValues = new float[16];
 
     public RiftCreatureRenderer(RenderManager renderManager) {
         super(renderManager, new CreatureModel());
@@ -156,9 +159,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     @Override
     public void render(@NotNull GeoModel model, @NotNull RiftCreature animatable, float partialTicks, float red, float green, float blue, float alpha) {
         //-----hide saddle bones-----
-        boolean saddled = animatable.isSaddled();
-        model.getBonesByTag("saddle").forEach(bone -> bone.setHidden(!saddled));
-        model.getBonesByTag("hiddenBySaddle").forEach(bone -> bone.setHidden(saddled));
+        CreatureRenderCache.applySaddle(model, animatable.isSaddled());
 
         //-----manage opacity when the wide crosshair appears over the model-----
         float modelOpacity = 1f;
@@ -175,8 +176,8 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
                 this.lastVisibilityFrame = now - 16_666_667L;
                 this.fadingCreatureId = animatable.getEntityId();
             }
-            FloatBuffer values = BufferUtils.createFloatBuffer(16);
-            float[] matrixValues = new float[16];
+            FloatBuffer values = this.aimMatrixBuffer.clear();
+            float[] matrixValues = this.aimMatrixValues;
             GL11.glGetFloatv(GL11.GL_MODELVIEW_MATRIX, values);
             values.get(matrixValues);
             Matrix4f modelView = new Matrix4f(matrixValues);
@@ -232,11 +233,15 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
         boolean alphaTesting = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         int alphaFunction = GL11.glGetInteger(GL11.GL_ALPHA_TEST_FUNC);
         float alphaReference = GL11.glGetFloat(GL11.GL_ALPHA_TEST_REF);
-        int sourceRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
-        int destinationRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
-        int sourceAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
-        int destinationAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
-        FloatBuffer color = BufferUtils.createFloatBuffer(16);
+        // Only the translucent pass changes blend factors. RiftLibrary restores its own glow state.
+        int sourceRgb = 0, destinationRgb = 0, sourceAlpha = 0, destinationAlpha = 0;
+        if (modelOpacity < 1f) {
+            sourceRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+            destinationRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+            sourceAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+            destinationAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
+        }
+        FloatBuffer color = this.colorBuffer.clear();
         GL11.glGetFloatv(GL11.GL_CURRENT_COLOR, color);
 
         GlStateManager.enableDepth();
@@ -278,7 +283,7 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
         GlStateManager.alphaFunc(alphaFunction, alphaReference);
         if (alphaTesting) GlStateManager.enableAlpha();
         else GlStateManager.disableAlpha();
-        GlStateManager.tryBlendFuncSeparate(sourceRgb, destinationRgb, sourceAlpha, destinationAlpha);
+        if (modelOpacity < 1f) GlStateManager.tryBlendFuncSeparate(sourceRgb, destinationRgb, sourceAlpha, destinationAlpha);
         if (blending) GlStateManager.enableBlend();
         else GlStateManager.disableBlend();
         if (culling) GlStateManager.enableCull();
@@ -379,6 +384,22 @@ public class RiftCreatureRenderer extends GeoEntityLivingRenderer<RiftCreature> 
     public boolean shouldRender(@NotNull RiftCreature creature, @NotNull ICamera camera, double x, double y, double z) {
         // Skip vanilla's shadow and fire passes as well as the model while the comet is hidden.
         return creature.getCometPose() != RiftCometDiveHelper.Pose.WINK && super.shouldRender(creature, camera, x, y, z);
+    }
+
+    @Override
+    public int getAnimationUpdateInterval(@NotNull RiftCreature creature, double distanceSq) {
+        return CreatureRenderCache.getAnimationUpdateInterval(creature, distanceSq);
+    }
+
+    @Override
+    @NotNull
+    public CreatureRenderCache.PoseKey getAnimationCacheKey(@NotNull RiftCreature creature) {
+        return new CreatureRenderCache.PoseKey(creature.getPhase(), creature.getIsSleeping());
+    }
+
+    @Override
+    public boolean canCacheGeometry(@NotNull RiftCreature creature) {
+        return !this.renderOutlines && !creature.isCloaked();
     }
 
     public record DepthPass(int framebuffer, int depthBuffer, int width, int height, int format, int samples) {

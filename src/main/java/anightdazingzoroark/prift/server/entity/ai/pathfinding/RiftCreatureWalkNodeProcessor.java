@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
+import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.util.RiftUtil;
 import net.minecraft.block.Block;
@@ -26,6 +27,11 @@ import java.util.Set;
 public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
     private static final int WATER_SURFACE_SEARCH_DEPTH = 4;
     private static final float WATER_PATH_COST = 2f;
+    private static final EnumFacing[] DIRECTIONS = EnumFacing.values();
+    private static final EnumFacing[] HORIZONTAL_DIRECTIONS = EnumFacing.Plane.HORIZONTAL.facings();
+    @Nullable
+    private CreatureNavigationBuilder swimmingNavigation;
+    private String[] swimmingBlocks;
 
     @NotNull
     private final RiftCreature creature;
@@ -134,7 +140,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
         if (this.creature.getNavigationBuilder().getCanSwim()
                 && (!this.creature.getNavigationBuilder().getCanWalk()
                 || RiftUtil.blockMatchesWhitelist(this.blockaccess.getBlockState(new BlockPos(x, y, z)),
-                        this.creature.getNavigationBuilder().getSwimmingBlockWhitelist()))) {
+                        this.swimmingBlocks()))) {
             PathPoint target = this.openPoint(targetX, targetY, targetZ);
             target.nodeType = PathNodeType.WATER;
             return target;
@@ -154,7 +160,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
     public PathNodeType getPathNodeType(IBlockAccess blockAccess, int x, int y, int z) {
         if (this.creature.getNavigationBuilder().getCanSwim()
                 && RiftUtil.blockMatchesWhitelist(blockAccess.getBlockState(new BlockPos(x, y, z)),
-                        this.creature.getNavigationBuilder().getSwimmingBlockWhitelist())) return PathNodeType.WATER;
+                        this.swimmingBlocks())) return PathNodeType.WATER;
         PathNodeType nodeType = super.getPathNodeType(blockAccess, x, y, z);
         return this.waterPathingAllowed
                 && nodeType == PathNodeType.OPEN
@@ -167,7 +173,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
     public int findPathOptions(PathPoint[] pathOptions, PathPoint currentPoint, PathPoint targetPoint, float maxDistance) {
         if (this.creature.isFlying() && !this.creature.isInSwimmableBlock()) {
             int count = 0;
-            for (EnumFacing facing : EnumFacing.values()) {
+            for (EnumFacing facing : DIRECTIONS) {
                 int x = currentPoint.x + facing.getXOffset();
                 int y = currentPoint.y + facing.getYOffset();
                 int z = currentPoint.z + facing.getZOffset();
@@ -186,13 +192,13 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
         }
         if (this.creature.getNavigationBuilder().getCanSwim() && currentPoint.nodeType == PathNodeType.WATER) {
             int count = 0;
-            for (EnumFacing facing : EnumFacing.values()) {
+            for (EnumFacing facing : DIRECTIONS) {
                 int x = currentPoint.x + facing.getXOffset();
                 int y = currentPoint.y + facing.getYOffset();
                 int z = currentPoint.z + facing.getZOffset();
                 PathNodeType type = getSwimmingNodeType(this.blockaccess, new BlockPos(x, y, z),
                         this.entitySizeX, this.entitySizeY, this.entitySizeZ,
-                        this.creature.getNavigationBuilder().getSwimmingBlockWhitelist());
+                        this.swimmingBlocks());
                 if (type != PathNodeType.WATER) {
                     if (!this.creature.getNavigationBuilder().getCanWalk()) continue;
                     type = this.getNodeType(x, y, z);
@@ -244,7 +250,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
         }
         count = supportedOptions;
         if (currentPoint.nodeType != PathNodeType.WATER && this.creature.getPathPriority(PathNodeType.WALKABLE) >= 0f) {
-            for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
+            for (EnumFacing facing : HORIZONTAL_DIRECTIONS) {
                 int x = currentPoint.x + facing.getXOffset();
                 int z = currentPoint.z + facing.getZOffset();
                 AxisAlignedBB creatureBounds = this.creature.getEntityBoundingBox();
@@ -287,7 +293,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
                     currentPoint.z + this.entitySizeZ * 0.5D - this.creature.posZ
             );
             int maximumHeight = Math.min((int) Math.floor(maxDistance), this.creature.world.getActualHeight() - currentPoint.y - this.entitySizeY);
-            for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
+            for (EnumFacing facing : HORIZONTAL_DIRECTIONS) {
                 int x = currentPoint.x + facing.getXOffset();
                 int z = currentPoint.z + facing.getZOffset();
                 int height = this.creature.getCreatureMoveHelper().getClimbHelper().findClimbHeight(this.blockaccess, start,
@@ -302,6 +308,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
                         || this.contains(pathOptions, count, landing)) continue;
                 landing.nodeType = type;
                 landing.costMalus = Math.max(landing.costMalus, priority + height);
+                if (landing.climbPredecessorIdentities == null) landing.climbPredecessorIdentities = new HashSet<>();
                 landing.climbPredecessorIdentities.add(landing.logicalIdentity(currentPoint));
                 pathOptions[count++] = landing;
             }
@@ -316,7 +323,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
 
         int walkingOptionCount = count;
 
-        for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
+        for (EnumFacing facing : HORIZONTAL_DIRECTIONS) {
             //a leap is a fallback edge. prefer every valid walking edge, including a survivable
             //drop, so creatures walk off safe ledges instead of leaping over them.
             if (this.containsWalkingOption(pathOptions, walkingOptionCount, currentPoint, facing)) continue;
@@ -364,7 +371,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
             PathPoint targetPoint,
             float maxDistance
     ) {
-        for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
+        for (EnumFacing facing : HORIZONTAL_DIRECTIONS) {
             int x = currentPoint.x + facing.getXOffset();
             int z = currentPoint.z + facing.getZOffset();
             int surfaceY = this.findWaterSurfaceY(x + this.entitySizeX / 2, currentPoint.y, z + this.entitySizeZ / 2);
@@ -397,19 +404,21 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
         if (leapPoint != null && !leapPoint.visited && leapPoint.distanceTo(targetPoint) < maxDistance && !this.contains(pathOptions, count, leapPoint)) {
             pathOptions[count++] = leapPoint;
             if (leapPoint instanceof LeapAwarePathPoint leapAwarePathPoint) {
-                leapAwarePathPoint.addLeapPredecessor(currentPoint);
+                if (leapAwarePathPoint.leapPredecessorIdentities == null) leapAwarePathPoint.leapPredecessorIdentities = new HashSet<>();
+                leapAwarePathPoint.leapPredecessorIdentities.add(leapAwarePathPoint.logicalIdentity(currentPoint));
             }
         }
         return count;
     }
 
     public boolean isLeapEdge(@NotNull PathPoint from, @NotNull PathPoint to) {
-        return to instanceof LeapAwarePathPoint leapAwarePathPoint
-                && leapAwarePathPoint.hasLeapPredecessor(from);
+        return to instanceof LeapAwarePathPoint point && point.leapPredecessorIdentities != null
+                && point.leapPredecessorIdentities.contains(point.logicalIdentity(from));
     }
 
     public boolean isClimbEdge(@NotNull PathPoint from, @NotNull PathPoint to) {
-        return to instanceof LeapAwarePathPoint point && point.climbPredecessorIdentities.contains(point.logicalIdentity(from));
+        return to instanceof LeapAwarePathPoint point && point.climbPredecessorIdentities != null
+                && point.climbPredecessorIdentities.contains(point.logicalIdentity(from));
     }
 
     public boolean isFollowingClimbPath(@Nullable Path path) {
@@ -738,10 +747,22 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
         return false;
     }
 
-    private static final class LeapAwarePathPoint extends PathPoint {
+    @NotNull
+    private String[] swimmingBlocks() {
+        CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
+        if (navigation != this.swimmingNavigation) {
+            this.swimmingNavigation = navigation;
+            this.swimmingBlocks = navigation.getSwimmingBlockWhitelist();
+        }
+        return this.swimmingBlocks;
+    }
+
+    private static class LeapAwarePathPoint extends PathPoint {
         private final Object logicalIdentity;
-        private final Set<Object> leapPredecessorIdentities = new HashSet<>();
-        private Set<Object> climbPredecessorIdentities = new HashSet<>();
+        @Nullable
+        private Set<Object> leapPredecessorIdentities;
+        @Nullable
+        private Set<Object> climbPredecessorIdentities;
 
         private LeapAwarePathPoint(int x, int y, int z) {
             this(x, y, z, new Object());
@@ -750,14 +771,6 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
         private LeapAwarePathPoint(int x, int y, int z, @NotNull Object logicalIdentity) {
             super(x, y, z);
             this.logicalIdentity = logicalIdentity;
-        }
-
-        private void addLeapPredecessor(PathPoint predecessor) {
-            this.leapPredecessorIdentities.add(this.logicalIdentity(predecessor));
-        }
-
-        private boolean hasLeapPredecessor(PathPoint predecessor) {
-            return this.leapPredecessorIdentities.contains(this.logicalIdentity(predecessor));
         }
 
         @NotNull
@@ -780,8 +793,8 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
             pathPoint.cost = this.cost;
             pathPoint.costMalus = this.costMalus;
             pathPoint.nodeType = this.nodeType;
-            pathPoint.leapPredecessorIdentities.addAll(this.leapPredecessorIdentities);
-            pathPoint.climbPredecessorIdentities.addAll(this.climbPredecessorIdentities);
+            if (this.leapPredecessorIdentities != null) pathPoint.leapPredecessorIdentities = new HashSet<>(this.leapPredecessorIdentities);
+            if (this.climbPredecessorIdentities != null) pathPoint.climbPredecessorIdentities = new HashSet<>(this.climbPredecessorIdentities);
             return pathPoint;
         }
     }

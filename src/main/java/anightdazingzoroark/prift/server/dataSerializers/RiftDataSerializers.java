@@ -1,7 +1,9 @@
 package anightdazingzoroark.prift.server.dataSerializers;
 
 import anightdazingzoroark.prift.RiftInitialize;
+import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder.ChargeupPhase;
 import anightdazingzoroark.prift.server.ServerProxy;
+import anightdazingzoroark.prift.server.entity.creature.info.CreatureMoveStorage.ActiveMove;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureChargeHelper.RushState;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureAcquisitionInfo;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureMoveStorage;
@@ -52,7 +54,7 @@ public class RiftDataSerializers {
     public static final DataSerializer<CreatureMoveStorage> CREATURE_MOVE_STORAGE = new DataSerializer<CreatureMoveStorage>() {
         @Override
         public void write(PacketBuffer buf, CreatureMoveStorage value) {
-            NBTTagCompound nbtTagCompound = value.getAsSyncNBT();
+            NBTTagCompound nbtTagCompound = value.getAsNBT();
             ByteBufUtils.writeTag(buf, nbtTagCompound);
         }
 
@@ -61,7 +63,7 @@ public class RiftDataSerializers {
             CreatureMoveStorage toReturn = new CreatureMoveStorage();
             NBTTagCompound nbtTagCompound = ByteBufUtils.readTag(buf);
             if (nbtTagCompound == null) return toReturn;
-            toReturn.readFromSyncNBT(nbtTagCompound);
+            toReturn.readFromNBT(nbtTagCompound);
             return toReturn;
         }
 
@@ -73,10 +75,43 @@ public class RiftDataSerializers {
         @Override
         @NotNull
         public CreatureMoveStorage copyValue(@NotNull CreatureMoveStorage value) {
-            // Preserve queued metadata while the live move continues ticking.
-            CreatureMoveStorage copy = new CreatureMoveStorage();
-            copy.readFromSyncNBT(value.getAsSyncNBT());
-            return copy;
+            return CreatureMoveStorage.copyForSync(value);
+        }
+    };
+
+    public static final DataSerializer<ActiveMove> ACTIVE_MOVE = new DataSerializer<>() {
+        @Override
+        public void write(@NotNull PacketBuffer buf, @NotNull ActiveMove move) {
+            buf.writeString(move.name());
+            buf.writeString(move.phase());
+            buf.writeVarLong(move.useId());
+            buf.writeByte(move.chargePhase() == null ? -1 : move.chargePhase().ordinal());
+            buf.writeVarInt(move.chargeTicks());
+            buf.writeVarInt(move.buildup());
+        }
+
+        @Override
+        @NotNull
+        public ActiveMove read(@NotNull PacketBuffer buf) {
+            String name = buf.readString(32767);
+            String phase = buf.readString(32767);
+            long useId = buf.readVarLong();
+            int ordinal = buf.readByte();
+            ChargeupPhase[] phases = ChargeupPhase.values();
+            ChargeupPhase charge = ordinal >= 0 && ordinal < phases.length ? phases[ordinal] : null;
+            return new ActiveMove(name, phase, useId, charge, buf.readVarInt(), buf.readVarInt());
+        }
+
+        @Override
+        @NotNull
+        public DataParameter<ActiveMove> createKey(int id) {
+            return new DataParameter<>(id, this);
+        }
+
+        @Override
+        @NotNull
+        public ActiveMove copyValue(@NotNull ActiveMove value) {
+            return value;
         }
     };
 
@@ -147,5 +182,6 @@ public class RiftDataSerializers {
         ServerProxy.registryPrimer.register(new DataSerializerEntry(CREATURE_MOVE_STORAGE).setRegistryName(RiftInitialize.MODID, "move_storage"));
         ServerProxy.registryPrimer.register(new DataSerializerEntry(CREATURE_STATS_STORAGE)).setRegistryName(RiftInitialize.MODID, "stats_storage");
         ServerProxy.registryPrimer.register(new DataSerializerEntry(ACQUISITION_INFO).setRegistryName(RiftInitialize.MODID, "acquisition_info"));
+        ServerProxy.registryPrimer.register(new DataSerializerEntry(ACTIVE_MOVE).setRegistryName(RiftInitialize.MODID, "active_move"));
     }
 }

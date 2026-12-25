@@ -27,6 +27,21 @@ public class RiftGeneralConfig {
     public static final Other other = new Other();
 
     public static class Creatures {
+        @Config.Name("Distance-based AI optimization")
+        @Config.Comment({
+                "Reduce idle decisions for wild creatures beyond 32, 64 and 96 blocks",
+                "from the nearest living non-spectator player. Active combat is unaffected."
+        })
+        public boolean distanceBasedAI = true;
+
+        @Config.Name("Distance-based creature animations")
+        @Config.Comment({
+                "Client only. Reuse distant creature poses and geometry between animation updates.",
+                "Beyond 32 blocks update once per tick, beyond 64 blocks every other tick.",
+                "Riders, active moves and phase transitions keep full animation rates."
+        })
+        public boolean distanceBasedAnimations = true;
+
         @Config.Name("Quick egg hatch")
         @Config.Comment("Eggs hatch in five seconds at any temperature. Sacs still require water.")
         public boolean quickEggHatch = false;
@@ -67,6 +82,13 @@ public class RiftGeneralConfig {
         @Config.Comment("Ticks between natural spawning attempts around players.")
         @Config.RangeInt(min = 1)
         public int interval = 1200;
+
+        @Config.Name("Wild Creature Limit Per Player")
+        @Config.Comment({
+                "The max amount of creatures within a 128 block distance of each player."
+        })
+        @Config.RangeInt(min = 0)
+        public int wildCreatureLimit = 16;
 
         @Config.Name("Minimum Distance From Players")
         @Config.RangeInt(min = 0)

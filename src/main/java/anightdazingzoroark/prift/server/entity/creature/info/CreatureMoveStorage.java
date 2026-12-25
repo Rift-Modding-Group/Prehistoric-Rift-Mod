@@ -11,13 +11,13 @@ import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder.ChargeType;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder.ChargeupPhase;
-import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder.MoveRule;
+import anightdazingzoroark.prift.api.creature.builder.detectionRule.DetectionRule;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
 import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCategory;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.server.entity.creatureMoves.moveResult.MoveResult;
 import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
-import anightdazingzoroark.prift.util.PriorityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -27,13 +27,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 
 /**
 * A creature's moves are to be stored and managed here
@@ -47,10 +45,18 @@ public class CreatureMoveStorage {
     //cooldowns of the moves that are used
     private final Map<String, Integer> moveCooldowns = new HashMap<>();
     private final Map<String, Integer> moveMaximumCooldowns = new HashMap<>();
-    //dynamically updated priority list for usable moves
-    private final PriorityList<CreatureMoveSelectorBuilder.MoveRule> prioritizedUsableMoves = new PriorityList<>();
+    // Only the equipped rules are stable. Eligibility is evaluated against live state each tick.
+    private static final SelectionRule[] NO_RULES = new SelectionRule[0];
     @Nullable
-    private CreatureMoveSelectorBuilder.MoveRule repeatedAiMoveRule;
+    private List<ImmutablePair<String, CreatureMoveBuilder>> equippedMoves;
+    @Nullable
+    private SelectionRule[] selectionRules;
+    @NotNull
+    private SelectionRule[] targetlessRules = NO_RULES;
+    private final List<ImmutablePair<MoveRule, Integer>> eligibleMoves = new ArrayList<>();
+    private final List<String> selectedNames = new ArrayList<>();
+    @Nullable
+    private MoveRule repeatedAiMoveRule;
     private int remainingAiMoveUses;
     //the phase of the creature that has this
     @NotNull
@@ -63,7 +69,6 @@ public class CreatureMoveStorage {
     private long currentMoveUseId;
     @Nullable
     private ChargeupPhase currentMoveChargeupPhase;
-    private int currentMoveTicks;
     private int currentMoveChargeUpTicks;
     private int currentMoveReleaseTicks;
     private int currentMoveBuildup;
@@ -72,14 +77,21 @@ public class CreatureMoveStorage {
     private boolean currentMoveEndEffectFired;
     private boolean currentMoveReleaseRequested;
 
+    // Only live server creatures attach listeners. Client countdowns and saved creatures stay local.
+    @NotNull
+    private Runnable storageChanged = () -> {};
+    @NotNull
+    private Consumer<ActiveMove> activeMoveChanged = move -> {};
+
     //-----initialization stuff starts here-----
     /**
      * to be used upon initialization
      * */
     public void setCreatureUser(@Nullable RiftCreatureBuilder creatureUser) {
-        if (this.creatureType != creatureUser) {
+        boolean changed = this.creatureType != creatureUser;
+        if (changed) {
             this.resetAiMoveRepeats();
-            for (CreatureMoveSelectorBuilder.MoveRule rule : this.getUsableMoveRules()) this.prioritizedUsableMoves.remove(rule);
+            this.invalidateMoveSelection();
             this.learnedMoves.clear();
             this.moveBanks.clear();
             this.checkedLevelupLevel = -1;
@@ -87,9 +99,11 @@ public class CreatureMoveStorage {
             this.clearCurrentMove();
         }
         this.creatureType = creatureUser;
-        if (creatureUser == null) return;
-        this.learnedMoves.putIfAbsent("", creatureUser.getSpawnMoves());
-        creatureUser.getPhaseBuilderMaps().forEach((name, phase) -> this.learnedMoves.putIfAbsent(name, phase.getSpawnMoves()));
+        if (creatureUser != null) {
+            this.learnedMoves.putIfAbsent("", creatureUser.getSpawnMoves());
+            creatureUser.getPhaseBuilderMaps().forEach((name, phase) -> this.learnedMoves.putIfAbsent(name, phase.getSpawnMoves()));
+        }
+        if (changed) this.storageChanged.run();
     }
 
     /**
@@ -106,70 +120,100 @@ public class CreatureMoveStorage {
      * Update list of usable moves. To be ticked on creature it is attached to
      * */
     public void updateUsableMoves(@NotNull RiftCreature creature, @Nullable EntityLivingBase target) {
-        if (!this.isInitialized()) return;
+        this.eligibleMoves.clear();
+        if (!this.isInitialized() || !this.currentMove.isEmpty()) return;
 
-        AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(this.creaturePhase);
-        if (configuration == null) return;
-        List<MoveCategory> categories = Arrays.asList(configuration.getMoveSelector().getMoveCategorySelector().apply(creature, target));
-        Set<String> selectedMoves = new HashSet<>();
-        boolean hasTarget = target != null && target.isEntityAlive();
-        for (CreatureMoveSelectorBuilder.MoveRule moveRule : this.getUsableMoveRules()) {
-            MoveRuleBuilder moveRuleBuilder = moveRule.moveRuleBuilder();
-            CreatureMoveBuilder moveBuilder = moveRule.moveResult() == CreatureMoveResult.USE_MOVE
-                    ? this.getUsableMoveBuilder(this.creaturePhase, moveRuleBuilder.getMoveName())
-                    : null;
-            boolean statusMove = moveRule.moveResult() == CreatureMoveResult.USE_MOVE
-                    && moveRuleBuilder.getMoveCategory() == MoveCategory.STATUS;
-            boolean eligible = moveRuleBuilder.getPriorityPredicate().apply(creature, target)
-                    && (statusMove || categories.contains(moveRuleBuilder.getMoveCategory()));
-            boolean canPathIntoDetectionRange = moveBuilder != null
-                    && moveBuilder.getRequireFindTargetToUse()
-                    && (moveBuilder.getMakesContact() || moveRuleBuilder.getDetectionRules().stream()
-                    .anyMatch(AnimatedHitboxDetectionRule.class::isInstance))
-                    && !moveRuleBuilder.getDontPathToTarget();
+        if (this.selectionRules == null) {
+            AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(this.creaturePhase);
+            if (configuration == null) return;
+            List<SelectionRule> all = new ArrayList<>();
+            List<SelectionRule> targetless = new ArrayList<>();
+            for (MoveRule rule : configuration.getMoveRules()) {
+                MoveRuleBuilder policy = rule.moveRuleBuilder();
+                CreatureMoveBuilder move = null;
+                if (rule.moveResult() == CreatureMoveResult.USE_MOVE) {
+                    move = this.getUsableMoveBuilder(this.creaturePhase, policy.getMoveName());
+                    if (move == null) continue;
+                }
 
-            if (moveRule.moveResult() == CreatureMoveResult.USE_MOVE && moveBuilder == null) eligible = false;
-            if (eligible && moveBuilder != null && !moveBuilder.getCanUse().apply(creature)) eligible = false;
-            if ((moveBuilder == null || moveBuilder.getRequireFindTargetToUse()) && !hasTarget) eligible = false;
-            //Approach actions retain their move until its detection range can be reached.
-            if (eligible && !canPathIntoDetectionRange && !moveRuleBuilder.getDetectionRules().isEmpty()
-                    && (!hasTarget || !CreatureMoveHelper.targetMatchesAnyDetectionRule(moveRuleBuilder, creature, target))) {
-                eligible = false;
+                List<DetectionRule> detection = policy.getDetectionRules();
+                // Contact and animated attacks may approach before checking their range.
+                if (move != null && move.getRequireFindTargetToUse() && !policy.getDontPathToTarget()
+                        && (move.getMakesContact() || detection.stream().anyMatch(AnimatedHitboxDetectionRule.class::isInstance))) {
+                    detection = List.of();
+                }
+                int tier = move != null && policy.getMoveCategory() == MoveCategory.STATUS ? 0 : 1;
+                boolean needsStamina = MoveResult.valueOf(rule.moveResult().name()).staminaConsumption(move) > 0f;
+                SelectionRule candidate = new SelectionRule(ImmutablePair.of(rule, tier), move, needsStamina, detection);
+                all.add(candidate);
+                if (move != null && !move.getRequireFindTargetToUse() && detection.isEmpty()) targetless.add(candidate);
             }
+            this.selectionRules = all.toArray(NO_RULES);
+            this.targetlessRules = targetless.toArray(NO_RULES);
+        }
 
-            //Let ordinary pathing take a survivable route down instead of repeatedly leaping.
-            if (eligible && moveRule.moveResult() == CreatureMoveResult.LEAP
-                    && hasTarget && creature.getCreaturePathNavigate().hasSafeDownwardWalkingPathTo(target)) {
-                eligible = false;
+        SelectionRule[] candidates = target != null && target.isEntityAlive() ? this.selectionRules : this.targetlessRules;
+        if (candidates.length == 0 || creature.isBeingRidden() || creature.isStaggered()) return;
+        this.selectedNames.clear();
+        MoveCategory[] categories = null;
+        int bestTier = 1;
+        boolean exhausted = creature.getStamina() <= 0f;
+        for (SelectionRule candidate : candidates) {
+            int tier = candidate.choice().getRight();
+            if (tier > bestTier || exhausted && candidate.needsStamina()) continue;
+            MoveRule rule = candidate.choice().getLeft();
+            MoveRuleBuilder policy = rule.moveRuleBuilder();
+            String name = policy.getMoveName();
+            if (this.moveCooldowns.containsKey(name)) continue;
+            // Alternative rules give a named move only one chance in the random pool.
+            if (candidate.move() != null && this.selectedNames.contains(name)) continue;
+            if (tier != 0) {
+                if (categories == null) {
+                    categories = this.getMoveConfiguration(this.creaturePhase).getMoveSelector()
+                            .getMoveCategorySelector().apply(creature, target);
+                }
+                boolean matches = false;
+                for (MoveCategory category : categories) {
+                    if (category == policy.getMoveCategory()) {
+                        matches = true;
+                        break;
+                    }
+                }
+                if (!matches) continue;
             }
+            if (!policy.getPriorityPredicate().apply(creature, target)) continue;
+            if (candidate.move() != null && !candidate.move().getCanUse().apply(creature)) continue;
+            if (!candidate.detection().isEmpty()
+                    && !CreatureMoveHelper.targetMatchesAnyDetectionRule(candidate.detection(), creature, target)) continue;
+            if (rule.moveResult() == CreatureMoveResult.LEAP
+                    && creature.getCreaturePathNavigate().hasSafeDownwardWalkingPathTo(target)) continue;
 
-            if (this.moveCurrentCooldown(moveRuleBuilder.getMoveName()) > 0) eligible = false;
-            float requiredStaminaFraction = MoveResult.valueOf(moveRule.moveResult().name()).staminaConsumption(moveBuilder);
-            if (requiredStaminaFraction > 0f && creature.getStamina() <= 0f) eligible = false;
-
-            this.prioritizedUsableMoves.remove(moveRule);
-            if (!eligible) continue;
-            //Multiple alternative rules must not give one move extra chances in the random pool.
-            if (moveRule.moveResult() == CreatureMoveResult.USE_MOVE && !selectedMoves.add(moveRuleBuilder.getMoveName())) continue;
-            if (moveRule.moveResult() == CreatureMoveResult.USE_MOVE && this.repeatedAiMoveRule != null
-                    && this.repeatedAiMoveRule.moveRuleBuilder().getMoveName().equals(moveRuleBuilder.getMoveName())) {
-                this.repeatedAiMoveRule = moveRule;
+            if (candidate.move() != null) {
+                this.selectedNames.add(name);
+                if (this.repeatedAiMoveRule != null && this.repeatedAiMoveRule.moveRuleBuilder().getMoveName().equals(name)) {
+                    this.repeatedAiMoveRule = rule;
+                }
             }
-            int selectionTier;
-            if (statusMove) selectionTier = 0;
-            else selectionTier = 1;
-            this.prioritizedUsableMoves.add(selectionTier, moveRule);
+            if (tier < bestTier) {
+                this.eligibleMoves.clear();
+                bestTier = tier;
+            }
+            this.eligibleMoves.add(candidate.choice());
         }
     }
 
     @Nullable
-    public ImmutablePair<CreatureMoveSelectorBuilder.MoveRule, Integer> getBestMoveRuleUnmounted(
-            @Nullable CreatureMoveSelectorBuilder.MoveRule preferredMoveRule
-    ) {
-        if (this.repeatedAiMoveRule != null && this.remainingAiMoveUses > 0) {
-            return this.prioritizedUsableMoves.nextWithPriority(this.repeatedAiMoveRule, preferredMoveRule);
+    public ImmutablePair<MoveRule, Integer> getBestMoveRuleUnmounted(@Nullable MoveRule preferredMoveRule) {
+        if (this.eligibleMoves.isEmpty()) return null;
+        if (this.eligibleMoves.size() == 1) return this.eligibleMoves.getFirst();
+        ImmutablePair<MoveRule, Integer> preferred = null;
+        for (int i = 0; i < this.eligibleMoves.size(); i++) {
+            ImmutablePair<MoveRule, Integer> choice = this.eligibleMoves.get(i);
+            if (this.remainingAiMoveUses > 0 && choice.getLeft().equals(this.repeatedAiMoveRule)) return choice;
+            if (choice.getLeft().equals(preferredMoveRule)) preferred = choice;
         }
-        return this.prioritizedUsableMoves.nextWithPriority(preferredMoveRule);
+        if (preferred != null) return preferred;
+        return this.eligibleMoves.get(ThreadLocalRandom.current().nextInt(this.eligibleMoves.size()));
     }
 
     /**
@@ -185,7 +229,7 @@ public class CreatureMoveStorage {
         else {
             this.remainingAiMoveUses = rule.getAdditionalAIUses();
             if (this.remainingAiMoveUses > 0) {
-                this.repeatedAiMoveRule = new CreatureMoveSelectorBuilder.MoveRule(CreatureMoveResult.USE_MOVE, rule);
+                this.repeatedAiMoveRule = new MoveRule(CreatureMoveResult.USE_MOVE, rule);
             }
             else this.repeatedAiMoveRule = null;
         }
@@ -207,13 +251,18 @@ public class CreatureMoveStorage {
 
     @NotNull
     public List<ImmutablePair<String, CreatureMoveBuilder>> getUsableMoves(@NotNull String phase) {
-        if (!this.isInitialized()) return Collections.emptyList();
+        boolean currentPhase = phase.equals(this.creaturePhase);
+        if (currentPhase && this.equippedMoves != null) return this.equippedMoves;
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
         if (configuration == null) return List.of();
-        return java.util.stream.Stream.concat(this.learnedMoves.getOrDefault(phase, configuration.getSpawnMoves()).stream(),
+        Map<String, MoveDefinition> definitions = configuration.getMoveDefinitions();
+        List<ImmutablePair<String, CreatureMoveBuilder>> moves = java.util.stream.Stream.concat(
+                        this.learnedMoves.getOrDefault(phase, configuration.getSpawnMoves()).stream(),
                         configuration.getLockedMoves().stream())
-                .filter(configuration.getMoveDefinitions()::containsKey)
-                .map(name -> new ImmutablePair<>(name, configuration.getMoveDefinitions().get(name).moveBuilder())).toList();
+                .filter(definitions::containsKey)
+                .map(name -> ImmutablePair.of(name, definitions.get(name).moveBuilder())).toList();
+        if (currentPhase) this.equippedMoves = moves;
+        return moves;
     }
 
     @NotNull
@@ -253,6 +302,7 @@ public class CreatureMoveStorage {
             this.moveBanks.put(phase, List.copyOf(bank));
         }
         this.checkedLevelupLevel = level;
+        if (changed) this.storageChanged.run();
         return changed;
     }
 
@@ -288,14 +338,12 @@ public class CreatureMoveStorage {
         return true;
     }
 
-    @NotNull
-    public List<CreatureMoveSelectorBuilder.MoveRule> getUsableMoveRules() {
-        AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(this.creaturePhase);
-        if (configuration == null) return List.of();
-        List<String> names = this.getUsableMoves().stream().map(ImmutablePair::getKey).toList();
-        return configuration.getMoveRules().stream()
-                .filter(rule -> rule.moveResult() != CreatureMoveResult.USE_MOVE
-                        || names.contains(rule.moveRuleBuilder().getMoveName())).toList();
+    private void invalidateMoveSelection() {
+        this.equippedMoves = null;
+        this.selectionRules = null;
+        this.targetlessRules = NO_RULES;
+        this.eligibleMoves.clear();
+        this.selectedNames.clear();
     }
 
     /** Replace an individual's moves without modifying its species or shared move definitions. */
@@ -322,9 +370,9 @@ public class CreatureMoveStorage {
         if (phase.equals(this.currentMovePhase) && !this.currentMove.isEmpty() && !interchangeableMoves.equals(previousMoves)) {
             throw new IllegalStateException("The active move must finish before equipped moves can change");
         }
-        if (phase.equals(this.creaturePhase) && !interchangeableMoves.equals(previousMoves)) this.resetAiMoveRepeats();
-        for (CreatureMoveSelectorBuilder.MoveRule rule : this.getUsableMoveRules()) {
-            this.prioritizedUsableMoves.remove(rule);
+        if (phase.equals(this.creaturePhase) && !interchangeableMoves.equals(previousMoves)) {
+            this.resetAiMoveRepeats();
+            this.invalidateMoveSelection();
         }
         List<String> bank = new ArrayList<>(this.moveBanks.getOrDefault(phase, List.of()));
         for (String name : previousMoves) {
@@ -334,6 +382,7 @@ public class CreatureMoveStorage {
         bank.removeAll(configuration.getLockedMoves());
         this.moveBanks.put(phase, List.copyOf(bank));
         this.learnedMoves.put(phase, interchangeableMoves);
+        this.storageChanged.run();
     }
 
     public int getMaximumMoveSlots() {
@@ -349,8 +398,9 @@ public class CreatureMoveStorage {
         if (this.getMoveConfiguration(phase) == null) throw new IllegalArgumentException("Unknown creature phase: " + phase);
         if (phase.equals(this.creaturePhase)) return;
         this.resetAiMoveRepeats();
-        for (CreatureMoveSelectorBuilder.MoveRule rule : this.getUsableMoveRules()) this.prioritizedUsableMoves.remove(rule);
+        this.invalidateMoveSelection();
         this.creaturePhase = phase;
+        this.storageChanged.run();
     }
 
     @Nullable
@@ -362,6 +412,7 @@ public class CreatureMoveStorage {
 
     @Nullable
     public CreatureMoveBuilder getMoveBuilderCurrentMove() {
+        if (this.currentMove.isEmpty()) return null;
         return this.getUsableMoveBuilder(this.currentMovePhase, this.currentMove);
     }
 
@@ -417,7 +468,6 @@ public class CreatureMoveStorage {
             this.currentMoveUseId++;
             this.currentMove = moveName;
             this.currentMovePhase = this.creaturePhase;
-            this.currentMoveTicks = 0;
             this.currentMoveChargeUpTicks = 0;
             this.currentMoveReleaseTicks = 0;
             this.currentMoveBuildup = 0;
@@ -429,6 +479,7 @@ public class CreatureMoveStorage {
             CreatureMoveBuilder currentMoveBuilder = this.getMoveBuilderCurrentMove();
             CreatureMoveChargeupBuilder chargeupBuilder = currentMoveBuilder == null ? null : currentMoveBuilder.getMoveChargeupBuilder();
             this.currentMoveChargeupPhase = chargeupBuilder == null ? null : ChargeupPhase.PREWINDUP;
+            this.activeMoveChanged.accept(this.getActiveMove());
         }
     }
 
@@ -443,8 +494,6 @@ public class CreatureMoveStorage {
         CreatureMoveBuilder currentMoveBuilder = this.getMoveBuilderCurrentMove();
         if (currentMoveBuilder == null) this.clearCurrentMove();
         else {
-            this.currentMoveTicks++;
-
             //well
             if (this.currentMoveChargeupPhase != ChargeupPhase.FINISHING
                     && currentMoveBuilder.getWhileMoveUseEffect() != null) {
@@ -530,6 +579,7 @@ public class CreatureMoveStorage {
                 this.runChargeupPhaseEndEffect(creature, chargeupBuilder, ChargeupPhase.RELEASING);
             }
             this.currentMoveChargeupPhase = ChargeupPhase.FINISHING;
+            this.activeMoveChanged.accept(this.getActiveMove());
         }
     }
 
@@ -568,6 +618,7 @@ public class CreatureMoveStorage {
                 this.currentMoveChargeupPhase = ChargeupPhase.RELEASING;
             }
             else if (finishedPhase == ChargeupPhase.RELEASING) this.currentMoveChargeupPhase = ChargeupPhase.FINISHING;
+            this.activeMoveChanged.accept(this.getActiveMove());
         }
     }
 
@@ -669,13 +720,14 @@ public class CreatureMoveStorage {
         if (this.currentMoveBuildup >= chargeupBuilder.getMaxChargeUp()) return;
         this.currentMoveChargeUpTicks++;
         this.currentMoveBuildup = Math.min(chargeupBuilder.getMaxChargeUp(), this.currentMoveBuildup + 1);
+        this.activeMoveChanged.accept(this.getActiveMove());
     }
 
     private void clearCurrentMove() {
+        boolean wasActive = !this.currentMove.isEmpty();
         this.currentMove = "";
         this.currentMovePhase = "";
         this.currentMoveChargeupPhase = null;
-        this.currentMoveTicks = 0;
         this.currentMoveChargeUpTicks = 0;
         this.currentMoveReleaseTicks = 0;
         this.currentMoveBuildup = 0;
@@ -683,17 +735,20 @@ public class CreatureMoveStorage {
         this.currentMoveHitEffectFired = false;
         this.currentMoveEndEffectFired = false;
         this.currentMoveReleaseRequested = false;
+        if (wasActive) this.activeMoveChanged.accept(this.getActiveMove());
     }
 
     //-------move cooldown management-------
     public void setMoveCooldown(@NotNull String moveName, int cooldown) {
         if (cooldown <= 0) {
-            this.moveCooldowns.remove(moveName);
+            if (this.moveCooldowns.remove(moveName) == null) return;
             this.moveMaximumCooldowns.remove(moveName);
+            this.storageChanged.run();
             return;
         }
         this.moveCooldowns.put(moveName, cooldown);
         this.moveMaximumCooldowns.put(moveName, cooldown);
+        this.storageChanged.run();
     }
 
     public int moveCurrentCooldown(String moveName) {
@@ -711,10 +766,12 @@ public class CreatureMoveStorage {
     }
 
     public void tickCooldowns(long elapsedTicks) {
-        if (elapsedTicks <= 0) return;
+        if (elapsedTicks <= 0 || this.moveCooldowns.isEmpty()) return;
         this.moveCooldowns.replaceAll((move, remaining) -> (int) Math.max(0L, remaining - elapsedTicks));
-        this.moveCooldowns.values().removeIf(remaining -> remaining <= 0);
-        this.moveMaximumCooldowns.keySet().retainAll(this.moveCooldowns.keySet());
+        if (this.moveCooldowns.values().removeIf(remaining -> remaining <= 0)) {
+            this.moveMaximumCooldowns.keySet().retainAll(this.moveCooldowns.keySet());
+            this.storageChanged.run();
+        }
     }
 
     //-------for nbt related stuff-------
@@ -757,7 +814,7 @@ public class CreatureMoveStorage {
 
     public void readFromNBT(@NotNull NBTTagCompound nbtTagCompound) {
         this.resetAiMoveRepeats();
-        for (CreatureMoveSelectorBuilder.MoveRule rule : this.getUsableMoveRules()) this.prioritizedUsableMoves.remove(rule);
+        this.invalidateMoveSelection();
         this.learnedMoves.clear();
         this.moveBanks.clear();
         this.checkedLevelupLevel = -1;
@@ -812,42 +869,48 @@ public class CreatureMoveStorage {
             this.moveCooldowns.put(moveName, remaining);
             this.moveMaximumCooldowns.put(moveName, maximum);
         }
+        this.storageChanged.run();
+    }
+
+    public void setSyncListeners(@NotNull Runnable storageChanged, @NotNull Consumer<ActiveMove> activeMoveChanged) {
+        this.storageChanged = storageChanged;
+        this.activeMoveChanged = activeMoveChanged;
     }
 
     @NotNull
-    public NBTTagCompound getAsSyncNBT() {
-        NBTTagCompound toReturn = this.getAsNBT();
-        toReturn.setString("CurrentMove", this.currentMove);
-        toReturn.setString("CurrentMovePhase", this.currentMovePhase);
-        toReturn.setLong("CurrentMoveUseId", this.currentMoveUseId);
-        toReturn.setByte(
-                "CurrentMoveChargeupPhase",
-                this.currentMoveChargeupPhase == null ? (byte) -1 : (byte) this.currentMoveChargeupPhase.ordinal()
-        );
-        toReturn.setInteger("CurrentMoveTicks", this.currentMoveTicks);
-        toReturn.setInteger("CurrentMoveChargeUpTicks", this.currentMoveChargeUpTicks);
-        toReturn.setInteger("CurrentMoveBuildup", this.currentMoveBuildup);
-        toReturn.setBoolean("CurrentMoveHitTarget", this.currentMoveHitTarget);
-        toReturn.setBoolean("CurrentMoveHitEffectFired", this.currentMoveHitEffectFired);
-        toReturn.setBoolean("CurrentMoveEndEffectFired", this.currentMoveEndEffectFired);
-        return toReturn;
+    public ActiveMove getActiveMove() {
+        return new ActiveMove(this.currentMove, this.currentMovePhase, this.currentMoveUseId,
+                this.currentMoveChargeupPhase, this.currentMoveChargeUpTicks, this.currentMoveBuildup);
     }
 
-    public void readFromSyncNBT(@NotNull NBTTagCompound nbtTagCompound) {
-        this.readFromNBT(nbtTagCompound);
-        this.currentMove = nbtTagCompound.getString("CurrentMove");
-        this.currentMovePhase = nbtTagCompound.hasKey("CurrentMovePhase")
-                ? nbtTagCompound.getString("CurrentMovePhase") : this.creaturePhase;
-        this.currentMoveUseId = nbtTagCompound.getLong("CurrentMoveUseId");
-        byte phaseOrdinal = nbtTagCompound.getByte("CurrentMoveChargeupPhase");
-        this.currentMoveChargeupPhase = phaseOrdinal >= 0 && phaseOrdinal < ChargeupPhase.values().length
-                ? ChargeupPhase.values()[phaseOrdinal] : null;
-        this.currentMoveTicks = Math.max(0, nbtTagCompound.getInteger("CurrentMoveTicks"));
-        this.currentMoveChargeUpTicks = Math.max(0, nbtTagCompound.getInteger("CurrentMoveChargeUpTicks"));
-        this.currentMoveBuildup = Math.max(0, nbtTagCompound.getInteger("CurrentMoveBuildup"));
-        this.currentMoveHitTarget = nbtTagCompound.getBoolean("CurrentMoveHitTarget");
-        this.currentMoveHitEffectFired = nbtTagCompound.getBoolean("CurrentMoveHitEffectFired");
-        this.currentMoveEndEffectFired = nbtTagCompound.getBoolean("CurrentMoveEndEffectFired");
-        this.currentMoveReleaseRequested = false;
+    public void setActiveMove(@NotNull ActiveMove move) {
+        this.currentMove = move.name();
+        this.currentMovePhase = move.phase();
+        this.currentMoveUseId = move.useId();
+        this.currentMoveChargeupPhase = move.chargePhase();
+        this.currentMoveChargeUpTicks = move.chargeTicks();
+        this.currentMoveBuildup = move.buildup();
     }
+
+    // Metadata can be queued while the server continues ticking. Never copy listeners or AI state.
+    @NotNull
+    public static CreatureMoveStorage copyForSync(@NotNull CreatureMoveStorage source) {
+        CreatureMoveStorage copy = new CreatureMoveStorage();
+        copy.creatureType = source.creatureType;
+        copy.creaturePhase = source.creaturePhase;
+        // Both maps contain immutable lists.
+        copy.learnedMoves.putAll(source.learnedMoves);
+        copy.moveBanks.putAll(source.moveBanks);
+        copy.moveCooldowns.putAll(source.moveCooldowns);
+        copy.moveMaximumCooldowns.putAll(source.moveMaximumCooldowns);
+        return copy;
+    }
+
+    private record SelectionRule(@NotNull ImmutablePair<MoveRule, Integer> choice, @Nullable CreatureMoveBuilder move,
+                                 boolean needsStamina, @NotNull List<DetectionRule> detection) {}
+
+    public record ActiveMove(
+            @NotNull String name, @NotNull String phase, long useId,
+            @Nullable ChargeupPhase chargePhase, int chargeTicks, int buildup
+    ) {}
 }

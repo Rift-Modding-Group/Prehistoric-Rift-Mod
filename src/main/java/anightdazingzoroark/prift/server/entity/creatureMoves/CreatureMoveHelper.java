@@ -3,7 +3,7 @@ package anightdazingzoroark.prift.server.entity.creatureMoves;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
-import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder;
+import anightdazingzoroark.prift.api.creature.builder.detectionRule.DetectionRule;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.List;
 
 public class CreatureMoveHelper {
     public static boolean hasSameElementAttackBonus(@NotNull CreatureMoveBuilder move, @NotNull Element[] userElements) {
@@ -73,9 +74,12 @@ public class CreatureMoveHelper {
         return statValueToUse * finalBasePower;
     }
 
-    public static boolean targetMatchesAnyDetectionRule(@NotNull MoveRuleBuilder rule, @NotNull ICreature creature, @NotNull EntityLivingBase target) {
-        return rule.getDetectionRules().isEmpty()
-                || rule.getDetectionRules().stream().anyMatch(detection -> detection.targetWithinRange(creature, target));
+    public static boolean targetMatchesAnyDetectionRule(@NotNull List<DetectionRule> rules, @NotNull ICreature creature, @NotNull EntityLivingBase target) {
+        if (rules.isEmpty()) return true;
+        for (DetectionRule detection : rules) {
+            if (detection.targetWithinRange(creature, target)) return true;
+        }
+        return false;
     }
 
 }

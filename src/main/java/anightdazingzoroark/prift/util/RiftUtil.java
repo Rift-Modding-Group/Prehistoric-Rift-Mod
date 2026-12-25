@@ -23,16 +23,22 @@ import java.util.List;
 import java.util.UUID;
 
 public class RiftUtil {
+    private static final ResourceLocation WATER = new ResourceLocation("minecraft:water");
+    private static final ResourceLocation LAVA = new ResourceLocation("minecraft:lava");
     public static final UUID nilUUID = new UUID(0L, 0L);
 
     public static boolean blockMatchesWhitelist(@NotNull IBlockState state, @NotNull String[] whitelist) {
         ResourceLocation registryName = state.getBlock().getRegistryName();
         for (String name : whitelist) {
-            ResourceLocation allowed = new ResourceLocation(name);
+            ResourceLocation allowed = switch (name) {
+                case "minecraft:water" -> WATER;
+                case "minecraft:lava" -> LAVA;
+                default -> new ResourceLocation(name);
+            };
             if (allowed.equals(registryName)) return true;
 
-            if (allowed.equals(new ResourceLocation("minecraft:water")) && state.getMaterial() == Material.WATER) return true;
-            if (allowed.equals(new ResourceLocation("minecraft:lava")) && state.getMaterial() == Material.LAVA) return true;
+            if (allowed.equals(WATER) && state.getMaterial() == Material.WATER) return true;
+            if (allowed.equals(LAVA) && state.getMaterial() == Material.LAVA) return true;
         }
         return false;
     }
@@ -55,18 +61,7 @@ public class RiftUtil {
     }
 
     public static boolean entityMatchesID(@NotNull Entity entity, @NotNull String id) {
-        //special case for players
-        if (entity instanceof EntityPlayer && id.equals("minecraft:player")) return true;
-
-        //special case for creatures
-        if (entity instanceof RiftCreature creature) {
-            return id.equals(new ResourceLocation(RiftInitialize.MODID, creature.getCreatureType().getName()).toString());
-        }
-
-        //normal case
-        ResourceLocation entityResource = EntityList.getKey(entity);
-        if (entityResource == null) return false;
-        return entityResource.toString().equals(id);
+        return id.equals(targetId(entity));
     }
 
     public static boolean itemStackMatchesString(@NotNull ItemStack itemStack, @NotNull String string) {
@@ -98,14 +93,28 @@ public class RiftUtil {
     public static boolean entityInTargetGroup(@NotNull Entity entity, @NotNull String targetGroup) {
         RiftListsConfig listsConfig = ServerProxy.jsonConfigParser.getListsConfig();
         List<String> targetGroupList = listsConfig.targetGroups.get(targetGroup);
-        if (targetGroupList == null) return false;
-
-        return targetGroupList.stream().anyMatch(entityId -> entityMatchesID(entity, entityId));
+        if (targetGroupList == null || targetGroupList.isEmpty()) return false;
+        String id = targetId(entity);
+        return id != null && targetGroupList.contains(id);
     }
 
     public static boolean entityMatchesTargetList(@NotNull Entity entity, @Nullable List<String> entries) {
-        return entries != null && entries.stream().anyMatch(entry -> {
-            return entityInTargetGroup(entity, entry) || entityMatchesID(entity, entry);
-        });
+        if (entries == null || entries.isEmpty()) return false;
+        String id = targetId(entity);
+        if (id == null) return false;
+        RiftListsConfig config = ServerProxy.jsonConfigParser.getListsConfig();
+        for (String entry : entries) {
+            List<String> group = config.targetGroups.get(entry);
+            if (id.equals(entry) || group != null && group.contains(id)) return true;
+        }
+        return false;
+    }
+
+    @Nullable
+    public static String targetId(@NotNull Entity entity) {
+        if (entity instanceof EntityPlayer) return "minecraft:player";
+        if (entity instanceof RiftCreature creature) return new ResourceLocation(RiftInitialize.MODID, creature.getCreatureType().getName()).toString();
+        ResourceLocation key = EntityList.getKey(entity);
+        return key == null ? null : key.toString();
     }
 }

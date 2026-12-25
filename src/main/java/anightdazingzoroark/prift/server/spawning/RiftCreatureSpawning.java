@@ -10,11 +10,13 @@ import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
@@ -76,34 +78,50 @@ public class RiftCreatureSpawning {
             RiftInvasion.tick(world);
         }
         if (world.playerEntities.isEmpty()) return;
-        if (chunks != null && !chunks.isEmpty() && world.getTotalWorldTime() % 20 == 0) {
-            ChunkPos pos = chunks.remove();
-            Chunk chunk = world.getChunkProvider().getLoadedChunk(pos.x, pos.z);
-            if (chunk != null) this.attemptChunk(world, chunk);
-        }
         int sampleInterval = Math.max(1, RiftGeneralConfig.spawning.interval / 20);
-        if (world.getTotalWorldTime() % sampleInterval != 0) return;
+        boolean samplePlayers = world.getTotalWorldTime() % sampleInterval == 0;
+        ChunkPos pending = null;
+        if (chunks != null && world.getTotalWorldTime() % 20 == 0) pending = chunks.poll();
+        if ((!samplePlayers && pending == null) || RiftGeneralConfig.spawning.wildCreatureLimit <= 0) return;
+
         int viewDistance = world.getMinecraftServer().getPlayerList().getViewDistance();
         double maxDistance = Math.clamp(RiftGeneralConfig.spawning.playerRadius + 16D, 64D, viewDistance * 16D);
-        int radius = Math.max(1, (int) Math.ceil(maxDistance / 16D));
+        // Share one count across queued chunks, player samples and every member of a group.
+        List<SpawnArea> areas = new ArrayList<>();
         for (EntityPlayer player : world.playerEntities) {
-            int chunkX = (player.getPosition().getX() >> 4) + world.rand.nextInt(radius * 2 + 1) - radius;
-            int chunkZ = (player.getPosition().getZ() >> 4) + world.rand.nextInt(radius * 2 + 1) - radius;
+            areas.add(new SpawnArea(player.posX, player.posZ, maxDistance, RiftGeneralConfig.spawning.wildCreatureLimit));
+        }
+        for (Entity entity : world.loadedEntityList) {
+            if (entity instanceof RiftCreature creature && creature.isEntityAlive() && !creature.isTamed() && !creature.isNoDespawnRequired()) {
+                for (SpawnArea area : areas) area.count(creature.posX, creature.posZ);
+            }
+        }
+        if (areas.stream().allMatch(SpawnArea::isFull)) return;
+        if (pending != null) {
+            Chunk chunk = world.getChunkProvider().getLoadedChunk(pending.x, pending.z);
+            if (chunk != null) this.attemptChunk(world, chunk, areas, maxDistance);
+        }
+        if (!samplePlayers) return;
+        int radius = Math.max(1, (int) Math.ceil(maxDistance / 16D));
+        for (SpawnArea area : areas) {
+            if (area.isFull()) continue;
+            int chunkX = (MathHelper.floor(area.x) >> 4) + world.rand.nextInt(radius * 2 + 1) - radius;
+            int chunkZ = (MathHelper.floor(area.z) >> 4) + world.rand.nextInt(radius * 2 + 1) - radius;
             Chunk chunk = world.getChunkProvider().getLoadedChunk(chunkX, chunkZ);
-            if (chunk != null) this.attemptChunk(world, chunk);
+            if (chunk != null) this.attemptChunk(world, chunk, areas, maxDistance);
         }
     }
 
-    private void attemptChunk(@NotNull WorldServer world, @NotNull Chunk chunk) {
+    private void attemptChunk(@NotNull WorldServer world, @NotNull Chunk chunk, @NotNull List<SpawnArea> areas, double maxDistance) {
         for (int attempt = 0; attempt < 10; attempt++) {
             int x = chunk.x * 16 + world.rand.nextInt(16);
             int z = chunk.z * 16 + world.rand.nextInt(16);
+            if (areas.stream().anyMatch(area -> area.blocksSpawn(x + 0.5D, z + 0.5D))) continue;
             int height = Math.clamp(chunk.getHeight(new BlockPos(x, 0, z)) + 16, 1, world.getHeight());
             BlockPos pos;
             if (attempt % 2 == 0) pos = world.getTopSolidOrLiquidBlock(new BlockPos(x, 0, z));
             else pos = new BlockPos(x, world.rand.nextInt(height), z);
             double playerRadius = RiftGeneralConfig.spawning.playerRadius;
-            double maxDistance = Math.clamp(playerRadius + 16D, 64D, world.getMinecraftServer().getPlayerList().getViewDistance() * 16D);
             if (world.playerEntities.stream().anyMatch(player -> this.isWithin(
                     player.posX, player.posY, player.posZ, pos.getX(), pos.getY(), pos.getZ(), playerRadius))) continue;
             if (world.playerEntities.stream().noneMatch(player -> this.isWithin(
@@ -213,6 +231,7 @@ public class RiftCreatureSpawning {
                 for (int i = 0; i < count; i++) {
                     int groupX = i == 0 ? x : x + world.rand.nextInt(9) - 4;
                     int groupZ = i == 0 ? z : z + world.rand.nextInt(9) - 4;
+                    if (areas.stream().anyMatch(area -> area.blocksSpawn(groupX + 0.5D, groupZ + 0.5D))) continue;
                     BlockPos groupPos = new BlockPos(groupX, pos.getY(), groupZ);
                     if (!world.isBlockLoaded(groupPos) || world.getBiome(groupPos) != biome) continue;
                     Material groupMaterial = world.getBlockState(groupPos).getMaterial();
@@ -255,6 +274,7 @@ public class RiftCreatureSpawning {
                     if (!fits) continue;
                     creature.onInitialSpawn(world.getDifficultyForLocation(groupPos), null);
                     if (world.spawnEntity(creature)) {
+                        for (SpawnArea area : areas) area.count(creature.posX, creature.posZ);
                         spawned = true;
                         if (RiftGeneralConfig.spawning.logSpawns) RiftInitialize.logger.info("Spawned {} at {}", name, groupPos);
                     }
@@ -390,5 +410,39 @@ public class RiftCreatureSpawning {
             if (parts.length == 2 || parts[2].equals("-1") || parts[2].equals(Integer.toString(state.getBlock().getMetaFromState(state)))) return true;
         }
         return false;
+    }
+
+    protected static class SpawnArea {
+        private final double x;
+        private final double z;
+        private final double radiusSquared;
+        private int remaining;
+
+        public SpawnArea(double x, double z, double maxDistance, int limit) {
+            this.x = x;
+            this.z = z;
+            // Allow for group members offset by up to four blocks on each axis and block centering.
+            double radius = Math.max(128D, maxDistance + 7D);
+            this.radiusSquared = radius * radius;
+            this.remaining = limit;
+        }
+
+        private boolean contains(double x, double z) {
+            double dx = x - this.x;
+            double dz = z - this.z;
+            return dx * dx + dz * dz <= this.radiusSquared;
+        }
+
+        public void count(double x, double z) {
+            if (!this.isFull() && this.contains(x, z)) this.remaining--;
+        }
+
+        public boolean isFull() {
+            return this.remaining <= 0;
+        }
+
+        public boolean blocksSpawn(double x, double z) {
+            return this.isFull() && this.contains(x, z);
+        }
     }
 }
