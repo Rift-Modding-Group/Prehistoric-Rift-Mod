@@ -133,6 +133,7 @@ item.direbear_fur.name=Direbear Fur
 item.coelophysis_head.name=Coelophysis Head
 item.pteranodon_crest.name=Pteranodon Membrane
 item.cryodrakon_shard.name=Cryodrakon Wing Shard
+item.spinosaurus_node.name=Spinosaurus Node
 item.tribute_item.tooltip=A rare exclusive drop used in specialized recipes.
 
 itemGroup.prift_items=Prehistoric Rift Items

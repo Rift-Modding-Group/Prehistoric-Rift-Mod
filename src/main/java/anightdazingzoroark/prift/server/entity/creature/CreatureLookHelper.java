@@ -138,8 +138,11 @@ public class CreatureLookHelper implements ICreatureLookHelper {
                             && event.instruction.contains("moveHitEffect"))
                     .mapToDouble(EventKeyFrame::getStartTick).min().orElse(0D);
         }
-        // Predict the firing locator from current input without changing the move's captured aim.
+        // RiftLibrary samples keyframes in ticks, but query.anim_time reads the live controller's seconds.
+        double previousAnimTime = this.creature.getAnimationData().animTime;
+        this.creature.getAnimationData().animTime = sourceTick / 20D;
         Map<String, BoneSnapshot> pose = this.creature.sampleAnimationPose(animation, sourceTick);
+        this.creature.getAnimationData().animTime = previousAnimTime;
         this.creature.setAnimationVariable("head_attack_pitch", previousPitch);
         this.creature.setAnimationVariable("head_attack_yaw", previousYaw);
         Map<IBone, BoneSnapshot> previousPose = new HashMap<>();

@@ -133,6 +133,7 @@ item.direbear_fur.name=Pelo de Direbear
 item.coelophysis_head.name=Cabeza de Coelophysis
 item.pteranodon_crest.name=Cresta de Pteranodon
 item.cryodrakon_shard.name=Fragmento de ala de Cryodrakon
+item.spinosaurus_node.name=Nódulo de Spinosaurus
 item.tribute_item.tooltip=Un recurso escaso y exclusivo utilizado en recetas especializadas.
 
 itemGroup.prift_items=Items de Prehistoric Rift
