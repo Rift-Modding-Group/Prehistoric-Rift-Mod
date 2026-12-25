@@ -127,7 +127,24 @@ public class CreatureLookHelper implements ICreatureLookHelper {
         // RiftLibrary samples keyframes in ticks, but query.anim_time reads the live controller's seconds.
         double previousAnimTime = this.creature.getAnimationData().animTime;
         this.creature.getAnimationData().animTime = sourceTick / 20D;
-        Map<String, BoneSnapshot> pose = this.creature.sampleAnimationPose(animation, sourceTick);
+        // The release pose is sampled at tick zero. Include the active setup layer so the
+        // predicted muzzle starts in the same stance as the live model.
+        Animation sample = animation;
+        if (phase == ChargeupPhase.RELEASING && !this.creature.isEnteringPhase()
+                && !this.creature.getPhaseConfiguration().getSetupAnimations().isEmpty()
+        ) {
+            String name = names.getFirst();
+            String prefix = name.substring(0, name.lastIndexOf('.') + 1);
+            Animation combined = new Animation();
+            this.creature.getPhaseConfiguration().getSetupAnimations().forEach((setupName, condition) -> {
+                if (!Boolean.TRUE.equals(condition.apply(this.creature))) return;
+                Animation setup = model.getAnimations(prefix + setupName, this.creature.getAnimationAnimatable());
+                if (setup != null) combined.boneAnimations.addAll(setup.boneAnimations);
+            });
+            combined.boneAnimations.addAll(animation.boneAnimations);
+            sample = combined;
+        }
+        Map<String, BoneSnapshot> pose = this.creature.sampleAnimationPose(sample, sourceTick);
         this.creature.getAnimationData().animTime = previousAnimTime;
         this.creature.setAnimationVariable("head_attack_pitch", previousPitch);
         this.creature.setAnimationVariable("head_attack_yaw", previousYaw);
