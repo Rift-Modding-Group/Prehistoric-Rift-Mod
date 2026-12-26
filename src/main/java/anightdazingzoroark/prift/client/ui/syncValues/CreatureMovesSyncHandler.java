@@ -76,8 +76,8 @@ public class CreatureMovesSyncHandler extends SyncHandler {
     public static void selectSlot(@NotNull CreatureMovesSyncHandler handler, boolean bank, int index) {
         if (!handler.swapping || !handler.canSwap() || handler.isLocked(bank, index)) return;
         List<String> moves = bank ? handler.snapshot.bank() : handler.snapshot.equipped();
+        if (index < 0 || index >= moves.size()) return;
         if (!handler.hasSelection()) {
-            if (index >= moves.size()) return;
             handler.selectedBank = bank;
             handler.selectedIndex = index;
             return;
@@ -102,7 +102,6 @@ public class CreatureMovesSyncHandler extends SyncHandler {
         if (id != 0) return;
         this.revision = buffer.readLong();
         String phase = buffer.readString(256);
-        int maximumSlots = buffer.readVarInt();
         boolean busy = buffer.readBoolean();
         List<List<String>> lists = new ArrayList<>();
         for (int list = 0; list < 3; list++) {
@@ -112,7 +111,7 @@ public class CreatureMovesSyncHandler extends SyncHandler {
             for (int index = 0; index < count; index++) moves.add(buffer.readString(256));
             lists.add(moves);
         }
-        this.snapshot = new Snapshot(phase, maximumSlots, busy, lists.get(0), lists.get(1), lists.get(2));
+        this.snapshot = new Snapshot(phase, busy, lists.get(0), lists.get(1), lists.get(2));
         this.pending = false;
         this.selectedIndex = -1;
     }
@@ -163,7 +162,6 @@ public class CreatureMovesSyncHandler extends SyncHandler {
         this.syncToClient(0, buffer -> {
             buffer.writeLong(this.revision);
             buffer.writeString(next.phase());
-            buffer.writeVarInt(next.maximumSlots());
             buffer.writeBoolean(next.busy());
             for (List<String> moves : List.of(next.equipped(), next.bank(), next.locked())) {
                 buffer.writeVarInt(moves.size());
@@ -172,7 +170,7 @@ public class CreatureMovesSyncHandler extends SyncHandler {
         });
     }
 
-    public record Snapshot(@NotNull String phase, int maximumSlots, boolean busy,
+    public record Snapshot(@NotNull String phase, boolean busy,
                            @NotNull List<String> equipped, @NotNull List<String> bank, @NotNull List<String> locked) {
         public Snapshot {
             equipped = List.copyOf(equipped);
@@ -182,7 +180,7 @@ public class CreatureMovesSyncHandler extends SyncHandler {
 
         @NotNull
         public static Snapshot fromStorage(@NotNull CreatureMoveStorage storage, @NotNull String phase) {
-            return new Snapshot(phase, storage.getMaximumMoveSlots(phase), !storage.getCurrentMove().isEmpty(),
+            return new Snapshot(phase, !storage.getCurrentMove().isEmpty(),
                     storage.getUsableMoves(phase).stream().map(move -> move.getKey()).toList(), storage.getMoveBank(phase),
                     storage.getMoveConfiguration(phase).getLockedMoves());
         }

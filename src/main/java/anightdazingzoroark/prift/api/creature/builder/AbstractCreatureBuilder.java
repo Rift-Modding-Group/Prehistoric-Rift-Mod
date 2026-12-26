@@ -145,8 +145,8 @@ public abstract class AbstractCreatureBuilder<T extends AbstractCreatureBuilder<
         if (this.getMoveSelector().getMoveCategorySelector() == null) {
             throw new IllegalArgumentException("A creature move category selector is required");
         }
-        if (this.getSpawnMoves().size() > this.getMaximumMoveSlots()) {
-            throw new IllegalArgumentException("Spawn moves exceed the maximum move slots");
+        if (this.getSpawnMoves().size() != this.getMaximumMoveSlots()) {
+            throw new IllegalArgumentException("Spawn moves must fill every interchangeable move slot");
         }
         for (String name : this.moveAnimations.keySet()) {
             if (CreatureMoveRegistry.getMove(name) == null) {

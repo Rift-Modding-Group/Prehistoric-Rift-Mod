@@ -27,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,7 @@ public class CreatureMoveStorage {
     private RiftCreatureBuilder creatureType;
     private final Map<String, List<String>> learnedMoves = new HashMap<>();
     private final Map<String, List<String>> moveBanks = new HashMap<>();
+    private final Map<String, EnumSet<CreatureMoveResult>> disabledAttackActions = new HashMap<>();
     private int checkedLevelupLevel = -1;
     //cooldowns of the moves that are used
     private final Map<String, Integer> moveCooldowns = new HashMap<>();
@@ -94,6 +96,7 @@ public class CreatureMoveStorage {
             this.invalidateMoveSelection();
             this.learnedMoves.clear();
             this.moveBanks.clear();
+            this.disabledAttackActions.clear();
             this.checkedLevelupLevel = -1;
             this.creaturePhase = "";
             this.clearCurrentMove();
@@ -129,6 +132,7 @@ public class CreatureMoveStorage {
             List<SelectionRule> all = new ArrayList<>();
             List<SelectionRule> targetless = new ArrayList<>();
             for (MoveRule rule : configuration.getMoveRules()) {
+                if (!this.isAttackActionEnabled(this.creaturePhase, rule.moveResult())) continue;
                 MoveRuleBuilder policy = rule.moveRuleBuilder();
                 CreatureMoveBuilder move = null;
                 if (rule.moveResult() == CreatureMoveResult.USE_MOVE) {
@@ -306,7 +310,7 @@ public class CreatureMoveStorage {
         return changed;
     }
 
-    /** Swap occupied slots or move an entry to an empty destination, preserving all learned moves. */
+    /** Exchange two occupied slots without changing the number of equipped moves. */
     public boolean swapMoves(boolean sourceBank, int sourceIndex, boolean destinationBank, int destinationIndex) {
         return this.swapMoves(this.creaturePhase, sourceBank, sourceIndex, destinationBank, destinationIndex);
     }
@@ -319,20 +323,13 @@ public class CreatureMoveStorage {
         List<String> bank = new ArrayList<>(this.getMoveBank(phase));
         List<String> source = sourceBank ? bank : equipped;
         List<String> destination = destinationBank ? bank : equipped;
-        int destinationCapacity = destinationBank ? bank.size() + 1 : Math.min(this.getMaximumMoveSlots(phase), equipped.size() + 1);
-        if (sourceIndex >= source.size() || destinationIndex >= destinationCapacity) return false;
+        if (sourceIndex >= source.size() || destinationIndex >= destination.size()) return false;
         if (sourceBank == destinationBank && sourceIndex == destinationIndex) return false;
         String move = source.get(sourceIndex);
-        if (configuration.getLockedMoves().contains(move)
-                || destinationIndex < destination.size() && configuration.getLockedMoves().contains(destination.get(destinationIndex))) return false;
-        if (destinationIndex < destination.size()) {
-            source.set(sourceIndex, destination.get(destinationIndex));
-            destination.set(destinationIndex, move);
-        }
-        else {
-            source.remove(sourceIndex);
-            destination.add(move);
-        }
+        String replacement = destination.get(destinationIndex);
+        if (configuration.getLockedMoves().contains(move) || configuration.getLockedMoves().contains(replacement)) return false;
+        source.set(sourceIndex, replacement);
+        destination.set(destinationIndex, move);
         this.setMoves(phase, equipped);
         this.moveBanks.put(phase, List.copyOf(bank));
         return true;
@@ -355,8 +352,8 @@ public class CreatureMoveStorage {
         AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
         if (configuration == null) throw new IllegalArgumentException("Unknown creature phase: " + phase);
         List<String> interchangeableMoves = moves.stream().filter(name -> !configuration.getLockedMoves().contains(name)).toList();
-        if (interchangeableMoves.size() > configuration.getMaximumMoveSlots()) {
-            throw new IllegalArgumentException("Moves exceed this creature's maximum slots");
+        if (interchangeableMoves.size() != configuration.getMaximumMoveSlots()) {
+            throw new IllegalArgumentException("Every interchangeable move slot must be filled");
         }
         if (moves.stream().distinct().count() != moves.size()) {
             throw new IllegalArgumentException("A creature cannot hold duplicate moves");
@@ -795,6 +792,15 @@ public class CreatureMoveStorage {
             banksNBT.setTag(phase, names);
         });
         toReturn.setTag("MoveBanks", banksNBT);
+        if (!this.disabledAttackActions.isEmpty()) {
+            NBTTagCompound disabled = new NBTTagCompound();
+            this.disabledAttackActions.forEach((phase, actions) -> {
+                NBTTagCompound flags = new NBTTagCompound();
+                actions.forEach(action -> flags.setBoolean(action.name(), true));
+                disabled.setTag(phase, flags);
+            });
+            toReturn.setTag("DisabledAttackActions", disabled);
+        }
         toReturn.setString("CreaturePhase", this.creaturePhase);
 
         //-----for move cooldowns-----
@@ -817,6 +823,7 @@ public class CreatureMoveStorage {
         this.invalidateMoveSelection();
         this.learnedMoves.clear();
         this.moveBanks.clear();
+        this.disabledAttackActions.clear();
         this.checkedLevelupLevel = -1;
         this.moveCooldowns.clear();
         this.moveMaximumCooldowns.clear();
@@ -829,6 +836,18 @@ public class CreatureMoveStorage {
         if (this.getMoveConfiguration(this.creaturePhase) == null) this.creaturePhase = "";
         if (this.creatureType != null) {
             this.setCreatureUser(this.creatureType);
+            NBTTagCompound disabled = nbtTagCompound.getCompoundTag("DisabledAttackActions");
+            for (String phase : disabled.getKeySet()) {
+                AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
+                if (configuration == null) continue;
+                NBTTagCompound flags = disabled.getCompoundTag(phase);
+                for (MoveRule rule : configuration.getMoveRules()) {
+                    CreatureMoveResult action = rule.moveResult();
+                    if (action != CreatureMoveResult.USE_MOVE && flags.getBoolean(action.name())) {
+                        this.disabledAttackActions.computeIfAbsent(phase, key -> EnumSet.noneOf(CreatureMoveResult.class)).add(action);
+                    }
+                }
+            }
             NBTTagCompound movesNBT = nbtTagCompound.getCompoundTag("LearnedMoves");
             for (String phase : movesNBT.getKeySet()) {
                 AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
@@ -839,6 +858,11 @@ public class CreatureMoveStorage {
                     String name = names.getStringTagAt(index);
                     if (configuration.getMoveDefinitions().containsKey(name) && !configuration.getLockedMoves().contains(name)
                             && !moves.contains(name)) moves.add(name);
+                }
+                // Older saves could leave slots empty. Restore starting moves before filtering the bank.
+                for (String name : configuration.getSpawnMoves()) {
+                    if (moves.size() >= configuration.getMaximumMoveSlots()) break;
+                    if (!moves.contains(name)) moves.add(name);
                 }
                 this.learnedMoves.put(phase, List.copyOf(moves));
             }
@@ -901,9 +925,29 @@ public class CreatureMoveStorage {
         // Both maps contain immutable lists.
         copy.learnedMoves.putAll(source.learnedMoves);
         copy.moveBanks.putAll(source.moveBanks);
+        source.disabledAttackActions.forEach((phase, actions) -> copy.disabledAttackActions.put(phase, actions.clone()));
         copy.moveCooldowns.putAll(source.moveCooldowns);
         copy.moveMaximumCooldowns.putAll(source.moveMaximumCooldowns);
         return copy;
+    }
+
+    public boolean isAttackActionEnabled(@NotNull String phase, @NotNull CreatureMoveResult action) {
+        EnumSet<CreatureMoveResult> disabled = this.disabledAttackActions.get(phase);
+        return disabled == null || !disabled.contains(action);
+    }
+
+    public void setAttackActionEnabled(@NotNull String phase, @NotNull CreatureMoveResult action, boolean enabled) {
+        if (action == CreatureMoveResult.USE_MOVE || this.isAttackActionEnabled(phase, action) == enabled) return;
+        AbstractCreatureBuilder<?> configuration = this.getMoveConfiguration(phase);
+        if (configuration == null || configuration.getMoveRules().stream().noneMatch(rule -> rule.moveResult() == action)) return;
+        if (enabled) {
+            EnumSet<CreatureMoveResult> disabled = this.disabledAttackActions.get(phase);
+            disabled.remove(action);
+            if (disabled.isEmpty()) this.disabledAttackActions.remove(phase);
+        }
+        else this.disabledAttackActions.computeIfAbsent(phase, key -> EnumSet.noneOf(CreatureMoveResult.class)).add(action);
+        if (this.creaturePhase.equals(phase)) this.invalidateMoveSelection();
+        this.storageChanged.run();
     }
 
     private record SelectionRule(@NotNull ImmutablePair<MoveRule, Integer> choice, @Nullable CreatureMoveBuilder move,

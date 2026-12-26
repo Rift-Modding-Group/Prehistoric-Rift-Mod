@@ -3,11 +3,11 @@ package anightdazingzoroark.prift.client.ui;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.client.ui.widgets.*;
 import anightdazingzoroark.prift.server.item.RiftItems;
-import com.cleanroommc.modularui.api.GuiAxis;
-import com.cleanroommc.modularui.api.drawable.IIcon;
+import anightdazingzoroark.prift.api.creature.CreatureMoveResult;
+import anightdazingzoroark.prift.api.creature.builder.CreatureMoveSelectorBuilder.MoveRule;
+import anightdazingzoroark.prift.server.entity.creature.info.CreatureMoveStorage;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fml.common.Loader;
-import anightdazingzoroark.prift.api.creature.builder.AbstractCreatureBuilder;
 import anightdazingzoroark.prift.client.ui.syncValues.CreatureMovesSyncHandler;
 import com.cleanroommc.modularui.value.BoolValue;
 import com.cleanroommc.modularui.widgets.ToggleButton;
@@ -21,6 +21,8 @@ import anightdazingzoroark.prift.server.creatureBox.CreatureBoxGuiFactory;
 import anightdazingzoroark.prift.server.properties.PlayerCreatureBoxProperties;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureAcquisitionInfo;
 import anightdazingzoroark.riftlib.inventory.RiftLibInventoryHandler;
+import com.cleanroommc.modularui.api.GuiAxis;
+import com.cleanroommc.modularui.widget.ParentWidget;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.IPanelHandler;
@@ -46,6 +48,8 @@ import com.cleanroommc.modularui.widgets.layout.Grid;
 import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 import com.cleanroommc.modularui.widgets.slot.ModularSlot;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -189,16 +193,36 @@ public class RiftCreatureUI {
 
         CreatureMovesSyncHandler moveLists = new CreatureMovesSyncHandler(data);
         syncManager.syncValue("move_lists", moveLists);
-        int maximumMoveSlots = Math.max(creature.getCreatureType().getMaximumMoveSlots() + creature.getCreatureType().getLockedMoves().size(),
-                creature.getCreatureType().getPhaseBuilderMaps().values().stream()
-                        .mapToInt(phase -> phase.getMaximumMoveSlots() + phase.getLockedMoves().size()).max().orElse(0));
-        int maximumBankSize = Math.max(creature.getCreatureType().getMoveDefinitions().size(),
-                creature.getCreatureType().getPhaseBuilderMaps().values().stream()
-                        .mapToInt(phase -> phase.getMoveDefinitions().size()).max().orElse(0));
-
         List<String> movePhases = Stream.concat(Stream.of(""), creature.getCreatureType().getPhaseBuilderMaps().keySet().stream()).toList();
-        // Phase controls, the divider, and their spacing share the existing move list height.
-        int moveListHeight = 150 - (movePhases.size() > 1 ? 22 + 1 + 2 * 3 : 0);
+        CreatureMoveStorage moves = creature.getCreatureMoves();
+        int maximumMoveSlots = movePhases.stream().mapToInt(moves::getMaximumMoveSlots).max().orElse(0);
+        int maximumBankSize = movePhases.stream().map(moves::getMoveConfiguration)
+                .mapToInt(configuration -> configuration.getMoveDefinitions().size()).max().orElse(0);
+        int moveListHeight = Math.max(maximumMoveSlots * CreatureMoveButton.ROW_HEIGHT, movePhases.size() > 1 ? 126 : 150);
+        List<AttackOption> attackOptions = movePhases.stream().flatMap(phase -> moves.getMoveConfiguration(phase)
+                .getMoveRules().stream().map(MoveRule::moveResult).distinct()
+                .filter(action -> action != CreatureMoveResult.USE_MOVE)
+                .map(action -> new AttackOption(phase, action))).toList();
+        int movesWidth = 320;
+        int attackPanelWidth = 80;
+        int overlap = 10;
+        int combinedWidth = movesWidth + attackPanelWidth - overlap;
+        boolean compactMoves = !attackOptions.isEmpty() && data.isClient()
+                && new ScaledResolution(Minecraft.getMinecraft()).getScaledWidth() < combinedWidth;
+        int compactHeaderHeight = 20 + 3 + (movePhases.size() > 1 ? 23 : 0);
+        int attackPanelTop = compactMoves ? 16 + compactHeaderHeight + moveListHeight - overlap : 8;
+        int pageWidth = compactMoves || attackOptions.isEmpty() ? movesWidth : combinedWidth;
+        attackOptions.forEach(option -> syncManager.syncValue(option.syncKey(), new BooleanSyncValue(
+                () -> creature.getCreatureMoves().isAttackActionEnabled(option.phase(), option.action()),
+                enabled -> {
+                    if (data.isClient() || !RiftCreatureGuiFactory.INSTANCE.canInteractWith(data.getPlayer(), data)
+                            || !creature.isOwner(data.getPlayer()) || !moveLists.getSnapshot().phase().equals(option.phase())) return;
+                    CreatureMoveStorage storage = creature.getCreatureMoves();
+                    storage.setAttackActionEnabled(option.phase(), option.action(), enabled);
+                    creature.setCreatureMoves(storage);
+                    data.saveChanges();
+                }
+        )));
 
         //for stat table
         int statsNameColumnWidth = 72;
@@ -210,30 +234,12 @@ public class RiftCreatureUI {
         int initialPage = data.getInitialPage();
         if (parent != null && (data.getPlayer().isSneaking() || parent.isSaddled())) initialPage = 4;
         DynamicPagedWidget.Controller tabController = new DynamicPagedWidget.Controller(initialPage);
-        return new ModularPanel("rift_creature")
-                .width(() -> tabController.getActivePageIndex() == 3 ? 350 : 176, Unit.Measure.PIXEL).coverChildrenHeight()
-                .child(Flow.row().coverChildrenHeight().topRel(0f, 4, 1f).widthRel(1f)
-                        .childIf(!data.isBoxed(), () -> new DynamicPageButton(0, tabController)
-                                .tab(GuiTextures.TAB_TOP, -1)
-                                .overlay(new ItemDrawable(Blocks.CHEST).asIcon())
-                                .addTooltipLine(IKey.lang("gui.prift.creature_inventory")))
-                        .child(new DynamicPageButton(1, tabController)
-                                .tab(GuiTextures.TAB_TOP, data.isBoxed() ? -1 : 0)
-                                .overlay(GuiTextures.GEAR.asIcon())
-                                .addTooltipLine(IKey.lang("gui.prift.creature_settings")))
-                        .child(new DynamicPageButton(2, tabController)
-                                .tab(GuiTextures.TAB_TOP, 0)
-                                .overlay(GuiTextures.GRAPH.asIcon())
-                                .addTooltipLine(IKey.lang("gui.prift.creature_summary")))
-                        .child(new DynamicPageButton(3, tabController)
-                                .tab(GuiTextures.TAB_TOP, 0)
-                                .overlay(new ItemDrawable(Items.IRON_SWORD).asIcon())
-                                .addTooltipLine(IKey.lang("gui.prift.creature_moves")))
-                        .childIf(parent != null, () -> new DynamicPageButton(4, tabController)
-                                .tab(GuiTextures.TAB_TOP, 0)
-                                .overlay(new ItemDrawable(Items.EGG).asIcon())
-                                .addTooltipLine(IKey.lang("breeding.pregnancy")))
-                )
+        return new ModularPanel("rift_creature") {
+            @Override
+            public void drawBackground(@NotNull ModularGuiContext context, @NotNull WidgetThemeEntry<?> widgetTheme) {
+                if (tabController.getActivePageIndex() != 3) super.drawBackground(context, widgetTheme);
+            }
+        }.width(() -> tabController.getActivePageIndex() == 3 ? pageWidth : 176, Unit.Measure.PIXEL).coverChildrenHeight()
                 .child(new DynamicPagedWidget<>()
                         .widthRel(1f)
                         .coverChildrenHeight()
@@ -470,73 +476,96 @@ public class RiftCreatureUI {
                                 )
                         )
                         //page 4: equipped moves and the move bank
-                        .addPage(Flow.column().widthRel(1f).coverChildrenHeight().padding(7, 8).childPadding(3).collapseDisabledChild()
-                                .child(Flow.row().widthRel(1f).height(20)
-                                        .mainAxisAlignment(Alignment.MainAxis.SPACE_BETWEEN)
-                                        .child(IKey.lang("gui.prift.creature_moves").asWidget().height(20))
-                                        .child(
-                                                new ToggleButton() {
-                                                        @Override
-                                                        @NotNull
-                                                        public Result onMousePressed(int mouseButton) {
-                                                            if (!moveLists.canSwap()) return Result.STOP;
-                                                            return super.onMousePressed(mouseButton);
-                                                        }
+                        .addPage(new ParentWidget<>().widthRel(1f).coverChildrenHeight()
+                                .childIf(!attackOptions.isEmpty(), () -> new Flow(compactMoves ? GuiAxis.X : GuiAxis.Y)
+                                        .width(compactMoves ? movesWidth - 16 : attackPanelWidth).coverChildrenHeight()
+                                        .left(compactMoves ? 8 : movesWidth - overlap).top(attackPanelTop)
+                                        .padding(compactMoves ? 6 : 16, 6, compactMoves ? 14 : 6, 6)
+                                        .background(GuiTextures.MC_BACKGROUND).collapseDisabledChild().childPadding(compactMoves ? 12 : 3)
+                                        .mainAxisAlignment(compactMoves ? Alignment.MainAxis.CENTER : Alignment.MainAxis.START)
+                                        .crossAxisAlignment(compactMoves ? Alignment.CrossAxis.CENTER : Alignment.CrossAxis.START)
+                                        .setEnabledIf(panel -> attackOptions.stream().anyMatch(option -> option.phase().equals(moveLists.getSnapshot().phase())))
+                                        .child(IKey.lang("gui.prift.attack_ai").scale(0.8f).asWidget().height(16))
+                                        .children(attackOptions, option -> Flow.row().coverChildrenWidth().height(16).childPadding(2)
+                                                .setEnabledIf(row -> option.phase().equals(moveLists.getSnapshot().phase()))
+                                                .child(new ToggleButton().size(13).syncHandler(option.syncKey())
+                                                        .background(false, GuiTextures.CHECK_BOX_EMPTY)
+                                                        .background(true, GuiTextures.CHECK_BOX_FULL))
+                                                .child(IKey.lang("gui.prift.attack_ai." + option.action().name().toLowerCase())
+                                                        .scale(0.75f).asWidget().height(16))))
+                                .child(Flow.column().width(movesWidth).coverChildrenHeight().left(0).top(0).padding(7, 8).childPadding(3)
+                                        .background(GuiTextures.MC_BACKGROUND)
+                                        .child(Flow.row().widthRel(1f).height(20)
+                                                .childIf(!compactMoves, () -> IKey.lang("gui.prift.creature_moves")
+                                                        .scale(0.85f).asWidget().expanded().height(20))
+                                                .childIf(compactMoves, () -> IKey.lang("gui.prift.creature_moves.current")
+                                                        .scale(0.8f).asWidget().width(147).height(20).textAlign(Alignment.CENTER))
+                                                .childIf(compactMoves, () -> IKey.lang("gui.prift.creature_moves.bank")
+                                                        .scale(0.8f).asWidget().expanded().height(20).textAlign(Alignment.CENTER))
+                                                .child(
+                                                        new ToggleButton() {
+                                                                @Override
+                                                                @NotNull
+                                                                public Result onMousePressed(int mouseButton) {
+                                                                    if (!moveLists.canSwap()) return Result.STOP;
+                                                                    return super.onMousePressed(mouseButton);
+                                                                }
 
-                                                        @Override
-                                                        public IDrawable getCurrentBackground(@NotNull WidgetThemeEntry<?> widgetTheme) {
-                                                            if (moveLists.getSnapshot().busy()) return GuiTextures.MC_BUTTON_DISABLED;
-                                                            return super.getCurrentBackground(widgetTheme);
-                                                        }
+                                                                @Override
+                                                                public IDrawable getCurrentBackground(@NotNull WidgetThemeEntry<?> widgetTheme) {
+                                                                    if (moveLists.getSnapshot().busy()) return GuiTextures.MC_BUTTON_DISABLED;
+                                                                    return super.getCurrentBackground(widgetTheme);
+                                                                }
 
-                                                        @Override
-                                                        public void drawOverlay(@NotNull ModularGuiContext context, @NotNull WidgetThemeEntry<?> widgetTheme) {
-                                                            super.drawOverlay(context, widgetTheme);
-                                                            if (moveLists.getSnapshot().busy()) {
-                                                                new Rectangle().color(0x80888888).draw(
-                                                                        context, 0, 0, this.getArea().width, this.getArea().height,
-                                                                        this.getActiveWidgetTheme(widgetTheme, false)
-                                                                );
-                                                            }
-                                                        }
-                                                }.size(20)
-                                                        .value(new BoolValue.Dynamic(moveLists::isSwapping, moveLists::setSwapping))
+                                                                @Override
+                                                                public void drawOverlay(@NotNull ModularGuiContext context, @NotNull WidgetThemeEntry<?> widgetTheme) {
+                                                                    super.drawOverlay(context, widgetTheme);
+                                                                    if (moveLists.getSnapshot().busy()) {
+                                                                        new Rectangle().color(0x80888888).draw(
+                                                                                context, 0, 0, this.getArea().width, this.getArea().height,
+                                                                                this.getActiveWidgetTheme(widgetTheme, false)
+                                                                        );
+                                                                    }
+                                                                }
+                                                        }.size(20)
+                                                                .value(new BoolValue.Dynamic(moveLists::isSwapping, moveLists::setSwapping))
+                                                                .background(false, GuiTextures.MC_BUTTON)
+                                                                .background(true, GuiTextures.MC_BUTTON_PRESSED)
+                                                                .hoverBackground(false, GuiTextures.MC_BUTTON_HOVERED)
+                                                                .hoverBackground(true, GuiTextures.MC_BUTTON_HOVERED_PRESSED)
+                                                                .overlay(GuiTextures.REFRESH.asIcon().size(12))
+                                                                .addTooltipLine(IKey.lang("gui.prift.creature_moves.swap"))
+                                                )
+                                        )
+                                        .childIf(movePhases.size() > 1, () -> Flow.row().widthRel(1f).height(20).childPadding(4)
+                                                .mainAxisAlignment(Alignment.MainAxis.CENTER)
+                                                .children(movePhases, phase -> new ToggleButton().expanded().height(20)
+                                                        .value(new BoolValue.Dynamic(
+                                                                () -> moveLists.getSnapshot().phase().equals(phase),
+                                                                selected -> {
+                                                                    if (selected) moveLists.setSelectedPhase(phase);
+                                                                }
+                                                        ))
                                                         .background(false, GuiTextures.MC_BUTTON)
                                                         .background(true, GuiTextures.MC_BUTTON_PRESSED)
-                                                        .hoverBackground(false, GuiTextures.MC_BUTTON_HOVERED)
-                                                        .hoverBackground(true, GuiTextures.MC_BUTTON_HOVERED_PRESSED)
-                                                        .overlay(GuiTextures.REFRESH.asIcon().size(12))
-                                                        .addTooltipLine(IKey.lang("gui.prift.creature_moves.swap"))
+                                                        .overlay(IKey.lang(phase.isEmpty() ? "gui.prift.creature_moves.default_phase"
+                                                                : "entity." + creature.getCreatureType().getName() + ".phase." + phase).scale(0.7f)))
                                         )
-                                )
-                                .childIf(movePhases.size() > 1, () -> new BetterListWidget<>().maxSizeRel(1f).height(22).scrollDirection(GuiAxis.X)
-                                        .childSeparator(IIcon.EMPTY.asIcon().width(5)).horizontalCenter()
-                                        .children(movePhases, phase -> new ToggleButton().width(85).height(20)
-                                                .value(new BoolValue.Dynamic(
-                                                        () -> moveLists.getSnapshot().phase().equals(phase),
-                                                        selected -> {
-                                                            if (selected) moveLists.setSelectedPhase(phase);
-                                                        }
-                                                ))
-                                                .background(false, GuiTextures.MC_BUTTON)
-                                                .background(true, GuiTextures.MC_BUTTON_PRESSED)
-                                                .overlay(IKey.lang(phase.isEmpty() ? "gui.prift.creature_moves.default_phase"
-                                                        : "entity." + creature.getCreatureType().getName() + ".phase." + phase).scale(0.7f)))
-                                )
-                                .childIf(movePhases.size() > 1, () -> new Rectangle().color(0xFF555555).asWidget().widthRel(1f).height(1))
-                                .child(Flow.row().widthRel(1f).coverChildrenHeight().childPadding(5)
-                                        .crossAxisAlignment(Alignment.CrossAxis.START)
-                                        .child(Flow.column().expanded().coverChildrenHeight().childPadding(3)
+                                        .childIf(!compactMoves, () -> Flow.row().widthRel(1f).height(12).childPadding(11)
                                                 .child(IKey.lang("gui.prift.creature_moves.current")
-                                                        .scale(0.7f).asWidget().widthRel(1f).height(12).textAlign(Alignment.CENTER))
-                                                .child(new ListWidget<>().widthRel(1f).height(moveListHeight)
-                                                        .children(maximumMoveSlots, index -> new CreatureMoveButton(moveLists, creature, false, index))))
-                                        .child(new Rectangle().color(0xFF555555).asWidget().width(1).heightRel(1f))
-                                        .child(Flow.column().expanded().coverChildrenHeight().childPadding(3)
+                                                        .scale(0.8f).asWidget().expanded().height(12).textAlign(Alignment.CENTER))
                                                 .child(IKey.lang("gui.prift.creature_moves.bank")
-                                                        .scale(0.7f).asWidget().widthRel(1f).height(12).textAlign(Alignment.CENTER))
-                                                .child(new ListWidget<>().widthRel(1f).height(moveListHeight)
-                                                        .children(maximumBankSize + 1, index -> new CreatureMoveButton(moveLists, creature, true, index))))
+                                                        .scale(0.8f).asWidget().expanded().height(12).textAlign(Alignment.CENTER)))
+                                        .child(Flow.row().widthRel(1f).height(moveListHeight).childPadding(5)
+                                                .child(Flow.column().expanded().heightRel(1f).collapseDisabledChild()
+                                                        .children(maximumMoveSlots, index -> new CreatureMoveButton(moveLists, creature, false, index)))
+                                                .child(new Rectangle().color(0xFF555555).asWidget().width(1).heightRel(1f))
+                                                .child(new ListWidget<>().expanded().heightRel(1f)
+                                                        .child(IKey.lang("gui.prift.creature_moves.empty_bank").scale(0.7f).asWidget()
+                                                                .widthRel(1f).height(CreatureMoveButton.ROW_HEIGHT).textAlign(Alignment.CENTER)
+                                                                .setEnabledIf(label -> moveLists.getSnapshot().bank().isEmpty()))
+                                                        .children(maximumBankSize, index -> new CreatureMoveButton(moveLists, creature, true, index)))
+                                        )
                                 )
                         )
                         .addPage(Flow.column().widthRel(1f).height(152).childPadding(12).padding(8)
@@ -549,6 +578,35 @@ public class RiftCreatureUI {
                                     return I18n.format("breeding.birth_time", "%d:%02d".formatted(seconds / 60, seconds % 60));
                                 }).asWidget())
                         )
+                )
+                .child(Flow.row().coverChildrenHeight().topRel(0f, 4, 1f).widthRel(1f)
+                        .childIf(!data.isBoxed(), () -> new DynamicPageButton(0, tabController)
+                                .tab(GuiTextures.TAB_TOP, -1)
+                                .overlay(new ItemDrawable(Blocks.CHEST).asIcon())
+                                .addTooltipLine(IKey.lang("gui.prift.creature_inventory")))
+                        .child(new DynamicPageButton(1, tabController)
+                                .tab(GuiTextures.TAB_TOP, data.isBoxed() ? -1 : 0)
+                                .overlay(GuiTextures.GEAR.asIcon())
+                                .addTooltipLine(IKey.lang("gui.prift.creature_settings")))
+                        .child(new DynamicPageButton(2, tabController)
+                                .tab(GuiTextures.TAB_TOP, 0)
+                                .overlay(GuiTextures.GRAPH.asIcon())
+                                .addTooltipLine(IKey.lang("gui.prift.creature_summary")))
+                        .child(new DynamicPageButton(3, tabController)
+                                .tab(GuiTextures.TAB_TOP, 0)
+                                .overlay(new ItemDrawable(Items.IRON_SWORD).asIcon())
+                                .addTooltipLine(IKey.lang("gui.prift.creature_moves")))
+                        .childIf(parent != null, () -> new DynamicPageButton(4, tabController)
+                                .tab(GuiTextures.TAB_TOP, 0)
+                                .overlay(new ItemDrawable(Items.EGG).asIcon())
+                                .addTooltipLine(IKey.lang("breeding.pregnancy")))
                 );
+    }
+
+    private record AttackOption(@NotNull String phase, @NotNull CreatureMoveResult action) {
+        @NotNull
+        private String syncKey() {
+            return "attack_ai_" + this.action + "_" + this.phase;
+        }
     }
 }
