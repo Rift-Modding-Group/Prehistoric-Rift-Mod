@@ -26,7 +26,8 @@ import java.util.UUID;
  * This is more or less a helper interface for creature information.
  * */
 public interface IRiftCreature {
-    int MAX_INACTIVITY_STAMINA_REGEN = 900;
+    int STAMINA_REGEN_DELAY_TICKS = 100;
+    int STAMINA_REFILL_TICKS = 300;
 
     default CreatureNBTKeyword<?>[] getNBTKeywords() {
         return new CreatureNBTKeyword[]{
@@ -48,7 +49,8 @@ public interface IRiftCreature {
                 CreatureNBTKeyword.RIDE_ON_SUMMON,
                 CreatureNBTKeyword.LEAP_COOLDOWN,
                 CreatureNBTKeyword.SPRINT_COOLDOWN,
-                CreatureNBTKeyword.INACTIVE_STAMINA_REGEN
+                CreatureNBTKeyword.STAMINA_REGEN_DELAY,
+                CreatureNBTKeyword.STAGGER_TICKS_REMAINING
         };
     }
 
@@ -176,8 +178,10 @@ public interface IRiftCreature {
     void setLeapCooldown(int value);
     int getSprintCooldown();
     void setSprintCooldown(int value);
-    int getInactiveStaminaRegen(); //note: is server only, don't care on client
-    void setInactiveStaminaRegen(int value); //same here
+    int getStaminaRegenDelay();
+    void setStaminaRegenDelay(int value);
+    int getStaggerTicksRemaining(); //note: is server only, don't care on client
+    void setStaggerTicksRemaining(int value); //same here
 
     //-----same but these are helpers----
     UUID getUniqueID();
@@ -186,11 +190,43 @@ public interface IRiftCreature {
     boolean hasCustomName();
     String getCustomNameTag();
     void setCustomNameTag(String value);
-    void regenerateStaminaInactive();
     default int getMaxXP() {
         if (this.getCreatureType() == null || this.getPhaseConfiguration().getDomestication() == null) return 0;
         return Math.max(1, (int) Math.round(
                 Math.max(1, this.getLevel()) * (double) (RiftGeneralConfig.creatures.levelUpFactor) / this.getPhaseConfiguration().getDomestication().getLevelupRate().getRate()
         ));
+    }
+
+    default void regenerateStamina(long elapsedTicks) {
+        if (elapsedTicks <= 0) return;
+        float stamina = this.getStamina();
+        float maximum = this.getMaxStamina();
+        boolean staggered = this.getStaggerTicksRemaining() > 0;
+        int delay = this.getStaminaRegenDelay();
+        if (delay > 0) {
+            int waited = (int) Math.min(elapsedTicks, delay);
+            this.setStaminaRegenDelay(delay - waited);
+            elapsedTicks -= waited;
+        }
+
+        // Both recovery modes restore the same fraction of maximum stamina per tick.
+        double roundingError = Math.ulp(maximum) * STAMINA_REFILL_TICKS / 2D;
+        if (elapsedTicks > 0 && stamina < maximum) {
+            double restored = MathUtil.slopeResult((double) elapsedTicks, true, 0D, STAMINA_REFILL_TICKS, 0D, maximum);
+            stamina = (float) (stamina + restored);
+            if (maximum - stamina <= roundingError) stamina = maximum;
+            this.setStamina(stamina);
+        }
+
+        // Food can shorten or finish a stagger even during the regeneration delay.
+        if (staggered) {
+            int remaining = 0;
+            if (stamina < maximum && maximum > 0f) {
+                double missing = Math.max(0D, maximum - stamina - roundingError);
+                double ticks = MathUtil.slopeResult(missing, true, 0D, maximum, 0D, STAMINA_REFILL_TICKS);
+                remaining = Math.max(1, (int) Math.ceil(ticks));
+            }
+            this.setStaggerTicksRemaining(remaining);
+        }
     }
 }

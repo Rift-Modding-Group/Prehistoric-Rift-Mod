@@ -285,8 +285,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private int tiredness;
     private int tirednessCountdown;
     private int nocturnalWakeTicks;
-    private int staminaRegenCountdown;
-    private int inactiveStaminaRegenTicks;
+    private int staminaRegenDelay;
+    private int staggerTicksRemaining;
     private int baseFollowOutOfRangeTicks;
     @NotNull
     private CreatureAcquisitionInfo acquisitionInfo = CreatureAcquisitionInfo.NONE;
@@ -1178,12 +1178,11 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
             this.chargeHelper.updateCharge(RiftCreatureChargeHelper.UpdatePhase.TICK);
 
-            //when out of stamina, creature will go into a staggered pose and recover after 10-20 seconds
+            // Stay staggered until stamina is full.
             if (this.getStamina() <= 0f && !this.isStaggered()) {
                 this.sprintHelper.endSprint();
                 if (this.getCurrentMove().isEmpty() && !this.isLeaping()) {
-                    this.setStaggered(true);
-                    this.staminaRegenCountdown = this.rand.nextInt(200, 401); //as good as 10-20 seconds
+                    this.setStaggerTicksRemaining(STAMINA_REFILL_TICKS);
                     this.getNavigator().clearPath();
                     this.getCreatureMoveHelper().stopMovement();
                     if (!this.isBeingRidden()) this.setUseBlockBreak(false);
@@ -1193,14 +1192,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             }
 
             //-----stamina regen-----
-            if (this.isStaggered()) {
-                this.inactiveStaminaRegenTicks = 0;
-                this.staminaRegenCountdown--;
-                if (this.staminaRegenCountdown <= 0) {
-                    this.setStamina(this.getMaxStamina());
-                    this.setStaggered(false);
+            if (this.staminaRegenDelay > 0) {
+                // Upfront costs can be paid well before a move, leap or burrow ends.
+                boolean paidMoveActive = currentMoveBuilder != null && currentMoveBuilder.getStaminaCost() > 0f
+                        && !this.getCurrentMove().isEmpty();
+                if (!paidMoveActive && !this.isLeaping() && !this.isBurrowing() && this.pendingStaminaDrain <= 0f) {
+                    this.regenerateStamina(1L);
                 }
             }
+            else if (this.isStaggered()) this.regenerateStamina(1L);
             else if (this.getStamina() < this.getMaxStamina()) {
                 boolean canRegenWhileMoving = this.isFlying() && !this.isBeingRidden();
                 boolean blockedByRiddenFlight = this.isFlying() && this.isBeingRidden();
@@ -1208,16 +1208,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                         && (!this.animData.isMoving() || canRegenWhileMoving)
                         && this.getAttackTarget() == null
                         && this.getCurrentMove().isEmpty() && !this.isSprinting() && !this.isLeaping();
-                if (inactive) {
-                    this.inactiveStaminaRegenTicks++;
-                    if (this.inactiveStaminaRegenTicks >= 900) {
-                        this.setStamina(this.getMaxStamina());
-                        this.inactiveStaminaRegenTicks = 0;
-                    }
-                }
-                else this.inactiveStaminaRegenTicks = 0;
+                if (inactive) this.regenerateStamina(1L);
             }
-            else this.inactiveStaminaRegenTicks = 0;
 
             //-----eat one useful food item from the inventory every 3 seconds when enabled-----
             if (this.isTamed() && this.getEatFromInventory() && this.ticksExisted % 60 == 0
@@ -3261,23 +3253,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (this.isInvader()) return true;
         float staminaCost = this.getStaminaCost(nominalMaximumFraction);
         if (staminaCost <= 0f) return true;
-        if (this.getStamina() <= 0f) return false;
+        if (this.isStaggered() || this.getStamina() <= 0f) return false;
 
         this.setStamina(this.getStamina() - staminaCost);
-        this.inactiveStaminaRegenTicks = 0;
+        this.setStaminaRegenDelay(STAMINA_REGEN_DELAY_TICKS);
         return true;
     }
 
     public boolean isStaggered() {
         return this.dataManager.get(STAGGERED);
-    }
-
-    private void setStaggered(boolean value) {
-        this.dataManager.set(STAGGERED, value);
-        if (value) {
-            this.setBreakingBlocks(false);
-            if (this.isFlying()) this.setFlying(false);
-        }
     }
 
     //-----navigation management-----
@@ -4241,22 +4225,29 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @Override
-    public int getInactiveStaminaRegen() {
-        return this.inactiveStaminaRegenTicks;
+    public int getStaminaRegenDelay() {
+        return this.staminaRegenDelay;
     }
 
     @Override
-    public void setInactiveStaminaRegen(int value) {
-        this.inactiveStaminaRegenTicks = value;
+    public void setStaminaRegenDelay(int value) {
+        this.staminaRegenDelay = Math.max(0, value);
     }
 
     @Override
-    public void regenerateStaminaInactive() {
-        if (this.getStamina() >= this.getMaxStamina()) return;
+    public int getStaggerTicksRemaining() {
+        return this.staggerTicksRemaining;
+    }
 
-        if (this.inactiveStaminaRegenTicks++ >= MAX_INACTIVITY_STAMINA_REGEN) {
-            this.setStamina(this.getMaxStamina());
-            this.inactiveStaminaRegenTicks = 0;
+    @Override
+    public void setStaggerTicksRemaining(int value) {
+        this.staggerTicksRemaining = Math.max(0, value);
+        boolean staggered = this.staggerTicksRemaining > 0;
+        if (this.isStaggered() == staggered) return;
+        this.dataManager.set(STAGGERED, staggered);
+        if (staggered) {
+            this.setBreakingBlocks(false);
+            if (this.isFlying()) this.setFlying(false);
         }
     }
 

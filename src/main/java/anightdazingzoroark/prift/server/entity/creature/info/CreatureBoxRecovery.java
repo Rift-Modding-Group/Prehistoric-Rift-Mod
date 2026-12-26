@@ -21,14 +21,15 @@ public class CreatureBoxRecovery {
     }
 
     /**
-     * Returns whether health or stamina changed and the visible box needs a fresh snapshot.
+     * Returns whether the visible box needs a fresh snapshot.
      * */
     public static boolean update(@NotNull CreatureNBT creature, long currentTime) {
         if (creature.nbtTagCompound().isEmpty()) return false;
         NBTTagCompound recovery = creature.nbtTagCompound().getCompoundTag(TAG);
         long previousTime = recovery.hasKey("LastUpdate") ? recovery.getLong("LastUpdate") : currentTime;
         long elapsedTicks = Math.max(0L, currentTime - previousTime);
-        boolean changed = creature.advanceInactiveTicks(elapsedTicks);
+        boolean changed = creature.advanceInactiveTicks(elapsedTicks)
+                && (elapsedTicks > 1 || creature.shouldSyncStamina(currentTime));
         recovery.setLong("LastUpdate", Math.max(currentTime, previousTime));
         if (creature.getHealth() <= 0f) {
             if (!recovery.hasKey("ReviveAt")) {

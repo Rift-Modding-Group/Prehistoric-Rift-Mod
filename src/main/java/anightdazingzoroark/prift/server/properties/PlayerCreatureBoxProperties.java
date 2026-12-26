@@ -121,7 +121,7 @@ public class PlayerCreatureBoxProperties extends AbstractEntityProperties<Entity
                 || !creature.isOwner(this.getEntityHolder())) return;
         NBTTagCompound edited = creature.nbtTagCompound().copy();
         // Detail pages hold a snapshot. Editing a nickname must not roll back recovery or revival.
-        for (String key : new String[]{"Health", "DeathTime", "HurtTime", "Stamina", "InactiveStaminaRegen", "LeapCooldown", "SprintCooldown", "CreatureMoves", CreatureBoxRecovery.TAG}) {
+        for (String key : new String[]{"Health", "DeathTime", "HurtTime", "Stamina", "StaminaRegenDelay", "StaggerTicksRemaining", "LeapCooldown", "SprintCooldown", "CreatureMoves", CreatureBoxRecovery.TAG}) {
             if (current.nbtTagCompound().hasKey(key)) edited.setTag(key, current.nbtTagCompound().getTag(key).copy());
         }
         storage.setCreature(slot, new CreatureNBT(edited));

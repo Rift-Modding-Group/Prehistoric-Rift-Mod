@@ -59,14 +59,18 @@ public class PlayerPartyProperties extends AbstractEntityProperties<EntityPlayer
         if (this.getEntityHolder().world.isRemote) return;
 
         CreatureStorage creatureStorage = this.getCreatureStorage();
+        boolean syncStamina = false;
         for (int index = 0; index < creatureStorage.getSize(); index++) {
             CreatureNBT storedCreature = creatureStorage.getCreature(index);
             if (storedCreature.nbtTagCompound().isEmpty()) continue;
 
-            if (storedCreature.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.PARTY_INACTIVE) {
-                if (storedCreature.advanceInactiveTicks(1L)) this.syncToClientMultiple(creatureStorage.getIdentifier());
+            if (storedCreature.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.PARTY_INACTIVE
+                    && storedCreature.advanceInactiveTicks(1L)
+            ) {
+                syncStamina |= storedCreature.shouldSyncStamina(this.getEntityHolder().ticksExisted);
             }
         }
+        if (syncStamina) this.syncToClientMultiple(creatureStorage.getIdentifier());
     }
 
     @NotNull

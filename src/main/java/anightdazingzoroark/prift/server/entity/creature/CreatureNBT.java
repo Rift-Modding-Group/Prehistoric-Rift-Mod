@@ -295,27 +295,30 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     }
 
     @Override
-    public int getInactiveStaminaRegen() {
+    public int getStaminaRegenDelay() {
         if (this.nbtTagCompound.isEmpty()) return 0;
-        return CreatureNBTKeyword.INACTIVE_STAMINA_REGEN.getValueFromNBT(this.nbtTagCompound);
+        return CreatureNBTKeyword.STAMINA_REGEN_DELAY.getValueFromNBT(this.nbtTagCompound);
     }
 
     @Override
-    public void setInactiveStaminaRegen(int value) {
-        CreatureNBTKeyword.INACTIVE_STAMINA_REGEN.setValueInNBT(this.nbtTagCompound, value);
+    public void setStaminaRegenDelay(int value) {
+        CreatureNBTKeyword.STAMINA_REGEN_DELAY.setValueInNBT(this.nbtTagCompound, Math.max(0, value));
     }
 
     @Override
-    public void regenerateStaminaInactive() {
-        if (this.nbtTagCompound.isEmpty()) return;
-        if (this.getStamina() >= this.getMaxStamina()) return;
+    public int getStaggerTicksRemaining() {
+        if (this.nbtTagCompound.isEmpty()) return 0;
+        return CreatureNBTKeyword.STAGGER_TICKS_REMAINING.getValueFromNBT(this.nbtTagCompound);
+    }
 
-        int inactiveStaminaRegen = this.getInactiveStaminaRegen();
-        if (inactiveStaminaRegen++ >= MAX_INACTIVITY_STAMINA_REGEN) {
-            this.setStamina(this.getMaxStamina());
-            this.setInactiveStaminaRegen(0);
-        }
-        else this.setInactiveStaminaRegen(inactiveStaminaRegen);
+    @Override
+    public void setStaggerTicksRemaining(int value) {
+        CreatureNBTKeyword.STAGGER_TICKS_REMAINING.setValueInNBT(this.nbtTagCompound, value);
+    }
+
+    // Batch storage snapshots while stamina changes every tick, but always send the final value.
+    public boolean shouldSyncStamina(long tick) {
+        return tick % 5 == 0 || this.getStamina() >= this.getMaxStamina();
     }
 
     //-----helper nbt code incoming-----
@@ -325,14 +328,7 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     public boolean advanceInactiveTicks(long elapsedTicks) {
         if (this.nbtTagCompound.isEmpty() || elapsedTicks <= 0) return false;
         float previousStamina = this.getStamina();
-        if (previousStamina < this.getMaxStamina()) {
-            int progress = Math.clamp(this.getInactiveStaminaRegen(), 0, MAX_INACTIVITY_STAMINA_REGEN);
-            if (elapsedTicks >= (long) MAX_INACTIVITY_STAMINA_REGEN + 1 - progress) {
-                this.setStamina(this.getMaxStamina());
-                this.setInactiveStaminaRegen(0);
-            }
-            else this.setInactiveStaminaRegen(progress + (int) elapsedTicks);
-        }
+        this.regenerateStamina(elapsedTicks);
         this.setLeapCooldown((int) Math.max(0L, this.getLeapCooldown() - elapsedTicks));
         this.setSprintCooldown((int) Math.max(0L, this.getSprintCooldown() - elapsedTicks));
         CreatureMoveStorage moves = this.getCreatureMoves();

@@ -67,10 +67,9 @@ public class RiftCreatureLeapHelper {
         if (this.phase != LeapPhase.IDLE || this.isLeaping()) return false;
         CreatureNavigationBuilder navigation = this.creature.getNavigationBuilder();
         this.resetDelay();
-        if (navigation == null || !navigation.getCanLeap() || this.creature.getStamina() <= 0f
+        if (!navigation.getCanLeap() || this.creature.isStaggered() || this.creature.getStamina() <= 0f
                 || !CreatureLeapPlan.hasTakeoffSupport(this.creature) || this.creature.bodyTouchingLiquid()
-                || !this.isWithinLeapDistance(Math.hypot(x - this.creature.posX, z - this.creature.posZ))
-                || !this.hasSafeLandingNode(x, y, z)
+                || !this.isWithinLeapDistance(Math.hypot(x - this.creature.posX, z - this.creature.posZ)) || !this.hasSafeLandingNode(x, y, z)
         ) {
             return false;
         }

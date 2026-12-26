@@ -103,10 +103,15 @@ public class CreatureNBTKeyword<T> {
             IRiftCreature::getSprintCooldown,
             IRiftCreature::setSprintCooldown
     );
-    public static final CreatureNBTKeyword<Integer> INACTIVE_STAMINA_REGEN = new CreatureNBTKeyword<>(
-            "InactiveStaminaRegen", Integer.class,
-            IRiftCreature::getInactiveStaminaRegen,
-            IRiftCreature::setInactiveStaminaRegen
+    public static final CreatureNBTKeyword<Integer> STAMINA_REGEN_DELAY = new CreatureNBTKeyword<>(
+            "StaminaRegenDelay", Integer.class,
+            IRiftCreature::getStaminaRegenDelay,
+            IRiftCreature::setStaminaRegenDelay
+    );
+    public static final CreatureNBTKeyword<Integer> STAGGER_TICKS_REMAINING = new CreatureNBTKeyword<>(
+            "StaggerTicksRemaining", Integer.class,
+            IRiftCreature::getStaggerTicksRemaining,
+            IRiftCreature::setStaggerTicksRemaining
     );
 
     //normal class operations here
