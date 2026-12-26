@@ -52,6 +52,7 @@ public class CryodrakonBuilder extends RiftCreatureBuilder {
                 .setNavigation(new CreatureNavigationBuilder().setCanWalk().setCanFly().setCanSprint())
                 .setSprint(new CreatureSprintBuilder()
                         .setMaxSprintTicks(300)
+                        .setCanTurnWhileSprinting()
                         .setBreakBlocksOnSprint(false)
                         .setOnSprintHitEffect((creature, sprintTicks, hit) -> {
                             int maxTicks = creature.getPhaseConfiguration().getSprint().getMaxSprintTicks();

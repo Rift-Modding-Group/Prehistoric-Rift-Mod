@@ -55,8 +55,8 @@ public class RiftCreatureSprintHelper {
             this.sprintedInFlight = true;
         }
         if (phase == UpdatePhase.TRAVEL) {
-            if (this.creature.isSprinting() && this.creature.isBeingRidden() && this.creature.riderCanControl()
-                    && this.creature.getControllingPassenger() instanceof EntityPlayer
+            if (this.creature.isSprinting() && this.creature.isBeingRidden()
+                    && !this.canTurnWhileSprinting() && this.creature.riderCanControl()
             ) {
                 this.creature.rotationYaw = this.creature.renderYawOffset;
             }
@@ -185,7 +185,9 @@ public class RiftCreatureSprintHelper {
         this.sprintedInFlight = false;
         this.touchingSolidBlock = false;
         this.riddenSprint = sprinting && riddenSprint;
-        if (this.riddenSprint) this.creature.rotationYaw = this.creature.renderYawOffset;
+        if (this.riddenSprint && !this.canTurnWhileSprinting()) {
+            this.creature.rotationYaw = this.creature.renderYawOffset;
+        }
         this.creature.setSprinting(sprinting);
     }
 
@@ -236,6 +238,13 @@ public class RiftCreatureSprintHelper {
 
     public void resetCooldown() {
         this.setCooldown(this.creature.getPhaseConfiguration().getSprint().getSprintCooldown());
+    }
+
+    public boolean canTurnWhileSprinting() {
+        // Only the server tracks which controller started the sprint.
+        return (this.creature.world.isRemote || this.riddenSprint)
+                && this.creature.getPhaseConfiguration().getSprint().getCanTurnWhileSprinting()
+                && this.creature.riderCanControl();
     }
 
     /**

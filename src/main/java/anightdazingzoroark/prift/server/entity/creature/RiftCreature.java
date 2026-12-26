@@ -4418,7 +4418,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (move != null && move.getUseLookBasedFacing() && !this.canRotateWhileCharging()) return false;
         if (charge != null && charge.getCanRotateWhileCharging() && !this.canRotateWhileCharging()) return false;
         return !this.getCreatureMoveHelper().getLeapHelper().isRiddenLeap()
-                && !this.isSprinting() && !this.isStaggered() && !this.isBreakingBlocks();
+                && (!this.isSprinting() || this.sprintHelper.canTurnWhileSprinting())
+                && !this.isStaggered() && !this.isBreakingBlocks();
     }
 
     @Override

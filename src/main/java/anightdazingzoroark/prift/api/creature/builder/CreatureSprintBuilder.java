@@ -13,6 +13,7 @@ public class CreatureSprintBuilder {
     protected boolean locked;
     private int sprintBasePower = 10;
     private int maxSprintTicks = 60;
+    private boolean canTurnWhileSprinting;
     private boolean breakBlocksOnSprint = true;
     @Nullable
     private TriConsumer<ICreature, Integer, RayTraceResult> onSprintHitEffect;
@@ -92,6 +93,20 @@ public class CreatureSprintBuilder {
 
     public int getSprintCooldown() {
         return this.sprintCooldown;
+    }
+
+    /**
+     * Allows the controlling rider to steer during a sprint. AI sprints keep their initial heading.
+     * */
+    @NotNull
+    public CreatureSprintBuilder setCanTurnWhileSprinting() {
+        this.checkIfLocked();
+        this.canTurnWhileSprinting = true;
+        return this;
+    }
+
+    public boolean getCanTurnWhileSprinting() {
+        return this.canTurnWhileSprinting;
     }
 
     private void checkIfLocked() {
