@@ -10,16 +10,25 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Vector3dc;
+import valkyrienwarfare.api.IPhysicsEntity;
 import valkyrienwarfare.api.IShipData;
 import valkyrienwarfare.api.RiftedValkyriumAPI;
+import valkyrienwarfare.api.TransformType;
 import valkyrienwarfare.api.event.ShipBlockRelocationEvent;
+import valkyrienwarfare.api.event.ShipDisassemblyEvent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class RiftedValkyriumEvents {
     @SubscribeEvent
@@ -65,5 +74,39 @@ public class RiftedValkyriumEvents {
         if (event.getEntityPlayer().getHeldItem(EnumHand.MAIN_HAND).getItem() != linkerStickItem) return;
 
         event.setCanceled(true);
+    }
+
+    //block disassembly if ship has a creature box + said creature box is in the range of another creature box
+    @SubscribeEvent
+    public void onDisassemble(@NotNull ShipDisassemblyEvent event) {
+        World world = event.getWorld();
+        IPhysicsEntity ship = event.getShip();
+        List<BlockPos> sources = new ArrayList<>();
+        List<AxisAlignedBB> ranges = new ArrayList<>();
+        for (BlockPos position : CreatureBoxLocations.getValidPositions(world)) {
+            if (!RiftedValkyriumAPI.isPosInShipyard(world, position)) {
+                ranges.add(CreatureBoxTileEntity.getRange(position));
+            }
+            else if (RiftedValkyriumAPI.getPhysoManagingBlock(world, position).orElse(null) == ship) {
+                sources.add(position);
+            }
+        }
+        if (sources.isEmpty()) return;
+
+        Vector3dc center = ship.getShipData().getCenterOfMass();
+        Vec3d origin = ship.transformVector(new Vec3d(center.x(), center.y(), center.z()), TransformType.SUBSPACE_TO_GLOBAL);
+        BlockPos difference = new BlockPos(
+                Math.round(center.x() - origin.x),
+                Math.round(center.y() - origin.y),
+                Math.round(center.z() - origin.z)
+        );
+        for (BlockPos source : sources) {
+            AxisAlignedBB destination = CreatureBoxTileEntity.getRange(source.subtract(difference));
+            if (ranges.stream().anyMatch(destination::intersects)) {
+                event.setCanceled(true);
+                return;
+            }
+            ranges.add(destination);
+        }
     }
 }

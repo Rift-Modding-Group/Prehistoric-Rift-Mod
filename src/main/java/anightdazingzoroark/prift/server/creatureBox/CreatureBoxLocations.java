@@ -46,11 +46,8 @@ public class CreatureBoxLocations extends WorldSavedData {
     }
 
     public static boolean overlaps(@NotNull World world, @NotNull BlockPos position) {
-        CreatureBoxLocations locations = get(world);
-        if (locations.positions.removeIf(existing -> world.isBlockLoaded(existing)
-                && world.getBlockState(existing).getBlock() != RiftBlocks.CREATURE_BOX)) locations.markDirty();
         AxisAlignedBB range = CreatureBoxTileEntity.getRange(position);
-        return locations.positions.stream().anyMatch(existing -> !existing.equals(position)
+        return getValidPositions(world).stream().anyMatch(existing -> !existing.equals(position)
                 && range.intersects(CreatureBoxTileEntity.getRange(existing)));
     }
 
@@ -77,5 +74,13 @@ public class CreatureBoxLocations extends WorldSavedData {
     @NotNull
     public static Set<BlockPos> getPositions(@NotNull World world) {
         return Collections.unmodifiableSet(get(world).positions);
+    }
+
+    @NotNull
+    public static Set<BlockPos> getValidPositions(@NotNull World world) {
+        CreatureBoxLocations locations = get(world);
+        if (locations.positions.removeIf(existing -> world.isBlockLoaded(existing)
+                && world.getBlockState(existing).getBlock() != RiftBlocks.CREATURE_BOX)) locations.markDirty();
+        return Collections.unmodifiableSet(locations.positions);
     }
 }
