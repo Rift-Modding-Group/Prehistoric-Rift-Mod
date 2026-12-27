@@ -37,6 +37,7 @@ import anightdazingzoroark.riftlib.resource.server.RiftLibCacheServer;
 import com.cleanroommc.modularui.factory.GuiManager;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -49,6 +50,7 @@ import valkyrienwarfare.api.RiftedValkyriumAPI;
 public class ServerProxy {
     public static InternalRegistryPrimer registryPrimer;
     public static RiftJsonConfigParser jsonConfigParser;
+    public static boolean valkyriumLoaded;
 
     public void preInit(FMLPreInitializationEvent e) {
         PrehistoricRiftAPI.registerProvider(new PrehistoricRiftAPIProvider());
@@ -102,8 +104,11 @@ public class ServerProxy {
         RiftEntities.registerEntities();
 
         //register rifted valk stuff
-        RiftedValkyriumAPI.setEntityAlignWithShip(RiftCannon.class);
-        RiftedValkyriumAPI.setEntityUnloadWithShip(RiftCannon.class);
+        valkyriumLoaded = Loader.isModLoaded("valkyrienskies");
+        if (valkyriumLoaded) {
+            RiftedValkyriumAPI.setEntityAlignWithShip(RiftCannon.class);
+            RiftedValkyriumAPI.setEntityUnloadWithShip(RiftCannon.class);
+        }
 
         //register GUIs
         GuiManager.registerFactory(RiftCreatureGuiFactory.INSTANCE);

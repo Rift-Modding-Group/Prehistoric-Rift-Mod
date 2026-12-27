@@ -6,11 +6,9 @@ import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.api.util.TriConsumer;
 import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
 import anightdazingzoroark.riftlib.model.AnimatedBoundingBox;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
@@ -160,20 +158,11 @@ public class RiftCreatureSprintHelper {
     @Nullable
     private RayTraceResult findBlockHit(@NotNull AxisAlignedBB bounds, @Nullable RayTraceResult closest) {
         Vec3d center = this.creature.getEntityBoundingBox().getCenter();
-        BlockPos minimum = new BlockPos(bounds.minX, bounds.minY - 1D, bounds.minZ);
-        BlockPos maximum = new BlockPos(Math.ceil(bounds.maxX) - 1D, Math.ceil(bounds.maxY) - 1D, Math.ceil(bounds.maxZ) - 1D);
-        List<AxisAlignedBB> collisions = new ArrayList<>();
-        for (BlockPos pos : BlockPos.getAllInBoxMutable(minimum, maximum)) {
-            IBlockState state = this.creature.world.getBlockState(pos);
-            if (!state.getMaterial().isSolid()) continue;
-            collisions.clear();
-            state.addCollisionBoxToList(this.creature.world, pos, bounds, collisions, this.creature, false);
-            for (AxisAlignedBB collision : collisions) {
-                RayTraceResult hit = collision.calculateIntercept(center, collision.getCenter());
-                if (hit == null) continue;
-                if (closest == null || center.squareDistanceTo(hit.hitVec) < center.squareDistanceTo(closest.hitVec)) {
-                    closest = new RayTraceResult(hit.hitVec, hit.sideHit, pos.toImmutable());
-                }
+        CreatureBlockQuery query = new CreatureBlockQuery(this.creature, bounds);
+        for (CreatureBlockQuery.Contact contact : query.collisions(bounds, true, center)) {
+            RayTraceResult hit = contact.hit();
+            if (hit != null && (closest == null || center.squareDistanceTo(hit.hitVec) < center.squareDistanceTo(closest.hitVec))) {
+                closest = hit;
             }
         }
         return closest;

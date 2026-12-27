@@ -2765,28 +2765,21 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @NotNull
     private Set<BlockPos> getBreakableBlocksInFront() {
         Set<BlockPos> blocks = new HashSet<>();
-        List<AnimatedBoundingBox> frontZones = this.animData.getAnimatedBoundingBoxesByTag().get("frontZone");
+        List<AnimatedBoundingBox> frontZones = this.getAnimationData().getAnimatedBoundingBoxesByTag().get("frontZone");
         if (frontZones == null) return blocks;
 
         for (AnimatedBoundingBox frontZone : frontZones) {
-            AxisAlignedBB frontBounds = this.animData.getWorldSpaceAABB(frontZone.getName());
+            AxisAlignedBB frontBounds = this.getAnimationData().getWorldSpaceAABB(frontZone.getName());
             if (frontBounds == null) continue;
 
-            BlockPos minimum = new BlockPos(frontBounds.minX, frontBounds.minY, frontBounds.minZ);
-            BlockPos maximum = new BlockPos(Math.ceil(frontBounds.maxX) - 1D,
-                    Math.ceil(frontBounds.maxY) - 1D, Math.ceil(frontBounds.maxZ) - 1D);
-            for (BlockPos blockPos : BlockPos.getAllInBoxMutable(minimum, maximum)) {
-                BlockPos immutablePos = blockPos.toImmutable();
-                IBlockState blockState = this.world.getBlockState(immutablePos);
-                AxisAlignedBB collisionBounds = blockState.getCollisionBoundingBox(this.world, immutablePos);
-                if (collisionBounds == null) continue;
-
-                AxisAlignedBB worldCollisionBounds = collisionBounds.offset(immutablePos);
-                BlockBreakPlanEntry planEntry = this.getBlockBreakPlan(immutablePos);
-                if (!this.isBeingRidden() && (planEntry == null
-                        || this.getCreaturePathNavigate().isStandardJumpable(planEntry, worldCollisionBounds))) continue;
-                if (worldCollisionBounds.intersects(frontBounds)
-                        && !this.getCreaturePathNavigate().isBlockBreakTemporarilyDenied(immutablePos)
+            CreatureBlockQuery query = new CreatureBlockQuery(this, frontBounds.grow(0D, 2D, 0D));
+            for (CreatureBlockQuery.Contact contact : query.collisions(frontBounds, true, null)) {
+                BlockPos immutablePos = contact.position();
+                if (!this.isBeingRidden()) {
+                    BlockBreakPlanEntry planEntry = this.getBlockBreakPlan(immutablePos);
+                    if (planEntry == null || this.getCreaturePathNavigate().isStandardJumpable(planEntry, contact.bounds(), query)) continue;
+                }
+                if (!this.getCreaturePathNavigate().isBlockBreakTemporarilyDenied(immutablePos)
                         && this.canBreakBlock(immutablePos)) {
                     blocks.add(immutablePos);
                 }

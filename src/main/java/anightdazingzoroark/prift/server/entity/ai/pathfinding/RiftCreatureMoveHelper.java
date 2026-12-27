@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
+import anightdazingzoroark.prift.server.entity.creature.CreatureBlockQuery;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
@@ -138,6 +139,7 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
         EntityLivingBase attackTarget = this.creature.getAttackTarget();
         Path currentPath = this.creature.getCreaturePathNavigate().getPath();
         boolean climbingTransition = this.creature.getCreaturePathNavigate().getNodeProcessor().isFollowingClimbPath(currentPath);
+        boolean onShip = CreatureBlockQuery.isOnShip(this.creature);
         boolean directlyApproachingAttackTarget = false;
         if (requestedAction == CreatureAction.MOVE_TO && !this.creature.getUseBlockBreak()
                 && attackTarget != null && attackTarget.isEntityAlive()
@@ -151,7 +153,7 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
             boolean moveTargetIsAttackTarget = Math.abs(this.posX - attackTarget.posX) < 1E-4D
                     && Math.abs(this.posY - attackTarget.posY) < 1E-4D
                     && Math.abs(this.posZ - attackTarget.posZ) < 1E-4D;
-            directlyApproachingAttackTarget = finalPathApproach || moveTargetIsAttackTarget;
+            directlyApproachingAttackTarget = finalPathApproach && !onShip || moveTargetIsAttackTarget;
         }
 
         double displacementX = this.posX - this.entity.posX;
@@ -208,6 +210,14 @@ public class RiftCreatureMoveHelper extends RiftCreatureMoveHelperBase {
                     (float)(this.speed * this.creature.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue())
             );
             this.continuePathMovementThroughControlGap = requestedAction == CreatureAction.MOVE_TO;
+
+            // Valkyrium schedules jumps on the moving route. A terrain-only gap scan
+            // would see empty space under the deck and cancel forward movement.
+            if (onShip && (currentPath != null && !currentPath.isFinished()
+                    || this.creature.getUseBlockBreak() || requestedAction == CreatureAction.CHARGE)) {
+                this.leapHelper.resetDelay();
+                return;
+            }
 
             double maximumClearance = navigation.getCanLeap() ?
                     navigation.getLeapHeight() : STANDARD_JUMP_CLEARANCE;

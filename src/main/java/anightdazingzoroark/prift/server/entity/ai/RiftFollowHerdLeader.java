@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.ai;
 
+import anightdazingzoroark.prift.server.entity.creature.CreatureBlockQuery;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureHerdHelper;
 import net.minecraft.entity.ai.EntityAIBase;
@@ -200,6 +201,12 @@ public class RiftFollowHerdLeader extends EntityAIBase {
         if (finalPoint == null) return null;
 
         BlockPos targetPosition = new BlockPos(position);
+        if (CreatureBlockQuery.isOnShip(this.creature) || CreatureBlockQuery.isOnShip(this.leader)) {
+            Vec3d end = path.getVectorFromIndex(this.creature, path.getCurrentPathLength() - 1);
+            Vec3d goal = new Vec3d(targetPosition).add(0.5D, 0D, 0.5D);
+            if (Math.hypot(end.x - goal.x, end.z - goal.z) < 0.75D && Math.abs(end.y - position.y) <= 1D) return end;
+            return null;
+        }
         int nodeSize = MathHelper.floor(this.creature.width + 1f);
         int expectedX = MathHelper.floor(targetPosition.getX() + 0.5D - nodeSize * 0.5D);
         int expectedZ = MathHelper.floor(targetPosition.getZ() + 0.5D - nodeSize * 0.5D);

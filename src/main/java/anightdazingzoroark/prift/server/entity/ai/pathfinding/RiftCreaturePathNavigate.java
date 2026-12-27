@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
+import anightdazingzoroark.prift.server.entity.creature.CreatureBlockQuery;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.spawning.RiftInvasion;
 import anightdazingzoroark.prift.api.util.MathUtil;
@@ -639,6 +640,10 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         PathPoint finalPoint = path.getFinalPathPoint();
         if (finalPoint == null) return false;
 
+        if (CreatureBlockQuery.isOnShip(this.creature) || CreatureBlockQuery.isOnShip(target)) {
+            Vec3d end = path.getVectorFromIndex(this.creature, path.getCurrentPathLength() - 1);
+            return end.distanceTo(target.getPositionVector()) < 0.75D;
+        }
         int nodeSize = MathHelper.floor(this.creature.width + 1F);
         return finalPoint.x == MathHelper.floor(target.posX - nodeSize * 0.5D)
                 && finalPoint.y == MathHelper.floor(target.getEntityBoundingBox().minY)
@@ -963,15 +968,9 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
             }
 
             approachPath = this.copyPathThrough(path, index);
-            PathPoint landing = path.getPathPointFromIndex(index);
-            double centerOffset = MathHelper.floor(this.creature.width + 1F) * 0.5D;
-            approachLanding = new Vec3d(
-                    landing.x + centerOffset,
-                    landing.y,
-                    landing.z + centerOffset
-            );
+            approachLanding = path.getVectorFromIndex(this.creature, index);
             plannedLength = this.pathLengthThrough(path, index)
-                    + this.distanceFromPathPointToTarget(landing, target);
+                    + approachLanding.distanceTo(target.getPositionVector());
             break;
         }
         return new BlockBreakRoute(
@@ -1029,38 +1028,18 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         int finalIndex = path.getCurrentPathLength() - 1;
         if (finalIndex < path.getCurrentPathIndex()) return this.creature.getDistance(target);
         return this.pathLengthThrough(path, finalIndex)
-                + this.distanceFromPathPointToTarget(path.getPathPointFromIndex(finalIndex), target);
+                + path.getVectorFromIndex(this.creature, finalIndex).distanceTo(target.getPositionVector());
     }
 
     private double pathLengthThrough(@NotNull Path path, int finalIndex) {
-        double previousX = this.creature.posX;
-        double previousY = this.creature.getEntityBoundingBox().minY;
-        double previousZ = this.creature.posZ;
+        Vec3d previous = this.creature.getPositionVector();
         double length = 0D;
-        double centerOffset = MathHelper.floor(this.creature.width + 1F) * 0.5D;
-
         for (int index = path.getCurrentPathIndex(); index <= finalIndex; index++) {
-            PathPoint point = path.getPathPointFromIndex(index);
-            double pointX = point.x + centerOffset;
-            double pointY = point.y;
-            double pointZ = point.z + centerOffset;
-            double x = pointX - previousX;
-            double y = pointY - previousY;
-            double z = pointZ - previousZ;
-            length += Math.sqrt(x * x + y * y + z * z);
-            previousX = pointX;
-            previousY = pointY;
-            previousZ = pointZ;
+            Vec3d point = path.getVectorFromIndex(this.creature, index);
+            length += point.distanceTo(previous);
+            previous = point;
         }
         return length;
-    }
-
-    private double distanceFromPathPointToTarget(@NotNull PathPoint point, @NotNull Entity target) {
-        double centerOffset = MathHelper.floor(this.creature.width + 1F) * 0.5D;
-        double x = target.posX - (point.x + centerOffset);
-        double y = target.getEntityBoundingBox().minY - point.y;
-        double z = target.posZ - (point.z + centerOffset);
-        return Math.sqrt(x * x + y * y + z * z);
     }
 
     @Nullable
@@ -1083,6 +1062,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         RiftCreatureWalkNodeProcessor directNodeProcessor = new RiftCreatureWalkNodeProcessor(this.creature, false);
         directNodeProcessor.init(this.world, this.creature);
         Map<BlockPos, BlockBreakObstruction> routeObstructions = new HashMap<>();
+        CreatureBlockQuery query = new CreatureBlockQuery(this.creature,
+                startingBounds.expand(displacementX, 0D, displacementZ).grow(0D, 3D, 0D));
         double routeFeetY = startingBounds.minY;
         double targetFeetY = targetBounds.minY;
         double previousX = this.creature.posX;
@@ -1101,7 +1082,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
                     sampleDistance,
                     routeFeetY,
                     targetFeetY,
-                    directNodeProcessor
+                    directNodeProcessor, query
             );
             if (routeSample == null) {
                 routeInvalid = true;
@@ -1147,7 +1128,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
             double sampleDistance,
             double previousFeetY,
             double targetFeetY,
-            RiftCreatureWalkNodeProcessor directNodeProcessor
+            RiftCreatureWalkNodeProcessor directNodeProcessor, @NotNull CreatureBlockQuery query
     ) {
         double[] candidateFeetLevels = new double[]{
                 previousFeetY,
@@ -1177,7 +1158,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
                     previousFeetY,
                     startingBounds.minY,
                     targetFeetY,
-                    directNodeProcessor
+                    directNodeProcessor, query
             );
             if (candidate == null) continue;
 
@@ -1214,12 +1195,12 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
             double previousFeetY,
             double startingFeetY,
             double targetFeetY,
-            RiftCreatureWalkNodeProcessor directNodeProcessor
+            RiftCreatureWalkNodeProcessor directNodeProcessor, @NotNull CreatureBlockQuery query
     ) {
         if (this.creature.isNocturnalSleepPosition(new BlockPos(
                 (bounds.minX + bounds.maxX) * 0.5D, bounds.minY, (bounds.minZ + bounds.maxZ) * 0.5D))) return null;
         boolean swimmableRoute = this.routeCrossesSwimmableBlock(bounds);
-        if (!this.hasFullRouteSupport(bounds, startingFeetY, targetFeetY) && !swimmableRoute) {
+        if (!this.hasFullRouteSupport(bounds, startingFeetY, targetFeetY, query) && !swimmableRoute) {
             return null;
         }
 
@@ -1231,7 +1212,7 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         );
         BlockPos maximum = new BlockPos(
                 Math.ceil(bounds.maxX - 1E-5D) - 1D,
-                Math.ceil(bounds.maxY - 1E-5D) - 1D,
+                floorY,
                 Math.ceil(bounds.maxZ - 1E-5D) - 1D
         );
 
@@ -1247,29 +1228,24 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
         boolean standardJumpAllowed = this.creature.getNavigationBuilder().getCanWalk() && !swimmableRoute;
         Map<BlockPos, BlockBreakObstruction> obstructions = new HashMap<>();
-        for (BlockPos blockPos : BlockPos.getAllInBoxMutable(minimum, maximum)) {
-            BlockPos immutablePos = blockPos.toImmutable();
-            IBlockState blockState = this.world.getBlockState(immutablePos);
-            AxisAlignedBB collisionBounds = blockState.getCollisionBoundingBox(this.world, immutablePos);
-            if (collisionBounds == null) continue;
-
-            AxisAlignedBB worldCollisionBounds = collisionBounds.offset(immutablePos);
-            if (!worldCollisionBounds.intersects(bounds)) continue;
-
+        for (CreatureBlockQuery.Contact contact : query.collisions(bounds, true, null)) {
+            BlockPos blockPos = contact.position();
+            AxisAlignedBB worldCollisionBounds = contact.bounds();
             BlockBreakPlanEntry planEntry = new BlockBreakPlanEntry(bounds, previousFeetY, standardJumpAllowed);
-            if (standardJumpAllowed && this.isStandardJumpable(planEntry, worldCollisionBounds)
+            if (standardJumpAllowed && this.isStandardJumpable(planEntry, worldCollisionBounds, query)
                     || !standardJumpAllowed
                     && worldCollisionBounds.maxY <= previousFeetY + this.creature.stepHeight + 1E-3D
             ) {
                 continue;
             }
-            obstructions.put(immutablePos, new BlockBreakObstruction(
-                    immutablePos,
+            obstructions.put(blockPos, new BlockBreakObstruction(
+                    blockPos,
                     worldCollisionBounds,
                     bounds,
                     previousFeetY,
                     sampleDistance,
-                    standardJumpAllowed,
+                    // Only terrain can be rechecked at the original world coordinates after the animation.
+                    standardJumpAllowed && !contact.onShip(),
                     !this.isBlockBreakTemporarilyDenied(blockPos) && this.creature.canBreakBlock(blockPos)
             ));
         }
@@ -1289,7 +1265,10 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         );
     }
 
-    public boolean isStandardJumpable(@NotNull BlockBreakPlanEntry planEntry, @NotNull AxisAlignedBB collisionBounds) {
+    public boolean isStandardJumpable(
+            @NotNull BlockBreakPlanEntry planEntry, @NotNull AxisAlignedBB collisionBounds,
+            @NotNull CreatureBlockQuery query
+    ) {
         if (!planEntry.standardJumpAllowed() || !this.creature.getNavigationBuilder().getCanWalk()
                 || this.creature.bodyTouchingLiquid()
                 || collisionBounds.maxY > planEntry.routeFeetY() + DIRECT_SUPPORT_VERTICAL_RANGE + 1E-3D
@@ -1302,10 +1281,11 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
                 collisionBounds.maxY - planEntry.routeBounds().minY,
                 0D
         );
-        return !this.world.collidesWithAnyBlock(raisedBounds);
+        return !this.world.collidesWithAnyBlock(raisedBounds)
+                && (!query.hasShips() || query.collisions(raisedBounds, false, null).isEmpty());
     }
 
-    private boolean hasFullRouteSupport(AxisAlignedBB bounds, double startingFeetY, double targetFeetY) {
+    private boolean hasFullRouteSupport(AxisAlignedBB bounds, double startingFeetY, double targetFeetY, @NotNull CreatureBlockQuery query) {
         double insetX = Math.min(DIRECT_SUPPORT_PROBE_RADIUS, (bounds.maxX - bounds.minX) * 0.25D);
         double insetZ = Math.min(DIRECT_SUPPORT_PROBE_RADIUS, (bounds.maxZ - bounds.minZ) * 0.25D);
         double minimumX = bounds.minX + insetX;
@@ -1317,20 +1297,20 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
 
         //The center selects the discrete floor level. Corners may straddle the lower and
         //upper surfaces during a normal one-block step, but every point still needs support.
-        return this.hasRouteSupportAt(centerX, centerZ, bounds.minY)
-                && this.hasRouteSupportAtEitherLevel(minimumX, minimumZ, startingFeetY, targetFeetY)
-                && this.hasRouteSupportAtEitherLevel(minimumX, maximumZ, startingFeetY, targetFeetY)
-                && this.hasRouteSupportAtEitherLevel(maximumX, minimumZ, startingFeetY, targetFeetY)
-                && this.hasRouteSupportAtEitherLevel(maximumX, maximumZ, startingFeetY, targetFeetY);
+        return this.hasRouteSupportAt(centerX, centerZ, bounds.minY, query)
+                && this.hasRouteSupportAtEitherLevel(minimumX, minimumZ, startingFeetY, targetFeetY, query)
+                && this.hasRouteSupportAtEitherLevel(minimumX, maximumZ, startingFeetY, targetFeetY, query)
+                && this.hasRouteSupportAtEitherLevel(maximumX, minimumZ, startingFeetY, targetFeetY, query)
+                && this.hasRouteSupportAtEitherLevel(maximumX, maximumZ, startingFeetY, targetFeetY, query);
     }
 
-    private boolean hasRouteSupportAtEitherLevel(double x, double z, double startingFeetY, double targetFeetY) {
-        return this.hasRouteSupportAt(x, z, startingFeetY)
+    private boolean hasRouteSupportAtEitherLevel(double x, double z, double startingFeetY, double targetFeetY, @NotNull CreatureBlockQuery query) {
+        return this.hasRouteSupportAt(x, z, startingFeetY, query)
                 || Math.abs(targetFeetY - startingFeetY) >= BLOCK_BREAK_SHORTCUT_EPSILON
-                && this.hasRouteSupportAt(x, z, targetFeetY);
+                && this.hasRouteSupportAt(x, z, targetFeetY, query);
     }
 
-    private boolean hasRouteSupportAt(double x, double z, double feetY) {
+    private boolean hasRouteSupportAt(double x, double z, double feetY, @NotNull CreatureBlockQuery query) {
         AxisAlignedBB supportProbe = new AxisAlignedBB(
                 x - 1E-3D,
                 feetY - BLOCK_BREAK_SUPPORT_DEPTH,
@@ -1339,19 +1319,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
                 feetY + 1E-3D,
                 z + 1E-3D
         );
-        BlockPos minimum = new BlockPos(supportProbe.minX, supportProbe.minY, supportProbe.minZ);
-        BlockPos maximum = new BlockPos(supportProbe.maxX, supportProbe.maxY, supportProbe.maxZ);
-        for (BlockPos blockPos : BlockPos.getAllInBoxMutable(minimum, maximum)) {
-            IBlockState blockState = this.world.getBlockState(blockPos);
-            AxisAlignedBB collisionBounds = blockState.getCollisionBoundingBox(this.world, blockPos);
-            if (collisionBounds == null) continue;
-
-            AxisAlignedBB worldCollisionBounds = collisionBounds.offset(blockPos);
-            if (worldCollisionBounds.maxY <= feetY + 1E-3D
-                    && worldCollisionBounds.maxY >= feetY - BLOCK_BREAK_SUPPORT_DEPTH - 1E-3D
-                    && worldCollisionBounds.intersects(supportProbe)) {
-                return true;
-            }
+        for (CreatureBlockQuery.Contact support : query.collisions(supportProbe, true, null)) {
+            if (support.bounds().maxY <= feetY + 1E-3D) return true;
         }
         return false;
     }
@@ -1415,21 +1384,27 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         this.cachedCompleteWalkingPath = null;
         if (!this.canNavigate()) return;
 
-        RiftCreatureWalkNodeProcessor walkingProcessor = new RiftCreatureWalkNodeProcessor(this.creature, false);
-        walkingProcessor.setCanEnterDoors(this.nodeProcessor.getCanEnterDoors());
-        walkingProcessor.setCanOpenDoors(this.nodeProcessor.getCanOpenDoors());
-        walkingProcessor.setCanSwim(this.nodeProcessor.getCanSwim());
-        PathFinder walkingPathFinder = new PathFinder(walkingProcessor);
-        float searchRange = this.getPathSearchRange();
-        BlockPos cacheCenter = new BlockPos(this.creature).up();
-        int cacheRadius = (int)(searchRange + 16F);
-        ChunkCache chunkCache = new ChunkCache(
-                this.world,
-                cacheCenter.add(-cacheRadius, -cacheRadius, -cacheRadius),
-                cacheCenter.add(cacheRadius, cacheRadius, cacheRadius),
-                0
-        );
-        Path path = walkingPathFinder.findPath(chunkCache, this.creature, target, searchRange);
+        Path path;
+        if (CreatureBlockQuery.isOnShip(this.creature) || CreatureBlockQuery.isOnShip(target)) {
+            path = this.findFreshPathToEntityLiving(target);
+        }
+        else {
+            RiftCreatureWalkNodeProcessor walkingProcessor = new RiftCreatureWalkNodeProcessor(this.creature, false);
+            walkingProcessor.setCanEnterDoors(this.nodeProcessor.getCanEnterDoors());
+            walkingProcessor.setCanOpenDoors(this.nodeProcessor.getCanOpenDoors());
+            walkingProcessor.setCanSwim(this.nodeProcessor.getCanSwim());
+            PathFinder walkingPathFinder = new PathFinder(walkingProcessor);
+            float searchRange = this.getPathSearchRange();
+            BlockPos cacheCenter = new BlockPos(this.creature).up();
+            int cacheRadius = (int)(searchRange + 16F);
+            ChunkCache chunkCache = new ChunkCache(
+                    this.world,
+                    cacheCenter.add(-cacheRadius, -cacheRadius, -cacheRadius),
+                    cacheCenter.add(cacheRadius, cacheRadius, cacheRadius),
+                    0
+            );
+            path = walkingPathFinder.findPath(chunkCache, this.creature, target, searchRange);
+        }
         if (!this.pathReachesTarget(path, target)) return;
 
         //a partial walking path ending at the same height can merely be the near edge of a gap
@@ -1477,6 +1452,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
         double horizontalDistance = Math.sqrt(displacementX * displacementX + displacementZ * displacementZ);
         int samples = Math.max(1, (int)Math.ceil(horizontalDistance / DIRECT_SUPPORT_SCAN_STEP));
 
+        CreatureBlockQuery query = new CreatureBlockQuery(this.creature,
+                this.creature.getEntityBoundingBox().union(target.getEntityBoundingBox()).grow(DIRECT_SUPPORT_VERTICAL_RANGE));
         for (int sample = 1; sample <= samples; sample++) {
             double progress = (double)sample / samples;
             double sampleX = this.creature.posX + displacementX * progress;
@@ -1490,7 +1467,8 @@ public class RiftCreaturePathNavigate extends PathNavigateGround {
                     sampleY + DIRECT_SUPPORT_VERTICAL_RANGE,
                     sampleZ + DIRECT_SUPPORT_PROBE_RADIUS
             );
-            if (!this.world.collidesWithAnyBlock(supportProbe)) return false;
+            if (!this.world.collidesWithAnyBlock(supportProbe)
+                    && (!query.hasShips() || query.collisions(supportProbe, false, null).isEmpty())) return false;
         }
         return true;
     }

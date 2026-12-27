@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
+import anightdazingzoroark.prift.server.entity.creature.CreatureBlockQuery;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.pathfinding.Path;
@@ -49,6 +50,9 @@ public class AttackApproachPath extends Path {
     ) {
         if (!target.isEntityAlive() || !creature.isOnGround() || creature.bodyTouchingLiquid()
                 || !creature.getCurrentMove().isEmpty()) return null;
+
+        // Copying a ship route into a fixed Path would detach its waypoints from the deck.
+        if (CreatureBlockQuery.isOnShip(creature) || CreatureBlockQuery.isOnShip(target)) return null;
 
         AnimatedHitboxDetectionRule.AttackPreview preview = detection.createPreview(creature, target);
         if (preview == null) return null;
