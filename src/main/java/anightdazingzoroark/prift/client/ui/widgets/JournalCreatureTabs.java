@@ -161,9 +161,10 @@ public class JournalCreatureTabs extends ParentWidget<JournalCreatureTabs> {
                                         .child(Flow.column().widthRel(1f).coverChildrenHeight().padding(4).childPadding(3)
                                                 .childIf(!mining.isEmpty(), () -> IKey.lang("journal.mining_levels").scale(0.75f).asWidget().anchorLeft(0f))
                                                 .childIf(!mining.isEmpty(), () -> new Grid().coverChildren().mapTo(8, mining.size(), index ->
-                                                        new MiningDisplay(mining.get(index))).anchorLeft(0f))
+                                                        index < mining.size() ? new MiningDisplay(mining.get(index)) : null).anchorLeft(0f))
                                                 .childIf(!foods.isEmpty(), () -> IKey.lang("journal.favorite_foods").scale(0.75f).asWidget().anchorLeft(0f))
-                                                .childIf(!foods.isEmpty(), () -> new Grid().coverChildren().mapTo(8, foods.size(), index -> new FoodDisplay(foodStack(foods.get(index)))).anchorLeft(0f))
+                                                .childIf(!foods.isEmpty(), () -> new Grid().coverChildren().mapTo(8, foods.size(), index ->
+                                                        index < foods.size() ? new FoodDisplay(foodStack(foods.get(index))) : null).anchorLeft(0f))
                                         ))));
     }
 

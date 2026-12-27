@@ -177,8 +177,9 @@ public class RiftJournalScreen extends CustomModularScreen {
             this.previousSearch = search.getStringValue();
             this.previousCreatures = creatures;
             this.removeAll();
+            if (creatures.isEmpty()) return;
             this.child(new ListWidget<>().sizeRel(1f).child(new Grid().coverChildren().mapTo(5, creatures.size(), index ->
-                    new CreatureButton(creatures.get(index)).margin(2))));
+                    index < creatures.size() ? new CreatureButton(creatures.get(index)).margin(2) : null)));
         }
     }
 

@@ -105,7 +105,8 @@ import anightdazingzoroark.riftlib.core.controller.AnimationController;
 import anightdazingzoroark.riftlib.core.controller.AnimationControllerState;
 import anightdazingzoroark.riftlib.core.easing.EasingType;
 import anightdazingzoroark.riftlib.inventory.RiftLibInventoryHandler;
-import anightdazingzoroark.riftlib.hitbox.RiftLibOffenseHitbox;
+import anightdazingzoroark.riftlib.hitbox.IOffenseHitboxUser;
+import anightdazingzoroark.riftlib.hitbox.OffenseHitboxList;
 import anightdazingzoroark.riftlib.model.AnimatedBoundingBox;
 import anightdazingzoroark.riftlib.model.AnimatedLocator;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.AbstractPropertyValue;
@@ -182,7 +183,7 @@ import java.util.stream.Stream;
 /**
  * le heart and soul of this mod
  * */
-public class RiftCreature extends EntityTameable implements IAnimatable<AnimationDataEntityLiving>, IDynamicRideUser<RiftCreature>, IRiftCreature, ICreature, IEntityAdditionalSpawnData, IGuiHolder<RiftCreatureGuiData> {
+public class RiftCreature extends EntityTameable implements IAnimatable<AnimationDataEntityLiving>, IDynamicRideUser<RiftCreature>, IOffenseHitboxUser<RiftCreature>, IRiftCreature, ICreature, IEntityAdditionalSpawnData, IGuiHolder<RiftCreatureGuiData> {
     @Nullable
     private BlockPos creatureBoxHome;
     @Nullable
@@ -200,7 +201,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @NotNull
     private DynamicRidePosList dynamicRidePosList;
     @NotNull
-    private final List<RiftLibOffenseHitbox<RiftCreature>> offenseHitboxes = new ArrayList<>();
+    private final OffenseHitboxList<RiftCreature> offenseHitboxes = new OffenseHitboxList<>(this);
 
     public static final IAttribute ELEMENTAL_DAMAGE_ATTRIBUTE = new RangedAttribute(null, "rift.elementalDamage", 2.0, 0.0, 2048.0).setShouldWatch(true);
     public static final IAttribute STAMINA_ATTRIBUTE = new RangedAttribute(null, "rift.stamina", 2.0, 0.0, 2048.0).setShouldWatch(true);
@@ -421,7 +422,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     private void changeCreatureType(RiftCreatureBuilder builder) {
         if (this.creatureType == builder) return;
 
-        this.offenseHitboxes.forEach(RiftLibOffenseHitbox::kill);
         this.offenseHitboxes.clear();
 
         this.leaveHerd();
@@ -745,8 +745,6 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     }
                 }
             }
-            for (RiftLibOffenseHitbox<RiftCreature> hitbox : List.copyOf(this.offenseHitboxes)) hitbox.onUpdate();
-            this.offenseHitboxes.removeIf(RiftLibOffenseHitbox::isDead);
             this.burrowHelper.tick();
 
             if (this.isCloaked()) {
@@ -3891,19 +3889,18 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void createOffenseHitboxesByTag(@NotNull String tagName, int lifetime, @Nullable Consumer<Entity> entityHitEffect) {
-        if (this.world.isRemote) return;
-        Set<Integer> hitEntities = new HashSet<>();
-        for (AnimatedBoundingBox box : this.animData.getAnimatedBoundingBoxesByTag().getOrDefault(tagName, List.of())) {
-            this.offenseHitboxes.removeIf(active -> {
-                if (!active.getBoundingBox().getName().equals(box.getName())) return false;
-                active.kill();
-                return true;
-            });
-            RiftLibOffenseHitbox<RiftCreature> hitbox = new RiftLibOffenseHitbox<>(this, box, hitEntities, lifetime,
-                    this::attackEntityWithMove, entityHitEffect);
-            this.offenseHitboxes.add(hitbox);
-            hitbox.onUpdate();
-        }
+        this.offenseHitboxes.createOffenseHitboxesByTag(tagName, lifetime, entityHitEffect);
+    }
+
+    @Override
+    @NotNull
+    public OffenseHitboxList<RiftCreature> getOffenseHitboxes() {
+        return this.offenseHitboxes;
+    }
+
+    @Override
+    public void attackEntityWithHitbox(@NotNull Entity target) {
+        this.attackEntityWithMove(target);
     }
 
     @Override

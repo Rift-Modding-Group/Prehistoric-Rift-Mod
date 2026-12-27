@@ -5,7 +5,6 @@ import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.riftlib.hitbox.IMultiHitboxUser;
 import anightdazingzoroark.riftlib.hitbox.MultiHitboxList;
 import anightdazingzoroark.riftlib.hitbox.RiftLibCollisionHitbox;
-import net.minecraft.entity.Entity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.block.material.Material;
@@ -14,11 +13,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.function.BiFunction;
 
 /**
- * Any creature that has hitboxes must extend this class
+ * Any creature that has collision hitboxes extend this class
  * */
 public class RiftCreatureHitboxed extends RiftCreature implements IMultiHitboxUser<RiftCreatureHitboxed> {
     @NotNull
@@ -62,16 +60,6 @@ public class RiftCreatureHitboxed extends RiftCreature implements IMultiHitboxUs
         return true;
     }
 
-    @Override
-    public void createOffenseHitboxesByTag(@NotNull String tagName, int lifetime) {
-        this.multiHitboxList.createOffenseHitboxesByTag(tagName, lifetime);
-    }
-
-    @Override
-    public void createOffenseHitboxesByTag(@NotNull String tagName, int lifetime, @Nullable Consumer<Entity> entityHitEffect) {
-        this.multiHitboxList.createOffenseHitboxesByTag(tagName, lifetime, entityHitEffect);
-    }
-
     //-----methods from IMultiHitboxUser start here-----
     @Override
     @NotNull
@@ -83,11 +71,6 @@ public class RiftCreatureHitboxed extends RiftCreature implements IMultiHitboxUs
     @NotNull
     public MultiHitboxList<RiftCreatureHitboxed> getMultiHitboxList() {
         return this.multiHitboxList;
-    }
-
-    @Override
-    public void attackEntityWithHitbox(@NotNull Entity entity) {
-        this.attackEntityWithMove(entity);
     }
 
     @Override
