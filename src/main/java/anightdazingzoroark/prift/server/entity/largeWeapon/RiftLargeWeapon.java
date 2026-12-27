@@ -186,16 +186,7 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
     @Override
     public boolean attackEntityFrom(@NotNull DamageSource source, float amount) {
         if (this.isEntityInvulnerable(source) || this.isDead || this.isPassenger(source.getTrueSource())) return false;
-        if (!this.world.isRemote) {
-            if (this.world.getGameRules().getBoolean("doEntityDrops")) {
-                if (!source.isCreativePlayer()) this.dropItem(this.weaponItem, 1);
-                this.weaponInventory.dropAllItems(this.world, this.getPosition());
-                if (this.hasSignalReceiver()) {
-                    RiftUtil.dropItemInWorld(this.world, new ItemStack(RiftItems.SIGNAL_RECEIVER), this.getPosition());
-                }
-            }
-            this.setDead();
-        }
+        this.dismantle(!source.isCreativePlayer());
         return true;
     }
 
@@ -280,4 +271,15 @@ public abstract class RiftLargeWeapon extends Entity implements IAnimatable<Anim
 
     @Override
     public void initializeAnimationData(@NotNull AnimationDataEntityNonLiving animationData) {}
+
+    public void dismantle(boolean dropWeapon) {
+        if (this.world.isRemote || this.isDead) return;
+
+        if (dropWeapon) this.dropItem(this.weaponItem, 1);
+        this.weaponInventory.dropAllItems(this.world, this.getPosition());
+        if (this.hasSignalReceiver()) {
+            RiftUtil.dropItemInWorld(this.world, new ItemStack(RiftItems.SIGNAL_RECEIVER), this.getPosition());
+        }
+        this.setDead();
+    }
 }

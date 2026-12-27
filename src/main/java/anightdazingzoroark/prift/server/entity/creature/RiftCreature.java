@@ -3551,7 +3551,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
         }
         else if (!this.isBeingRidden()) {
-            this.stepHeight = 0.5f;
+            this.stepHeight = this.isPlatformEquipped() ? 1f : 0.5f;
             this.jumpMovementFactor = 0.02f;
         }
 

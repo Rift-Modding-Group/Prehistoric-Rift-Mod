@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.entity.creature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder.PlatformSaddle;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
+import anightdazingzoroark.prift.server.entity.largeWeapon.RiftCannon;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
@@ -69,6 +70,12 @@ public class CreaturePlatformUtils {
             IPhysicsEntity physics = RiftedValkyriumAPI.getPhysicsEntity(world, ship).orElse(null);
             if (physics == null) return;
             AxisAlignedBB bounds = ship.getShipBB();
+            // Resolve deck attachments before removing the blocks that support them.
+            for (RiftCannon cannon : world.getEntitiesWithinAABB(RiftCannon.class, bounds.grow(1D))) {
+                if (RiftedValkyriumAPI.getActiveShipOfEntity(cannon).filter(deck -> shipId.equals(deck.getUuid())).isEmpty()) continue;
+                cannon.removePassengers();
+                cannon.dismantle(true);
+            }
             AxisAlignedBB localBounds = getLocalBounds(physics, bounds);
             for (BlockPos pos : BlockPos.getAllInBox(new BlockPos(localBounds.minX, localBounds.minY, localBounds.minZ),
                     new BlockPos(localBounds.maxX, localBounds.maxY, localBounds.maxZ))) {

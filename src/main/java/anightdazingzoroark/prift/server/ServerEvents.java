@@ -68,6 +68,17 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onGetCollisionBoxes(@NotNull GetCollisionBoxesEvent event) {
+        if (event.getEntity() instanceof RiftCreature carrier && carrier.isPlatformEquipped()
+                && carrier.getPlatformShipId() != null && !event.getCollisionBoxesList().isEmpty()
+        ) {
+            for (Entity entity : event.getWorld().getEntitiesWithinAABBExcludingEntity(carrier, event.getAabb())) {
+                AxisAlignedBB box = entity.getCollisionBoundingBox();
+                if (box != null && carrier.isEntityOnPlatform(entity)) {
+                    event.getCollisionBoxesList().removeIf(collision -> collision == box);
+                }
+            }
+        }
+
         for (RiftVineCage cage : event.getWorld().getEntitiesWithinAABB(RiftVineCage.class, event.getAabb(), RiftVineCage::isActive)) {
             for (AxisAlignedBB wall : RiftVineCage.getWallBounds(cage.getEntityBoundingBox())) {
                 if (wall.intersects(event.getAabb())) event.getCollisionBoxesList().add(wall);

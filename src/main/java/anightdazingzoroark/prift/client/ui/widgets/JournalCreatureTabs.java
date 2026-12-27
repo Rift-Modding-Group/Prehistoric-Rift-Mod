@@ -82,7 +82,7 @@ public class JournalCreatureTabs extends ParentWidget<JournalCreatureTabs> {
         PagedWidget.Controller stats = new PagedWidget.Controller();
         List<AbstractCreatureBuilder<?>> phases = new ArrayList<>();
         phases.add(creature);
-        phases.addAll(creature.getPhaseBuilderMaps().values());
+        if (unlocked) phases.addAll(creature.getPhaseBuilderMaps().values());
 
         this.widthRel(1f).height(205)
                 .child(Flow.column().sizeRel(1f).childPadding(5)
