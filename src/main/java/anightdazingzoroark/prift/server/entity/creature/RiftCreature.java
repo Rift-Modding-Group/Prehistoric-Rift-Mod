@@ -3472,7 +3472,24 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             this.stopLockedMovement();
             return;
         }
+        float previousStepHeight = this.stepHeight;
+        if (type == MoverType.SELF && (x != 0D || z != 0D) && this.isInWater() && !this.noClip
+                && this.getNavigationBuilder().getCanWalk() && this.getCurrentMove().isEmpty() && !this.isLeaping()
+                && (y >= 0D || !this.isInSwimmableBlock())
+        ) {
+            BlockPos.MutableBlockPos water = new BlockPos.MutableBlockPos();
+            for (int level = MathHelper.floor(this.posY + this.height * 0.5D); level >= MathHelper.floor(this.posY); level--) {
+                water.setPos(this.posX, level, this.posZ);
+                if (this.world.getBlockState(water).getMaterial() != Material.WATER) continue;
+                double rise = level + 1D - this.posY;
+                if (this.world.getBlockState(water.up()).getMaterial() == Material.AIR) rise += previousStepHeight;
+                this.stepHeight = Math.max(previousStepHeight, Math.nextUp((float) rise));
+                this.onGround = true;
+                break;
+            }
+        }
         super.move(type, x, y, z);
+        this.stepHeight = previousStepHeight;
         this.enforceCreatureBoxRange();
     }
 
