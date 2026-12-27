@@ -92,22 +92,40 @@ public class RiftGeneralConfig {
         public int wildCreatureLimit = 16;
 
         @Config.Name("Minimum Distance From Players")
+        @Config.Comment({
+                "Minimum distance a spot has to be from a player so that a wild",
+                "creature can spawn there."
+        })
         @Config.RangeInt(min = 0)
         public int playerRadius = 24;
 
         @Config.Name("Dangerous Creature Protection Radius")
+        @Config.Comment({
+                "The distance from the world spawn for dangerous creatures to not spawn",
+                "in for a certain number of days."
+        })
         @Config.RangeInt(min = 0)
         public int dangerRadius = 1024;
 
         @Config.Name("Days Before Dangerous Creatures Spawn Near World Spawn")
+        @Config.Comment({
+                "How many days it will take until dangerous creatures can start spawning."
+        })
         @Config.RangeInt(min = 0)
         public int dangerDays = 3;
 
         @Config.Name("Dangerous Creatures")
+        @Config.Comment({
+                "Creatures here will be marked as dangerous, and thus will not spawn within a",
+                "specific area for a certain number of days."
+        })
         public String[] dangerousCreatures = {"prift:tyrannosaurus", "prift:utahraptor", "prift:megapiranha", "prift:sarcosuchus", "prift:direwolf", "prift:baryonyx", "prift:dilophosaurus", "prift:direbear"};
 
         @Config.Name("Universal Spawn Blocks")
-        @Config.Comment("Block identifiers followed by metadata; -1 matches all metadata values.")
+        @Config.Comment({
+                "Blocks that creatures can spawn on top of are to be defined here.",
+                "Block identifiers followed by metadata; -1 matches all metadata values."
+        })
         public String[] spawnBlocks = {
                 "minecraft:grass:0", "minecraft:dirt:-1", "minecraft:gravel:0", "minecraft:sand:-1",
                 "minecraft:stone:-1", "minecraft:stained_hardened_clay:-1", "minecraft:snow:-1",
@@ -117,6 +135,7 @@ public class RiftGeneralConfig {
         };
 
         @Config.Name("Log Creature Spawns")
+        @Config.Comment("Output creature spawns to the log.")
         public boolean logSpawns = false;
     }
 
