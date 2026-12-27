@@ -337,7 +337,7 @@ public class RiftCreatureWalkNodeProcessor extends WalkNodeProcessor {
     }
 
     private int restrictPathOptions(PathPoint[] options, int count, @NotNull PathPoint currentPoint) {
-        if (this.creature.getDeploymentBounds() == null
+        if (this.creature.getDeploymentRange() == null
                 && (!this.creature.getPhaseConfiguration().getIsNocturnal() || !this.creature.world.isDaytime())) return count;
         Vec3d start = new Vec3d(currentPoint.x + this.entitySizeX * 0.5D, currentPoint.y,
                 currentPoint.z + this.entitySizeZ * 0.5D);

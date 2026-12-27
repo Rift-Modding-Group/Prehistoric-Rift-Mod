@@ -1,6 +1,8 @@
 package anightdazingzoroark.prift.server.entity.ai;
 
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
+import anightdazingzoroark.prift.server.creatureBox.CreatureBoxRange;
+import anightdazingzoroark.prift.server.creatureBox.CreatureBoxTileEntity;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreaturePathNavigate;
 import anightdazingzoroark.prift.server.entity.ai.pathfinding.RiftCreatureWalkNodeProcessor;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
@@ -114,6 +116,12 @@ public class RiftWander extends EntityAIWander {
             return pathfindingDestination;
         }
 
+        CreatureBoxRange range = this.creature.getDeploymentRange();
+        if (range != null && range.ship() != null && this.creature.getNavigationBuilder().getCanWalk()
+                && !this.creature.isInSwimmableBlock()) {
+            BlockPos center = new BlockPos(range.toLocal(this.creature.getPositionVector()));
+            return CreatureBoxTileEntity.findStandingPosition(this.creature, range, center);
+        }
         if (!this.creature.getNavigationBuilder().getCanSwim()) return super.getPosition();
 
         String[] swimmingBlocks = this.creature.getNavigationBuilder().getSwimmingBlockWhitelist();

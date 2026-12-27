@@ -1,6 +1,7 @@
 package anightdazingzoroark.prift.client.rendering.block;
 
 import anightdazingzoroark.prift.server.block.RiftBlocks;
+import anightdazingzoroark.prift.server.creatureBox.CreatureBoxRange;
 import anightdazingzoroark.prift.server.creatureBox.CreatureBoxTileEntity;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums.CreatureDeployment;
 import anightdazingzoroark.prift.server.entity.creature.CreatureNBT;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -92,7 +94,9 @@ public class CreatureBoxRangeRenderer {
         BlockPos position = shownBox;
         if (position == null || !isActive(minecraft.world)) return;
         if (minecraft.getRenderViewEntity() == null) return;
-        AxisAlignedBB range = CreatureBoxTileEntity.getRange(position);
+        CreatureBoxRange deployment = CreatureBoxRange.at(minecraft.world, position);
+        if (deployment == null) return;
+        AxisAlignedBB range = deployment.bounds();
         RenderManager renderManager = minecraft.getRenderManager();
         int previousMatrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
         boolean lightingEnabled = GL11.glIsEnabled(GL11.GL_LIGHTING);
@@ -128,20 +132,20 @@ public class CreatureBoxRangeRenderer {
                 double faceY = face == 0 ? range.minY : range.maxY;
                 double faceZ = face == 0 ? range.minZ : range.maxZ;
 
-                GL11.glVertex3d(faceX, gridY, range.minZ);
-                GL11.glVertex3d(faceX, gridY, range.maxZ);
-                GL11.glVertex3d(faceX, range.minY, gridZ);
-                GL11.glVertex3d(faceX, range.maxY, gridZ);
+                vertex(deployment, faceX, gridY, range.minZ);
+                vertex(deployment, faceX, gridY, range.maxZ);
+                vertex(deployment, faceX, range.minY, gridZ);
+                vertex(deployment, faceX, range.maxY, gridZ);
 
-                GL11.glVertex3d(gridX, faceY, range.minZ);
-                GL11.glVertex3d(gridX, faceY, range.maxZ);
-                GL11.glVertex3d(range.minX, faceY, gridZ);
-                GL11.glVertex3d(range.maxX, faceY, gridZ);
+                vertex(deployment, gridX, faceY, range.minZ);
+                vertex(deployment, gridX, faceY, range.maxZ);
+                vertex(deployment, range.minX, faceY, gridZ);
+                vertex(deployment, range.maxX, faceY, gridZ);
 
-                GL11.glVertex3d(gridX, range.minY, faceZ);
-                GL11.glVertex3d(gridX, range.maxY, faceZ);
-                GL11.glVertex3d(range.minX, gridY, faceZ);
-                GL11.glVertex3d(range.maxX, gridY, faceZ);
+                vertex(deployment, gridX, range.minY, faceZ);
+                vertex(deployment, gridX, range.maxY, faceZ);
+                vertex(deployment, range.minX, gridY, faceZ);
+                vertex(deployment, range.maxX, gridY, faceZ);
             }
         }
         GL11.glEnd();
@@ -156,5 +160,10 @@ public class CreatureBoxRangeRenderer {
         if (lightingEnabled) GlStateManager.enableLighting();
         GlStateManager.popMatrix();
         GlStateManager.matrixMode(previousMatrixMode);
+    }
+
+    private static void vertex(@NotNull CreatureBoxRange range, double x, double y, double z) {
+        Vec3d point = range.toWorld(new Vec3d(x, y, z));
+        GL11.glVertex3d(point.x, point.y, point.z);
     }
 }

@@ -3,12 +3,14 @@ package anightdazingzoroark.prift.server.entity.ai;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums.BaseDeploymentBehavior;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums.CreatureDeployment;
 import anightdazingzoroark.prift.api.creature.builder.CreatureDomesticationBuilder;
+import anightdazingzoroark.prift.server.creatureBox.CreatureBoxRange;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,12 +34,12 @@ public class RiftFollowBoxOwner extends EntityAIBase {
 
     private boolean canFollow() {
         this.owner = this.creature.getOwner();
-        AxisAlignedBB bounds = this.creature.getDeploymentBounds();
+        CreatureBoxRange range = this.creature.getDeploymentRange();
         return this.creature.getDeploymentType() == CreatureDeployment.BASE
                 && this.creature.getBaseDeploymentBehavior() == BaseDeploymentBehavior.FOLLOW
                 && !this.creature.getIsSleeping() && !this.creature.isStaggered() && !this.creature.isBeingRidden()
                 && this.creature.getAttackTarget() == null && this.owner != null && this.owner.isEntityAlive()
-                && this.owner.world == this.creature.world && bounds != null
+                && this.owner.world == this.creature.world && range != null
                 && (!(this.owner instanceof EntityPlayer player) || !player.isSpectator());
     }
 
@@ -68,14 +70,17 @@ public class RiftFollowBoxOwner extends EntityAIBase {
         this.creature.getLookHelper().setLookPositionWithEntity(this.owner, 10f, this.creature.getVerticalFaceSpeed());
         if (--this.recalculatePath <= 0) {
             this.recalculatePath = 10;
-            AxisAlignedBB bounds = this.creature.getDeploymentBounds();
-            if (bounds != null && !this.creature.isWithinDeploymentRange(this.owner.posX, this.owner.posY, this.owner.posZ)) {
+            CreatureBoxRange range = this.creature.getDeploymentRange();
+            if (range != null && !this.creature.isWithinDeploymentRange(this.owner.posX, this.owner.posY, this.owner.posZ)) {
+                AxisAlignedBB bounds = range.bounds();
+                Vec3d ownerPosition = range.toLocal(this.owner.getPositionVector());
                 double margin = this.creature.width * 0.5D + 1.5D;
-                BlockPos destination = new BlockPos(
-                        Math.clamp(this.owner.posX, Math.ceil(bounds.minX + margin), Math.floor(bounds.maxX - margin - 0.5D)),
-                        Math.clamp(this.owner.posY, Math.ceil(bounds.minY), Math.floor(bounds.maxY - this.creature.height)),
-                        Math.clamp(this.owner.posZ, Math.ceil(bounds.minZ + margin), Math.floor(bounds.maxZ - margin - 0.5D))
+                Vec3d local = new Vec3d(
+                        Math.clamp(ownerPosition.x, Math.ceil(bounds.minX + margin), Math.floor(bounds.maxX - margin - 0.5D)),
+                        Math.clamp(ownerPosition.y, Math.ceil(bounds.minY), Math.floor(bounds.maxY - this.creature.height)),
+                        Math.clamp(ownerPosition.z, Math.ceil(bounds.minZ + margin), Math.floor(bounds.maxZ - margin - 0.5D))
                 );
+                BlockPos destination = new BlockPos(range.toWorld(local));
                 if (this.creature.isFlying()) {
                     this.creature.getNavigator().tryMoveToXYZ(
                             destination.getX() + 0.5D, destination.getY(), destination.getZ() + 0.5D, 1D

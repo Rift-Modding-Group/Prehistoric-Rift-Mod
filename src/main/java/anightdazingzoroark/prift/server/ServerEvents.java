@@ -29,8 +29,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -44,16 +42,11 @@ import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.GetCollisionBoxesEvent;
 import anightdazingzoroark.prift.server.block.CreatureBoxBlock;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums.CreatureDeployment;
-import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
-import valkyrienwarfare.api.IPhysicsEntity;
-import valkyrienwarfare.api.IShipData;
-import valkyrienwarfare.api.RiftedValkyriumAPI;
 
 public class ServerEvents {
     @SubscribeEvent
@@ -322,44 +315,18 @@ public class ServerEvents {
         }
     }
 
-    //block certain blocks from being placable on platform entities
+    //block block placing when stunned
     @SubscribeEvent
     public void onPlaceBlock(BlockEvent.EntityPlaceEvent event) {
         if (event.getEntity() instanceof EntityLivingBase living && RiftStunnedEffect.blocksActions(living)) {
             event.setCanceled(true);
-            return;
         }
-        if (!Loader.isModLoaded("valkyrienskies")) return;
-
-        IShipData shipData = RiftedValkyriumAPI.getShipManagingBlock(event.getWorld(), event.getPos()).orElse(null);
-        if (shipData == null) return;
-
-        Entity entity = RiftUtil.getEntityWithUUID(event.getWorld(), shipData.getEntityPeggedToUUID());
-        if (!(entity instanceof RiftCreature creature) || !creature.isPlatformEquipped()) return;
-
-        Block blockToPlace = event.getPlacedBlock().getBlock();
-        if (blockToPlace == RiftBlocks.CREATURE_BOX) event.setCanceled(true);
     }
 
-    //block linker from being usable on platform entities
+    //block interactions when stunned
     @SubscribeEvent
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (RiftStunnedEffect.blocksActions(event.getEntityPlayer())) {
-            event.setCanceled(true);
-            return;
-        }
-        if (!Loader.isModLoaded("valkyrienskies")) return;
-
-        IShipData shipData = RiftedValkyriumAPI.getShipManagingBlock(event.getWorld(), event.getPos()).orElse(null);
-        if (shipData == null) return;
-
-        Entity entity = RiftUtil.getEntityWithUUID(event.getWorld(), shipData.getEntityPeggedToUUID());
-        if (!(entity instanceof RiftCreature creature) || !creature.isPlatformEquipped()) return;
-
-        Item linkerStickItem = ForgeRegistries.ITEMS.getValue(new ResourceLocation("valkyrienskies", "entity_ship_linker_stick"));
-        if (event.getEntityPlayer().getHeldItem(EnumHand.MAIN_HAND).getItem() != linkerStickItem) return;
-
-        event.setCanceled(true);
+        if (RiftStunnedEffect.blocksActions(event.getEntityPlayer())) event.setCanceled(true);
     }
 
     @SubscribeEvent

@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.server.entity.creature;
 
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums.CreatureDeployment;
 import anightdazingzoroark.prift.server.block.RiftBlocks;
+import anightdazingzoroark.prift.server.creatureBox.CreatureBoxRange;
 import anightdazingzoroark.prift.server.creatureBox.CreatureBoxTileEntity;
 import anightdazingzoroark.prift.server.entity.creature.info.CreatureBoxRecovery;
 import anightdazingzoroark.prift.server.properties.PlayerCreatureBoxProperties;
@@ -215,7 +216,7 @@ public class CreatureStorageTransfer {
             }
             case CreatureBoxTileEntity.STORAGE_IDENTIFIER -> {
                 BlockPos position = slot.blockPosition();
-                if (position == null || player.getDistanceSqToCenter(position) > 64D || !player.world.isBlockLoaded(position)
+                if (position == null || !CreatureBoxRange.withinReach(player, position) || !player.world.isBlockLoaded(position)
                         || player.world.getBlockState(position).getBlock() != RiftBlocks.CREATURE_BOX
                         || !(player.world.getTileEntity(position) instanceof CreatureBoxTileEntity tile)) return null;
                 tile.refreshCreatures();
@@ -270,6 +271,8 @@ public class CreatureStorageTransfer {
             return Transfer.rejected(Result.REVIVING);
         }
 
+        // A later summon must not restore Valkyrium's saved position on the previous ship.
+        snapshot.nbtTagCompound().removeTag("VSShipPosition");
         RiftLibInventoryHandler droppedInventory = null;
         Vec3d spawn = null;
         boolean newEntity = false;
@@ -320,6 +323,14 @@ public class CreatureStorageTransfer {
             live.getCreatureMoveHelper().stopMovement();
             live.setAttackTarget(null);
             live.setPositionAndUpdate(transfer.spawn().x, transfer.spawn().y, transfer.spawn().z);
+            CreatureBoxRange range = live.getDeploymentRange();
+            if (range != null && range.ship() != null) {
+                live.motionX = live.motionY = live.motionZ = 0D;
+                live.fallDistance = 0f;
+                live.velocityChanged = true;
+                live.onGround = false;
+                if (live.getNavigationBuilder().getCanFly()) live.setFlying(true);
+            }
             NBTTagCompound tag = new NBTTagCompound();
             live.writeToNBT(tag);
             tag.removeTag(CreatureBoxRecovery.TAG);

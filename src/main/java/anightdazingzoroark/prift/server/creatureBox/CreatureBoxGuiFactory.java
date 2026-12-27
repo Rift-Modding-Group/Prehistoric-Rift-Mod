@@ -61,7 +61,7 @@ public class CreatureBoxGuiFactory extends AbstractUIFactory<CreatureBoxGuiData>
 
     @Override
     public boolean canInteractWith(EntityPlayer player, CreatureBoxGuiData data) {
-        return player.isEntityAlive() && data.getSquaredDistance(player) <= 64D
+        return player.isEntityAlive() && CreatureBoxRange.withinReach(player, data.getBlockPos())
                 && player.world.isBlockLoaded(data.getBlockPos())
                 && player.world.getBlockState(data.getBlockPos()).getBlock() == RiftBlocks.CREATURE_BOX
                 && player.world.getTileEntity(data.getBlockPos()) instanceof CreatureBoxTileEntity

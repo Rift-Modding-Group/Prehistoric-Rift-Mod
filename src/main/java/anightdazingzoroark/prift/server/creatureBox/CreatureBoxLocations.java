@@ -9,6 +9,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.storage.WorldSavedData;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -71,5 +72,10 @@ public class CreatureBoxLocations extends WorldSavedData {
         });
         compound.setTag("Boxes", boxes);
         return compound;
+    }
+
+    @NotNull
+    public static Set<BlockPos> getPositions(@NotNull World world) {
+        return Collections.unmodifiableSet(get(world).positions);
     }
 }

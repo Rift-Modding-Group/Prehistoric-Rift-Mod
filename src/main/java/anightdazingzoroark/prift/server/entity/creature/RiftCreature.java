@@ -21,12 +21,12 @@ import anightdazingzoroark.prift.server.spawning.RiftInvasion;
 import anightdazingzoroark.prift.server.entity.ai.RiftAvoidStinkBomb;
 import anightdazingzoroark.prift.server.effect.RiftParalysisEffect;
 import anightdazingzoroark.prift.server.effect.RiftStunnedEffect;
+import anightdazingzoroark.prift.server.creatureBox.CreatureBoxRange;
 import anightdazingzoroark.prift.server.creatureBox.CreatureBoxTileEntity;
 import anightdazingzoroark.prift.server.entity.RiftDamage;
 import anightdazingzoroark.prift.server.entity.projectile.RiftProjectile;
 import anightdazingzoroark.riftlib.core.manager.AnimationDataEntityLiving;
 import anightdazingzoroark.riftlib.particle.RiftLibParticleHelper;
-import anightdazingzoroark.riftlib.util.TriFunction;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.BooleanPropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.DoublePropertyValue;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
@@ -45,6 +45,7 @@ import anightdazingzoroark.prift.api.creature.builder.CreaturePhaseBuilder;
 import anightdazingzoroark.prift.server.entity.ai.IdleAiRate;
 import anightdazingzoroark.prift.server.entity.ai.RiftFollowHerdLeader;
 import anightdazingzoroark.prift.server.entity.ai.RiftFollowBoxOwner;
+import anightdazingzoroark.prift.server.entity.ai.RiftFollowBoxShip;
 import anightdazingzoroark.prift.server.entity.ai.RiftFollowOwner;
 import anightdazingzoroark.prift.server.entity.ai.RiftCreatureLookHelper;
 import anightdazingzoroark.prift.server.entity.ai.RiftGoToLandFromWater;
@@ -182,7 +183,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Nullable
     private BlockPos creatureBoxHome;
     @Nullable
-    private AxisAlignedBB creatureBoxBounds;
+    private CreatureBoxRange creatureBoxRange;
+    private long creatureBoxRangeTick;
+    private long nextDeckSearchTick;
     @NotNull
     private RiftCreatureBuilder creatureType;
     @NotNull
@@ -324,6 +327,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     //flight state
     private int aiAirborneTicksRemaining;
     private int aiGroundRestTicks;
+    @Nullable
+    private Vec3d deckRestOrigin;
     private int aiLandingAttemptTicks;
     private boolean aiLandingRequested;
     private long nextFlightThreatSearch;
@@ -629,6 +634,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
         CreatureDomesticationBuilder domestication = this.getPhaseConfiguration().getDomestication();
         if (domestication != null) {
+            if (ServerProxy.valkyriumLoaded) this.tasks.addTask(2, new RiftFollowBoxShip(this));
             this.tasks.addTask(3, new RiftFollowBoxOwner(this, domestication));
             this.tasks.addTask(3, new RiftFollowOwner(this, domestication));
         }
@@ -824,9 +830,9 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     && this.getBaseDeploymentBehavior() == RiftCreatureEnums.BaseDeploymentBehavior.FOLLOW
             ) {
                 EntityLivingBase owner = this.getOwner();
-                AxisAlignedBB bounds = this.getDeploymentBounds();
+                CreatureBoxRange range = this.getDeploymentRange();
                 if (owner != null && owner.isEntityAlive() && owner.world == this.world
-                        && bounds != null && bounds.contains(owner.getPositionVector())
+                        && range != null && range.bounds().contains(range.toLocal(owner.getPositionVector()))
                 ) {
                     this.baseFollowOutOfRangeTicks = 0;
                 }
@@ -956,7 +962,10 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 CreatureDomesticationBuilder domestication = this.getPhaseConfiguration().getDomestication();
                 double followStart = domestication == null ? 10D : domestication.getOwnerFollowStartDistance();
                 double landingRange = domestication == null ? 6D : domestication.getOwnerFollowDistance() + 2D;
-                boolean ownerNeedsFlight = owner != null && owner.isEntityAlive() && owner.world == this.world
+                CreatureBoxRange range = this.getDeploymentRange();
+                boolean wanderingOnShip = range != null && range.ship() != null
+                        && this.getBaseDeploymentBehavior() == RiftCreatureEnums.BaseDeploymentBehavior.WANDER;
+                boolean ownerNeedsFlight = !wanderingOnShip && owner != null && owner.isEntityAlive() && owner.world == this.world
                         && (this.getDistanceSq(owner) > followStart * followStart || owner.posY - this.posY > 3D);
                 boolean urgentFlight = attackTarget != null && attackTarget.isEntityAlive()
                         || this.getRevengeTarget() != null && this.getRevengeTarget().isEntityAlive()
@@ -998,6 +1007,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     }
                 }
                 else if (!this.isFlying()) {
+                    // After a range return, let the creature walk while its deck is still travelling.
+                    // An idle flight path has fixed world waypoints and will be left behind again.
+                    if (wanderingOnShip && this.deckRestOrigin != null && this.creatureBoxHome != null) {
+                        Vec3d box = range.toWorld(new Vec3d(this.creatureBoxHome));
+                        if (box.squareDistanceTo(this.deckRestOrigin) >= 1D) {
+                            this.deckRestOrigin = box;
+                            this.aiGroundRestTicks = Math.max(this.aiGroundRestTicks, 60);
+                        }
+                    }
                     if (this.aiGroundRestTicks > 0) this.aiGroundRestTicks--;
                     if (this.aiGroundRestTicks <= 0) this.setFlying(true);
                 }
@@ -3295,6 +3313,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (shouldFly != wasFlying) {
             this.getNavigator().clearPath();
             if (shouldFly) {
+                this.deckRestOrigin = null;
                 this.aiAirborneTicksRemaining = this.rand.nextInt(1200, 2401);
                 if (this.onGround) {
                     this.takeoffLiftTicks = 4;
@@ -3663,43 +3682,83 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     public void setCreatureBoxHome(@Nullable BlockPos position) {
         this.creatureBoxHome = position == null ? null : position.toImmutable();
-        this.creatureBoxBounds = position == null ? null : CreatureBoxTileEntity.getRange(position);
+        this.creatureBoxRange = null;
+        this.deckRestOrigin = null;
+        this.nextDeckSearchTick = 0L;
     }
 
     @Nullable
-    public AxisAlignedBB getDeploymentBounds() {
-        return this.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.BASE ? this.creatureBoxBounds : null;
+    public CreatureBoxRange getDeploymentRange() {
+        if (this.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.BASE || this.creatureBoxHome == null) return null;
+        // Path searches check many nodes in the same tick. Reacquire moving ships after unload/reload.
+        if (this.creatureBoxRange == null
+                || this.creatureBoxRange.ship() != null && this.creatureBoxRangeTick != this.world.getTotalWorldTime()) {
+            this.creatureBoxRange = CreatureBoxRange.at(this.world, this.creatureBoxHome);
+            this.creatureBoxRangeTick = this.world.getTotalWorldTime();
+        }
+        return this.creatureBoxRange;
     }
 
     public boolean isWithinDeploymentRange(double x, double y, double z) {
-        AxisAlignedBB bounds = this.getDeploymentBounds();
-        if (bounds == null) return true;
+        CreatureBoxRange range = this.getDeploymentRange();
+        if (range == null) return true;
         double radius = this.width * 0.5D;
-        return x - radius >= bounds.minX && x + radius <= bounds.maxX
-                && y >= bounds.minY && y + this.height <= bounds.maxY
-                && z - radius >= bounds.minZ && z + radius <= bounds.maxZ;
+        AxisAlignedBB body = new AxisAlignedBB(x - radius, y, z - radius, x + radius, y + this.height, z + radius);
+        return range.contains(range.toLocal(body));
     }
 
     public void enforceCreatureBoxRange() {
-        AxisAlignedBB bounds = this.getDeploymentBounds();
-        if (this.world.isRemote || bounds == null || this.creatureBoxHome == null) return;
+        if (this.world.isRemote || this.creatureBoxHome == null) return;
+        CreatureBoxRange range = this.getDeploymentRange();
+        if (range == null) return;
         if (this.isBeingRidden()) this.removePassengers();
         if (this.isWithinDeploymentRange(this.posX, this.posY, this.posZ)) return;
         this.getNavigator().clearPath();
-        this.getCreatureMoveHelper().getLeapHelper().cancelLeap();
         this.getCreatureMoveHelper().stopMovement();
         this.motionX = 0D;
         this.motionY = 0D;
         this.motionZ = 0D;
         this.fallDistance = 0f;
-        Vec3d destination = CreatureBoxTileEntity.findDeploymentPosition(this, this.creatureBoxHome);
+        if (range.ship() != null && this.world.getTotalWorldTime() < this.nextDeckSearchTick) return;
+        Vec3d destination = null;
+        boolean swimming = false;
+        boolean flying = false;
+        if (range.ship() != null && this.getNavigationBuilder().getCanSwim()) {
+            destination = range.findWorldPosition(this, this.creatureBoxHome, Material.WATER, false);
+            swimming = destination != null;
+        }
+        if (destination == null && (range.ship() == null || this.getNavigationBuilder().getCanWalk())) {
+            destination = CreatureBoxTileEntity.findStandingPosition(this, range, this.creatureBoxHome);
+        }
+        if (destination == null && range.ship() != null && this.getNavigationBuilder().getCanFly()) {
+            destination = range.findWorldPosition(this, this.creatureBoxHome, Material.AIR, false);
+            flying = destination != null;
+        }
         if (destination == null) {
+            // A clamped point in a flying base's range can be in midair.
+            if (range.ship() != null) {
+                this.nextDeckSearchTick = this.world.getTotalWorldTime() + 20L;
+                return;
+            }
+            AxisAlignedBB bounds = range.bounds();
             double radius = this.width * 0.5D + 0.01D;
             destination = new Vec3d(Math.clamp(this.posX, bounds.minX + radius, bounds.maxX - radius),
                     Math.clamp(this.posY, Math.max(0D, bounds.minY), Math.min(256D, bounds.maxY) - this.height),
                     Math.clamp(this.posZ, bounds.minZ + radius, bounds.maxZ - radius));
         }
         this.setPositionAndUpdate(destination.x, destination.y, destination.z);
+        if (range.ship() != null) {
+            // Ground contact clears Valkyrium's residual carrier velocity only on a deck landing.
+            this.onGround = !swimming && !flying;
+            if (this.isFlying() != flying) {
+                this.setFlying(flying);
+                if (this.onGround) this.deckRestOrigin = range.toWorld(new Vec3d(this.creatureBoxHome));
+            }
+            this.velocityChanged = true;
+            this.prevPosX = this.lastTickPosX = destination.x;
+            this.prevPosY = this.lastTickPosY = destination.y;
+            this.prevPosZ = this.lastTickPosZ = destination.z;
+        }
     }
 
     //nonhitboxed creatures use their main body

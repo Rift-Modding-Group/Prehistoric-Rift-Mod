@@ -106,6 +106,7 @@ public class ServerProxy {
         //register rifted valk stuff
         valkyriumLoaded = Loader.isModLoaded("valkyrienskies");
         if (valkyriumLoaded) {
+            MinecraftForge.EVENT_BUS.register(new RiftedValkyriumEvents());
             RiftedValkyriumAPI.setEntityAlignWithShip(RiftCannon.class);
             RiftedValkyriumAPI.setEntityUnloadWithShip(RiftCannon.class);
         }
