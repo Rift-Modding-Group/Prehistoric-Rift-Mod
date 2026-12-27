@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity;
 
+import anightdazingzoroark.riftlib.hitbox.HitboxBounds;
 import anightdazingzoroark.prift.api.projectile.IProjectile;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.Element;
@@ -109,7 +110,7 @@ public class RiftMoveExplosion extends Explosion {
         Vec3d end = origin.add(movement).add(movement.normalize().scale(0.1D));
         RayTraceResult contact;
         if (directHit == null) contact = world.rayTraceBlocks(origin, end, false, true, false);
-        else contact = directHit.getEntityBoundingBox().grow(0.3D).calculateIntercept(origin, end);
+        else contact = HitboxBounds.of(directHit).grow(0.3D).calculateIntercept(origin, end);
         if (contact != null) origin = contact.hitVec;
         boolean damagesTerrain = ForgeEventFactory.getMobGriefingEvent(world, source.shootingEntity);
         RiftMoveExplosion explosion = new RiftMoveExplosion(source, directHit, origin, strength, damagesTerrain, ignoreWaterResistance);

@@ -3,9 +3,7 @@ package anightdazingzoroark.prift.api.creature.builder.detectionRule;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import net.minecraft.entity.EntityLivingBase;
 import org.jetbrains.annotations.NotNull;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.IEntityMultiPart;
-import net.minecraft.entity.MultiPartEntityPart;
+import net.minecraft.util.math.AxisAlignedBB;
 
 public class BoundingBoxDetectionRule extends DetectionRule {
     @NotNull
@@ -32,21 +30,12 @@ public class BoundingBoxDetectionRule extends DetectionRule {
 
     @Override
     public boolean targetWithinRange(@NotNull ICreature user, @NotNull EntityLivingBase target) {
-        //test hitboxes first
-        if (target instanceof IEntityMultiPart) {
-            for (Entity part : target.getParts()) {
-                if (!(part instanceof MultiPartEntityPart multiPartEntityPart)) continue;
-                if (this.getUseTagName() && user.aabbIntersectsBoundingBoxTag(multiPartEntityPart.getEntityBoundingBox(), this.getBoundingBoxName())) {
-                    return true;
-                }
-                else if (user.aabbIntersectsBoundingBox(multiPartEntityPart.getEntityBoundingBox(), this.getBoundingBoxName())) {
-                    return true;
-                }
+        for (AxisAlignedBB bounds : AnimatedHitboxDetectionRule.getTargetBounds(target)) {
+            if (this.useTagName) {
+                if (user.aabbIntersectsBoundingBoxTag(bounds, this.boundingBoxName)) return true;
             }
+            else if (user.aabbIntersectsBoundingBox(bounds, this.boundingBoxName)) return true;
         }
-
-        //back to entity
-        if (this.getUseTagName()) return user.aabbIntersectsBoundingBoxTag(target.getEntityBoundingBox(), this.getBoundingBoxName());
-        return user.aabbIntersectsBoundingBox(target.getEntityBoundingBox(), this.getBoundingBoxName());
+        return false;
     }
 }

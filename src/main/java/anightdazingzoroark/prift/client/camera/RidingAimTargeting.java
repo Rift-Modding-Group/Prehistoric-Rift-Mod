@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.client.camera;
 
+import anightdazingzoroark.riftlib.hitbox.HitboxBounds;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder.RiddenAimingType;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder.RiddenCrosshairType;
@@ -48,13 +49,13 @@ public class RidingAimTargeting {
 
         //---look for entities hit by crosshair---
         AxisAlignedBB searchBounds = new AxisAlignedBB(aimStart, aimEnd).grow(1D);
-        List<Entity> candidates = minecraft.world.getEntitiesInAABBexcluding(
+        List<Entity> candidates = HitboxBounds.candidates(minecraft.world,
                 minecraft.player, searchBounds, entity -> entity != null && entity.canBeCollidedWith()
         );
         for (Entity candidate : candidates) {
             if (candidate.getLowestRidingEntity() == minecraft.player.getLowestRidingEntity()) continue;
 
-            AxisAlignedBB targetBounds = candidate.getEntityBoundingBox().grow(candidate.getCollisionBorderSize());
+            AxisAlignedBB targetBounds = HitboxBounds.of(candidate).grow(candidate.getCollisionBorderSize());
             RayTraceResult entityHit = targetBounds.calculateIntercept(aimStart, aimEnd);
             Vec3d hitPosition = entityHit == null ? null : entityHit.hitVec;
             if (targetBounds.contains(aimStart)) hitPosition = aimStart;

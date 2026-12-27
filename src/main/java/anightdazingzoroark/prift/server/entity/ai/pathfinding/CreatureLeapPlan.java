@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 
+import anightdazingzoroark.riftlib.hitbox.HitboxBounds;
 import anightdazingzoroark.prift.api.creature.builder.CreatureNavigationBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
@@ -161,7 +162,7 @@ public record CreatureLeapPlan(
             Entity entity = target.getEntity(creature.world);
             if (!(entity instanceof EntityLivingBase living) || !living.isEntityAlive()
                     || entity.getLowestRidingEntity() == creature.getLowestRidingEntity()) return null;
-            boolean hitEntity = entity.getEntityBoundingBox().grow(0.25D).contains(hit);
+            boolean hitEntity = HitboxBounds.of(entity).grow(0.25D).contains(hit);
             if (!hitEntity && entity.getParts() != null) {
                 for (Entity part : entity.getParts()) {
                     if (part.getEntityBoundingBox().grow(0.25D).contains(hit)) {

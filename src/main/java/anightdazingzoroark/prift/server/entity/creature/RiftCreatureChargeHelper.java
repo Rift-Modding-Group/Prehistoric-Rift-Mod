@@ -1,5 +1,8 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
+import anightdazingzoroark.riftlib.hitbox.HitboxBounds;
+import anightdazingzoroark.riftlib.hitbox.RiftLibCollisionHitbox;
+import anightdazingzoroark.riftlib.hitbox.HitboxTicker;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveChargeupBuilder.ChargeupPhase;
@@ -125,6 +128,7 @@ public class RiftCreatureChargeHelper {
         Vec3d movement = new Vec3d(-Math.sin(radians) * Math.cos(pitch) * speed,
                 verticalMovement, Math.cos(radians) * Math.cos(pitch) * speed);
         Map<Entity, Double> entities = new HashMap<>();
+        Map<Entity, RiftLibCollisionHitbox<?>> struckParts = new HashMap<>();
         Map<BlockPos, Double> blocks = new HashMap<>();
         double firstContact = 2D;
         List<AnimatedBoundingBox> zones = this.creature.getAnimationData().getAnimatedBoundingBoxesByTag().get("frontZone");
@@ -133,11 +137,22 @@ public class RiftCreatureChargeHelper {
                 AxisAlignedBB bounds = this.creature.getAnimationData().getWorldSpaceAABB(zone.getName());
                 if (bounds == null) continue;
                 AxisAlignedBB sweep = bounds.expand(movement.x, movement.y, movement.z);
-                for (Entity entity : this.creature.world.getEntitiesWithinAABB(Entity.class, sweep)) {
+                for (Entity entity : HitboxBounds.candidates(this.creature.world, this.creature, sweep, null)) {
                     if (!entity.isEntityAlive() || !entity.canBeCollidedWith()
                             || entity.getLowestRidingEntity() == this.creature.getLowestRidingEntity()
                             || entity instanceof MultiPartEntityPart part && part.parent == this.creature
                     ) {
+                        continue;
+                    }
+                    if (HitboxBounds.of(entity) instanceof HitboxBounds hitboxes) {
+                        for (RiftLibCollisionHitbox<?> part : hitboxes.parts()) {
+                            if (part.isDisabled()) continue;
+                            double progress = part.shape().sweep(bounds, movement);
+                            if (progress > 1D || progress >= entities.getOrDefault(entity, 2D)) continue;
+                            entities.put(entity, progress);
+                            struckParts.put(entity, part);
+                            firstContact = Math.min(firstContact, progress);
+                        }
                         continue;
                     }
                     double contact = this.contactProgress(bounds, entity.getEntityBoundingBox(), movement);
@@ -177,7 +192,11 @@ public class RiftCreatureChargeHelper {
                     Entity entity = hit.getKey();
                     Entity victim = entity instanceof MultiPartEntityPart part ? (Entity) part.parent : entity;
                     if (this.creature.isRelatedToEntity(entity) || !hitVictims.add(victim.getEntityId())) continue;
-                    if (this.creature.attackEntityWithMove(entity) && rushState.includeKnockback()) {
+                    RiftLibCollisionHitbox<?> partHit = struckParts.get(entity);
+                    boolean attacked;
+                    if (partHit == null) attacked = this.creature.attackEntityWithMove(entity);
+                    else attacked = ScopedValue.where(HitboxTicker.STRUCK_PART, partHit).call(() -> this.creature.attackEntityWithMove(entity));
+                    if (attacked && rushState.includeKnockback()) {
                         this.creature.knockbackEntity(victim, 2D, 0.5D);
                     }
                 }

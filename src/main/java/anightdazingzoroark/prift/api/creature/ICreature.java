@@ -58,6 +58,11 @@ public interface ICreature {
     AxisAlignedBB getEntityBoundingBox();
 
     @NotNull
+    default AxisAlignedBB getCombatBounds() {
+        return this.getEntityBoundingBox();
+    }
+
+    @NotNull
     AxisAlignedBB getAreaAroundCreature(double radius);
 
     @NotNull

@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.server.entity.projectile;
 
+import anightdazingzoroark.riftlib.hitbox.HitboxBounds;
 import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
@@ -156,7 +157,7 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
         if (this.isStopped()) return null;
         Entity closest = null;
         double closestDistance = start.squareDistanceTo(end);
-        for (Entity candidate : this.world.getEntitiesInAABBexcluding(
+        for (Entity candidate : HitboxBounds.candidates(this.world,
                 this, this.getEntityBoundingBox().expand(this.motionX, this.motionY, this.motionZ).grow(1D), entity -> {
                     if (entity == null || entity.isDead || !EntitySelectors.NOT_SPECTATING.apply(entity)
                             || !this.projectileBuilder.getEntityHitPredicate().test(this, entity)) return false;
@@ -164,7 +165,7 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
                     return this.shootingEntity == null || !this.shootingEntity.isRidingSameEntity(parent);
                 }
         )) {
-            AxisAlignedBB bounds = candidate.getEntityBoundingBox().grow(0.3f);
+            AxisAlignedBB bounds = HitboxBounds.of(candidate).grow(0.3f);
             RayTraceResult hit = bounds.calculateIntercept(start, end);
             if (hit == null) continue;
             double distance = start.squareDistanceTo(hit.hitVec);
@@ -186,7 +187,7 @@ public class RiftProjectile extends RiftLibProjectile implements IProjectile {
 
         Vec3d position = result.hitVec;
         if (result.entityHit != null) {
-            RayTraceResult contact = result.entityHit.getEntityBoundingBox().grow(0.3D).calculateIntercept(
+            RayTraceResult contact = HitboxBounds.of(result.entityHit).grow(0.3D).calculateIntercept(
                     this.getPositionVector(), this.getPositionVector().add(this.getMotionVector())
             );
             if (contact != null) position = contact.hitVec;

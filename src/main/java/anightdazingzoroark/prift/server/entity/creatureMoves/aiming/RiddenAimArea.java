@@ -1,6 +1,9 @@
 package anightdazingzoroark.prift.server.entity.creatureMoves.aiming;
 
 import anightdazingzoroark.prift.api.util.MathUtil;
+import anightdazingzoroark.riftlib.hitbox.HitboxBounds;
+import anightdazingzoroark.riftlib.hitbox.OrientedBox;
+import anightdazingzoroark.riftlib.hitbox.RiftLibCollisionHitbox;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
@@ -28,6 +31,20 @@ public record RiddenAimArea(
         }
         RayTraceResult centralHit = bounds.calculateIntercept(origin, origin.add(forward.scale(128D)));
         if (centralHit != null) return centralHit.hitVec;
+        if (bounds instanceof HitboxBounds hitboxes) {
+            Vec3d nearest = null;
+            for (RiftLibCollisionHitbox<?> part : hitboxes.parts()) {
+                if (part.isDisabled()) continue;
+                Vec3d point = this.projectedHit(part.getEntityBoundingBox(), part.shape());
+                if (point != null && (nearest == null || point.squareDistanceTo(origin) < nearest.squareDistanceTo(origin))) nearest = point;
+            }
+            return nearest;
+        }
+        return this.projectedHit(bounds, null);
+    }
+
+    @Nullable
+    private Vec3d projectedHit(@NotNull AxisAlignedBB bounds, @Nullable OrientedBox shape) {
         Vec3d right = forward.crossProduct(new Vec3d(0D, 1D, 0D)).normalize();
         Vec3d up = right.crossProduct(forward).normalize();
         Vec3d[] corners = new Vec3d[8];
@@ -35,7 +52,8 @@ public record RiddenAimArea(
         double[] projectedX = new double[8];
         double[] projectedY = new double[8];
         for (int index = 0; index < 8; index++) {
-            corners[index] = new Vec3d(
+            if (shape != null) corners[index] = shape.corner(index);
+            else corners[index] = new Vec3d(
                     (index & 1) == 0 ? bounds.minX : bounds.maxX,
                     (index & 2) == 0 ? bounds.minY : bounds.maxY,
                     (index & 4) == 0 ? bounds.minZ : bounds.maxZ

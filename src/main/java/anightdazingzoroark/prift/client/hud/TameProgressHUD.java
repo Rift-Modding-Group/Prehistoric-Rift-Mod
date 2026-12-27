@@ -2,16 +2,13 @@ package anightdazingzoroark.prift.client.hud;
 
 import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
-import anightdazingzoroark.riftlib.hitbox.RiftLibCollisionHitbox;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.jetbrains.annotations.Nullable;
 
 @SideOnly(Side.CLIENT)
 public class TameProgressHUD {
@@ -22,8 +19,7 @@ public class TameProgressHUD {
     private static final int FILLED_BAR_TEXTURE_Y = 75;
 
     public static void renderTamingProgress(Minecraft minecraft, int scaledWidth, int scaledHeight) {
-        RiftCreature creature = getCreature(minecraft.objectMouseOver.entityHit);
-        if (creature == null || creature.isTamed() || creature.getPhaseConfiguration().getDomestication() == null) return;
+        if (!(minecraft.objectMouseOver.entityHit instanceof RiftCreature creature) || creature.isTamed() || creature.getPhaseConfiguration().getDomestication() == null) return;
 
         float progress = creature.getTamingProgress();
         if (progress <= 0f) return;
@@ -49,12 +45,5 @@ public class TameProgressHUD {
                 top - fontRenderer.FONT_HEIGHT - 2,
                 0xFFFFFF
         );
-    }
-
-    @Nullable
-    private static RiftCreature getCreature(@Nullable Entity hitEntity) {
-        if (hitEntity instanceof RiftCreature creature) return creature;
-        else if (hitEntity instanceof RiftLibCollisionHitbox<?> hitbox && hitbox.parent instanceof RiftCreature creature) return creature;
-        else return null;
     }
 }

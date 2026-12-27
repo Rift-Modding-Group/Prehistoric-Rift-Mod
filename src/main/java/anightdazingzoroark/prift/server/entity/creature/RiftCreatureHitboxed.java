@@ -1,11 +1,14 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
+import anightdazingzoroark.riftlib.hitbox.HitboxBounds;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.riftlib.hitbox.IMultiHitboxUser;
 import anightdazingzoroark.riftlib.hitbox.MultiHitboxList;
 import anightdazingzoroark.riftlib.hitbox.RiftLibCollisionHitbox;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
@@ -20,6 +23,9 @@ import java.util.function.BiFunction;
 public class RiftCreatureHitboxed extends RiftCreature implements IMultiHitboxUser<RiftCreatureHitboxed> {
     @NotNull
     private MultiHitboxList<RiftCreatureHitboxed> multiHitboxList;
+    @Nullable
+    private AxisAlignedBB checkedBody;
+    private boolean bodyInLiquid;
 
     public RiftCreatureHitboxed(World worldIn) {
         this(worldIn, RiftCreatureRegistry.PLACEHOLDER_CREATURE);
@@ -36,22 +42,19 @@ public class RiftCreatureHitboxed extends RiftCreature implements IMultiHitboxUs
     }
 
     /**
-     * disable vanilla raytraces and entity collisions
-     * hitboxes will take care of those instead
-     * */
-    @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
-
-    /**
      * hitboxed creatures use their main body hitbox
      * */
     @Override
     public boolean bodyTouchingLiquid() {
-        if (!this.multiHitboxList.hasCollisionHitboxes()) return false;
+        if (this.multiHitboxList == null || !this.multiHitboxList.hasCollisionHitboxByName("body")) return super.bodyTouchingLiquid();
         RiftLibCollisionHitbox<RiftCreatureHitboxed> bodyHitbox = this.multiHitboxList.getCollisionHitboxByName("body");
-        return bodyHitbox.isInWater() || bodyHitbox.isInLava();
+        AxisAlignedBB body = bodyHitbox.getEntityBoundingBox();
+        // A new bounds instance is published for each pose, even if the body has stayed still.
+        if (this.checkedBody != body) {
+            this.checkedBody = body;
+            this.bodyInLiquid = this.world.isMaterialInBB(body, Material.WATER) || this.world.isMaterialInBB(body, Material.LAVA);
+        }
+        return this.bodyInLiquid;
     }
 
     @Override
@@ -99,18 +102,8 @@ public class RiftCreatureHitboxed extends RiftCreature implements IMultiHitboxUs
     }
 
     @Override
-    public boolean hitboxCanCollideWithEntities() {
-        return false;
+    @NotNull
+    public AxisAlignedBB getCombatBounds() {
+        return HitboxBounds.of(this);
     }
-
-    @Override
-    public Entity[] getParts() {
-        return this.multiHitboxList.getHitboxesAsArray();
-    }
-
-    @Override
-    public World getWorld() {
-        return this.world;
-    }
-    //-----methods from IMultiHitboxUser end here-----
 }

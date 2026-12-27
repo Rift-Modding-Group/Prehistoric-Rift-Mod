@@ -125,7 +125,7 @@ public class AttackApproachPath extends Path {
                 continue;
             }
             List<AxisAlignedBB> volumes = hitboxesAtPosition.apply(position);
-            if (volumes.stream().noneMatch(volume -> targetBounds.stream().anyMatch(volume::intersects))) continue;
+            if (volumes.stream().noneMatch(volume -> targetBounds.stream().anyMatch(box -> box.intersects(volume)))) continue;
 
             if (pathAttempts++ >= MAX_PATH_ATTEMPTS) break;
             Path path = creature.getNavigator().getPathToXYZ(position.x, position.y, position.z);
@@ -153,7 +153,7 @@ public class AttackApproachPath extends Path {
                     if (!target.isEntityAlive()) return true;
                     List<AxisAlignedBB> liveTargetBounds = AnimatedHitboxDetectionRule.getTargetBounds(target);
                     return hitboxesAtPosition.apply(creature.getPositionVector()).stream()
-                            .anyMatch(volume -> liveTargetBounds.stream().anyMatch(volume::intersects));
+                            .anyMatch(volume -> liveTargetBounds.stream().anyMatch(box -> box.intersects(volume)));
                 };
                 return approachPath;
             }

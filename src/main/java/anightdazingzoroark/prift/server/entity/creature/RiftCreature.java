@@ -1,5 +1,8 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
+import anightdazingzoroark.riftlib.hitbox.HitboxBounds;
+import anightdazingzoroark.riftlib.hitbox.HitboxTicker;
+import anightdazingzoroark.riftlib.hitbox.RiftLibCollisionHitbox;
 import anightdazingzoroark.prift.api.creature.*;
 import anightdazingzoroark.prift.api.creature.AttackGeometry.HitboxTagAttackGeometry;
 import anightdazingzoroark.prift.api.creature.AttackGeometry.LocatorAttackGeometry;
@@ -1482,7 +1485,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     public boolean aabbIntersectsBoundingBox(@NotNull AxisAlignedBB otherAABB, @NotNull String boundingBoxName) {
         AxisAlignedBB aabb = this.animData.getWorldSpaceAABB(boundingBoxName);
         if (aabb == null) return false;
-        return aabb.intersects(otherAABB);
+        return otherAABB.intersects(aabb);
     }
 
     @Override
@@ -1491,7 +1494,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (boundingBoxesInTag == null) return false;
         for (AnimatedBoundingBox animatedBoundingBox : boundingBoxesInTag) {
             AxisAlignedBB aabb = this.animData.getWorldSpaceAABB(animatedBoundingBox.getName());
-            if (aabb != null && aabb.intersects(otherAABB)) return true;
+            if (aabb != null && otherAABB.intersects(aabb)) return true;
         }
         return false;
     }
@@ -2177,10 +2180,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         }
 
         AxisAlignedBB creatorBounds = this.getEntityBoundingBox();
-        Entity[] parts = this.getParts();
-        if (parts != null) {
-            for (Entity part : parts) creatorBounds = creatorBounds.union(part.getEntityBoundingBox());
-        }
+        if (this.hasCollisionHitboxes()) creatorBounds = creatorBounds.union(this.getCombatBounds());
         double forwardClearance = creatorBounds.getCenter().subtract(origin).dotProduct(direction)
                 + (creatorBounds.maxX - creatorBounds.minX) * 0.5D * Math.abs(direction.x)
                 + (creatorBounds.maxZ - creatorBounds.minZ) * 0.5D * Math.abs(direction.z)
@@ -2983,13 +2983,14 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
         if (creatureMoveBuilder == null) return false;
 
         Entity hitEntity = entityIn instanceof MultiPartEntityPart hitboxPart ? (Entity) hitboxPart.parent : entityIn;
+        Vec3d aimedPoint = null;
         if (this.getControllingPassenger() instanceof EntityPlayer
                 && this.riddenAimArea != null && this.riddenAreaAttackActive
                 && this.getCurrentMove().equals(this.riddenAimingMoveName)
         ) {
             if (hitEntity.getLowestRidingEntity() == this.getLowestRidingEntity()) return false;
             if (this.riddenAreaHitEntities.contains(hitEntity.getEntityId())) return false;
-            Vec3d hitPosition = this.riddenAimArea.getHitPosition(entityIn.getEntityBoundingBox());
+            Vec3d hitPosition = this.riddenAimArea.getHitPosition(HitboxBounds.of(entityIn));
             Vec3d eyes = this.getPositionEyes(1f);
             if (hitPosition == null || hitPosition.squareDistanceTo(eyes) > this.riddenMeleeAimReach * this.riddenMeleeAimReach) return false;
             for (Vec3d origin : List.of(eyes, this.riddenAimArea.origin())) {
@@ -2997,6 +2998,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 if (wall != null && origin.squareDistanceTo(wall.hitVec) + 1E-6D < origin.squareDistanceTo(hitPosition)) return false;
             }
             this.riddenAreaHitEntities.add(hitEntity.getEntityId());
+            aimedPoint = hitPosition;
         }
         else if (this.isRiddenAiming()
                 && creatureMoveBuilder.getRiddenAimingType() == RiddenAimingType.TARGETED_MELEE
@@ -3005,8 +3007,15 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             if (this.riddenAimTarget == null) return false;
             Entity aimedEntity = this.riddenAimTarget.getEntity(this.world);
             if (aimedEntity == null || hitEntity != aimedEntity || !this.riddenAreaHitEntities.add(hitEntity.getEntityId())) return false;
+            aimedPoint = this.riddenAimTarget.position();
         }
 
+        if (aimedPoint != null && !HitboxTicker.STRUCK_PART.isBound() && HitboxBounds.of(entityIn) instanceof HitboxBounds bounds) {
+            for (RiftLibCollisionHitbox<?> part : bounds.parts()) {
+                if (part.isDisabled() || !part.shape().contains(aimedPoint, entityIn.getCollisionBorderSize())) continue;
+                return ScopedValue.where(HitboxTicker.STRUCK_PART, part).call(() -> this.attackEntityAsMob(entityIn));
+            }
+        }
         return this.attackEntityAsMob(entityIn);
     }
 
@@ -3363,8 +3372,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     @Nullable
     public BlockPos findNearestLandBlock(double detectRange, boolean onlyInFront) {
         double bodyYPos;
-        if (this instanceof RiftCreatureHitboxed hitboxedCreature) {
-            bodyYPos = hitboxedCreature.getMultiHitboxList().getCollisionHitboxByName("body").posY;
+        if (this instanceof RiftCreatureHitboxed hitboxedCreature && hitboxedCreature.getMultiHitboxList().hasCollisionHitboxByName("body")) {
+            bodyYPos = hitboxedCreature.getMultiHitboxList().getCollisionHitboxByName("body").getEntityBoundingBox().minY;
         }
         else bodyYPos = this.posY;
 
@@ -4874,7 +4883,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                     && this.getCurrentMove().equals(this.riddenAimingMoveName)) {
                 AxisAlignedBB areaBounds = new AxisAlignedBB(this.getPositionEyes(1f), this.getPositionEyes(1f))
                         .grow(this.riddenMeleeAimReach);
-                for (Entity entity : this.world.getEntitiesInAABBexcluding(this, areaBounds,
+                for (Entity entity : HitboxBounds.candidates(this.world, this, areaBounds,
                         entity -> entity != null && entity.isEntityAlive() && entity.canBeCollidedWith())) {
                     this.attackEntityWithMove(entity);
                 }

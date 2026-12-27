@@ -76,7 +76,7 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
         if (creature.getCurrentMove().isEmpty()) modelYaw = creature.getLookBasedAttackYaw(target);
         List<AxisAlignedBB> targets = getTargetBounds(target);
         return preview.bounds(creature.getPositionVector(), modelYaw).stream()
-                .anyMatch(bounds -> targets.stream().anyMatch(bounds::intersects));
+                .anyMatch(bounds -> targets.stream().anyMatch(box -> box.intersects(bounds)));
     }
 
     @Nullable
@@ -139,7 +139,10 @@ public class AnimatedHitboxDetectionRule extends DetectionRule {
                 }
             }
         }
-        if (targetBounds.isEmpty()) targetBounds.add(target.getEntityBoundingBox());
+        if (targetBounds.isEmpty()) {
+            if (target instanceof ICreature creature) targetBounds.add(creature.getCombatBounds());
+            else targetBounds.add(target.getEntityBoundingBox());
+        }
 
         return targetBounds;
     }
