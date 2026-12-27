@@ -108,7 +108,13 @@ public class RiftGeneralConfig {
 
         @Config.Name("Universal Spawn Blocks")
         @Config.Comment("Block identifiers followed by metadata; -1 matches all metadata values.")
-        public String[] spawnBlocks = {"minecraft:grass:0", "minecraft:dirt:-1", "minecraft:gravel:0", "minecraft:sand:-1", "minecraft:stone:-1", "minecraft:stained_hardened_clay:-1", "minecraft:snow:-1", "minecraft:snow_layer:-1"};
+        public String[] spawnBlocks = {
+                "minecraft:grass:0", "minecraft:dirt:-1", "minecraft:gravel:0", "minecraft:sand:-1",
+                "minecraft:stone:-1", "minecraft:stained_hardened_clay:-1", "minecraft:snow:-1",
+                "minecraft:snow_layer:-1", "biomesoplenty:grass:-1", "biomesoplenty:dirt:-1",
+                "biomesoplenty:mud:-1", "biomesoplenty:white_sand:-1", "biomesoplenty:dried_sand:-1",
+                "biomesoplenty:ash_block:-1", "biomesoplenty:hard_ice:-1"
+        };
 
         @Config.Name("Log Creature Spawns")
         public boolean logSpawns = false;

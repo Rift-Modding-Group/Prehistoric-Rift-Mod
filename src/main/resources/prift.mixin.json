@@ -6,6 +6,9 @@
   "target": "@env(DEFAULT)",
   "client": [
     "RiftMixinEntityRenderer",
+    "RiftMixinActiveRenderInfo",
+    "RiftMixinParticleManager",
+    "RiftMixinParticleCameraMode",
     "RiftMixinPlatformItemFade",
     "RiftMixinPlatformBlend",
     "RiftMixinPlatformShipFade",

@@ -377,7 +377,7 @@ public class ClientEvents {
                 minecraft, riddenCreature, event.getEntity(), event.getRenderPartialTicks()
         );
         if (cameraAngles == null) return;
-        event.setYaw(cameraAngles.yaw());
+        event.setYaw(cameraAngles.yaw() + 180f);
         event.setPitch(cameraAngles.pitch());
     }
 

@@ -58,6 +58,8 @@ public class CameraHandler {
     //selected move settings are independent of camera transition progress
     @Nullable
     private static RiftCreature aimingCreature;
+    @Nullable
+    private static RidingCameraAngles particleCamera;
     private boolean ridingAimActive;
     @NotNull
     private RidingAimSettings aimSettings = new RidingAimSettings(false, RiddenCrosshairType.POINT, null, 0D, false);
@@ -154,6 +156,7 @@ public class CameraHandler {
             @NotNull Entity riderEntity, double partialTicks
     ) {
         aimingCreature = null;
+        particleCamera = null;
         if (!this.enabled || !this.canUseRidingCamera(minecraft, riddenCreature)
                 || riddenCreature == null || riderEntity != minecraft.player
                 || minecraft.gameSettings.thirdPersonView != 1
@@ -220,7 +223,8 @@ public class CameraHandler {
         double horizontalLookDistance = Math.sqrt(cameraLookVector.x * cameraLookVector.x + cameraLookVector.z * cameraLookVector.z);
         float cameraYaw = (float) Math.toDegrees(Math.atan2(cameraLookVector.z, cameraLookVector.x)) - 90f;
         float cameraPitch = (float) -Math.toDegrees(Math.atan2(cameraLookVector.y, horizontalLookDistance));
-        return new RidingCameraAngles(cameraYaw + 180f, cameraPitch);
+        particleCamera = new RidingCameraAngles(cameraYaw, cameraPitch, cameraLookVector);
+        return particleCamera;
     }
 
     public float modifyRidingCameraFov(
@@ -416,6 +420,7 @@ public class CameraHandler {
 
     private void restorePreviousCamera(@NotNull Minecraft minecraft) {
         aimingCreature = null;
+        particleCamera = null;
         if (this.enabled && this.previousThirdPersonView >= 0) {
             minecraft.gameSettings.thirdPersonView = this.previousThirdPersonView;
         }
@@ -427,6 +432,16 @@ public class CameraHandler {
         this.creatureCameraSideExtent = 0D;
     }
 
+    @Nullable
+    public static RidingCameraAngles getParticleCamera() {
+        return particleCamera;
+    }
+
+    @NotNull
+    public static Vec3d getParticleLook(@NotNull Vec3d look) {
+        return particleCamera == null ? look : particleCamera.lookVector();
+    }
+
     public record RidingAimSettings(
             boolean melee, @NotNull RiddenCrosshairType crosshairType,
             @Nullable String moveName, double meleeReach, boolean leap
@@ -434,5 +449,5 @@ public class CameraHandler {
 
     public record CameraFrame(@NotNull Vec3d position, @NotNull Vec3d focusPosition, @NotNull Vec3d lookVector) {}
 
-    public record RidingCameraAngles(float yaw, float pitch) {}
+    public record RidingCameraAngles(float yaw, float pitch, @NotNull Vec3d lookVector) {}
 }
