@@ -192,7 +192,7 @@ public class RiftCreatureChargeHelper {
                             || this.creature.getCreaturePathNavigate().isBlockBreakTemporarilyDenied(position)) continue;
                     IBlockState state = this.creature.world.getBlockState(position);
                     if (ForgeEventFactory.onEntityDestroyBlock(this.creature, position, state)) {
-                        this.creature.world.destroyBlock(position, true);
+                        CreatureBlockQuery.destroyBlock(this.creature.world, position, state);
                     }
                     else this.creature.getCreaturePathNavigate().markBlockBreakDenied(position);
                 }

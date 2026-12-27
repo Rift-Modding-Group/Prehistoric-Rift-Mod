@@ -2791,7 +2791,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
             if (frontBounds == null) continue;
 
             CreatureBlockQuery query = new CreatureBlockQuery(this, frontBounds.grow(0D, 2D, 0D));
-            for (CreatureBlockQuery.Contact contact : query.collisions(frontBounds, true, null)) {
+            for (CreatureBlockQuery.Contact contact : query.collisions(frontBounds, true, null, true)) {
                 BlockPos immutablePos = contact.position();
                 if (!this.isBeingRidden()) {
                     BlockBreakPlanEntry planEntry = this.getBlockBreakPlan(immutablePos);
@@ -2841,7 +2841,7 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
                 continue;
             }
 
-            this.world.destroyBlock(blockPos, true);
+            CreatureBlockQuery.destroyBlock(this.world, blockPos, blockState);
         }
         this.getCreaturePathNavigate().invalidateBlockBreakPathCache();
     }
@@ -4514,8 +4514,8 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
     }
 
     @Override
-    public void updatePassenger(Entity passenger) {
-        IDynamicRideUser.super.updatePassenger(passenger);
+    public void updatePassenger(@NotNull Entity passenger) {
+        IDynamicRideUser.super.updateDynamicPassenger(passenger);
         if (passenger == this.getControllingPassenger() && this.canRotateMounted() && this.isRiddenAiming()) {
             float[] bounds = this.getRiddenAimPitchBounds(this.riddenAimingMoveName);
             this.rotationPitch = Math.clamp(passenger.rotationPitch, bounds[0], bounds[1]);

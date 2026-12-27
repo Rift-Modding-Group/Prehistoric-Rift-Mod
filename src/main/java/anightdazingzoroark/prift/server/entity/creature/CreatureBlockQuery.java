@@ -1,13 +1,17 @@
 package anightdazingzoroark.prift.server.entity.creature;
 
 import anightdazingzoroark.prift.server.ServerProxy;
+import net.minecraft.block.BlockLilyPad;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Intersectiond;
@@ -22,8 +26,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One synchronous search. Block positions stay in storage coordinates for Forge and
- * block updates, while collision heights and hit vectors are in world coordinates.
+ * Common helper for breaking blocks in general
+ * Also works with blocks on rifted valk ships
  */
 public class CreatureBlockQuery {
     private final RiftCreature creature;
@@ -44,6 +48,11 @@ public class CreatureBlockQuery {
 
     @NotNull
     public List<Contact> collisions(@NotNull AxisAlignedBB bounds, boolean includeTerrain, @Nullable Vec3d rayOrigin) {
+        return this.collisions(bounds, includeTerrain, rayOrigin, false);
+    }
+
+    @NotNull
+    public List<Contact> collisions(@NotNull AxisAlignedBB bounds, boolean includeTerrain, @Nullable Vec3d rayOrigin, boolean includeFloatingPlants) {
         List<Contact> result = new ArrayList<>();
         List<AxisAlignedBB> shapes = new ArrayList<>();
         for (int index = includeTerrain ? -1 : 0; index < this.ships.size(); index++) {
@@ -68,7 +77,10 @@ public class CreatureBlockQuery {
                 }
                 IBlockState state = this.creature.world.getBlockState(pos);
                 shapes.clear();
-                if (origin != null || ship != null) {
+                // Lily pads inherit a null collision box from BlockBush but supply a shape through this list.
+                boolean lilyPad = state.getBlock() instanceof BlockLilyPad;
+                boolean plant = state.getMaterial() == Material.PLANTS || state.getMaterial() == Material.VINE;
+                if (origin != null || ship != null || lilyPad || plant) {
                     if (origin != null && !state.getMaterial().isSolid()) continue;
                     state.addCollisionBoxToList(this.creature.world, pos, local, shapes, this.creature, false);
                 }
@@ -77,6 +89,13 @@ public class CreatureBlockQuery {
                     if (box == null) continue;
                     AxisAlignedBB collision = box.offset(pos);
                     if (collision.intersects(bounds)) shapes.add(collision);
+                }
+                // Only the animated break zone can target decorative pads with no physical collision.
+                if (includeFloatingPlants && shapes.isEmpty() && (lilyPad || plant) && !state.getBlock().hasTileEntity(state)) {
+                    AxisAlignedBB outline = state.getBoundingBox(this.creature.world, pos);
+                    if (!lilyPad && (outline.maxY > 0.25D || this.creature.world.getBlockState(pos.down()).getMaterial() != Material.WATER)) continue;
+                    AxisAlignedBB pad = outline.offset(pos);
+                    if (pad.intersects(local)) shapes.add(pad);
                 }
                 for (AxisAlignedBB shape : shapes) {
                     AxisAlignedBB worldBox = shape;
@@ -117,6 +136,16 @@ public class CreatureBlockQuery {
 
     public static boolean isOnShip(@NotNull Entity entity) {
         return ServerProxy.valkyriumLoaded && RiftedValkyriumAPI.getActiveShipOfEntity(entity).isPresent();
+    }
+
+    public static boolean isIce(@NotNull IBlockState state) {
+        return state.getMaterial() == Material.ICE || state.getMaterial() == Material.PACKED_ICE;
+    }
+
+    public static void destroyBlock(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state) {
+        if (world.destroyBlock(pos, true) && isIce(state)) {
+            world.setBlockState(pos, Blocks.FLOWING_WATER.getDefaultState());
+        }
     }
 
     public record Contact(@NotNull BlockPos position, @NotNull AxisAlignedBB bounds, @Nullable RayTraceResult hit, boolean onShip) {}

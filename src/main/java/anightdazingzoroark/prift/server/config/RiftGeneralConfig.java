@@ -85,7 +85,8 @@ public class RiftGeneralConfig {
 
         @Config.Name("Wild Creature Limit Per Player")
         @Config.Comment({
-                "The max amount of creatures within a 128 block distance of each player."
+                "Maximum wild creatures per spawn group near each player.",
+                "Counts creatures within 128 blocks horizontally, expanding for larger spawn distances. Set to 0 to disable natural spawning."
         })
         @Config.RangeInt(min = 0)
         public int wildCreatureLimit = 16;

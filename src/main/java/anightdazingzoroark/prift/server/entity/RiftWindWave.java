@@ -5,6 +5,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.util.TriConsumer;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
+import anightdazingzoroark.prift.server.entity.creature.CreatureBlockQuery;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
 import net.minecraft.block.state.IBlockState;
@@ -131,7 +132,7 @@ public class RiftWindWave {
                     float hardness = state.getBlockHardness(event.world, position);
                     if (hardness > 0f && hardness <= 1f
                             && state.getBlock().canEntityDestroy(state, event.world, position, wave.creator)) {
-                        event.world.destroyBlock(position, true);
+                        CreatureBlockQuery.destroyBlock(event.world, position, state);
                     }
                 }
             }

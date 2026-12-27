@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.entity;
 import anightdazingzoroark.prift.api.projectile.IProjectile;
 import anightdazingzoroark.prift.api.creature.ICreature;
 import anightdazingzoroark.prift.api.creature.Element;
+import anightdazingzoroark.prift.server.entity.creature.CreatureBlockQuery;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
 import anightdazingzoroark.prift.api.util.MathUtil;
@@ -15,6 +16,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.MultiPartEntityPart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Blocks;
 import net.minecraft.network.play.server.SPacketExplosion;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -132,7 +134,15 @@ public class RiftMoveExplosion extends Explosion {
     private static boolean detonate(@NotNull WorldServer world, @NotNull RiftMoveExplosion explosion) {
         if (ForgeEventFactory.onExplosionStart(world, explosion)) return false;
         explosion.doExplosionA();
+        List<BlockPos> ice = List.of();
+        if (explosion.damagesTerrain && explosion.owner instanceof RiftCreature) {
+            ice = explosion.getAffectedBlockPositions().stream()
+                    .filter(pos -> CreatureBlockQuery.isIce(world.getBlockState(pos))).toList();
+        }
         explosion.doExplosionB(false);
+        for (BlockPos pos : ice) {
+            if (world.isAirBlock(pos)) world.setBlockState(pos, Blocks.FLOWING_WATER.getDefaultState());
+        }
         if (!explosion.damagesTerrain) explosion.clearAffectedBlockPositions();
         for (EntityPlayer player : world.playerEntities) {
             if (player instanceof EntityPlayerMP serverPlayer

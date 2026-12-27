@@ -2,6 +2,7 @@ package anightdazingzoroark.prift.server.spawning;
 
 import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder;
+import anightdazingzoroark.prift.api.creature.builder.CreatureSpawnRuleBuilder.SpawnCategory;
 import anightdazingzoroark.prift.api.creature.config.RiftCreatureConfig;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import anightdazingzoroark.prift.server.ServerProxy;
@@ -14,9 +15,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
@@ -28,12 +31,14 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +48,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class RiftCreatureSpawning {
+    private static final String SPAWN_CATEGORY = "RiftSpawnCategory";
     private static final Pattern HEIGHT_TOKEN = Pattern.compile("\\G\\s*(MAX_WORLD_HEIGHT|SEA_LEVEL|(?:\\d+(?:\\.\\d*)?|\\.\\d+)|[()+*/-])");
     private final Map<WorldServer, Queue<ChunkPos>> pendingChunks = new HashMap<>();
 
@@ -86,14 +92,16 @@ public class RiftCreatureSpawning {
 
         int viewDistance = world.getMinecraftServer().getPlayerList().getViewDistance();
         double maxDistance = Math.clamp(RiftGeneralConfig.spawning.playerRadius + 16D, 64D, viewDistance * 16D);
-        // Share one count across queued chunks, player samples and every member of a group.
+        // Queued chunks and player samples share each player's remaining slots per category.
         List<SpawnArea> areas = new ArrayList<>();
         for (EntityPlayer player : world.playerEntities) {
             areas.add(new SpawnArea(player.posX, player.posZ, maxDistance, RiftGeneralConfig.spawning.wildCreatureLimit));
         }
         for (Entity entity : world.loadedEntityList) {
             if (entity instanceof RiftCreature creature && creature.isEntityAlive() && !creature.isTamed() && !creature.isNoDespawnRequired()) {
-                for (SpawnArea area : areas) area.count(creature.posX, creature.posZ);
+                SpawnCategory category = this.spawnCategory(creature, world.getHeight(), world.getSeaLevel());
+                if (category == null) continue;
+                for (SpawnArea area : areas) area.count(category, creature.posX, creature.posZ);
             }
         }
         if (areas.stream().allMatch(SpawnArea::isFull)) return;
@@ -116,20 +124,22 @@ public class RiftCreatureSpawning {
         for (int attempt = 0; attempt < 10; attempt++) {
             int x = chunk.x * 16 + world.rand.nextInt(16);
             int z = chunk.z * 16 + world.rand.nextInt(16);
-            if (areas.stream().anyMatch(area -> area.blocksSpawn(x + 0.5D, z + 0.5D))) continue;
             int height = Math.clamp(chunk.getHeight(new BlockPos(x, 0, z)) + 16, 1, world.getHeight());
             BlockPos pos;
             if (attempt % 2 == 0) pos = world.getTopSolidOrLiquidBlock(new BlockPos(x, 0, z));
             else pos = new BlockPos(x, world.rand.nextInt(height), z);
+            IBlockState state = world.getBlockState(pos);
+            double spawnY = this.spawnY(world, pos, state);
             double playerRadius = RiftGeneralConfig.spawning.playerRadius;
             if (world.playerEntities.stream().anyMatch(player -> this.isWithin(
-                    player.posX, player.posY, player.posZ, pos.getX(), pos.getY(), pos.getZ(), playerRadius))) continue;
+                    player.posX, player.posY, player.posZ, pos.getX(), spawnY, pos.getZ(), playerRadius))) continue;
             if (world.playerEntities.stream().noneMatch(player -> this.isWithin(
-                    player.posX, player.posY, player.posZ, pos.getX(), pos.getY(), pos.getZ(), maxDistance))) continue;
+                    player.posX, player.posY, player.posZ, pos.getX(), spawnY, pos.getZ(), maxDistance))) continue;
             Biome biome = world.getBiome(pos);
             int time = (int) (world.getWorldTime() % 24000L);
             Boolean clearSky = null;
-            for (CreatureSpawnRuleBuilder.SpawnCategory category : CreatureSpawnRuleBuilder.SpawnCategory.values()) {
+            for (SpawnCategory category : SpawnCategory.values()) {
+                if (areas.stream().anyMatch(area -> area.blocksSpawn(category, x + 0.5D, z + 0.5D))) continue;
                 List<Map.Entry<String, CreatureSpawnRuleBuilder>> eligible = new ArrayList<>();
                 long totalWeight = 0;
                 for (String creatureName : RiftCreatureRegistry.getCreatureNames()) {
@@ -172,22 +182,12 @@ public class RiftCreatureSpawning {
                             if (matches && !negative) included = true;
                         }
                         if (!included || excluded) continue;
-                        Material material = world.getBlockState(pos).getMaterial();
                         IBlockState below = world.getBlockState(pos.down());
                         boolean land = rule.getOnLand() && (this.matchesBlock(below, Arrays.asList(RiftGeneralConfig.spawning.spawnBlocks)) || this.matchesBlock(below, rule.getSpawnBlocksWhitelist()))
                                 && !this.matchesBlock(below, rule.getSpawnBlocksBlacklist());
-                        if (!this.matches(land, rule.getInWater(), rule.getInAir(), material)) continue;
+                        if (!this.matches(land, rule.getInWater(), rule.getInAir(), state.getMaterial())) continue;
                         if (rule.getMustSeeSky()) {
-                            if (clearSky == null) {
-                                clearSky = true;
-                                for (int y = pos.getY(); y < world.getHeight(); y++) {
-                                    Material above = world.getBlockState(new BlockPos(x, y, z)).getMaterial();
-                                    if (above != Material.AIR && above != Material.LEAVES && above != Material.PLANTS && above != Material.VINE && above != Material.GLASS && above != Material.WATER) {
-                                        clearSky = false;
-                                        break;
-                                    }
-                                }
-                            }
+                            if (clearSky == null) clearSky = this.hasClearSky(world, pos, world.getHeight());
                             if (!clearSky) continue;
                         }
                         if (!rule.getStructures().isEmpty()) {
@@ -231,29 +231,21 @@ public class RiftCreatureSpawning {
                 for (int i = 0; i < count; i++) {
                     int groupX = i == 0 ? x : x + world.rand.nextInt(9) - 4;
                     int groupZ = i == 0 ? z : z + world.rand.nextInt(9) - 4;
-                    if (areas.stream().anyMatch(area -> area.blocksSpawn(groupX + 0.5D, groupZ + 0.5D))) continue;
+                    if (areas.stream().anyMatch(area -> area.blocksSpawn(category, groupX + 0.5D, groupZ + 0.5D))) continue;
                     BlockPos groupPos = new BlockPos(groupX, pos.getY(), groupZ);
                     if (!world.isBlockLoaded(groupPos) || world.getBiome(groupPos) != biome) continue;
-                    Material groupMaterial = world.getBlockState(groupPos).getMaterial();
+                    IBlockState groupState = world.getBlockState(groupPos);
+                    Material groupMaterial = groupState.getMaterial();
                     IBlockState groupBelow = world.getBlockState(groupPos.down());
                     boolean groupLand = rule.getOnLand() && (this.matchesBlock(groupBelow, Arrays.asList(RiftGeneralConfig.spawning.spawnBlocks))
                             || this.matchesBlock(groupBelow, rule.getSpawnBlocksWhitelist())) && !this.matchesBlock(groupBelow, rule.getSpawnBlocksBlacklist());
                     if (!this.matches(groupLand, rule.getInWater(), rule.getInAir(), groupMaterial)) continue;
-                    if (rule.getMustSeeSky()) {
-                        boolean clear = true;
-                        for (int y = groupPos.getY(); y < world.getHeight(); y++) {
-                            Material above = world.getBlockState(new BlockPos(groupX, y, groupZ)).getMaterial();
-                            if (above != Material.AIR && above != Material.LEAVES && above != Material.PLANTS && above != Material.VINE && above != Material.GLASS && above != Material.WATER) {
-                                clear = false;
-                                break;
-                            }
-                        }
-                        if (!clear) continue;
-                    }
+                    if (rule.getMustSeeSky() && !this.hasClearSky(world, groupPos, world.getHeight())) continue;
+                    double groupY = this.spawnY(world, groupPos, groupState);
                     if (world.playerEntities.stream().anyMatch(player -> this.isWithin(
-                            player.posX, player.posY, player.posZ, groupPos.getX(), groupPos.getY(), groupPos.getZ(), playerRadius))) continue;
+                            player.posX, player.posY, player.posZ, groupPos.getX(), groupY, groupPos.getZ(), playerRadius))) continue;
                     RiftCreature creature = RiftCreatureRegistry.createCreature(world, selected.getKey());
-                    creature.setPosition(groupX + 0.5, pos.getY(), groupZ + 0.5);
+                    creature.setPosition(groupX + 0.5, groupY, groupZ + 0.5);
                     List<RiftCreature> nearby = world.getEntitiesWithinAABB(RiftCreature.class, creature.getEntityBoundingBox().grow(64), other -> !other.isTamed());
                     String name = selected.getKey();
                     if (nearby.stream().filter(other -> other.getCreatureName().equals(name)).count() >= rule.getDensityLimit()
@@ -269,12 +261,13 @@ public class RiftCreatureSpawning {
                         if (rule.getInWater() && groupMaterial == Material.WATER) {
                             if (space != Material.WATER) fits = false;
                         }
-                        else if (space != Material.AIR && space != Material.PLANTS && space != Material.VINE) fits = false;
+                        else if (!this.isClearSpace(space, groupLand && block.getY() == groupPos.getY())) fits = false;
                     }
                     if (!fits) continue;
                     creature.onInitialSpawn(world.getDifficultyForLocation(groupPos), null);
+                    creature.getEntityData().setString(SPAWN_CATEGORY, category.name());
                     if (world.spawnEntity(creature)) {
-                        for (SpawnArea area : areas) area.count(creature.posX, creature.posZ);
+                        for (SpawnArea area : areas) area.count(category, creature.posX, creature.posZ);
                         spawned = true;
                         if (RiftGeneralConfig.spawning.logSpawns) RiftInitialize.logger.info("Spawned {} at {}", name, groupPos);
                     }
@@ -412,11 +405,56 @@ public class RiftCreatureSpawning {
         return false;
     }
 
+    protected double spawnY(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull IBlockState state) {
+        if (state.getMaterial() != Material.SNOW) return pos.getY();
+        // The surface search skips snow layers. Stand on their collision surface, not their visual top.
+        AxisAlignedBB snow = state.getCollisionBoundingBox(world, pos);
+        return snow == null ? pos.getY() : pos.getY() + snow.maxY;
+    }
+
+    protected boolean hasClearSky(@NotNull IBlockAccess world, @NotNull BlockPos pos, int height) {
+        for (int y = pos.getY(); y < height; y++) {
+            Material above = world.getBlockState(new BlockPos(pos.getX(), y, pos.getZ())).getMaterial();
+            if (!this.isClearSpace(above, y == pos.getY()) && above != Material.LEAVES
+                    && above != Material.GLASS && above != Material.WATER) return false;
+        }
+        return true;
+    }
+
+    protected boolean isClearSpace(@NotNull Material material, boolean atLandSurface) {
+        return material == Material.AIR || material == Material.PLANTS || material == Material.VINE
+                || atLandSurface && material == Material.SNOW;
+    }
+
+    @Nullable
+    protected SpawnCategory spawnCategory(@NotNull RiftCreature creature, int worldHeight, int seaLevel) {
+        NBTTagCompound data = creature.getEntityData();
+        String saved = data.getString(SPAWN_CATEGORY);
+        for (SpawnCategory category : SpawnCategory.values()) {
+            if (category.name().equals(saved)) return category;
+        }
+
+        // Older saves lack the original rule. Prefer a matching height for species with cave variants.
+        List<CreatureSpawnRuleBuilder> rules = creature.getCreatureConfig().spawnRules;
+        if (rules == null) return null;
+        SpawnCategory fallback = null;
+        for (CreatureSpawnRuleBuilder rule : rules) {
+            if (rule == null || rule.getCategory() == null) continue;
+            if (fallback == null) fallback = rule.getCategory();
+            if (rule.getYLevelRange() != null && this.matchesHeight(rule.getYLevelRange(), MathHelper.floor(creature.posY), worldHeight, seaLevel)) {
+                fallback = rule.getCategory();
+                break;
+            }
+        }
+        if (fallback != null) data.setString(SPAWN_CATEGORY, fallback.name());
+        return fallback;
+    }
+
     protected static class SpawnArea {
         private final double x;
         private final double z;
         private final double radiusSquared;
-        private int remaining;
+        private final EnumMap<SpawnCategory, Integer> remaining = new EnumMap<>(SpawnCategory.class);
 
         public SpawnArea(double x, double z, double maxDistance, int limit) {
             this.x = x;
@@ -424,7 +462,7 @@ public class RiftCreatureSpawning {
             // Allow for group members offset by up to four blocks on each axis and block centering.
             double radius = Math.max(128D, maxDistance + 7D);
             this.radiusSquared = radius * radius;
-            this.remaining = limit;
+            for (SpawnCategory category : SpawnCategory.values()) this.remaining.put(category, limit);
         }
 
         private boolean contains(double x, double z) {
@@ -433,16 +471,17 @@ public class RiftCreatureSpawning {
             return dx * dx + dz * dz <= this.radiusSquared;
         }
 
-        public void count(double x, double z) {
-            if (!this.isFull() && this.contains(x, z)) this.remaining--;
+        public void count(@NotNull SpawnCategory category, double x, double z) {
+            int slots = this.remaining.get(category);
+            if (slots > 0 && this.contains(x, z)) this.remaining.put(category, slots - 1);
         }
 
         public boolean isFull() {
-            return this.remaining <= 0;
+            return this.remaining.values().stream().allMatch(slots -> slots <= 0);
         }
 
-        public boolean blocksSpawn(double x, double z) {
-            return this.isFull() && this.contains(x, z);
+        public boolean blocksSpawn(@NotNull SpawnCategory category, double x, double z) {
+            return this.remaining.get(category) <= 0 && this.contains(x, z);
         }
     }
 }

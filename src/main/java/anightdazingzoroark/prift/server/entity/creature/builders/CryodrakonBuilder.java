@@ -12,6 +12,7 @@ import anightdazingzoroark.prift.api.creature.builder.MoveRuleBuilder.MoveCatego
 import anightdazingzoroark.prift.api.creature.builder.RiftCreatureBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -180,7 +181,10 @@ public class CryodrakonBuilder extends RiftCreatureBuilder {
                         world.setBlockState(position, Blocks.PACKED_ICE.getDefaultState(), 3);
                         break;
                     }
-                    if (!world.setBlockToAir(position)) break;
+                    if (state.getMaterial() == Material.ICE || state.getMaterial() == Material.PACKED_ICE) {
+                        if (!world.setBlockState(position, Blocks.FLOWING_WATER.getDefaultState())) break;
+                    }
+                    else if (!world.setBlockToAir(position)) break;
                     position = next;
                 }
             }

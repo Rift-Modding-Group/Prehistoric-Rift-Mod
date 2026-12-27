@@ -4,6 +4,7 @@ import anightdazingzoroark.prift.api.creature.Element;
 import anightdazingzoroark.prift.api.swirler.RiftSwirlerBuilder;
 import anightdazingzoroark.prift.api.creature.builder.CreatureMoveBuilder;
 import anightdazingzoroark.prift.api.util.MathUtil;
+import anightdazingzoroark.prift.server.entity.creature.CreatureBlockQuery;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
 import anightdazingzoroark.prift.server.sound.RiftSounds;
@@ -306,12 +307,13 @@ public class RiftSwirler extends Entity implements IAnimatable<AnimationDataEnti
                     new BlockPos(damageArea.minX, damageArea.minY - 0.01D, damageArea.minZ),
                     new BlockPos(Math.ceil(damageArea.maxX) - 1D, Math.ceil(damageArea.maxY) - 1D, Math.ceil(damageArea.maxZ) - 1D))
             ) {
-                if (!canBreakBlock(this.world, position, this.world.getBlockState(position), this.swirlerBuilder.getFireEffects())) continue;
+                IBlockState state = this.world.getBlockState(position);
+                if (!canBreakBlock(this.world, position, state, this.swirlerBuilder.getFireEffects())) continue;
                 AxisAlignedBB blockBounds = new AxisAlignedBB(position);
                 if (contactProgress(breakingStart, blockBounds, actualMovement) <= 1D
                         || damageVerticalSweeps.stream().anyMatch(box -> box.grow(0D, 0.01D, 0D).intersects(blockBounds))
                 ) {
-                    this.world.destroyBlock(position, true);
+                    CreatureBlockQuery.destroyBlock(this.world, position, state);
                 }
             }
             if (this.swirlerBuilder.getFireEffects()) {

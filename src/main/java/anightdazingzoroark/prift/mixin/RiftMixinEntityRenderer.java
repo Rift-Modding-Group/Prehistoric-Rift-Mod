@@ -13,7 +13,6 @@ import net.minecraftforge.fml.common.Loader;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -21,9 +20,6 @@ import valkyrienwarfare.api.RiftedValkyriumAPI;
 
 @Mixin(EntityRenderer.class)
 public class RiftMixinEntityRenderer {
-    @Shadow
-    private Minecraft mc;
-
     @Nullable
     @WrapOperation(
             method = "getMouseOver",
@@ -48,17 +44,15 @@ public class RiftMixinEntityRenderer {
      * hit, its to prevent HWYLA and similar mods from showing their info
      * */
     @Inject(method = "getMouseOver", at = @At("RETURN"))
-    private void ignoreRiddenEntityTarget(float partialTicks, CallbackInfo ci) {
-        if (this.mc.player == null || this.mc.objectMouseOver == null || this.mc.objectMouseOver.typeOfHit != RayTraceResult.Type.ENTITY) return;
+    private void ignoreRiddenEntityTarget(float partialTicks, @NotNull CallbackInfo ci) {
+        Minecraft mc = Minecraft.getMinecraft();
+        RayTraceResult hit = mc.objectMouseOver;
+        if (mc.player == null || hit == null || hit.typeOfHit != RayTraceResult.Type.ENTITY) return;
 
-        Entity targetedEntity = this.mc.objectMouseOver.entityHit;
-        if (targetedEntity == null || targetedEntity.getLowestRidingEntity() != this.mc.player.getLowestRidingEntity()) return;
+        Entity targetedEntity = hit.entityHit;
+        if (targetedEntity == null || targetedEntity.getLowestRidingEntity() != mc.player.getLowestRidingEntity()) return;
 
-        this.mc.pointedEntity = null;
-        this.mc.objectMouseOver = new RayTraceResult(
-                RayTraceResult.Type.MISS,
-                this.mc.objectMouseOver.hitVec,
-                null, new BlockPos(this.mc.objectMouseOver.hitVec)
-        );
+        mc.pointedEntity = null;
+        mc.objectMouseOver = new RayTraceResult(RayTraceResult.Type.MISS, hit.hitVec, null, new BlockPos(hit.hitVec));
     }
 }
