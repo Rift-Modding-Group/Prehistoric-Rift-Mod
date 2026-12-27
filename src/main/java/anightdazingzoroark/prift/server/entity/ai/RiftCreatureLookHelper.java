@@ -28,9 +28,12 @@ public class RiftCreatureLookHelper extends EntityLookHelper {
             boolean canLookWhileUsing = charge != null && charge.getCanLookWhileUsing();
             if (target != null && target.isEntityAlive() && !this.creature.isBeingRidden()
                     && !this.creature.getIsSleeping() && !this.creature.isStaggered() && !this.creature.isBreakingBlocks()
-                    && (this.creature.getCurrentMove().isEmpty() || this.creature.canRotateWhileCharging() || canLookWhileUsing)
             ) {
-                this.setLookPositionWithEntity(target, 30f, this.creature.getVerticalFaceSpeed());
+                if (this.creature.getCurrentMove().isEmpty() || this.creature.canRotateWhileCharging() || canLookWhileUsing) {
+                    this.setLookPositionWithEntity(target, 30f, this.creature.getVerticalFaceSpeed());
+                }
+                // Vanilla zeroes pitch without a look request, undoing the pose held by the move ticker.
+                else if (!this.getIsLooking()) return;
             }
         }
         super.onUpdateLook();

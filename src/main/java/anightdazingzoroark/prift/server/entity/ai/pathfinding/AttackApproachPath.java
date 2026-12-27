@@ -3,6 +3,7 @@ package anightdazingzoroark.prift.server.entity.ai.pathfinding;
 import anightdazingzoroark.prift.api.creature.builder.detectionRule.AnimatedHitboxDetectionRule;
 import anightdazingzoroark.prift.server.entity.creature.CreatureBlockQuery;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
+import anightdazingzoroark.prift.server.entity.creatureMoves.CreatureMoveHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.pathfinding.Path;
 import net.minecraft.pathfinding.PathNodeType;
@@ -18,7 +19,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import java.util.function.Function;
 import java.util.stream.IntStream;
 
 /**
@@ -56,40 +56,10 @@ public class AttackApproachPath extends Path {
 
         AnimatedHitboxDetectionRule.AttackPreview preview = detection.createPreview(creature, target);
         if (preview == null) return null;
-        float yaw = creature.getLookBasedAttackYaw(target);
-        AttackApproachPath path = findPath(
-                creature, target, preview.bounds(Vec3d.ZERO, yaw),
-                position -> preview.bounds(position, creature.getCreatureLookHelper().getLookBasedAttackYaw(target, position)),
-                AnimatedHitboxDetectionRule.getTargetBounds(target)
-        );
-        if (path != null) {
-            // The neck pose can change while climbing; use the live prediction on arrival.
-            path.targetWithinRange = () -> !target.isEntityAlive() || detection.targetWithinRange(creature, target);
-        }
-        return path;
-    }
-
-    public static boolean canFinish(@NotNull AttackApproachPath path) {
-        return path.targetWithinRange == null || path.targetWithinRange.getAsBoolean();
-    }
-
-    /**
-     * An attack position belongs to the target pose used when it was planned.
-     * */
-    public static boolean isTargetPositionCurrent(@NotNull AttackApproachPath path, @NotNull Vec3d targetPosition) {
-        return path.plannedTargetPosition == null || path.plannedTargetPosition.squareDistanceTo(targetPosition) <= 0.0625D;
-    }
-
-    /**
-     * Find a supported position on the creature's current level where the actual attack can connect.
-     * */
-    @Nullable
-    public static AttackApproachPath findPath(
-            @NotNull RiftCreature creature, @NotNull EntityLivingBase target, @NotNull List<AxisAlignedBB> relativeHitboxes,
-            @NotNull Function<Vec3d, List<AxisAlignedBB>> hitboxesAtPosition, @NotNull List<AxisAlignedBB> targetBounds
-    ) {
+        float initialYaw = creature.getLookBasedAttackYaw(target);
+        List<AxisAlignedBB> targetBounds = AnimatedHitboxDetectionRule.getTargetBounds(target);
         double maximumReach = 0D;
-        for (AxisAlignedBB bounds : relativeHitboxes) {
+        for (AxisAlignedBB bounds : preview.bounds(Vec3d.ZERO, initialYaw)) {
             double x = Math.max(Math.abs(bounds.minX), Math.abs(bounds.maxX));
             double z = Math.max(Math.abs(bounds.minZ), Math.abs(bounds.maxZ));
             maximumReach = Math.max(maximumReach, Math.sqrt(x * x + z * z));
@@ -124,8 +94,8 @@ public class AttackApproachPath extends Path {
             ) {
                 continue;
             }
-            List<AxisAlignedBB> volumes = hitboxesAtPosition.apply(position);
-            if (volumes.stream().noneMatch(volume -> targetBounds.stream().anyMatch(box -> box.intersects(volume)))) continue;
+            float attackYaw = creature.getCreatureLookHelper().getLookBasedAttackYaw(target, position);
+            if (!CreatureMoveHelper.intersectsAttackPreview(preview, position, attackYaw, targetBounds)) continue;
 
             if (pathAttempts++ >= MAX_PATH_ATTEMPTS) break;
             Path path = creature.getNavigator().getPathToXYZ(position.x, position.y, position.z);
@@ -149,15 +119,23 @@ public class AttackApproachPath extends Path {
             }
             if (safePath) {
                 AttackApproachPath approachPath = new AttackApproachPath(path, target.getPositionVector());
-                approachPath.targetWithinRange = () -> {
-                    if (!target.isEntityAlive()) return true;
-                    List<AxisAlignedBB> liveTargetBounds = AnimatedHitboxDetectionRule.getTargetBounds(target);
-                    return hitboxesAtPosition.apply(creature.getPositionVector()).stream()
-                            .anyMatch(volume -> liveTargetBounds.stream().anyMatch(box -> box.intersects(volume)));
-                };
+                // Recheck the live pose and target on arrival, including any change in neck angle.
+                approachPath.targetWithinRange = () -> !target.isEntityAlive()
+                        || CreatureMoveHelper.targetMatchesAnyDetectionRule(List.of(detection), creature, target);
                 return approachPath;
             }
         }
         return null;
+    }
+
+    public static boolean canFinish(@NotNull AttackApproachPath path) {
+        return path.targetWithinRange == null || path.targetWithinRange.getAsBoolean();
+    }
+
+    /**
+     * An attack position belongs to the target pose used when it was planned.
+     * */
+    public static boolean isTargetPositionCurrent(@NotNull AttackApproachPath path, @NotNull Vec3d targetPosition) {
+        return path.plannedTargetPosition == null || path.plannedTargetPosition.squareDistanceTo(targetPosition) <= 0.0625D;
     }
 }

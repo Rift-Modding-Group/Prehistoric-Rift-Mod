@@ -59,12 +59,15 @@ public class RiftFindTarget extends EntityAITarget {
         }
 
         this.targetEntity = null;
+        double targetDistance = this.getTargetDistance();
+        double maxDistanceSq = targetDistance * targetDistance;
         double nearestSq = Double.MAX_VALUE;
         for (EntityLivingBase candidate : this.taskOwner.world.getEntitiesWithinAABB(
-                EntityLivingBase.class, this.getTargetableArea(this.getTargetDistance()), EntitySelectors.NOT_SPECTATING)) {
+                EntityLivingBase.class, this.getTargetableArea(targetDistance), EntitySelectors.NOT_SPECTATING)) {
             if (candidate == this.creature || !candidate.isEntityAlive()) continue;
             double distanceSq = this.creature.getDistanceSq(candidate);
-            if (distanceSq >= nearestSq || !this.isSuitableTarget(candidate, false)) continue;
+            // Match EntityAITarget's 3D range so it won't drop a new target on the next tick.
+            if (distanceSq > maxDistanceSq || distanceSq >= nearestSq || !this.isSuitableTarget(candidate, false)) continue;
             nearestSq = distanceSq;
             this.targetEntity = candidate;
         }
