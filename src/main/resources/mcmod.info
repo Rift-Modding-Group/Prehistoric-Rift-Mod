@@ -9,7 +9,7 @@
     "updateUrl": "",
     "authorList": ["ANightDazingZoroark"],
     "credits": "Authors of this project",
-    "logoFile": "",
+    "logoFile": "prift_logo.png",
     "screenshots": [],
     "dependencies": ["cleanroom@[0.7.0-alpha,)", "riftlib@[1.0.0,)", "modularui@[3.1.0,)"]
   }
