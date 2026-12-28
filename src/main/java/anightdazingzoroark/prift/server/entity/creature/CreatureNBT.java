@@ -373,4 +373,10 @@ public record CreatureNBT(@NotNull NBTTagCompound nbtTagCompound) implements IRi
     public void setCustomNameTag(String value) {
         this.nbtTagCompound.setString("CustomName", value);
     }
+
+    public boolean hasPlatformInOtherDimension(int dimension) {
+        if (this.nbtTagCompound.isEmpty()) return false;
+        NBTTagCompound platform = this.nbtTagCompound.getCompoundTag("ForgeData").getCompoundTag("PlatformSaddle");
+        return platform.hasUniqueId("Ship") && platform.getInteger("Dimension") != dimension;
+    }
 }

@@ -246,6 +246,7 @@ party.warning.party_full=Your party is full! This creature will remain outside y
 party.warning.cannot_summon=This creature cannot be summoned at your location!
 party.warning.cannot_teleport=This creature cannot be teleported to your location!
 party.warning.cannot_summon_dead=This creature is dead and cannot be summoned!
+party.warning.platform_other_dimension=You can only summon this creature in the dimension where its platform was built.
 party.warning.summon_success=Successfully summoned creature
 party.warning.dismiss_success=Successfully dismissed creature
 party.warning.killed_mob=%s has slain %s!

@@ -152,6 +152,11 @@ public class PlayerPartyProperties extends AbstractEntityProperties<EntityPlayer
             return;
         }
 
+        if (storedCreature.hasPlatformInOtherDimension(this.getEntityHolder().dimension)) {
+            this.getEntityHolder().sendStatusMessage(new TextComponentTranslation("party.warning.platform_other_dimension"), false);
+            return;
+        }
+
         if (!this.canSummonAtCurrentPosition()) {
             this.getEntityHolder().sendStatusMessage(new TextComponentTranslation("party.warning.cannot_summon"), false);
             return;

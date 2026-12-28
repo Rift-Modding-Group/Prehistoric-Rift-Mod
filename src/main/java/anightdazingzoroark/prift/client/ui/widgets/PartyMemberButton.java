@@ -138,7 +138,8 @@ public class PartyMemberButton extends ContextMenuButton<PartyMemberButton> {
         if (storedCreature.getHealth() <= 0f) return false;
 
         PlayerPartyProperties playerParty = PlayerPartyProperties.get(Minecraft.getMinecraft().player);
-        return playerParty != null && playerParty.canSummonAtCurrentPosition();
+        return playerParty != null && !storedCreature.hasPlatformInOtherDimension(Minecraft.getMinecraft().player.dimension)
+                && playerParty.canSummonAtCurrentPosition();
     }
 
     @Nullable
@@ -147,6 +148,9 @@ public class PartyMemberButton extends ContextMenuButton<PartyMemberButton> {
         CreatureNBT storedCreature = this.getStoredCreature();
         if (storedCreature == null || storedCreature.nbtTagCompound().isEmpty()) return null;
         if (storedCreature.getHealth() <= 0f) return IKey.lang("party.warning.cannot_summon_dead");
+        if (storedCreature.hasPlatformInOtherDimension(Minecraft.getMinecraft().player.dimension)) {
+            return IKey.lang("party.warning.platform_other_dimension");
+        }
         return IKey.lang("party.warning.cannot_summon");
     }
 

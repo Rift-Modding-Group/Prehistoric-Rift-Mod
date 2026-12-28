@@ -246,6 +246,7 @@ party.warning.party_full=¡Tu equipo está lleno! Esta criatura permanecerá fue
 party.warning.cannot_summon=¡Esta criatura no se puede invocar en tu ubicación!
 party.warning.cannot_teleport=¡Esta criatura no se puede teletransportar a tu ubicación!
 party.warning.cannot_summon_dead=¡Esta criatura está muerta y no se puede invocar!
+party.warning.platform_other_dimension=Solo puedes invocar a esta criatura en la dimensión donde se construyó su plataforma.
 party.warning.summon_success=Criatura invocada correctamente
 party.warning.dismiss_success=Criatura retirada correctamente
 party.warning.killed_mob=¡%s ha asesinado a %s!
