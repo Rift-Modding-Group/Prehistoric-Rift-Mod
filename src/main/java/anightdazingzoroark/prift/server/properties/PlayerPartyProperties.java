@@ -8,7 +8,6 @@ import anightdazingzoroark.prift.server.entity.creature.CreatureStorageTransfer.
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreatureRegistry;
 import anightdazingzoroark.prift.server.entity.creature.IRiftCreature;
-import anightdazingzoroark.prift.util.RiftUtil;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.AbstractEntityProperties;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertySystem.RiftLibProperty;
 import anightdazingzoroark.riftlib.nbtStorageUser.propertyValue.IntegerPropertyValue;
@@ -17,9 +16,14 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.WorldServer;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.gen.ChunkProviderServer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -128,20 +132,11 @@ public class PlayerPartyProperties extends AbstractEntityProperties<EntityPlayer
         CreatureNBT storedCreature = this.getCreatureStorage().getCreature(selectedPosition);
         if (storedCreature.nbtTagCompound().isEmpty() || !storedCreature.isOwner(this.getEntityHolder())) return;
 
-        Entity correspondingEntity = RiftUtil.getEntityWithUUID(this.getEntityHolder().world, storedCreature.getUniqueID());
         if (storedCreature.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.PARTY) {
-            if (correspondingEntity instanceof RiftCreature creature) {
-                creature.setDeploymentType(RiftCreatureEnums.CreatureDeployment.PARTY_INACTIVE);
-                this.storeCreatureAt(selectedPosition, creature);
-                creature.setDead();
+            if (this.dismissPartyMember(selectedPosition)) {
+                this.set(STORAGE_IDENTIFIER, this.getCreatureStorage());
+                this.getEntityHolder().sendStatusMessage(new TextComponentTranslation("party.warning.dismiss_success"), false);
             }
-            else {
-                storedCreature.setDeploymentType(RiftCreatureEnums.CreatureDeployment.PARTY_INACTIVE);
-                CreatureStorage creatureStorage = this.getCreatureStorage();
-                creatureStorage.setCreature(selectedPosition, storedCreature);
-                this.set(creatureStorage.getIdentifier(), creatureStorage);
-            }
-            this.getEntityHolder().sendStatusMessage(new TextComponentTranslation("party.warning.dismiss_success"), false);
             return;
         }
 
@@ -174,9 +169,7 @@ public class PlayerPartyProperties extends AbstractEntityProperties<EntityPlayer
             return;
         }
 
-        CreatureStorage creatureStorage = this.getCreatureStorage();
-        creatureStorage.setCreature(selectedPosition, storedCreature);
-        this.set(creatureStorage.getIdentifier(), creatureStorage);
+        this.storeCreatureAt(selectedPosition, creature);
         if (creature.getRideOnSummon() && creature.canBeRidden() && creature.isSaddled() && !creature.getIsSleeping()) {
             this.getEntityHolder().startRiding(creature);
         }
@@ -257,11 +250,63 @@ public class PlayerPartyProperties extends AbstractEntityProperties<EntityPlayer
     }
 
     private void storeCreatureAt(int index, @NotNull RiftCreature creature) {
-        NBTTagCompound nbtTagCompound = new NBTTagCompound();
-        creature.writeToNBT(nbtTagCompound);
+        this.storeCreatureAt(index, creature, true);
+    }
 
-        CreatureStorage creatureStorage = this.getCreatureStorage();
-        creatureStorage.setCreature(index, new CreatureNBT(nbtTagCompound));
-        this.set(creatureStorage.getIdentifier(), creatureStorage);
+    private void storeCreatureAt(int index, @NotNull RiftCreature creature, boolean sync) {
+        NBTTagCompound snapshot = new NBTTagCompound();
+        creature.writeToNBT(snapshot);
+        CreatureStorage storage = this.getCreatureStorage();
+        storage.setCreature(index, new CreatureNBT(snapshot));
+        if (sync) this.set(STORAGE_IDENTIFIER, storage);
+    }
+
+    public void dismissDeployedMembers(boolean sync) {
+        if (this.getEntityHolder().world.isRemote) return;
+        boolean changed = false;
+        for (int index = 0; index < this.getCreatureStorage().getSize(); index++) {
+            changed |= this.dismissPartyMember(index);
+        }
+        if (changed && sync) this.set(STORAGE_IDENTIFIER, this.getCreatureStorage());
+    }
+
+    private boolean dismissPartyMember(int index) {
+        EntityPlayer player = this.getEntityHolder();
+        CreatureStorage storage = this.getCreatureStorage();
+        CreatureNBT member = storage.getCreature(index);
+        if (member.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.PARTY || !member.isOwner(player)) return false;
+
+        MinecraftServer server = player.getServer();
+        if (server == null) return false;
+        Entity entity = server.getEntityFromUuid(member.getUniqueID());
+        if (entity == null) {
+            NBTTagList position = member.nbtTagCompound().getTagList("Pos", 6);
+            if (position.tagCount() == 3 && member.nbtTagCompound().hasKey("Dimension")) {
+                WorldServer world = server.getWorld(member.nbtTagCompound().getInteger("Dimension"));
+                if (world != null) {
+                    int x = MathHelper.floor(position.getDoubleAt(0)) >> 4;
+                    int z = MathHelper.floor(position.getDoubleAt(2)) >> 4;
+                    ChunkProviderServer chunks = world.getChunkProvider();
+                    if (!chunks.chunkExists(x, z)) {
+                        Chunk loaded = chunks.loadChunk(x, z);
+                        if (loaded != null) chunks.queueUnload(loaded);
+                    }
+                    entity = world.getEntityFromUuid(member.getUniqueID());
+                }
+            }
+        }
+        if (entity == null) {
+            member.setDeploymentType(RiftCreatureEnums.CreatureDeployment.PARTY_INACTIVE);
+            return true;
+        }
+        if (!(entity instanceof RiftCreature creature) || !player.getUniqueID().equals(creature.getOwnerId())
+                || creature.getDeploymentType() != RiftCreatureEnums.CreatureDeployment.PARTY) return false;
+
+        creature.removePassengers();
+        creature.dismountRidingEntity();
+        creature.setDeploymentType(RiftCreatureEnums.CreatureDeployment.PARTY_INACTIVE);
+        this.storeCreatureAt(index, creature, false);
+        creature.setDead();
+        return true;
     }
 }

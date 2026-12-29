@@ -15,6 +15,7 @@ import anightdazingzoroark.prift.server.entity.RiftVineCage;
 import anightdazingzoroark.prift.server.entity.creature.RiftCreature;
 import anightdazingzoroark.prift.server.item.RiftItems;
 import anightdazingzoroark.prift.server.properties.OtherEntityProperties;
+import anightdazingzoroark.prift.server.properties.PlayerPartyProperties;
 import anightdazingzoroark.prift.util.RiftUtil;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
@@ -240,6 +241,21 @@ public class ServerEvents {
         message.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://discord.gg/JnjQtkVt8R"));
         message.getStyle().setUnderlined(true);
         event.player.sendMessage(message);
+    }
+
+    @SubscribeEvent
+    public void onPlayerChangedDimension(@NotNull PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.fromDim == event.toDim) return;
+        PlayerPartyProperties party = PlayerPartyProperties.get(event.player);
+        if (party != null) party.dismissDeployedMembers(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void onPlayerClone(@NotNull net.minecraftforge.event.entity.player.PlayerEvent.Clone event) {
+        EntityPlayer player = event.getEntityPlayer();
+        if (player.world == event.getOriginal().world) return;
+        PlayerPartyProperties party = PlayerPartyProperties.get(player);
+        if (party != null) party.dismissDeployedMembers(false);
     }
 
     @SubscribeEvent

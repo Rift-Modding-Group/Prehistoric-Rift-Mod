@@ -1943,6 +1943,12 @@ public class RiftCreature extends EntityTameable implements IAnimatable<Animatio
 
     @Override
     public void onRemovedFromWorld() {
+        if (!this.world.isRemote && !this.isDead && this.getDeploymentType() == RiftCreatureEnums.CreatureDeployment.PARTY
+                && this.getOwner() instanceof EntityPlayer owner
+        ) {
+            PlayerPartyProperties party = PlayerPartyProperties.get(owner);
+            if (party != null) party.updatePartyMember(this);
+        }
         this.leaveHerd();
         super.onRemovedFromWorld();
     }
