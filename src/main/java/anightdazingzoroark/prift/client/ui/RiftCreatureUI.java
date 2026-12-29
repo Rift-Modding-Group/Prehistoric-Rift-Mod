@@ -1,5 +1,6 @@
 package anightdazingzoroark.prift.client.ui;
 
+import anightdazingzoroark.prift.RiftInitialize;
 import anightdazingzoroark.prift.api.creature.RiftCreatureEnums;
 import anightdazingzoroark.prift.client.ui.widgets.*;
 import anightdazingzoroark.prift.server.item.RiftItems;
@@ -29,6 +30,7 @@ import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.drawable.GuiDraw;
 import com.cleanroommc.modularui.drawable.GuiTextures;
 import com.cleanroommc.modularui.drawable.ItemDrawable;
+import com.cleanroommc.modularui.drawable.UITexture;
 import anightdazingzoroark.prift.client.ui.widgets.IncubationPreview;
 import anightdazingzoroark.prift.server.entity.RiftIncubation;
 import com.cleanroommc.modularui.drawable.Rectangle;
@@ -257,8 +259,13 @@ public class RiftCreatureUI {
                                         .crossAxisAlignment(Alignment.CrossAxis.START)
                                         .child(IKey.lang("gui.prift.creature_gear").asWidget())
                                         .child(Flow.row().coverChildren()
-                                                .childIf(canBeRidden, () -> new ItemSlot().syncHandler("creature_gear", 0))
-                                                .childIf(supportsPlatform, () -> new ItemSlot().syncHandler("creature_platform", 0))
+                                                .childIf(canBeRidden, () -> gearSlot("creature_gear", UITexture.builder()
+                                                        .location("gui/container/horse")
+                                                        .imageSize(256, 256)
+                                                        .subAreaXYWH(19, 221, 16, 16)
+                                                        .build()))
+                                                .childIf(supportsPlatform, () -> gearSlot("creature_platform",
+                                                        UITexture.fullImage(RiftInitialize.MODID, "ui/empty_platform_slot")))
                                         )
                                 )
                                 .child(IKey.lang("gui.prift.creature_inventory").asWidget())
@@ -601,6 +608,19 @@ public class RiftCreatureUI {
                                 .overlay(new ItemDrawable(Items.EGG).asIcon())
                                 .addTooltipLine(IKey.lang("breeding.pregnancy")))
                 );
+    }
+
+    @NotNull
+    private static ItemSlot gearSlot(@NotNull String syncKey, @NotNull UITexture outline) {
+        return new ItemSlot() {
+            @Override
+            public void drawBackground(@NotNull ModularGuiContext context, @NotNull WidgetThemeEntry<?> widgetTheme) {
+                super.drawBackground(context, widgetTheme);
+                if (this.getSlot().getStack().isEmpty()) {
+                    outline.draw(context, 1, 1, 16, 16, this.getActiveWidgetTheme(widgetTheme, this.isHovering()));
+                }
+            }
+        }.syncHandler(syncKey, 0);
     }
 
     private record AttackOption(@NotNull String phase, @NotNull CreatureMoveResult action) {
