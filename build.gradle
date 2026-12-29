@@ -11,6 +11,7 @@ plugins {
 import org.jetbrains.gradle.ext.Gradle
 import net.minecraftforge.renamer.gradle.RenameJar
 import net.minecraftforge.renamer.gradle.RenamerExtension
+import java.lang.classfile.ClassFile
 
 ext {
     //noinspection GroovyAssignabilityCheck
@@ -101,8 +102,53 @@ apiJarTask.configure {
     description = 'Remaps the addon API jar for use outside a development environment.'
     from(apiDevJarTask)
     archiveClassifier = 'api'
-    map.from(tasks.named('extractUserdevMcpToSrg').flatMap { it.output })
     libraries.from(sourceSets.main.compileClasspath)
+}
+
+// Give the renamer the same vanilla method names for interface declarations and their callers,
+// even when the implementing entity is absent from the standalone API jar.
+def vanillaMappings = tasks.named('extractUserdevMcpToSrg').flatMap { it.output }
+def entityInterfaces = [
+        'api/creature/ICreature': ['Entity', 'EntityLivingBase', 'EntityLiving', 'passive/EntityTameable'],
+        'api/projectile/IProjectile': ['Entity', 'projectile/EntityArrow'],
+        'server/entity/creature/IRiftCreature': ['Entity', 'EntityLivingBase', 'passive/EntityTameable']
+]
+def packagePath = root_package.replace('.', '/')
+['reobfJar': tasks.named('compileJava'), 'apiJar': compileApiJavaTask].each { jarName, compileTask ->
+    def mappings = layout.buildDirectory.file("mappings/${jarName}.tsrg")
+    def interfaces = entityInterfaces.findAll { path, owners -> jarName != 'apiJar' || path.startsWith('api/') }
+    def classes = compileTask.flatMap { it.destinationDirectory }
+    def generateMappings = tasks.register("${jarName}EntityMappings") {
+        inputs.file(vanillaMappings)
+        inputs.property('interfaces', interfaces)
+        inputs.files(interfaces.keySet().collect { path -> classes.map { it.file("${packagePath}/${path}.class") } })
+        outputs.file(mappings)
+        doLast {
+            def lines = vanillaMappings.get().asFile.readLines('UTF-8')
+            def methods = [:].withDefault { [:] }
+            String owner
+            lines.each { line ->
+                if (!line.startsWith('\t')) owner = line.tokenize()[0]
+                else if (owner.startsWith('net/minecraft/entity/') && line.contains(' (')) {
+                    methods[owner][line.trim().split(' ')[0..1].join(' ')] = line
+                }
+            }
+            interfaces.each { path, owners ->
+                String name = "${packagePath}/${path}"
+                def model = ClassFile.of().parse(classes.get().file("${name}.class").asFile.toPath())
+                lines.add("${name} ${name}")
+                model.methods().each { method ->
+                    String signature = "${method.methodName().stringValue()} ${method.methodType().stringValue()}"
+                    String mapping = owners.findResult { methods["net/minecraft/entity/${it}".toString()][signature] }
+                    if (mapping != null) lines.add(mapping)
+                }
+            }
+            mappings.get().asFile.setText(lines.join('\n') + '\n', 'UTF-8')
+        }
+    }
+    tasks.named(jarName, RenameJar) {
+        map.setFrom(generateMappings)
+    }
 }
 
 tasks.register('buildApi') {
