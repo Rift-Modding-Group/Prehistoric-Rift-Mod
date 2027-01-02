@@ -12,8 +12,4 @@ The mod is for [Cleanroom](https://cleanroommc.com/) for Minecraft 1.12.2, and r
 * [ModularUI](https://www.curseforge.com/minecraft/mc-mods/modularui)
 
 Also has integrations with the following mods:
-* [Shoulder Surfing](https://www.curseforge.com/minecraft/mc-mods/shoulder-surfing-reloaded)
-* [Simple Difficulty](https://www.curseforge.com/minecraft/mc-mods/simpledifficulty)
-* [Pyrotech](https://www.curseforge.com/minecraft/mc-mods/pyrotech)
-* [Mystical Mechanics API](https://www.curseforge.com/minecraft/mc-mods/mysticalmechanics)
-* [Crafttweaker](https://www.curseforge.com/minecraft/mc-mods/crafttweaker)
+* [Rifted Valkyrium](https://www.curseforge.com/minecraft/mc-mods/rifted-valkyrium)
